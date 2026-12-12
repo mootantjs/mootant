@@ -48,12 +48,13 @@ describe('runGit', () => {
       stderr: '',
       code: 0,
     })
-    let failed = await runGit(
-      ['rev-parse', '--verify', 'nope'],
-      repository.root,
-    )
-    expect(failed.code).toBe(128)
-    expect(failed.stderr).toContain('fatal')
+    await expect(
+      runGit(['rev-parse', '--verify', 'nope'], repository.root),
+    ).resolves.toStrictEqual({
+      stderr: expect.stringContaining('fatal') as string,
+      stdout: '',
+      code: 128,
+    })
   })
 
   it('passes the environment on without optional locks, in English', async () => {
@@ -73,6 +74,17 @@ describe('runGit', () => {
       }),
       expect.any(Function),
     )
+  })
+
+  it('reads output larger than the default buffer of execFile', async () => {
+    let size = 2 * 1024 * 1024
+    await repository.write('big.txt', 'x'.repeat(size))
+    repository.git('add', 'big.txt')
+
+    let result = await runGit(['show', ':big.txt'], repository.root)
+
+    expect(result.code).toBe(0)
+    expect(result.stdout).toHaveLength(size)
   })
 
   it('fails when git is missing or cannot run', async () => {

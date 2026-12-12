@@ -84,13 +84,36 @@ describe('parseUnifiedDiff', () => {
         '--- a/tricky.ts',
         '+++ b/tricky.ts',
         '@@ -1,2 +1,2 @@',
-        '---- a/x',
-        String.raw`\ No newline at end of file`,
+        '--- a/x',
         '-@@ -1 +1 @@',
-        '++++ b/other.ts',
         '+@@ -7 +7 @@',
+        '+++ b/other.ts',
+        '@@ -9 +9,2 @@',
+        '-a',
+        String.raw`\ No newline at end of file`,
+        '+b',
+        '+++ b/c.ts',
       ]),
-    ).toStrictEqual({ 'tricky.ts': [1, 2] })
+    ).toStrictEqual({ 'tricky.ts': [1, 2, 9, 10] })
+  })
+
+  it('reads the counts of each hunk header, not the text after it', () => {
+    expect(
+      parse([
+        '--- a/src/diff.ts',
+        '+++ b/src/diff.ts',
+        '@@ -10,0 +11,3 @@',
+        '+one',
+        '+two',
+        '+three',
+        "@@ -30,0 +34,2 @@ let hunk = '@@ -1 +1 @@'",
+        '+four',
+        '+five',
+        '@@ -40 +45 @@',
+        '-a',
+        '+b',
+      ]),
+    ).toStrictEqual({ 'src/diff.ts': [11, 12, 13, 34, 35, 45] })
   })
 
   it('reads renamed, quoted and spaced paths, and skips files without hunks', () => {

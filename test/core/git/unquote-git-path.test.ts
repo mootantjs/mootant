@@ -14,5 +14,6 @@ describe('unquoteGitPath', () => {
       'b/\u{7}\b\f\r\v.ts',
     )
     expect(unquoteGitPath(String.raw`"b/é😀\q.ts"`)).toBe('b/é😀q.ts')
+    expect(unquoteGitPath(String.raw`"b/\0012.ts"`)).toBe('b/\u{1}2.ts')
   })
 })
