@@ -1,6 +1,7 @@
 import type { Config } from '../../types/config/config'
 
 import { getSettingsProblem } from '../plugins/get-settings-problem'
+import { getOptionsProblem } from '../plugins/get-options-problem'
 import { isMutatorSetting } from '../plugins/is-mutator-setting'
 import { findClosestName } from '../text/find-closest-name'
 import { isRecord } from '../plugins/is-record'
@@ -31,10 +32,10 @@ let runKeys = [
  * Checks the shape of a configuration read from a file: an object with only
  * known keys, `plugins` whose values are plugin objects, `extends` as a list of
  * preset ids, mutator settings that are `'on'`, `'off'` or `['on', options]`,
- * preset settings (booleans, and `loggers` as an array of logger names), and
- * `run` settings of the right types and ranges. Plugins, ids and adapters are
- * checked when they are loaded and registered. A script without a default
- * export is invalid.
+ * with only known options of a built-in mutator, preset settings (booleans, and
+ * `loggers` as an array of logger names), and `run` settings of the right types
+ * and ranges. Plugins, ids and adapters are checked when they are loaded and
+ * registered. A script without a default export is invalid.
  *
  * @param value - Exported value of the configuration file, undefined for a
  *   script without a default export.
@@ -178,6 +179,10 @@ function getConfigProblem(value: unknown): string | null {
     for (let [id, setting] of Object.entries(mutators)) {
       if (!isMutatorSetting(setting)) {
         return `the setting of "${id}" must be "on", "off" or ["on", options]`
+      }
+      let problem = getOptionsProblem(id, setting)
+      if (problem !== null) {
+        return `the options of "${id}" are invalid: ${problem}`
       }
     }
   }

@@ -32,6 +32,7 @@ describe('validateConfig', () => {
       },
     },
     { run: { html: 'reports/mutants.html', runner: 'vitest', threshold: 100 } },
+    { mutators: { 'logical-operator': ['on', { nullishSwap: 'always' }] } },
     { run: { html: false } },
   ])('accepts %o', config => {
     expect(validateConfig(config, 'mootant.config.js')).toBe(config)
@@ -55,6 +56,12 @@ describe('validateConfig', () => {
     [
       { mutators: { 'string-literal': false } },
       'the setting of "string-literal" must be "on", "off" or ["on", options]',
+    ],
+    [
+      {
+        mutators: { 'assignment-operator': ['on', { nullishSwaps: 'always' }] },
+      },
+      'the options of "assignment-operator" are invalid: "nullishSwaps" is not an option (did you mean "nullishSwap"?)',
     ],
     [
       { settings: { timeouts: 'yes' } },

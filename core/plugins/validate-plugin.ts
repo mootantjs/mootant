@@ -2,6 +2,7 @@ import type { SkipCategory } from '../../types/mutant/skip-category'
 import type { Plugin } from '../../types/config/plugin'
 
 import { getSettingsProblem } from './get-settings-problem'
+import { getOptionsProblem } from './get-options-problem'
 import { isMutatorSetting } from './is-mutator-setting'
 import { isRecord } from './is-record'
 
@@ -22,8 +23,9 @@ const SKIP_CATEGORIES: Record<SkipCategory, true> = {
  * Checks the shape of a plugin loaded at runtime: an object with a `mutators`
  * object of mutators, each with a `create` function and a `meta` object with a
  * description, optional skip rules with a category and a heuristic flag, and
- * optional presets with a description, mutator settings, `extends` and
- * settings. Names and ids are checked when the plugin is registered.
+ * optional presets with a description, mutator settings with only known options
+ * of a built-in mutator, `extends` and settings. Names and ids are checked when
+ * the plugin is registered.
  *
  * @param value - Default export of a plugin package, or a plugin object.
  * @param namespace - Namespace the plugin is loaded under.
@@ -58,6 +60,10 @@ function getPresetProblem(value: unknown): string | null {
   for (let [id, setting] of mutatorSettings) {
     if (!isMutatorSetting(setting)) {
       return `has an invalid setting for "${id}": use "on", "off" or ["on", options]`
+    }
+    let problem = getOptionsProblem(id, setting)
+    if (problem !== null) {
+      return `has invalid options for "${id}": ${problem}`
     }
   }
   let extended = value['extends']

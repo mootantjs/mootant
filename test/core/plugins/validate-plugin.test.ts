@@ -29,7 +29,10 @@ describe('validatePlugin', () => {
     {
       presets: {
         all: {
-          mutators: { 'acme/swap': ['on', { deep: true }] },
+          mutators: {
+            'string-literal': ['on', { caseTests: true }],
+            'acme/swap': ['on', { deep: true }],
+          },
           settings: { timeouts: true },
           description: 'Everything.',
           extends: ['recommended'],
@@ -133,6 +136,18 @@ describe('validatePlugin', () => {
         mutators: {},
       },
       'preset "all" has an invalid setting for "acme/swap": use "on", "off" or ["on", options]',
+    ],
+    [
+      {
+        presets: {
+          all: {
+            mutators: { 'string-literal': ['on', { caseTest: true }] },
+            description: 'x',
+          },
+        },
+        mutators: {},
+      },
+      'preset "all" has invalid options for "string-literal": "caseTest" is not an option (did you mean "caseTests"?)',
     ],
     [
       {
