@@ -8,10 +8,10 @@
 > `mootant --help` быстрее примерно на 150 мс за вызов; для `list` и циклов
 > агента (`run --mutant <id>`) это прогноз по тому же замеру. Риск для
 > вердиктов: низкий для `.d.ts`, средний для бандла (идентичность модулей,
-> раскладка `dist`, id сборки в ключе кэша). Трудоёмкость: S–M (PR 1,
-> декларации) + M (PR 2, бандл). Тип: PR 1 — реализация; PR 2 — прототип с
-> критерием «делать / не делать» (см. «Решения автора»). Код сверен с `main`
-> на cd01085.
+> раскладка `dist`, id сборки в ключе кэша). Трудоёмкость: S–M (шаг 1,
+> декларации) + M (шаг 2, бандл). Тип: шаг 1 — реализация; шаг 2 — прототип
+> с критерием «делать / не делать» (см. «Решения автора»). Код сверен с
+> `main` на cd01085.
 
 ## Контекст
 
@@ -99,9 +99,12 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
 
 ## Что сделать
 
-Два PR, независимых друг от друга.
+Два шага, независимых друг от друга: каждый — законченное изменение, и автор
+может закоммитить их отдельно. Оба, вероятно, затронут `vite.config.ts`,
+поэтому в итоге укажи, какие правки к какому шагу относятся, и предложи по
+сообщению коммита на шаг (см. «Ограничения»).
 
-1. **Декларации (PR 1).** Выпускать `.d.ts` только для публичных входов
+1. **Декларации (шаг 1).** Выпускать `.d.ts` только для публичных входов
    (`core/index.ts`, `core/runtime/index.ts`, `adapters/*/index.ts`) и того,
    что из них достижимо. Способ — в «Решения автора»; условия каждого:
    - `rollupTypes` у `vite-plugin-dts`: нужен `@microsoft/api-extractor` в
@@ -119,36 +122,44 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
    Проверка состава пакета: скрипт сравнивает `npm pack --dry-run --json` со
    списком-эталоном (или правилами: нет `.d.ts` вне достижимых из `exports`)
    и шаг в CI после `./.github/actions/build-package`.
-2. **Бандл входов (PR 2, если автор решит его делать).** Собирать в бандл
+2. **Бандл входов (шаг 2, если автор решит его делать).** Собирать в бандл
    входы, которые грузятся на старте CLI и в чужих процессах: `cli/index`,
    `adapters/vitest/runner`, preload node:test и mocha,
    `adapters/node-test/preload/reporter`, `adapters/shared/preload/hooks`.
    Остальные входы можно оставить с `preserveModules`. Сохранить пути
-   раскладки и id сборки (см. «Риски и границы»). e2e: распространить
-   `test/adapters/vitest/index.package.test.ts` на node:test, Jest и mocha
-   (хотя бы по сценарию на адаптер; пакет — одна сборка на прогон, а не на
-   файл). `test/helpers/build-preload.ts` перевести на конфигурацию пакета
-   (общий список входов и режим бандла из `vite.config.ts`), иначе e2e
-   node:test и mocha проверят старую раскладку. Если бандл — отдельный шаг
-   после `vite build`, его выполняет и `index.package.test.ts`.
-3. **Замер до и после PR 2** скриптами анализа
+   раскладки и id сборки (см. «Риски и границы»). e2e: по образцу
+   `test/adapters/vitest/index.package.test.ts` — тесты на собранном пакете
+   для node:test, Jest и mocha, каждый по зеркальному пути входа адаптера
+   (`adapters/<адаптер>/index.ts`):
+   `test/adapters/node-test/index.package.test.ts`,
+   `test/adapters/jest/index.package.test.ts` и
+   `test/adapters/mocha/index.package.test.ts`, хотя бы по сценарию на
+   адаптер. Пакет — одна сборка на прогон, а не на файл: сборку, которую
+   сейчас делает тест Vitest, вынести в общий helper в `test/helpers/`.
+   `test/helpers/build-preload.ts` перевести на конфигурацию пакета (общий
+   список входов и режим бандла из `vite.config.ts`), иначе e2e node:test и
+   mocha проверят старую раскладку. Если бандл — отдельная команда после
+   `vite build`, её выполняет и общая сборка пакета в тестах.
+3. **Замер до и после шага 2** скриптами анализа
    `analysis/architecture/scripts/{startup,preload}-bench.sh` (через
    `git show`, см. выше). `startup-bench.sh <P> 15` сравнивает
-   `$P/bin/mootant.js` и `$P/bin/mootant-bundle.js`: main собрать в `dist`,
-   ветку PR — в `dist-bundle` (`vite build --outDir dist-bundle`),
-   `bin/mootant-bundle.js` — копия `bin/mootant.js` с импортом
-   `../dist-bundle/cli/index.js`. В `preload-bench.sh` путь
-   `$P/dist-bundle/preload/preload.js` поправить под раскладку PR. Временные
-   файлы не коммитить.
+   `$P/bin/mootant.js` и `$P/bin/mootant-bundle.js`: main (без правок шага 2)
+   собрать в `dist`, код шага 2 — в `dist-bundle`
+   (`vite build --outDir dist-bundle`), `bin/mootant-bundle.js` — копия
+   `bin/mootant.js` с импортом `../dist-bundle/cli/index.js`. В
+   `preload-bench.sh` путь `$P/dist-bundle/preload/preload.js` поправить под
+   раскладку шага 2. Временные файлы (`bin/mootant-bundle.js`, `dist-bundle`,
+   скрипты замера) после замера удали: в изменения шага они не входят.
 
 Решения автора:
 
-- Делать ли PR 2. Анализ помечает бандлинг как опциональный (§12, шаг 16) и
+- Делать ли шаг 2. Анализ помечает бандлинг как опциональный (§12, шаг 16) и
   проверял только старт `--help`. Критерий: делать, если замер на main
   (п. 3) показывает выигрыш `--help` того же порядка, что в анализе, а e2e
   на собранном пакете для четырёх адаптеров и проверка пути хуков (см.
-  «Риски и границы») проходят; иначе остановиться на PR 1.
-- Способ деклараций в PR 1 (условия — в п. 1): `rollupTypes` (новая
+  «Риски и границы») проходят; иначе остановиться на шаге 1: правки
+  прототипа откатить, замер и причину описать в итоге.
+- Способ деклараций в шаге 1 (условия — в п. 1): `rollupTypes` (новая
   devDependency) или `tsc --emitDeclarationOnly` (без неё, но копирование,
   отсев и правка путей — свои). Анализ называет оба и не выбирает (§8.5);
   `analysis/07-compat-and-release.md` §7.3 оценивает свёртку в M.
@@ -164,8 +175,8 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
   вердикты на фикстурах совпадают с прогоном по исходникам.
 - `grep -r __MOOTANT_BUILD_HASH__ dist` пуст; правка любого входа (CLI,
   runner, preload, hooks) меняет хэш сборки.
-- Замер до и после PR 2 на одной машине, не меньше 15 чередующихся запусков
-  каждого варианта: медиана `mootant --help` после PR ниже, чем до; числа
+- Замер до и после шага 2 на одной машине, не меньше 15 чередующихся запусков
+  каждого варианта: медиана `mootant --help` после шага 2 ниже, чем до; числа
   анализа (241 → 93 мс на 170ec52) — ориентир, а не порог. Для preload —
   медиана и p75 не хуже, чем до; выигрыша не требовать.
 
@@ -190,7 +201,10 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
   `.github/workflows/test.yml:210`), так что e2e в CI такую поломку не
   увидят. Нужен тест, что URL хуков из собранного preload указывает на
   существующий файл, или прогон e2e на Node 22.12–22.14 (Vitest 5 там
-  работает; отдельный job CI — на усмотрение автора).
+  работает; отдельный job CI — на усмотрение автора). URL строит
+  `adapters/shared/preload/start-unit.ts`, поэтому тест — по его зеркальному
+  пути с инфиксом `.package`, как у тестов собранного пакета:
+  `test/adapters/shared/preload/start-unit.package.test.ts`.
 - Id сборки в ключе кэша. В ключи кэша вердиктов и снимка dry run входят
   версия пакета и `getBuildId()` (`core/cache/get-environment-key.ts:81-82`,
   `core/cache/get-dry-snapshot-key.ts:60-61`), в сборке это `BUILD_HASH`.
@@ -219,17 +233,18 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
   загрузки модулей самого preload: выигрыш бандла preload он не съедает и на
   `preload-bench.sh` (без юнита) не влияет.
 - ARCH-00 — e2e на собранном пакете удобно гонять тем же набором.
-- REL-02 п. 1 меняет `bin/mootant.js` (проверка версии Node до импорта CLI)
-  — согласовать с PR 2 и с `bin/mootant-bundle.js` для замера.
+- REL-02 меняет `bin/mootant.js` (проверка версии Node до импорта CLI) —
+  согласовать с шагом 2 и с `bin/mootant-bundle.js` для замера.
 
 ## Критерий готовности
 
-- PR 1: в пакете только `.d.ts`, достижимые из `exports`; проверка состава
+- Шаг 1: в пакете только `.d.ts`, достижимые из `exports`; проверка состава
   пакета в CI; проект-потребитель видит типы шести `exports`.
-- PR 2, если он делается: входы CLI, runner, preload, reporter и hooks
-  собраны бандлом; e2e на собранном пакете для всех четырёх адаптеров и
-  проверка пути хуков для Node без `registerHooks`; в `dist` нет
-  `__MOOTANT_BUILD_HASH__`; замер до и после — в описании PR.
+- Шаг 2, если он делается: входы CLI, runner, preload, reporter и hooks
+  собраны бандлом; e2e на собранном пакете для всех четырёх адаптеров
+  (`test/adapters/<адаптер>/index.package.test.ts`) и проверка пути хуков
+  для Node без `registerHooks`; в `dist` нет `__MOOTANT_BUILD_HASH__`; замер
+  до и после — в итоге.
 - `pnpm test` полностью зелёный (включая 100% coverage, `test:js`,
   `test:types`, `test:usage`, `test:spelling`).
 
@@ -240,7 +255,14 @@ git archive origin/analysis/2026-11 analysis/architecture | tar -x -C <tmp>
 - Соблюдай стиль проекта: TypeScript, ESM, «одна функция — один файл», JSDoc
   на каждую функцию, `let` вместо `const` там, где так принято в проекте,
   строгий ESLint (`@azat-io/eslint-config`), cspell, knip.
-- Не ломай публичный API (`exports` в `package.json`, типы шести входов,
-  формат конфига и отчётов).
-- Сообщения коммитов — Conventional Commits (commitlint), например
-  `build: emit declarations only for public entries`.
+- Ломающие изменения публичного API (`exports` в `package.json`, типы шести
+  входов, формат конфига и отчётов) допустимы: проект в активной разработке.
+  Если они есть, перечисли их в итоге и пометь сообщение коммита `!`.
+- Тесты лежат по зеркальному пути: структура `test/` повторяет корневую, тест
+  для `path/to/file.ts` — `test/path/to/file.test.ts`. Фикстуры — в
+  `test/fixtures/`.
+- Не создавай коммиты, ветки и pull request. В конце предложи сообщение
+  коммита в формате Conventional Commits (commitlint), с `!` для ломающих
+  изменений; если шаги независимы — по сообщению на шаг, например
+  `build: emit declarations only for public entries` (шаг 1) и
+  `build: bundle cli, runner and preload entries` (шаг 2).

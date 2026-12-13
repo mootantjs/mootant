@@ -120,7 +120,7 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
 
 ## Что сделать
 
-1. **PR 1, код (S).** В `stopProcessGroup` на `process.platform === 'win32'`
+1. **Шаг 1, код (S).** В `stopProcessGroup` на `process.platform === 'win32'`
    не трогать `-pid`: убить дерево `taskkill /T /F /PID <pid>` синхронно
    (`spawnSync` с `windowsHide: true`) по абсолютному пути
    (`%SystemRoot%\System32\taskkill.exe`). Если `taskkill` отработал, с любым
@@ -142,13 +142,17 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
    `test/adapters/shared/track-process-group.test.ts:76`) и проверить: `-pid`
    не сигналится; вызывается `taskkill` с `/T /F /PID`; если он не запустился —
    `process.kill(pid)`, если отработал с ошибкой — ничего; добивание после
-   `exit` ничего не вызывает. Тест с `EINVAL` оставить для прочих ОС.
-5. **PR 2, CI (M).** Джоб `smoke` с матрицей `windows-latest`, `macos-latest`
+   `exit` ничего не вызывает. Тест с `EINVAL` оставить для прочих ОС. Тесты —
+   по зеркальным путям: `test/adapters/shared/stop-process-group.test.ts` и
+   `test/adapters/shared/is-group-alive.test.ts`; тест новой функции
+   добивания, если она появится, — по пути её файла
+   (`adapters/shared/<имя>.ts` → `test/adapters/shared/<имя>.test.ts`).
+5. **Шаг 2, CI (M).** Джоб `smoke` с матрицей `windows-latest`, `macos-latest`
    и `ubuntu-latest` (контроль). Пакет собрать и упаковать один раз на
    `ubuntu-latest` (`./.github/actions/build-package`, затем `npm pack`) и
    передать tarball артефактом: все ОС проверяют один файл и не ставят
-   devDependencies репозитория. Поставить tarball в маленькие фикстуры
-   node:test и Vitest (лучше и Jest, Mocha), прогнать
+   devDependencies репозитория. Поставить tarball в маленькие фикстуры в
+   `test/fixtures/` — node:test и Vitest (лучше и Jest, Mocha), прогнать
    `mootant run src --all --json` (без `--all` JSON не перечисляет убитых и
    `Timeout`, `cli/parse-arguments.ts:33`) и проверить статусы мутантов и код
    выхода. Обязательно сценарий с зависшим мутантом под node:test, лучше и под
@@ -162,9 +166,13 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
    Harden Runner на Windows и macOS, судя по документации StepSecurity,
    доступен только в платном тарифе: проверить по логу первого прогона, что
    шаг не падает, и не рассчитывать там на allowlist.
-6. **В репозитории сайта** (mootantjs/website), отдельным PR, не в критерии
-   этой задачи: на странице `guide/compatibility` назвать ОС, которые
+6. **В репозитории сайта** (mootantjs/website), отдельным шагом, не в
+   критерии этой задачи: на странице `guide/compatibility` назвать ОС, которые
    проверяет CI, — или «Windows не поддерживается», если так решит автор.
+
+Шаг 1 (пп. 1–4) и шаг 2 (п. 5) независимы: автор может закоммитить их
+отдельно. В итоге предложи по сообщению коммита на шаг, например
+`fix: stop hung tests on windows` и `ci: run smoke tests on windows and macos`.
 
 Решения автора:
 
@@ -176,20 +184,24 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
   на странице совместимости сайта; трогать ли `readme.md` — тоже решает автор
   (за ограничениями он отсылает на сайт).
 - Если проверка до правки покажет не `ESRCH`, W1 не подтвердился: запасной
-  `process.kill(pid)` уже останавливает зависший тест, и PR 1 нужен только
+  `process.kill(pid)` уже останавливает зависший тест, и шаг 1 нужен только
   ради дерева процессов, запущенных тестами (`taskkill /T`). Делать ли его —
   решает автор; smoke нужен в любом случае.
 
 ## Как проверить
 
-- PR 1: юнит-тесты на Linux. Windows у сессии нет, всё про Windows
+- Шаг 1: юнит-тесты на Linux. Windows у сессии нет, всё про Windows
   проверяется в CI. До правки — команда из «Что нашёл анализ» одноразовым
-  шагом на `windows-latest` (до PR 1 или в его ветке): подтвердить гипотезу.
-  После правки — сценарий зависшего мутанта node:test из smoke-джоба: команда
-  сама вызывает `process.kill(-pid)` и от правки не зависит.
+  шагом CI на `windows-latest` (до шага 1 или вместе с ним): подтвердить
+  гипотезу. После правки — сценарий зависшего мутанта node:test из
+  smoke-джоба: команда сама вызывает `process.kill(-pid)` и от правки не
+  зависит.
 - Smoke: macOS и Ubuntu зелёные; на Windows зависший мутант под node:test (и
   Jest, Mocha, если они в smoke) даёт `Timeout` в пределах `timeout-minutes`,
   а не висит.
+- CI запустится, только когда автор закоммитит и запушит изменения; сессия
+  его не запускает. Что смотреть в первом прогоне (вывод проверки гипотезы,
+  шаг Harden Runner на Windows и macOS, статусы smoke), перечисли в итоге.
 
 ## Риски и границы
 
@@ -209,7 +221,8 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
 
 ## Связанные промпты
 
-- REL-02 (мелочи перед 1.0) — независим.
+- REL-02 (проверка версии Node в bin), REL-03 (срез BOM в `parseJson`) и
+  REL-04 (загрузка TS-конфигов и кэш jiti) — независимы.
 - §7.4.6 п. 1 (зависший воркер Vitest без `ps`) на main по сути сделан:
   воркер останавливается через его `ChildProcess`
   (`adapters/vitest/create-forks-pool.ts:340-346`), `/proc` и `ps` — запасной
@@ -235,7 +248,12 @@ git archive origin/analysis/2026-11 analysis/<каталог> | tar -x -C <tmp>
 - Соблюдай стиль проекта: TypeScript, ESM, «одна функция — один файл», JSDoc
   на каждую функцию, `let` вместо `const` там, где так принято в проекте,
   строгий ESLint (`@azat-io/eslint-config`), cspell, knip.
-- Не ломай публичный API (`exports` в `package.json`, типы в `types/`, формат
-  конфига и отчётов) без явной необходимости; если без этого нельзя — опиши
-  компромисс.
-- Сообщения коммитов — Conventional Commits (commitlint).
+- Ломающие изменения публичного API (`exports` в `package.json`, типы в
+  `types/`, формат конфига и отчётов) допустимы: проект в активной разработке.
+  Если они есть, перечисли их в итоге и пометь сообщение коммита `!`.
+- Тесты лежат по зеркальному пути: структура `test/` повторяет корневую, тест
+  для `path/to/file.ts` — `test/path/to/file.test.ts`. Фикстуры — в
+  `test/fixtures/`.
+- Не создавай коммиты, ветки и pull request. В конце предложи сообщение
+  коммита в формате Conventional Commits (commitlint), с `!` для ломающих
+  изменений; если шаги независимы — по сообщению на шаг.
