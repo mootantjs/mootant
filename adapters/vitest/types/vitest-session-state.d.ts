@@ -1,4 +1,4 @@
-import type { TestProject, Vitest } from 'vitest/node'
+import type { TestSpecification, TestProject, Vitest } from 'vitest/node'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
 import type { SwitchedFile } from '../../../types/adapter/switched-file'
@@ -21,6 +21,14 @@ export interface VitestSessionState {
    * `AdapterContext.files`.
    */
   files: Map<string, SwitchedFile> | null
+
+  /**
+   * Test files that call `import()` with a computed specifier, in every project
+   * that includes them, found as the session starts (`findComputedImports`):
+   * every dry run runs them besides the test files Vitest relates to the
+   * related files.
+   */
+  computedImports: TestSpecification[]
 
   /**
    * Epoch milliseconds at which each task of the current run got its worker

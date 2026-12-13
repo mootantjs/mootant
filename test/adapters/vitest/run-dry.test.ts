@@ -412,6 +412,97 @@ describe('runDry', () => {
     ])
   })
 
+  it('runs the test files with computed imports too, and reports those that loaded a related file by any path to it, failed outside their tests or did not tell', async () => {
+    let loaded = getFileHash('/test/d.test.ts', '')
+    let unrelated = getFileHash('/test/e.test.ts', '')
+    let broken = getFileHash('/test/f.test.ts', '')
+    let untold = getFileHash('/test/g.test.ts', '')
+    handle.state.computedImports = [
+      createSpecification('/test/a.test.ts'),
+      createSpecification('/test/d.test.ts'),
+      createSpecification('/test/e.test.ts'),
+      createSpecification('/test/f.test.ts'),
+      createSpecification('/test/g.test.ts'),
+    ] as never
+    outputs = {
+      [`${loaded}-4`]: [
+        createTestRecord('d1'),
+        createEnd({ dependencies: ['/src/b/../a.ts'] }),
+      ],
+      [`${unrelated}-5`]: [
+        createTestRecord('e1'),
+        createEnd({ dependencies: ['/src/z.ts'] }),
+      ],
+      [`${broken}-6`]: [
+        createEnd({ dependencies: ['/src/z.ts'], hookError: 'afterAll boom' }),
+      ],
+      [`${untold}-7`]: [createTestRecord('g1'), createEnd()],
+    }
+
+    let result = await runDry(handle, {
+      related: ['/src/a.ts'],
+      timeouts: TIMEOUTS,
+      instrumented: true,
+      repeat: false,
+      files: null,
+    })
+
+    expect(
+      ran[0]!.map(
+        specification =>
+          `${(specification.project as FakeProject).name}:${specification.moduleId}`,
+      ),
+    ).toStrictEqual([
+      ':/test/b.test.ts',
+      ':/test/a.test.ts',
+      ':/test/c.test.ts',
+      'b:/test/a.test.ts',
+      ':/test/d.test.ts',
+      ':/test/e.test.ts',
+      ':/test/f.test.ts',
+      ':/test/g.test.ts',
+    ])
+    expect(
+      result.files.map(file => `${file.project}:${file.file}`),
+    ).toStrictEqual([
+      ':/test/a.test.ts',
+      'b:/test/a.test.ts',
+      ':/test/b.test.ts',
+      ':/test/c.test.ts',
+      ':/test/d.test.ts',
+      ':/test/f.test.ts',
+      ':/test/g.test.ts',
+    ])
+    expect(result.tests.map(test => test.id)).toStrictEqual(['d1', 'g1'])
+  })
+
+  it('runs a test file with computed imports again when the request names it', async () => {
+    let named = getFileHash('/test/d.test.ts', '')
+    handle.state.computedImports = [
+      createSpecification('/test/d.test.ts'),
+    ] as never
+    outputs = {
+      [`${named}-1`]: [
+        createTestRecord('d1'),
+        createEnd({ dependencies: ['/src/z.ts'] }),
+      ],
+    }
+
+    let result = await runDry(handle, {
+      files: [{ file: '/test/d.test.ts', project: '' }],
+      related: ['/src/a.ts'],
+      instrumented: true,
+      timeouts: TIMEOUTS,
+      repeat: false,
+    })
+
+    expect(ran[0]).toStrictEqual([createSpecification('/test/d.test.ts')])
+    expect(result.files.map(file => file.file)).toStrictEqual([
+      '/test/d.test.ts',
+    ])
+    expect(result.tests.map(test => test.id)).toStrictEqual(['d1'])
+  })
+
   it('drops cached transforms of removed files', async () => {
     let request = {
       related: ['/src/a.ts'],

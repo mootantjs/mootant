@@ -22,6 +22,7 @@ import { checkProjectsReached } from './check-projects-reached'
 import { createOutputReporter } from './create-output-reporter'
 import { dropSignalListeners } from './drop-signal-listeners'
 import { createMootantPlugin } from './create-mootant-plugin'
+import { findComputedImports } from './find-computed-imports'
 import { createOutputStream } from './create-output-stream'
 import { createForksPool } from './create-forks-pool'
 import { getCacheInputs } from './get-cache-inputs'
@@ -37,14 +38,17 @@ import { runDry } from './run-dry'
  * worker runner, no coverage, result cache or module cache on disk, and no
  * reporters: what the tests print, their console calls with their test file and
  * what Vitest and its workers write, such as process warnings, goes to the
- * context's `onOutput` when there is one. Its sequencer spreads out the units
- * of one test file (`createInterleavedSequencer`). The mutant runtime of this
- * process records the mutant sites switched code evaluates here, outside the
- * workers, such as in a `globalSetup` file, until the session closes. The
- * listeners of SIGINT and SIGTERM that Vitest adds as it starts are dropped
- * (`dropSignalListeners`), and once the run is interrupted the pool stops its
- * workers and starts none (`MootantForksPool.interrupt`), so an interrupted run
- * closes Vitest, which removes its temporary files, before the process ends.
+ * context's `onOutput` when there is one. The test files that call `import()`
+ * with a computed specifier are found once, as the session starts
+ * (`findComputedImports`), for the dry runs to run them too. Its sequencer
+ * spreads out the units of one test file (`createInterleavedSequencer`). The
+ * mutant runtime of this process records the mutant sites switched code
+ * evaluates here, outside the workers, such as in a `globalSetup` file, until
+ * the session closes. The listeners of SIGINT and SIGTERM that Vitest adds as
+ * it starts are dropped (`dropSignalListeners`), and once the run is
+ * interrupted the pool stops its workers and starts none
+ * (`MootantForksPool.interrupt`), so an interrupted run closes Vitest, which
+ * removes its temporary files, before the process ends.
  *
  * @param context - Switched files, work directory, concurrency and root.
  * @param options - Options of the adapter.
@@ -84,6 +88,7 @@ export async function startVitestSession(
       prefork,
     ),
     mismatched: new Set(),
+    computedImports: [],
     instrumented: true,
     outside: new Set(),
     reached: new Set(),
@@ -142,7 +147,8 @@ export async function startVitestSession(
     await vitest.close()
     throw new Error(problem)
   }
-  if ((await vitest.globTestSpecifications()).length === 0) {
+  let specifications = await vitest.globTestSpecifications()
+  if (specifications.length === 0) {
     await vitest.close()
     let patterns = new Set(
       vitest.projects.flatMap(project => project.config.include),
@@ -151,6 +157,7 @@ export async function startVitestSession(
       `No test files match the include patterns of Vitest (${[...patterns].map(pattern => `"${pattern}"`).join(', ')}); set vitestAdapter({ config }) or fix the patterns.`,
     )
   }
+  state.computedImports = await findComputedImports(specifications)
   let { sequence } = vitest.config
   sequence.sequencer = createInterleavedSequencer(sequence.sequencer)
   let runtime = installMutantRuntime()

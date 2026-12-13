@@ -19,6 +19,7 @@ import { watchHeartbeats } from './watch-heartbeats'
 import { stopHungWorker } from './stop-hung-worker'
 import { watchUnitEnds } from './watch-unit-ends'
 import { readOutFiles } from './read-out-files'
+import { getFileKey } from './get-file-key'
 
 /**
  * Runs the selected test files without a mutant, each test twice in a row or,
@@ -30,7 +31,9 @@ import { readOutFiles } from './read-out-files'
  * stops a worker whose try runs past the request's test budget plus the test's
  * own timeout and the timeouts of its hooks, or whose work outside tries runs
  * past the file budget plus the timeouts of the file's suite hooks, and reports
- * it in `hung`. Each test file that ends is reported to the context's
+ * it in `hung`. A test file that ran only for its computed imports and loaded
+ * no related file is left out of the result, unless it failed outside its tests
+ * (`dropUnrelated`). Each test file that ends is reported to the context's
  * `onUnitEnd`. Mutant sites the main process evaluated since the session
  * started, such as in a `globalSetup` file, are reported in `outside`. The
  * hashes of the environment variables of each project's workers are kept in the
@@ -63,7 +66,7 @@ export async function runDry(
     invalidateSwitched(handle)
   }
   try {
-    let specifications = await findSpecifications(handle, request)
+    let { specifications, extra } = await findSpecifications(handle, request)
     resetRunDirectory(context.workDirectory)
     let hung: VitestHeartbeat[] = []
     let watch = watchHeartbeats(context.workDirectory, async beat => {
@@ -96,7 +99,11 @@ export async function runDry(
       readEnvironmentHashes(context.workDirectory),
     )
     return {
-      ...(await readDryResult(handle, specifications, error)),
+      ...dropUnrelated(await readDryResult(handle, specifications, error), {
+        related: request.related,
+        keys: handle.state.keys,
+        extra,
+      }),
       hung: hung.map(beat => ({
         name: beat.name,
         test: beat.test,
@@ -216,35 +223,106 @@ async function readDryResult(
 }
 
 /**
- * Finds the test files of a dry run: those that import a related file, in every
- * project that includes them; with selected files, only those.
+ * Leaves out of a dry run the test files that ran only for their computed
+ * imports and loaded no related file, with their tests, so that such a file
+ * cannot fail the run through its tests. Paths compare by their keys
+ * (`getFileKey`), as Vite resolves symbolic links and writes paths with forward
+ * slashes on Windows. A file that failed outside its tests stays, as it may
+ * have stopped before it loaded one, and so does a file whose worker did not
+ * tell what it depended on.
+ *
+ * @param result - Dry run as its out files tell it.
+ * @param input - Test files that ran only for their computed imports and the
+ *   related files.
+ * @param input.extra - Keys (`getFileHash`) of the test files that ran only for
+ *   their computed imports.
+ * @param input.related - Absolute paths of the related files.
+ * @param input.keys - Keys of paths already computed; updated in place.
+ * @returns The dry run without those test files and their tests.
+ */
+function dropUnrelated(
+  result: Omit<DryRunResult, 'hung'>,
+  input: {
+    extra: ReadonlySet<string>
+    related: readonly string[]
+    keys: Map<string, string>
+  },
+): Omit<DryRunResult, 'hung'> {
+  let { related, extra, keys } = input
+  if (extra.size === 0) {
+    return result
+  }
+  let paths = new Set(related.map(file => getFileKey(file, keys)))
+  let dropped = new Set(
+    result.files
+      .filter(
+        ({ dependencies, loadFailed, project, file }) =>
+          extra.has(getFileHash(file, project)) &&
+          !loadFailed &&
+          dependencies?.some(dependency =>
+            paths.has(getFileKey(dependency, keys)),
+          ) === false,
+      )
+      .map(({ project, file }) => getFileHash(file, project)),
+  )
+  /**
+   * Tells whether a test file, or the test file of a test, stays.
+   *
+   * @param entry - Test file or test, with its project.
+   * @returns False for a test file left out and its tests.
+   */
+  function isKept(entry: { project: string; file: string }): boolean {
+    return !dropped.has(getFileHash(entry.file, entry.project))
+  }
+  return {
+    ...result,
+    files: result.files.filter(isKept),
+    tests: result.tests.filter(isKept),
+  }
+}
+
+/**
+ * Finds the test files of a dry run, in every project that includes them: those
+ * that import a related file, and those that call `import()` with a computed
+ * specifier (`VitestSessionState.computedImports`), as Vitest cannot tell what
+ * they load; with selected files, only those, so that a test file that ran for
+ * its computed imports runs again when the core names it.
  *
  * @param handle - Live Vitest instance of the session.
  * @param request - Related files and selected test files of the dry run.
- * @returns Specifications to run.
+ * @returns Specifications to run, and the keys (`getFileHash`) of those that
+ *   run only for their computed imports, none with selected files.
  */
 async function findSpecifications(
   handle: VitestHandle,
   request: DryRunRequest,
-): Promise<TestSpecification[]> {
-  let { vitest } = handle
-  let specifications: TestSpecification[]
+): Promise<{ specifications: TestSpecification[]; extra: Set<string> }> {
+  let { vitest, state } = handle
+  let related: TestSpecification[]
   vitest.config.related = request.related
   try {
-    specifications = await vitest.getRelevantTestSpecifications()
+    related = await vitest.getRelevantTestSpecifications()
   } finally {
     vitest.config.related = undefined
   }
-  specifications = specifications.filter(({ pool }) => pool !== 'typescript')
+  related = related.filter(({ pool }) => pool !== 'typescript')
+  let keys = new Set(related.map(getSpecificationHash))
+  let added = state.computedImports.filter(
+    specification => !keys.has(getSpecificationHash(specification)),
+  )
+  let specifications = [...related, ...added]
   if (request.files === null) {
-    return specifications
+    return { extra: new Set(added.map(getSpecificationHash)), specifications }
   }
   let selected = new Set(
     request.files.map(({ project, file }) => getFileHash(file, project)),
   )
-  return specifications.filter(({ moduleId, project }) =>
-    selected.has(getFileHash(moduleId, project.name)),
-  )
+  return {
+    specifications: specifications.filter(specification =>
+      selected.has(getSpecificationHash(specification)),
+    ),
+    extra: new Set(),
+  }
 }
 
 /**
@@ -283,4 +361,15 @@ function invalidateSwitched(handle: VitestHandle): void {
   for (let entry of handle.context.files) {
     handle.vitest.invalidateFile(entry.file)
   }
+}
+
+/**
+ * Builds the key of a test file in its project, the one its out files start
+ * with.
+ *
+ * @param specification - Test file and its project.
+ * @returns Hash of the path and the name of the project (`getFileHash`).
+ */
+function getSpecificationHash(specification: TestSpecification): string {
+  return getFileHash(specification.moduleId, specification.project.name)
 }

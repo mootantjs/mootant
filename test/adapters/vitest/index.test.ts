@@ -102,6 +102,18 @@ let taskLocationRoot = path.resolve(
 )
 
 /**
+ * Root of a fixture project whose tests load two source files only through an
+ * `import()` with a computed specifier: `sum` in a test file, `product` in a
+ * helper that a test file imports. Another test file runs both and checks
+ * nothing. Its configuration `vitest.reject.ts` runs only the test file of
+ * `sum`, with a plugin that rejects the text with mutants of `sum`.
+ */
+let computedRoot = path.resolve(
+  import.meta.dirname,
+  '../../fixtures/computed-import',
+)
+
+/**
  * Root of a fixture project whose test files stop before their tests reach the
  * mutant the second time they load, in the first unit of its mutant: one runs a
  * test into its own timeout before the test that kills the mutant, another
@@ -413,6 +425,72 @@ describe('vitestAdapter', () => {
     ])
     expect(quick.results.map(summarizeVerdict)).toStrictEqual([
       'src/sum.ts | arithmetic-operator | left - right | Survived | isolated | batch-survivor | -',
+    ])
+  }, 30_000)
+
+  it('runs a test file that loads a mutated file through a computed import, but not one whose helper does', async () => {
+    let options = {
+      builtIns: createBuiltIns('vitest', vitestAdapter()),
+      cwd: computedRoot,
+      paths: ['src'],
+      concurrency: 2,
+      cache: false,
+    }
+    let byDefault = await runMutants(options)
+    let quick = await runMutants({ ...options, fast: true })
+
+    expect([byDefault.diagnostics, quick.diagnostics]).toStrictEqual([[], []])
+    expect(byDefault.results.map(summarizeVerdict)).toStrictEqual([
+      'src/product.ts | arithmetic-operator | left / right | Survived | isolated | - | -',
+      'src/sum.ts | arithmetic-operator | left - right | Killed | isolated | - | assertion',
+    ])
+    expect(quick.results.map(summarizeVerdict)).toStrictEqual([
+      'src/product.ts | arithmetic-operator | left / right | Survived | isolated | batch-survivor | -',
+      'src/sum.ts | arithmetic-operator | left - right | Killed | batch | - | assertion',
+    ])
+  }, 30_000)
+
+  it('drops a mutated file whose text with mutants a plugin rejects as a computed import loads it', async () => {
+    let result = await runMutants({
+      builtIns: createBuiltIns(
+        'vitest',
+        vitestAdapter({ config: 'vitest.reject.ts' }),
+      ),
+      cwd: computedRoot,
+      paths: ['src'],
+      concurrency: 2,
+      cache: false,
+    })
+
+    let broken =
+      'Tests that depend on src/sum.ts fail only with mootant\'s switched files, such as "adds through an import with a computed specifier" in test/computed.test.ts (The text with mutants of src/sum.ts is rejected); its mutants are not run.'
+
+    expect(result.runs.dry).toBe(4)
+    expect(
+      result.diagnostics.map(({ severity, message, code, file }) => ({
+        severity,
+        message,
+        code,
+        file,
+      })),
+    ).toStrictEqual([
+      {
+        code: 'instrumentation-break',
+        file: 'src/sum.ts',
+        severity: 'error',
+        message: broken,
+      },
+      {
+        message:
+          "No test loaded src/product.ts through the test runner's transform: no test imports it, or tests import a built copy, an external or a pre-bundled dependency.",
+        file: 'src/product.ts',
+        code: 'never-served',
+        severity: 'warning',
+      },
+    ])
+    expect(result.results.map(summarizeVerdict)).toStrictEqual([
+      'src/product.ts | arithmetic-operator | left / right | NoCoverage | - | - | -',
+      'src/sum.ts | arithmetic-operator | left - right | Error | - | - | -',
     ])
   }, 30_000)
 

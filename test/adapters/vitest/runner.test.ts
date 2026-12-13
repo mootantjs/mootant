@@ -111,6 +111,12 @@ const BATCH_LIMITS: BatchUnit['limits'] = {
 const IMPORT_META_KEY = '__vite_ssr_import_meta__'
 
 /**
+ * Key under which Vitest gives the module runner the details of an error of a
+ * plugin.
+ */
+const ROLLUP_ERROR_KEY = '__vitest_rollup_error__'
+
+/**
  * Isolated unit of the fake test file with the mutant `m`.
  */
 const ISOLATED_UNIT: IsolatedUnit = {
@@ -1220,6 +1226,36 @@ describe('Runner', () => {
       environment: ['define=import.meta.mootantTime', 'defines='],
     })
     expect(Reflect.get(workerState, 'metaDefines')).toStrictEqual({})
+  })
+
+  it('lists a module that a plugin failed to transform among the dependencies of the test file that tried to load it', async () => {
+    setOptions('batch')
+    writeBatchPlan([{ mutants: ['m1'], hitLimit: 10, timeout: 20, id: 'a' }])
+    let rejected = '/project/src/rejected.ts'
+    let transport: {
+      invoke(name: string, data: unknown[]): Promise<unknown>
+    } = {
+      invoke: () =>
+        Promise.reject(
+          Object.assign(new Error('rejected'), {
+            [ROLLUP_ERROR_KEY]: { id: rejected },
+          }),
+        ),
+    }
+    let { runner } = createRunner()
+    Object.defineProperty(runner, 'moduleRunner', { value: { transport } })
+    let body: Body = async () => {
+      await expect(
+        transport.invoke('fetchModule', [rejected, FILE]),
+      ).rejects.toThrow('rejected')
+    }
+    await runFile(runner, createFile([createTest('a', body)]))
+    let records = await readRecords()
+
+    expect(
+      (Object.values(records)[0]!.at(-1) as { dependencies: string[] })
+        .dependencies,
+    ).toContain(rejected)
   })
 
   it('skips every test of a file without a free unit', async () => {

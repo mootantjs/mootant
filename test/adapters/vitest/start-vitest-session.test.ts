@@ -18,6 +18,7 @@ import path from 'node:path'
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
 
 import { checkProjectsReached } from '../../../adapters/vitest/check-projects-reached'
+import { findComputedImports } from '../../../adapters/vitest/find-computed-imports'
 import { installMutantRuntime } from '../../../core/runtime/install-mutant-runtime'
 import { startVitestSession } from '../../../adapters/vitest/start-vitest-session'
 import { createForksPool } from '../../../adapters/vitest/create-forks-pool'
@@ -45,6 +46,10 @@ vi.mock(import('../../../adapters/vitest/check-projects-reached'), () => ({
 
 vi.mock(import('../../../adapters/vitest/run-dry'), () => ({
   runDry: vi.fn(),
+}))
+
+vi.mock(import('../../../adapters/vitest/find-computed-imports'), () => ({
+  findComputedImports: vi.fn(() => Promise.resolve([])),
 }))
 
 vi.mock(import('../../../adapters/vitest/run-batch'), () => ({
@@ -146,6 +151,8 @@ describe('startVitestSession', () => {
   })
 
   it('starts Vitest with mootant settings and exposes the session', async () => {
+    let computed = [{ moduleId: '/test/a.test.ts' }]
+    vi.mocked(findComputedImports).mockResolvedValueOnce(computed as never)
     let session = await startVitestSession(context, {})
     let [options, overrides, streams] = createVitest.mock.calls[0] as [
       Record<string, unknown>,
@@ -199,6 +206,10 @@ describe('startVitestSession', () => {
     } as never)
 
     expect(runDry).toHaveBeenCalledWith(handle, request)
+    expect(findComputedImports).toHaveBeenCalledWith([
+      { moduleId: '/test/a.test.ts' },
+    ])
+    expect(handle.state.computedImports).toBe(computed)
     expect(runBatch).toHaveBeenCalledWith(handle, { units: [] })
     expect(runIsolated).toHaveBeenCalledWith(handle, { units: [] })
     expect(getCacheInputs).toHaveBeenCalledWith(

@@ -24,6 +24,7 @@ import type { InputTracking } from '../shared/types/input-tracking'
 
 import { installMutantRuntime } from '../../core/runtime/install-mutant-runtime'
 import { enableCompileCache } from '../shared/enable-compile-cache'
+import { trackFailedImports } from './worker/track-failed-imports'
 import { watchWorkerClose } from './worker/watch-worker-close'
 import { trackMetaDefines } from './worker/track-meta-defines'
 import { listDependencies } from './worker/list-dependencies'
@@ -300,6 +301,12 @@ export default class Runner extends TestRunner {
    * process (`encodeStray`).
    */
   private readonly loadStrays: VitestStray[] = []
+
+  /**
+   * Ids of the modules the module runner failed to fetch
+   * (`trackFailedImports`).
+   */
+  private failed: ReadonlySet<string> = new Set()
 
   /**
    * Site evaluations while tries of a dry run ran, and the count when the
@@ -1086,11 +1093,12 @@ export default class Runner extends TestRunner {
   /**
    * Starts recording the files the test code reads through `node:fs` that count
    * as inputs, inside the project root or outside it (`createInputFilter`), the
-   * environment variables it reads and the defines of `import.meta`
-   * (`trackMeta`), before the test file and its setup files load. The first
-   * worker of a project in a dry run also writes the hashes of the worker's
-   * environment variables, as Vitest set them up, to `env/<hash>.json` of the
-   * work directory, for the main process to tell what the variables read were.
+   * environment variables it reads, the defines of `import.meta` (`trackMeta`)
+   * and the modules the module runner fails to fetch (`trackFailedImports`),
+   * before the test file and its setup files load. The first worker of a
+   * project in a dry run also writes the hashes of the worker's environment
+   * variables, as Vitest set them up, to `env/<hash>.json` of the work
+   * directory, for the main process to tell what the variables read were.
    *
    * @param snapshot - Whether to write the environment of the project.
    */
@@ -1104,6 +1112,7 @@ export default class Runner extends TestRunner {
       },
     )
     this.inputs = inputs
+    this.failed = trackFailedImports(Reflect.get(this, 'moduleRunner'))
     this.trackMeta()
     if (snapshot) {
       let variables: Record<string, string> = {}
@@ -1294,7 +1303,7 @@ export default class Runner extends TestRunner {
 
   /**
    * Lists what the test file depended on so far (`listDependencies`), the files
-   * it read through `node:fs` included.
+   * it read through `node:fs` and the modules it failed to fetch included.
    *
    * @param snapshot - Snapshot state of the test file, or undefined.
    * @returns Module ids and absolute paths, sorted.
@@ -1307,6 +1316,7 @@ export default class Runner extends TestRunner {
       [
         ...Object.keys(moduleApi.createRequire(import.meta.url).cache),
         ...this.inputs!.files,
+        ...this.failed,
       ],
       snapshot,
     )

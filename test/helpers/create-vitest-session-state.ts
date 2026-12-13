@@ -19,6 +19,7 @@ export function createVitestSessionState(): VitestSessionState {
     },
     runnerPath: '/mootant/runner.ts',
     mismatched: new Set(),
+    computedImports: [],
     instrumented: true,
     outside: new Set(),
     reached: new Set(),
