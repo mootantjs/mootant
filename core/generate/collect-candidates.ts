@@ -28,6 +28,7 @@ import { getListRemovalRange } from '../text/get-list-removal-range'
 import { getSourcePosition } from '../text/get-source-position'
 import { findCompilerPins } from '../syntax/find-compiler-pins'
 import { removeListElement } from '../text/remove-list-element'
+import { readReplacementText } from './read-replacement-text'
 import { readLiteralType } from '../syntax/read-literal-type'
 import { validateReplacement } from './validate-replacement'
 import { findClosestName } from '../text/find-closest-name'
@@ -214,6 +215,12 @@ interface VisitorEntry {
  * template is fitted into the attribute value or the interpolation around it,
  * or skipped when it cannot be.
  *
+ * A replacement of a plugin mutator is invalid too when its text, as the
+ * mutator returned it, does not parse where the mutant switch writes it: an
+ * expression inside parentheses, a statement list inside braces, read in the
+ * language of the file and in the function around the node (see
+ * `readReplacementText`). The texts of built-in mutators are not checked.
+ *
  * A replacement with an empty text for an element of an array literal or a
  * member of an object literal removes that element (see `findListRemoval`). Its
  * candidate replaces only the element with the comma next to it (see
@@ -299,26 +306,33 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
    * Reads what a replacement writes: the range and text of its node, grouped
    * for its slot (see `groupReplacement`), or, for a removal, the element with
    * the comma next to it and an empty text, or the whole literal without the
-   * element when the removal replaces the whole literal.
+   * element when the removal replaces the whole literal. The text of a plugin
+   * mutator is read where it stands first (see `readReplacementText`), once for
+   * the grouping and the check of the text.
    *
    * @param registered - Mutator that returned the replacement.
    * @param replacement - Replacement the visitor returned.
    * @param removal - Removal the replacement asks for, or null.
-   * @returns Range, text and how the change is hosted.
+   * @returns Range, text and how the change is hosted, with the reading of the
+   *   text of a plugin mutator, which is undefined for a built-in mutator and a
+   *   narrowed removal.
    */
   function readChange(
     registered: ActiveMutator,
     replacement: Replacement,
     removal: ListRemoval | null,
-  ): Change {
+  ): { reading: undefined | Node | null; change: Change } {
     if (removal?.narrow) {
       let { start, end } = replacement.node
       return {
-        ...getListRemovalRange(parsed, removal.list, removal.index),
-        list: { start: removal.list.start, end: removal.list.end },
-        focus: { text: '', start, end },
-        kind: removal.kind,
-        text: '',
+        change: {
+          ...getListRemovalRange(parsed, removal.list, removal.index),
+          list: { start: removal.list.start, end: removal.list.end },
+          focus: { text: '', start, end },
+          kind: removal.kind,
+          text: '',
+        },
+        reading: undefined,
       }
     }
     let written: Replacement =
@@ -328,17 +342,20 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
           node: removal.list,
         }
       )
-    let { node, text } = groupReplacement(
-      written,
-      { parsed, tree },
-      registered.id.includes('/'),
-    )
+    let reading =
+      registered.id.includes('/') ?
+        readReplacementText(written.text, written.node, { parsed, tree })
+      : undefined
+    let { node, text } = groupReplacement(written, { parsed, tree }, reading)
     return {
-      kind: getReplacementKind(node),
-      start: node.start,
-      end: node.end,
-      text,
-      ...pickFocus(written),
+      change: {
+        kind: getReplacementKind(node),
+        start: node.start,
+        end: node.end,
+        text,
+        ...pickFocus(written),
+      },
+      reading,
     }
   }
   /**
@@ -413,7 +430,7 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     if (copied && removal !== null) {
       removal = { ...removal, narrow: true }
     }
-    let change = readChange(registered, replacement, removal)
+    let { reading, change } = readChange(registered, replacement, removal)
     if (replacement.skip) {
       let { rule: name } = replacement.skip
       let rule = findSkipRule(registered, name)
@@ -440,6 +457,9 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       empty ?
         `returned an empty text for a ${target.type} node; only an element of an array literal or a member of an object literal is removed with an empty text.`
       : validateReplacement(tree, target, change)
+    if (violation === null && removal === null && reading === null) {
+      violation = `returned a text that does not parse as ${change.kind === 'block' ? 'a statement list inside braces' : 'an expression inside parentheses'} in place of its node.`
+    }
     if (violation !== null) {
       diagnostics.push(
         createMutatorError(

@@ -96,6 +96,138 @@ describe('createSwitchedFiles', () => {
       ],
     })
   })
+  it('reports a file whose switched text does not parse and serves the others', () => {
+    let math = 'export function add(a, b) {\n  return a + b\n}\n'
+    let other = "export function greet(name) {\n  return 'Hello, ' + name\n}\n"
+
+    expect(
+      createSwitchedFiles([
+        {
+          mutants: [
+            createMutant({
+              file: 'src/math.js',
+              replacement: 'a +',
+              start: 37,
+              end: 42,
+            }),
+          ],
+          absolute: '/p/src/math.js',
+          file: 'src/math.js',
+          source: math,
+        },
+        {
+          mutants: [
+            createMutant({
+              replacement: "'Hello, '",
+              file: 'src/other.js',
+              start: 39,
+              id: 'm2',
+              end: 55,
+            }),
+          ],
+          absolute: '/p/src/other.js',
+          file: 'src/other.js',
+          source: other,
+        },
+      ]),
+    ).toStrictEqual({
+      diagnostics: [
+        {
+          message:
+            'Cannot host the mutants of src/math.js. The switched file does not parse: Unexpected token',
+          code: 'instrument-error',
+          file: 'src/math.js',
+          severity: 'error',
+          column: null,
+          line: null,
+        },
+      ],
+      switched: [
+        {
+          switched:
+            "export function greet(name) {\n  return (globalThis.__mootant?.hit(\"m2\") ? ('Hello, ') : ('Hello, ' + name))\n}\n",
+          file: '/p/src/other.js',
+          original: other,
+        },
+      ],
+    })
+  })
+
+  it('reports a statement text that does not parse', () => {
+    let source = 'export function f(a) {\n  if (a) a()\n}\n'
+
+    expect(
+      createSwitchedFiles([
+        {
+          mutants: [
+            createMutant({
+              replacement: 'if (a {',
+              kind: 'block',
+              file: 'a.js',
+              start: 25,
+              end: 35,
+            }),
+          ],
+          absolute: '/root/a.js',
+          file: 'a.js',
+          source,
+        },
+      ]).diagnostics.map(diagnostic => diagnostic.message),
+    ).toStrictEqual([
+      'Cannot host the mutants of a.js. The switched file does not parse: Expected `)` but found `{`',
+    ])
+  })
+
+  it('reports a jump without a target, which only the whole file shows', () => {
+    let source = 'export function f(a) {\n  a()\n}\n'
+
+    expect(
+      createSwitchedFiles([
+        {
+          mutants: [
+            createMutant({
+              replacement: 'break',
+              kind: 'block',
+              file: 'a.js',
+              start: 25,
+              end: 28,
+            }),
+          ],
+          absolute: '/root/a.js',
+          file: 'a.js',
+          source,
+        },
+      ]).diagnostics.map(diagnostic => diagnostic.message),
+    ).toStrictEqual([
+      'Cannot host the mutants of a.js. The switched file does not parse: Illegal break statement',
+    ])
+  })
+
+  it('serves a CommonJS file with a return at the top level', () => {
+    let source = 'if (!process.env.CI) return\nmodule.exports = 1\n'
+
+    expect(
+      createSwitchedFiles([
+        {
+          mutants: [createMutant({ file: 'a.js', start: 45, end: 46 })],
+          absolute: '/root/a.js',
+          file: 'a.js',
+          source,
+        },
+      ]),
+    ).toStrictEqual({
+      switched: [
+        {
+          switched:
+            'if (!process.env.CI) return\nmodule.exports = (globalThis.__mootant?.hit("m1") ? (x) : (1))\n',
+          file: '/root/a.js',
+          original: source,
+        },
+      ],
+      diagnostics: [],
+    })
+  })
+
   it('reports a Svelte component whose switched text does not compile', () => {
     let source = '<script>let a = $state(1)</script><input bind:value={a} />'
 

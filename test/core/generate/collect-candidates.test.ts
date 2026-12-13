@@ -875,6 +875,202 @@ describe('collectCandidates', () => {
     ])
   })
 
+  it('drops a text of a plugin mutator that does not parse and keeps the rest of the visit', () => {
+    let { diagnostics, candidates } = collect(
+      ['function add(a, b) {', '  return a + b', '}', 'let x = f(a + b)'],
+      [
+        activate('acme/broken', 0, () => ({
+          BinaryExpression: node => [
+            { text: 'a +', node },
+            { text: 'a - b', node },
+          ],
+        })),
+      ],
+    )
+    let message =
+      'Mutator "acme/broken" returned a text that does not parse as an expression inside parentheses in place of its node.'
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'a - b',
+      '(a - b)',
+    ])
+    expect(diagnostics).toStrictEqual([
+      {
+        code: 'mutator-error',
+        file: 'example.ts',
+        severity: 'error',
+        column: 10,
+        line: 2,
+        message,
+      },
+      {
+        code: 'mutator-error',
+        file: 'example.ts',
+        severity: 'error',
+        column: 11,
+        line: 4,
+        message,
+      },
+    ])
+  })
+
+  it('lists a text of a plugin mutator that does not parse as skipped', () => {
+    let { candidates, skipped } = collect(
+      ['x = a + b'],
+      [
+        activate('acme/broken', 0, () => ({
+          BinaryExpression: node => [{ text: 'a +', node }],
+        })),
+      ],
+      { skipped: true },
+    )
+
+    expect(candidates).toStrictEqual([])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        candidate.text,
+        candidate.reason,
+      ]),
+    ).toStrictEqual([
+      [
+        'invalid-target',
+        '(a +)',
+        'the mutator returned a text that does not parse as an expression inside parentheses in place of its node',
+      ],
+    ])
+  })
+
+  it('keeps a text of a plugin mutator that parses only where it stands', () => {
+    let { diagnostics, candidates } = collect(
+      [
+        'class Counter {',
+        '  #count = 0',
+        '  async next(a) {',
+        '    return this.#count + a',
+        '  }',
+        '}',
+      ],
+      [
+        activate('acme/count', 0, () => ({
+          BinaryExpression: node => [
+            { text: 'this.#count - 1', node },
+            { text: 'await a', node },
+          ],
+        })),
+      ],
+    )
+
+    expect(diagnostics).toStrictEqual([])
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'this.#count - 1',
+      'await a',
+    ])
+  })
+
+  it('checks the text of a plugin mutator as it returned it, before parentheses', () => {
+    let { diagnostics, candidates } = collect(
+      ['let y = 2 * x', 'let z = f(x)'],
+      [
+        activate('acme/broken', 0, () => ({
+          Identifier: node =>
+            node.name === 'x' ?
+              [
+                { text: 'a) + (b', node },
+                { text: 'a) // note', node },
+                { text: '<span />', node },
+                { text: 'a + b', node },
+              ]
+            : [],
+        })),
+      ],
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '(a + b)',
+      '(a + b)',
+    ])
+    expect(
+      diagnostics.map(diagnostic => [diagnostic.line, diagnostic.column]),
+    ).toStrictEqual([
+      [1, 13],
+      [1, 13],
+      [1, 13],
+      [2, 11],
+      [2, 11],
+      [2, 11],
+    ])
+  })
+
+  it('reads the text of a plugin mutator in the language and the function where it stands', () => {
+    let jsx = collect(
+      ['let y = f(x)'],
+      [
+        activate('acme/jsx', 0, () => ({
+          Identifier: node =>
+            node.name === 'x' ? [{ text: '<span />', node }] : [],
+        })),
+      ],
+      { file: 'example.tsx' },
+    )
+    let generator = collect(
+      ['function* f(await) {', '  return 0', '}'],
+      [
+        activate('acme/yield', 0, () => ({
+          Literal: node => [
+            { text: 'yield await', node },
+            { text: 'await a', node },
+          ],
+        })),
+      ],
+      { file: 'example.cjs' },
+    )
+
+    expect(jsx.diagnostics).toStrictEqual([])
+    expect(jsx.candidates.map(candidate => candidate.text)).toStrictEqual([
+      '(<span />)',
+    ])
+    expect(generator.candidates.map(candidate => candidate.text)).toStrictEqual(
+      ['yield await'],
+    )
+    expect(
+      generator.diagnostics.map(diagnostic => diagnostic.message),
+    ).toStrictEqual([
+      'Mutator "acme/yield" returned a text that does not parse as an expression inside parentheses in place of its node.',
+    ])
+  })
+
+  it('checks a statement text of a plugin mutator as a statement list', () => {
+    let { diagnostics, candidates } = collect(
+      ['function f(a, b) {', '  if (a) b()', '  while (a) b()', '}'],
+      [
+        activate('acme/statement', 0, () => ({
+          IfStatement: node => [
+            { text: 'if (a {', node },
+            { text: 'return b', node },
+          ],
+          WhileStatement: node => [{ node: node.body, text: 'break' }],
+        })),
+      ],
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'return b',
+      'break',
+    ])
+    expect(diagnostics).toStrictEqual([
+      {
+        message:
+          'Mutator "acme/statement" returned a text that does not parse as a statement list inside braces in place of its node.',
+        code: 'mutator-error',
+        file: 'example.ts',
+        severity: 'error',
+        column: 3,
+        line: 2,
+      },
+    ])
+  })
+
   it('lists a replacement that would move a rune call as skipped', () => {
     let lines = [
       'class Box {',

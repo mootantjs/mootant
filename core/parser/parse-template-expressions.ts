@@ -269,6 +269,7 @@ export function parseTemplateExpressions(
       program: result.program,
       sourceType: 'module',
       comments,
+      lang,
       text,
       file,
     },

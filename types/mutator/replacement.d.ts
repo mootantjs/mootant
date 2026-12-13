@@ -33,8 +33,10 @@ export interface Replacement {
   /**
    * Text written in place of the node, built from slices of the original
    * source. An expression must parse inside parentheses, a statement list
-   * inside braces. An empty text for an element of an array literal or a member
-   * of an object literal removes it with its comma.
+   * inside braces, where the node stands; a text of a plugin mutator that does
+   * not is a mutator error, and its replacement is dropped. An empty text for
+   * an element of an array literal or a member of an object literal removes it
+   * with its comma.
    */
   text: string
 

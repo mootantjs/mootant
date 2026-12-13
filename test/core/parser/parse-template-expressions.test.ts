@@ -105,6 +105,7 @@ describe('parseTemplateExpressions', () => {
       language: 'javascript',
       sourceType: 'module',
       file: 'a.svelte',
+      lang: 'js',
     })
     expect(describeNodes(parsed.program, parsed.text, hosts)).toStrictEqual([
       'Program a > 1     \n     b       const c = 2 (host)',

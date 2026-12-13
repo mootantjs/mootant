@@ -4,6 +4,7 @@ import type { Diagnostic } from '../../types/mutant/diagnostic'
 import type { Mutant } from '../../types/mutant/mutant'
 
 import { getComponentFramework } from '../parser/get-component-framework'
+import { checkSwitchedParse } from './check-switched-parse'
 import { checkSvelteCompile } from './check-svelte-compile'
 import { checkVueCompile } from './check-vue-compile'
 import { instrumentFile } from './instrument-file'
@@ -51,9 +52,10 @@ interface SwitchedFiles {
 /**
  * Builds the switched text of every file that has pending mutants. Ignored
  * mutants get no site. A file whose mutants cannot be hosted is left out and
- * reported, so its mutants end as `Error`; so is a Svelte or Vue component
- * whose switched text the compiler of its framework rejects, with the message
- * of the compiler.
+ * reported, so its mutants end as `Error`; so is a file whose switched text
+ * does not parse (see `checkSwitchedParse`), with the message of the parser,
+ * and a Svelte or Vue component whose switched text the compiler of its
+ * framework rejects, with the message of the compiler.
  *
  * @param files - Listed files to run, with their text and mutants.
  * @param compilers - Compilers of the project; a compiler that is null, or
@@ -74,6 +76,10 @@ export function createSwitchedFiles(
     try {
       let text = instrumentFile({ mutants: pending, compilers, source, file })
       let component = { original: source, switched: text, file }
+      let unparsed = checkSwitchedParse(component)
+      if (unparsed !== null) {
+        throw new Error(`The switched file does not parse: ${unparsed}`)
+      }
       let framework = getComponentFramework(file)
       if (framework === 'svelte' && compilers.svelte) {
         let problem = checkSvelteCompile(compilers.svelte, component)

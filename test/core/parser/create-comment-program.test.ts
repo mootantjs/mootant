@@ -17,6 +17,7 @@ describe('createCommentProgram', () => {
       lineStarts: [0, 10],
       file: 'a.svelte',
       comments: [],
+      lang: 'js',
     })
     expect(parsed.program.body).toStrictEqual([])
     expect(hosts).toStrictEqual(new Set([parsed.program]))

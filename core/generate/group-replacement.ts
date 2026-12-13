@@ -5,8 +5,8 @@ import type { ParsedFile } from '../../types/source/parsed-file'
 import type { TreeIndex } from '../../types/syntax/tree-index'
 import type { NodeSlot } from '../../types/syntax/node-slot'
 
+import { readReplacementText } from './read-replacement-text'
 import { getReplacementKind } from './get-replacement-kind'
-import { parseExpression } from '../text/parse-expression'
 import { needsGrouping } from '../text/needs-grouping'
 
 /**
@@ -125,11 +125,6 @@ let atomTypes = new Set([
 ])
 
 /**
- * `await` or `yield`, which a sloppy script reads as names.
- */
-const CONTEXT_WORD_PATTERN = /\b(?:await|yield)\b/u
-
-/**
  * An `in` operator, or at least a word `in`, in a text.
  */
 const IN_PATTERN = /\bin\b/u
@@ -145,14 +140,14 @@ const IN_PATTERN = /\bin\b/u
  * a text whose first tokens, past comments, would make a block or a declaration
  * of the statement, the arrow body or the `export default` that it starts (see
  * `startsWithHazard`). A slot that takes any expression, such as the test of an
- * `if`, then keeps the text. Otherwise the text is read alone, in an async
- * generator method and, when it has `await` or `yield` or does not parse there,
- * in a sloppy script, with JSX when the plain language rejects it, and gets
- * parentheses when no reading parses or any reading needs them: for a built-in
- * mutator, by `needsGrouping` as an operand of a binary or logical operator or
- * of `as`, and by how tightly it binds in any other slot (see `getSlotLevel`);
- * for a custom mutator, whose text may be anything, unless it is one token or
- * already in parentheses.
+ * `if`, then keeps the text. Otherwise the text gets parentheses when it does
+ * not read as one expression where it stands (see `readReplacementText`) or
+ * when its reading needs them: for a built-in mutator, by `needsGrouping` as an
+ * operand of a binary or logical operator or of `as`, and by how tightly it
+ * binds in any other slot (see `getSlotLevel`); for a custom mutator, whose
+ * text may be anything, unless it is one token or already in parentheses. The
+ * text of a custom mutator comes read, since its check reads it too; the text
+ * of a built-in mutator is read here, and only when its slot needs it.
  *
  * Written in place of its node, the text then gives the mutated file that the
  * mutant switch runs, as reports and deduplication read it. A text that does
@@ -163,14 +158,16 @@ const IN_PATTERN = /\bin\b/u
  * @param file - File the node belongs to and its runtime tree.
  * @param file.parsed - Text, language and program of the file.
  * @param file.tree - Runtime tree of the file.
- * @param custom - Whether a plugin mutator, not a built-in one, returned it.
+ * @param reading - For a plugin mutator, the expression its text reads as where
+ *   it stands, or null when it reads as none (see `readReplacementText`);
+ *   omitted for a built-in mutator.
  * @returns The replacement, with its text in parentheses when its slot needs
  *   them.
  */
 export function groupReplacement(
   replacement: Replacement,
   file: { parsed: ParsedFile; tree: TreeIndex },
-  custom: boolean,
+  reading?: Node | null,
 ): Replacement {
   let { node, text } = replacement
   let { parsed, tree } = file
@@ -185,12 +182,7 @@ export function groupReplacement(
   while (slot.parent?.type === 'ChainExpression') {
     slot = tree.slots.get(slot.parent)!
   }
-  return (
-      needsParentheses({ slot, text, node }, tree, {
-        language: parsed.language,
-        custom,
-      })
-    ) ?
+  return needsParentheses({ slot, text, node }, file, reading) ?
       { ...replacement, text: `(${text})` }
     : replacement
 }
@@ -204,20 +196,21 @@ export function groupReplacement(
  * @param written.text - Text of the replacement.
  * @param written.node - Node the text replaces.
  * @param written.slot - Slot of the node.
- * @param tree - Runtime tree of the file.
- * @param origin - Language of the file and whether a custom mutator wrote the
- *   text.
- * @param origin.language - Language family of the file.
- * @param origin.custom - Whether a plugin mutator wrote the text.
+ * @param file - File the node belongs to and its runtime tree.
+ * @param file.parsed - Text, language and program of the file.
+ * @param file.tree - Runtime tree of the file.
+ * @param reading - Reading of the text of a plugin mutator, or undefined for a
+ *   built-in mutator, whose text is read here when the slot needs it.
  * @returns Whether the text needs parentheses.
  */
 function needsParentheses(
   written: { slot: NodeSlot; text: string; node: Node },
-  tree: TreeIndex,
-  origin: { language: ParsedFile['language']; custom: boolean },
+  file: { parsed: ParsedFile; tree: TreeIndex },
+  reading: undefined | Node | null,
 ): boolean {
   let { parent, key } = written.slot
   let { text, node } = written
+  let { parsed, tree } = file
   if (IN_PATTERN.test(text) && isInForInit(node, tree)) {
     return true
   }
@@ -230,21 +223,19 @@ function needsParentheses(
   if (operator === null && level === SEQUENCE_LEVEL) {
     return false
   }
-  let readings = readText(text, origin.language)
-  if (readings.length === 0) {
+  if (reading !== undefined) {
+    return reading === null || !atomTypes.has(reading.type)
+  }
+  let expression = readReplacementText(text, node, file)
+  if (expression === null) {
     return true
   }
-  if (origin.custom) {
-    return readings.some(reading => !atomTypes.has(reading.type))
-  }
-  return readings.some(reading =>
-    operator === null ?
-      isLooser(reading, { parent: parent!, level, text })
-    : needsGrouping(reading, operator, {
+  return operator === null ?
+      isLooser(expression, { parent: parent!, level, text })
+    : needsGrouping(expression, operator, {
         side: key === 'right' ? 'right' : 'left',
-        language: origin.language,
-      }),
-  )
+        language: parsed.language,
+      })
 }
 
 /**
@@ -278,41 +269,6 @@ function getSlotLevel(parent: Node, key: string | null): number {
       }
       return callParents.has(parent.type) ? CALL_LEVEL : ASSIGNMENT_LEVEL
   }
-}
-
-/**
- * Reads a text as one expression in every context that may give it another
- * shape: in an async generator method, and in a sloppy script when the text has
- * `await` or `yield` or does not parse in the method, each time with JSX when
- * the plain language rejects it.
- *
- * @param text - Text of the replacement.
- * @param language - Language family of the file.
- * @returns The expressions the text reads as, without the parentheses of the
- *   parse; none when it parses in no context.
- */
-function readText(text: string, language: ParsedFile['language']): Node[] {
-  let [plain, jsx] =
-    language === 'typescript' ?
-      (['ts', 'tsx'] as const)
-    : (['js', 'jsx'] as const)
-  let readings: Node[] = []
-  for (let context of ['method', 'script'] as const) {
-    if (
-      context === 'script' &&
-      readings.length > 0 &&
-      !CONTEXT_WORD_PATTERN.test(text)
-    ) {
-      break
-    }
-    let written =
-      parseExpression(text, plain, context) ??
-      parseExpression(text, jsx, context)
-    if (written?.type === 'ParenthesizedExpression') {
-      readings.push(written.expression)
-    }
-  }
-  return readings
 }
 
 /**

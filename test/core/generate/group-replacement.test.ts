@@ -2,6 +2,7 @@ import type { Node } from 'oxc-parser'
 
 import { describe, expect, it } from 'vitest'
 
+import { readReplacementText } from '../../../core/generate/read-replacement-text'
 import { groupReplacement } from '../../../core/generate/group-replacement'
 import { createTestFile } from '../../helpers/create-test-file'
 
@@ -44,10 +45,11 @@ interface Case {
 function group(entry: Case): string {
   let { parsed, find, tree } = createTestFile(entry.code, entry.file)
   let node = find(entry.found.type, entry.found.text)
+  let file = { parsed, tree }
   return groupReplacement(
     { text: entry.text, node },
-    { parsed, tree },
-    entry.custom ?? false,
+    file,
+    entry.custom ? readReplacementText(entry.text, node, file) : undefined,
   ).text
 }
 

@@ -35,6 +35,7 @@ export function createCommentProgram(template: TemplateSource): {
       sourceType: 'module',
       comments: [],
       program,
+      lang,
       text,
       file,
     },

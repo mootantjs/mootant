@@ -38,42 +38,48 @@ describe('parseFile', () => {
       language: 'typescript',
       sourceType: 'script',
       file: 'src/a.tsx',
+      lang: 'tsx',
     },
     {
       source: 'let a = <div />',
       language: 'javascript',
       sourceType: 'script',
       file: 'src/a.js',
+      lang: 'jsx',
     },
     {
       language: 'javascript',
       sourceType: 'module',
       source: 'let a = 1',
       file: 'src/a.mjs',
+      lang: 'jsx',
     },
     {
       sourceType: 'commonjs',
       language: 'javascript',
       source: 'return 1',
       file: 'src/a.cjs',
+      lang: 'jsx',
     },
     {
       language: 'typescript',
       sourceType: 'commonjs',
       source: 'export = 1',
       file: 'src/a.cts',
+      lang: 'ts',
     },
     {
       source: 'import a from "a"',
       language: 'javascript',
       sourceType: 'module',
       file: 'src/a.jsx',
+      lang: 'jsx',
     },
   ])(
     'parses $file with the language and module system of its extension',
-    ({ sourceType, language, source, file }) => {
+    ({ sourceType, language, source, file, lang }) => {
       expect(parseFile(file, source)).toMatchObject({
-        parsed: { sourceType, language },
+        parsed: { sourceType, language, lang },
         kind: 'parsed',
       })
     },

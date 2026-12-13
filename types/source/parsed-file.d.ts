@@ -1,4 +1,4 @@
-import type { Program, Comment } from 'oxc-parser'
+import type { ParserOptions, Program, Comment } from 'oxc-parser'
 
 /**
  * Source file that parsed without errors, with the lookup tables the text
@@ -15,6 +15,12 @@ export interface ParsedFile {
    * Comment end offsets keyed by comment start offsets.
    */
   commentEnds: ReadonlyMap<number, number>
+
+  /**
+   * Language the parser read the program in, from the extension or the `lang`
+   * of a script block.
+   */
+  lang: NonNullable<ParserOptions['lang']>
 
   /**
    * Language family, from the extension or the `lang` of a script block.

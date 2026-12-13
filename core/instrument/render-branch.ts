@@ -47,7 +47,7 @@ export function renderBranch(text: string): string {
   }
   for (let lang of LANGUAGES) {
     let root = parseExpression(text, lang)
-    if (root?.type === 'ParenthesizedExpression') {
+    if (root !== null) {
       let opening = findOpening(root)
       if (opening === null) {
         return branch
