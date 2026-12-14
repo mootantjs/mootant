@@ -1,0 +1,866 @@
+{
+ "note": "Независимая проверка analysis/task-prompts/*.md (10 промптов) против main 3c8aeb7 и отчётов анализа. Пять проверяющих, по два промпта на каждого, только чтение. Замечания ещё не применены.",
+ "date": "2026-12-13",
+ "main": "3c8aeb7",
+ "counts": {
+  "ARCH-00": {
+   "must-fix": 3,
+   "should-fix": 5,
+   "nit": 2
+  },
+  "ARCH-02": {
+   "must-fix": 1,
+   "should-fix": 6,
+   "nit": 2
+  },
+  "ARCH-06": {
+   "must-fix": 3,
+   "should-fix": 6,
+   "nit": 1
+  },
+  "ARCH-03": {
+   "must-fix": 0,
+   "should-fix": 5,
+   "nit": 3
+  },
+  "FEAT-01": {
+   "must-fix": 1,
+   "should-fix": 10,
+   "nit": 2
+  },
+  "FEAT-02": {
+   "must-fix": 1,
+   "should-fix": 10,
+   "nit": 5
+  },
+  "FEAT-03": {
+   "must-fix": 2,
+   "should-fix": 4,
+   "nit": 5
+  },
+  "FEAT-04": {
+   "must-fix": 1,
+   "should-fix": 6,
+   "nit": 2
+  },
+  "REL-02": {
+   "must-fix": 1,
+   "should-fix": 4,
+   "nit": 3
+  },
+  "REL-01": {
+   "must-fix": 2,
+   "should-fix": 5,
+   "nit": 4
+  }
+ },
+ "reviewers": [
+  {
+   "verdict": "ARCH-00 — годен после правок. Замысел и сценарии верны анализу, но нужны три правки уровня must-fix. Первая: неверно описано состояние BUG-603 (на main исправлен d2d3d2d). Вторая: не сказано, что шаги 2 и 6 плана сделаны и BUG-600…602 закрыты, а в контракте появились `parallelUnits` и `signal`. Третья: набор не подключён к CI и в нём не запустится. Кроме того, нужно сослаться на готовые фикстуры анализа, назвать риски ложно зелёного `it.fails`, поднять трудоёмкость до L или разбить работу на два PR и решить вопрос с соглашением о пути тестов. ARCH-02 — годен после правок. Обязательно поправить список номеров разделов и описание проверки ссылок: команда теряет 5.3 и 11.7, переносы строк и списки. Ещё стоит уточнить метки (R8, S1, реестр `skip-rules.ts`, разделы 5.2 и 5.3), пункты внутри разделов, запуск проверки в CI, сопоставимые числа «разрыв вырос» (цикл теперь 12 файлов), трудоёмкость восстановления каталога и адреса репозиториев.",
+   "checked": "ARCH-00. Открыл все ссылки на код (около 15). Сходятся: `adapters/node-test/build-isolated-facts.ts:101` (`timedOut: false`), `core/run/run-dry-phase.ts:669`, `test/helpers/shorten-dry-runs.ts`, `test/adapters/{vitest,jest,mocha}/index.equivalence.test.ts`, эквивалентность node:test внутри `index.test.ts` (:714), `test/helpers/{apply-mutant,run-reference-mutants,run-reference}.ts`, `test/fixtures/interrupt/{vitest,node-test,setup}`, `test/cli/index.interrupt.test.ts`, `test/fixtures/{jest,mocha,node-test,equivalence}`, `types/adapter/*`. Не сходится `adapters/node-test/get-dry-deadline.ts:10-27`: JSDoc тот же, что на 170ec52. Подтвердил, что на main нет `test/adapters/contract`, `test/fixtures/contract` и `it.fails`. Через `git diff 170ec52 3c8aeb7 -- types/adapter/` нашёл, что изменилось с анализа: `signal`, `parallelUnits`, `close()` с диагностиками, `hung.budget`. Через `git log -S` нашёл исправление BUG-603 (d2d3d2d). Сравнил с 170ec52 обработку crash (`read-isolated-unit`, `get-unit-evidence`, `apply-isolated-result`) и обработку сигналов (`cli/watch-interrupts.ts`). Сверил с анализом §10, §12, §7.1 и 02-bugs.md (BUG-600…605) цитаты и числа: шаг 0, «10–15 сценариев», BUG-603/604, критерий BUG-604. Проверил пути и фильтры CI (`.github/workflows/test.yml:177-244`), проекты Jest и Mocha в `vitest.config.ts:10-64`, хелперы мажоров. Скриптом проверил, что все 850 файлов `*.test.ts` лежат по пути тестируемого файла. Фикстуры и декоратор анализа есть в `origin/analysis/2026-11` (`git ls-tree`). ARCH-02. Ссылки `core/mutators/arithmetic-operator.ts:37/:78/:120` существуют, но все три — «catalog 4.1». Сходятся: `create-run-context.ts` (`isActive`, `runs`), `get-comparison-plan.ts` (1 087 строк), все 11 файлов цикла, `contributing.md:176`, `files` в `package.json`, c45174c и отсутствие `docs/`. Числа промпта на main воспроизводятся: 94 файла и 144 ссылки; 2.2=21, 4.8=12, 3.3=12, 4.9=10, 4.14=10; O19=17, O3=15, O12=13. Число 102 из анализа воспроизводится на 170ec52, но только как «файлы со словом catalog». Компоненту цикла пересчитал node-скриптом на обоих коммитах: на 170ec52 получилось 11 файлов и 23 ребра, как в анализе; на main — 12 файлов и 25 рёбер. Команду `git grep -oh \\\"catalog [0-9][0-9.]*\\\" | sort -u` из промпта прогнал: 32 номера. Парсер с переносами и списками находит 34 номера — команда теряет 5.3 и 11.7. Проверил реестр меток `core/skips/skip-rules.ts`: R2–R8 и O1, O3, O4, O7, O8, O11–O19. Проверил пункты внутри разделов (rule N, emission N, a/b). Все пути анализа из обоих промптов (8 штук) есть в `origin/analysis/2026-11` (`git cat-file -e`). Тесты, сборку и mootant не запускал. Временные node-скрипты лежат в /tmp/claude-0/s/341824882065/scratchpad/review/."
+  },
+  {
+   "verdict": "ARCH-03 — годен после правок. Ссылки на код точны, план разумен, риск для вердиктов честно низкий. Что исправить:\n- дополнить проверку grep;\n- описать новые правила `scale > 1`: лимит файла в подтверждающем batch и стоимость юнита;\n- форму модуля («одна функция — один файл», contributing.md:251) вынести в решение автора;\n- учесть, что кэш `hit-limit` уже есть на main;\n- поправить адрес репозитория.\n\nARCH-06 — годен после правок, но часть про бандл нужно переписать: «Состояние на main», «Риски» и «Как проверить».\n- Часть про `.d.ts` почти готова, надо дописать условия для rollupTypes (нужен api-extractor) и для tsc (рукописные `types/*.d.ts`, `.js` в путях).\n- Must-fix 1: на main уже есть e2e на собранном пакете Vitest, а preload в тестах собирается отдельной конфигурацией.\n- Must-fix 2: плагин buildHash и `BUILD_HASH` в ключе кэша; риск для кэша сейчас описан неверно.\n- Must-fix 3: пути, зависящие от раскладки dist. `hooks.js` нужен только на Node 20.19–22.14, а CI идёт на 26.\n- Should-fix: потерянные оговорки замера (preload — шум, `list` и `run --mutant` — прогноз), невыполнимый шаг замера, уже сделанный PERF-05, заниженная трудоёмкость и потерянный статус «опционально» у бандла.",
+   "checked": "Ссылки `path:строка`: открыл и сверил с 3c8aeb7 все 33 (в ARCH-03 — 22, в ARCH-06 — 11). Все файлы на месте. По строкам нашлось 5 мелких расхождений: apply-batch-result.ts:172-173, get-unit-evidence.ts:33-57 (шире нужного), package.json:25-50, vite.config.ts:24-60, write-worker-files.ts:6-7. Сами утверждения о коде в ARCH-03 верны. В ARCH-06 устарело описание e2e и не упомянуты плагин buildHash и сделанный PERF-05.\n\nЧисла: сверил около 27 чисел с 01-architecture.md (§1, §3/3.1, §8.5, §9.2, §9.4, §12, §14), с 07-compat-and-release.md §7.3 и с startup-bench.txt.\n- Медианы и квартили 241/201/253, 93/78/105, 51/46/63, 44/39/49 пересчитал по сырым 15 запускам — совпадают.\n- 40 % = 721/1750 КБ; 150 мс = 241 − 93; 1434 файла, 822 и 62 `.d.ts`, 469 модулей — совпадают с отчётом.\n\nКод на 170ec52 сравнил с main по файлам: plan-isolated, plan-batch, get-batch-unit-cost, get-unit-evidence, apply-batch-result, run-batch-phases, run-isolated-rounds, vite.config.ts, package.json, cli/built-in-adapters.ts, test/helpers.\n\nКоманды:\n- grep из ARCH-03 запустил на main: 6 строк, пропускает 4 литерала в run-batch-phases.ts. Расширенный шаблон даёт 11 строк.\n- Наличие файлов: 11 юнит-тестов `test/core/run/*` и 4 e2e-файла есть; `read-isolated-unit.test.ts` нет ни на main, ни на 170ec52 — промпт верно его не называет.\n- `npm pack` и `rollupTypes` в scripts и workflows: нет.\n- Скрипты startup-bench.sh и preload-bench.sh прочитал: им нужны `bin/mootant-bundle.js` и `dist-bundle`.\n- 10 путей в ветке анализа (`git cat-file -e origin/analysis/2026-11:…`): все есть.\n\nЧто ещё проверил grep'ом по main: timeout-policy и CONFIRM_SCALE (нет); BUILD_HASH и getBuildId; enable-compile-cache; index.package.test.ts; build-preload.ts; storable в create-run-cache; contributing.md:251; api-extractor в pnpm-lock; registerHooks и версию Node в CI.\n\n`docs/` ни в одном из двух промптов не упоминается. Тесты, сборку и mootant не запускал."
+  },
+  {
+   "verdict": "FEAT-01 годен после правок. Обязательно исправить ложные проверки в «Состоянии на main» и назвать конфликт имени `Invalid` с категорией пропуска `invalid` (must-fix). Кроме того, дописать риски, из-за которых фильтр может скрыть настоящих выживших (применение мутанта по `kind`, кэш, SFC), случай TypeScript 7 без JS API, критерий «не делать», выполнимую замену «байт-в-байт» и обновление skill; поправить подачу цифры «в 10 раз».\n\nFEAT-02 годен после правок. Обязательно заменить сверку с `analysis/ux/ci/`: файлы получены на проекте first-run, а не на `docs/demo` (must-fix). Кроме того, учесть общий с `list` тип `ReportFormat`, исправленный BUG-509 (a7901fb), аннотации для `Error` и лимит по уровню, пути от корня репозитория, аннотацию при сбое прогона и R7; поправить приписанные анализу «рекомендации» (автовключение, `--format compact`).\n\nВ обоих промптах заменить azat-io/mootant на mootantjs/mootant и добавить команды для получения файлов ветки анализа. Переписывать ни один промпт не нужно.",
+   "checked": "Открыто 13 ссылок `path:строка` в /home/user/wt-main. FEAT-01: types/run/run-status.d.ts:14, core/run/compute-score.ts:5-19, cli/report/build-run-report.ts:151-156, types/report/run-report.d.ts:302, package.json (dependencies, peer, version). FEAT-02: cli/report/format-report.ts:10, cli/report/format-run-report.ts:9-11 и :11-18, cli/run-mutation.ts:86-94, cli/parse-arguments.ts:30 и :86, cli/report/slim-run-report.ts:27, core/cache/ci-run-variables.ts:10-23 и :23. Все соответствуют утверждениям, кроме двух: диапазон ci-run-variables.ts:10-23 короче списка (он идёт до :33), а ссылка «format-run-report.ts:9-11» неполна (таблица list лежит в format-report.ts:15-22).\n\nКоманды «Состояния на main». FEAT-01: `git grep` из промпта находит 57 строк в 29 файлах (в промпте — «ничего»), `git log -S typecheck` → e16a549 и cd68c2d (в промпте — «пуст»). FEAT-02: `git grep` находит только ci-run-variables.ts:23, `git log -S sarif` пуст, опции format в parserOptions нет — всё верно.\n\nСверены коммиты c45174c (docs и docs/demo удалены; содержимое docs/demo то же, что на 170ec52), 3c8aeb7, bb95a55, 6f482cb, a7901fb, 6e0af8b, e40a818 (0.4.0), 3bdd97b. На 170ec52 сверены версия 0.1.0, адаптеры node-test и vitest, `kind: 'expression' | 'block'`.\n\nЧисла FEAT-01 сверены с 03 §2.5, §3.5, §6.1 и пересчитаны: 1173/4048 = 29,0 %, 350/1382 = 25,3 %, 564/1701 = 33,2 %, 30/30, 425/451 = 94 %, 44/61 = 72 %, 98/188 = 52 %, 63/150 = 42 %, 62,5 мс, 300 × 62,5 мс ≈ 19 с, 10× и 43 %, 117 файлов, M/L — совпадают. В FEAT-02 лимиты 10/10/50 и оценка M (S–M) совпадают; «130 строк» не совпадает с файлом (в нём 145).\n\nЧерез `git cat-file -e origin/analysis/2026-11:…` проверено 22 пути ветки анализа — все существуют. Скрипт typecheck-mutants.mjs извлечён awk из 03 (120 строк, `node --check` проходит), `git archive` для analysis/ux работает.\n\nСопоставлены analysis/ux/ci/* (и pr-since-mootant.json) с docs/demo@170ec52 и с проектом first-run. Для сверки прочитаны FEAT-03, PERF-11, BUG-509, README стенда и project.sh проектов, skills/mootant/SKILL.md, ключи кэша и пайплайн core/run-mutants.ts на main. Тесты, сборку, установки и mootant не запускал."
+  },
+  {
+   "verdict": "FEAT-03 — годен после правок. Ссылки на код верны (10 из 10), таблица и числа совпадают с анализом. Два блокера. Первый: п. 2 плана противоречив — форматтер строится только из слим-модели при неизменном `--json`, а в слим-модели нет `original`/`replacement` и `runnerVersion`, без которых формат вырождается до `== → <`. Второй: проверка замера сломана — `measure-run.mjs` меряет прототип, а не реализацию; порог 45 % «на тех же наборах» не выдерживает core/text (56 %), на demo запаса нет (44,98 %). Кроме того, не сказано, как получить материалы ветки анализа и наборы данных, не назван риск совместимости skill со старыми версиями, а рекомендация про `--format compact` ошибочно приписана анализу. Переписывать не нужно.\n\nFEAT-04 — годен после правок. Ссылки на код верны (6 из 6), предложение анализа передано верно. Блокер: не определён сам гейт «нет новых выживших» — `passed` зависит только от порога, при пороге 80 новый выживший CI не валит. Нужно также назвать риски: смещение порядкового номера в id и рефакторинг, частичные прогоны при записи и чистке baseline, самоподавление агентом без одобрения; описать записи baseline в модели данных; честно оценить цену статуса `Ignored` и HTML-отчёта (с ними оценка M занижена).\n\nДля обоих промптов: changelog руками не править, адрес репозитория — mootantjs/mootant.",
+   "checked": "Ссылки на код: открыты все 16 ссылок `path:строка` в /home/user/wt-main на 3c8aeb7 (FEAT-03 — 10, FEAT-04 — 6), все верны. Повторены `git grep` и `git log -S` из «Состояния на main» обоих промптов: результаты пусты, как заявлено. Оговорка: клон неглубокий (`--is-shallow-repository` = true), и `git log -S` видит только 50 коммитов main.\n\nЧисла: 16 ячеек таблицы FEAT-03, а также 130–136/86 токенов на мутант, ≤ 3 % и 1,4 млн сверены с `analysis/ux/tokens/*-measure.json` и 06 §6.4 — совпадают. Заново посчитаны отношения v2/json (40,07 / 44,98 / 56,29 / 38,07 %) и TOON-таблица/v2. Тесты §6.4 из 03, R8, R9, §6.5 и §3 п. 9 сводки сверены с текстом промптов.\n\nПути и команды: `git cat-file -e` по 18 путям в origin/analysis/2026-11 — все на месте. Опробованы `git archive origin/analysis/2026-11 analysis/ux/tokens analysis/ux/first-run` и `git archive c45174c^ docs/demo`; `git diff 170ec52 c45174c^ -- docs/demo` пуст. Общей истории у main и ветки анализа нет.\n\nПрототип: `compactRun2` (скопирован из formats.mjs в /tmp/claude-0/s/341824882065/scratchpad/review/fmt-core.mjs) прогнан на реальном `--json` (07-run.json) и на verbose-отчёте — отличаются 39 строк из 130.\n\nСверено с кодом: семантика `Ignored` (decide-results, build-run-report, slim-run-report, IgnoreSource, HTML-клиент), логика `passed`, проверки флагов в parse-arguments, сборка changelog (changelogen, история changelog.md), установка и правила skill (SKILL.md, readme, версия 0.4.0), фикс BUG-509 (a7901fb). Тесты, сборку, установки и mootant не запускал; в репозиториях ничего не менял."
+  },
+  {
+   "verdict": "REL-01: годен после правок. Ссылки на код верны (22 из 22), диагноз W1 и план (ветка `win32` в `stopProcessGroup` плюс smoke на Windows и macOS) разумны. Обязательно: проверять зависание под node:test (и Jest, Mocha), потому что Vitest не идёт через `stopProcessGroup`, и заменить проверку «сниппет до и после правки» — сниппет от правки не зависит и в CI виснет. Windows проверять только через CI. Желательно: не вызывать `taskkill` после `exit`, не переводить `isGroupAlive` на `process.kill(pid, 0)`, назвать риск блокировки релиза, документацию направить на сайт.\n\nREL-02: годен после правок. Подзадачи 1–3 сверены с кодом (15 из 15) и анализом и остаются актуальными. Подзадачу 4 переписать: на main её, судя по всему, закрыл коммит 92a0bc3 (тест под PnP-подобным лоадером, ошибка до установки хуков, заметка на сайте), осталась только проверка на настоящем yarn 4. Желательно: в §3 добавить `.mts` и `.cts`, убрать совет «установите jiti» и назвать риск варианта «всегда предпочитать jiti»; в §1 убрать вариант с импортом JSON; документацию направить на сайт; адрес репозитория заменить на mootantjs/mootant.",
+   "checked": "Ссылки на код. Открыл на 3c8aeb7 все ссылки `path:строка`. В REL-01 верны 22 из 22: stop-process-group, is-group-alive, run-test-process 165-171 и 205-208, все 11 вызовов `stopProcessGroup` (полноту проверил через `git grep stopProcessGroup|isGroupAlive|process.kill(`), тест 36-57, места с win32, test.yml:169-252. В REL-02 верны 15 из 15: bin:3-6, get-environment-key:90, package.json:137 и 162-164, load-config 58-59 и 145-147, read-package-type:17, resolve-export:29, import-jiti, load-typescript-config 27-49, 32-41 и 47-49, place-test-preload (точнее 36-46), preload.ts:39-41, start-node-test-session 178-187.\n\nСверка с анализом. Сверил около 30 чисел и формулировок с 07-compat-and-release.md (§7.1.1-7.1.4, 7.2.2-7.2.3, 7.4.2, 7.4.6, 7.5) и data/compat-experiments.md (M1, M3, M5, M9, M10, M14, M15): версии Node, yarn 4.10.3, 0/0/12 с exit 0, engines, jiti ^2.0.0, id R и W, пункты чек-листа, серьёзности, оценки S и M. Выдуманных чисел и прогнозов, выданных за замер, нет. Из анализа потеряно одно: «фикстура M14 под node:test». На 170ec52 сверил код stop-process-group, load-typescript-config, текст предупреждения в start-node-test-session и read-tsconfig-extends (W3).\n\nКоманды и история. Три команды из промптов (`git grep taskkill`, `process.versions.node`, `uFEFF`) выдают то, что заявлено. Сниппет W1 смоделировал на Linux: при неудачном сигнале группе родитель не выходит (код 124) и остаётся сирота. Исправленный вариант завершается с кодом 0 и сирот не оставляет. Просмотрел `git log` main (50 коммитов) и `git show` для 92a0bc3 (PnP), 6f482cb и c45174c; корень истории — cd68c2d. В ветке анализа (`cat-file`) есть 07-…, data/compat-experiments.md, PERF-05 и ARCH-00; папок `analysis/` и `docs/` на main нет.\n\nВнешние проверки:\n- lilconfig 3.1.3, 3.1.4 и 3.1.5: BOM срезается начиная с 3.1.4.\n- jiti 2.0.0 и 2.7.0: `fsCache?: boolean | string` есть в обоих. Кэш по умолчанию — `<dirname(id)>/node_modules/.cache/jiti`, иначе `tmpdir()/jiti`.\n- Node `onexit`: дескриптор процесса закрывается до события `exit`.\n- `process.versions.node` можно переопределить через `Object.defineProperty`.\n\nЧего не делал. Тесты, сборку, установки и mootant не запускал. Один раз по ошибке выполнил `git fetch -q` в /home/user/mootant; по reflog refs не изменились, обновился только FETCH_HEAD. Временные файлы лежат в /tmp/claude-0/s/341824882065/scratchpad/review/."
+  }
+ ],
+ "findings": [
+  {
+   "prompt": "ARCH-00",
+   "severity": "must-fix",
+   "location": "ARCH-00.md:57-63 («Состояние на main»); также :41-44 (пункт BUG-603 в «Что нашёл анализ») и :80-82 («Что сделать», п. 3)",
+   "problem": "Состояние BUG-603 описано неверно. Фраза «`get-dry-deadline.ts:10-27` теперь упоминает собственный таймаут теста» ложна: JSDoc не менялся с 170ec52 и говорит о `--test-timeout`. Сам BUG-603 в том объёме, в каком его определяет bug-prompts/BUG-603.md (ложное сообщение без подсказки), на main уже исправлен. Контракт теперь прямо разрешает сторожу добавлять меньше собственного таймаута, если адаптер задаёт `hung.budget`. Указание «BUG-603 — если не исправлен → it.fails» не говорит сессии, какой результат ждать, и может привести к неверному `it.fails`. В «Что нашёл анализ» фраза «сообщение ядра о зависании для node:test неверно» верна для 170ec52, но не для main, и об этом нигде не сказано.",
+   "evidence": "`git show 170ec52:adapters/node-test/get-dry-deadline.ts`, строки 9-10, и main :10-11 — дословно один и тот же текст: «Both budgets grow by the `--test-timeout` of the project, the own timeout of tests and suites that mootant can see». Функция на main (:18-29) прибавляет только `testTimeout`. `git log --oneline -S'not counting the timeout option' -- adapters core` → d2d3d2d «fix: state the real time limit of hung node tests» (меняет adapters/node-test/run-dry.ts, core/run/run-dry-phase.ts, types/adapter/dry-run-result.d.ts). `adapters/node-test/run-dry.ts:224`: «…not counting the timeout option of tests, suites and hooks; if they need longer, set --test-timeout…». `core/run/run-dry-phase.ts:669` печатает `hung.budget ?? budget`. Ожидание закреплено в `test/adapters/node-test/index.test.ts:709`. `types/adapter/dry-run-result.d.ts:8-14`: «…so an adapter whose watchdog adds less sets it», при этом `types/adapter/dry-run-request.d.ts:11-12` по-прежнему обещает «on top of the test's own timeout». Jest и Mocha собственный таймаут учитывают (`adapters/jest/get-dry-deadline.ts:4-7`, `adapters/mocha/get-dry-deadline.ts:14-27`).",
+   "fix": "Строки 57-63 замени на: «Не сделано. На 3c8aeb7 нет ни `test/adapters/contract`, ни `test/fixtures/contract`, а `it.fails` в `test/adapters` нет. BUG-604 не исправлен: node:test по-прежнему ставит `timedOut: false` (`adapters/node-test/build-isolated-facts.ts:101`), хотя по контракту при таймауте хука набора должно быть `timedOut: true` (`types/adapter/isolated-result.d.ts:33-36`). BUG-603 в объёме бага исправлен коммитом d2d3d2d: node-test кладёт в `DryRunResult.hung` поле `budget` с фактическим бюджетом и подсказкой про `--test-timeout` (`adapters/node-test/run-dry.ts:207-225`), а ядро его печатает (`core/run/run-dry-phase.ts:658-670`); проверка — `test/adapters/node-test/index.test.ts:709`. Сторож node:test по-прежнему не видит опцию `{ timeout }` у тестов и хуков: `adapters/node-test/get-dry-deadline.ts:18-29` прибавляет только `--test-timeout`, JSDoc `:10-11` не менялся с 170ec52. Vitest, Jest и Mocha собственный таймаут учитывают. Контракт здесь противоречит сам себе: `types/adapter/dry-run-request.d.ts:11-12` обещает бюджет «on top of the test's own timeout», а `types/adapter/dry-run-result.d.ts:8-14` разрешает сторожу добавлять меньше, если адаптер задаёт `budget`.» В пункт BUG-603 «Что нашёл анализ» допиши: «(так на 170ec52; на main сообщение исправлено, см. «Состояние на main»)». В «Что сделать», п. 3, вместо «BUG-603 — если не исправлен» напиши: «сценарий «тест со своим большим таймаутом» у node:test: ожидание — либо `hung` с `budget` (обычный `it`), либо `it.fails` со ссылкой на шаг 7 плана. Выбор за автором; противоречие контракта опиши в PR»."
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "must-fix",
+   "location": "ARCH-00.md:65-67 («Что сдвинулось с анализа»); также :83-84 («Что сделать», п. 4), :90-91 («Как проверить»), :98-99, :106-107",
+   "problem": "Промпт пропускает главное, что изменилось в контракте с 170ec52. Шаги 2 и 6 плана §10 на main уже сделаны: BUG-600, BUG-601 и BUG-602 закрыты. В контракте появились `AdapterContext.signal`, `parallelUnits` и диагностики из `close()`. При этом промпт называет набор «сетью для шагов 1–10» и пишет «BUG-600…602 — их сценарии входят в набор», а §10 анализа велит начинать эти сценарии с `it.fails`. Он просит «убрать ветку, исправляющую любое уже закрытое расхождение», но не называет ни одного закрытого. Сценарий «юниты одного файла не пересекаются» описан без учёта `parallelUnits`.",
+   "evidence": "`git diff 170ec52 3c8aeb7 -- types/adapter/` показывает: в `adapter-context.d.ts` добавлены `parallelUnits` (:41-48) и `signal?: AbortSignal` (:56-65), в `test-adapter.d.ts` — `parallelUnits` (:18-24), а `adapter-session.d.ts:41` теперь `close(): Promise<Diagnostic[]> | Promise<void>`. Файл `cli/watch-interrupts.ts` (на 170ec52 его нет) обрабатывает SIGHUP, SIGINT и SIGTERM (:9). На `context.signal` подписаны все четыре адаптера: `adapters/jest/start-jest-session.ts:179`, `adapters/mocha/start-mocha-session.ts:118`, `adapters/node-test/start-node-test-session.ts:238`, `adapters/vitest/start-vitest-session.ts:99`. Тест `test/cli/index.interrupt.test.ts:255-278` (на 170ec52 его нет) гоняет vitest с SIGINT, SIGTERM и SIGHUP и node-test с SIGHUP и SIGTERM и проверяет «leaves no process and no temporary file» — ровно те варианты, что падали в BUG-601 и BUG-600. Crash: на 170ec52 `core/run/read-isolated-unit.ts:42-43` сразу давал `Killed`; на main `core/run/get-unit-evidence.ts:41-42` и `core/run/apply-isolated-result.ts:112-113` повторяют юнит (BUG-602). `parallelUnits: true` объявлен в `adapters/{vitest,node-test,mocha}/index.ts`, у jest его нет; `batch: true` есть только в `adapters/vitest/index.ts:22`. `runMutants` принимает `signal` (`core/run-mutants.ts:103-111`). Остальных шагов плана на main нет: нет `core/run/check-adapter-result.ts`, `adapters/shared/to-isolated-facts.ts`, `runtimeFiles`, `ownTimeout`, `adapter-kit`.",
+   "fix": "Строки 65-67 замени списком: «Что сдвинулось с анализа: (1) Добавились Jest и mocha — набор покрывает все четыре адаптера, а план §10 писался для двух. (2) Шаги 2 и 6 плана уже сделаны. Сигналами владеет CLI (`cli/watch-interrupts.ts`), ядро передаёт адаптеру `AdapterContext.signal` (`types/adapter/adapter-context.d.ts:56-65`), и все четыре адаптера на него подписаны. BUG-600 и BUG-601 закрыты; их проверяет `test/cli/index.interrupt.test.ts:255-278`, но только для vitest и node-test. Разовый crash юнита повторяется (`core/run/get-unit-evidence.ts:41-42`, `core/run/apply-isolated-result.ts:112-113`), так что BUG-602 тоже закрыт. В наборе их сценарии — обычные `it` (защита от регресса), а не `it.fails`. (3) В контракте появился `parallelUnits` (`types/adapter/adapter-context.d.ts:41-48`, `types/adapter/test-adapter.d.ts:18-24`): он есть у vitest, node-test и mocha, у jest его нет. Сценарий «юниты одного файла не пересекаются» гоняй без него, а случай `parallelUnits: true` — отдельной строкой для трёх адаптеров. `runBatch` есть только у Vitest, поэтому batch-сценарии — только для него. (4) `close()` может вернуть диагностики (`types/adapter/adapter-session.d.ts:41`). (5) Остальные шаги плана (1, 3–5, 7–10) не сделаны.» П. 4 «Что сделать» замени на: «Прерывание гоняй в процессе через `runMutants({ signal })` (`core/run-mutants.ts:103-111`) для всех четырёх адаптеров. CLI-тест и его фикстуру не трогай: он проверяет сигналы процесса и код выхода, а не контракт.» В «Как проверить» вместо «любое уже закрытое расхождение» напиши: «например, убери подписку на `context.signal` в одном адаптере (`adapters/node-test/start-node-test-session.ts:238`) или повтор crash (`core/run/apply-isolated-result.ts:112-113`)». В «Связанных промптах»: «BUG-600…602 на main закрыты; в наборе их сценарии — регрессионные»."
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "must-fix",
+   "location": "ARCH-00.md:69-84 («Что сделать») и :110-118 («Критерий готовности»)",
+   "problem": "В CI набор не запустится. CI гоняет unit-тесты шардами с фильтрами по каталогам, и `test/adapters/contract` не попадает ни в один шард. Нигде не сказано, что набор нужно подключить к CI. Ещё не решено, на каких мажорах гонять Jest (29/30) и Mocha (10/11/12): в репозитории для этого отдельные проекты Vitest и отдельный CI-job. Получится «страховочная сетка», которая на PR не работает: `pnpm test` запускает её только локально и при `release:check`.",
+   "evidence": "`.github/workflows/test.yml:177-216` — фильтры матрицы `unit`: `--project unit test/core test/cli`, `test/adapters/shared`, `test/adapters/jest`, `test/adapters/mocha`, `test/adapters/node-test`, `test/adapters/vitest`, а также `--project jest-29/30` и `mocha-10/11/12`. Job `unit-coverage` (:287) только сливает blob-отчёты. Ни один job не запускает `pnpm test` целиком. В `vitest.config.ts:10-22` есть `PER_JEST_VERSION` и `PER_MOCHA_VERSION` с комментарием «CI's job on Node 24.11.0 runs them by name, so a new file goes into its filter too» (job — `test.yml:204-210`). `test/helpers/get-jest-majors.ts` и `get-mocha-majors.ts` без `MOOTANT_TEST_JEST`/`MOOTANT_TEST_MOCHA` возвращают все мажоры: [30, 29] и [12, 11, 10].",
+   "fix": "В «Что сделать» добавь п. 5: «Подключи набор к CI. Матрица `unit` в `.github/workflows/test.yml:177-216` гоняет только перечисленные там каталоги, поэтому `test/adapters/contract` не попадёт ни в один шард. Добавь строку `- name: Adapters / Contract` с `report: contract` и `filter: --project unit test/adapters/contract`. Реши, на каких мажорах гонять Jest (29, 30) и Mocha (10, 11, 12): без `MOOTANT_TEST_*` хелперы `getJestMajors()`/`getMochaMajors()` отдают все мажоры подряд. Если набор пойдёт по проектам версий, внеси его в `PER_JEST_VERSION`/`PER_MOCHA_VERSION` (`vitest.config.ts:10-22`) и в фильтр job «Adapters / Mocha / Node 24.11.0» (`test.yml:204-210`).» В «Критерий готовности» добавь: «Набор запускается в CI своим шардом; время шарда указано в PR»."
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "should-fix",
+   "location": "ARCH-00.md:71-75 («Что сделать», п. 1)",
+   "problem": "Промпт предлагает строить общую фикстуру с нуля. Он не упоминает, что в ветке анализа уже лежат парные фикстуры vitest/node-test ровно под нужные сценарии, а также декоратор поверх публичного контракта, который убивает процессы юнита. Важная для задачи опора потеряна, хотя промпт требует ничего не терять из анализа.",
+   "evidence": "`git ls-tree -r --name-only origin/analysis/2026-11 -- analysis/tools/adapters` показывает каталоги `fixture-hook/{vitest,node-test}`, `fixture-long/{vitest,node-test}`, `fixture-hang/…`, `fixture-slow/…`, `fixture/…` и `tools/trace-adapter.js`. `fixture-hook/node-test/test/delay.test.js`: `before(…, { timeout: 200 })` ждёт `pickDelay(true)` (10 мс; мутант `if (false)` даёт 450 мс) — это BUG-604 (02-bugs.md, мутант `h5szwmc0d29d`). В `trace-adapter.js` есть `TRACE_KILL_AFTER` (:70-72) и `TRACE_BREAK=empty-tries` (:89). Методика описана в 01-architecture.md, подраздел адаптеров, «0. Методика».",
+   "fix": "В п. 1 «Что сделать» добавь: «Начни с парных фикстур анализа из ветки `analysis/2026-11` (`git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:<путь>`). `analysis/tools/adapters/fixture-hook/{vitest,node-test}` — хук с таймаутом 200 мс, мутант растягивает ожидание до 450 мс (BUG-604). `fixture-long` — тест со своим `{ timeout: 120_000 }` (BUG-603; в наборе сожми времена через `shortenDryRuns`). `fixture-hang` — бесконечный цикл вне мутируемого файла. `fixture-slow` — разовый SIGKILL юнита. Декоратор `analysis/tools/adapters/tools/trace-adapter.js` работает поверх публичного контракта; `TRACE_KILL_AFTER` убивает процессы юнита через N мс — так проверяется повтор crash. Перенеси их сценарии в `test/fixtures/contract/` и допиши варианты для jest и mocha.»"
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "should-fix",
+   "location": "ARCH-00.md:94-101 («Риски и границы»)",
+   "problem": "Не названы реальные риски, из-за которых `it.fails`-сценарии будут ложно зелёными или мигающими. (1) `it.fails` проходит при любой ошибке, в том числе при таймауте самого теста Vitest и при сбое подготовки фикстуры. (2) Сценарий BUG-604 при малых бюджетах может дать у node:test `Timeout (hang)` вместо `Killed`, и статус будет зависеть от длины хвоста ожидания (анализ это наблюдал). (3) Зависание на вечном промисе на разных версиях Node ведёт себя по-разному.",
+   "evidence": "`vitest.config.ts:64`: `testTimeout: 20_000`. Семантика `fails`, как её воспроизводит сам репозиторий, — `test/adapters/vitest/runner.test.ts:252-261`: любой результат, кроме pass, превращается в pass. 01-architecture.md:1955-1960 (подраздел адаптеров §7.1, п. 1): «если оставшееся ожидание хука держит цикл событий дольше бюджета юнита …, node:test-процесс не завершается сам, его убивает сторож, и тот же мутант становится `Timeout (hang)` …; статус зависит от длины «хвоста»». `test/adapters/node-test/index.test.ts:764-768`: «Some Node versions end a process whose test waits on a promise nothing settles, so only the loop of `pause` hangs on every version».",
+   "fix": "В «Риски и границы» добавь три пункта. 1) «`it.fails` зелёный при любой ошибке, включая таймаут самого Vitest (`testTimeout: 20_000`, `vitest.config.ts:64`) и сбой подготовки фикстуры. Рядом с каждым `it.fails` держи обычный `it`: он проверяет, что прогон дошёл до вердикта, и фиксирует текущее поведение как есть (для BUG-604 у node:test это `Killed` с причиной `hook-error`). Иначе сломанный сценарий выглядит зелёным.» 2) «BUG-604: хвост ожидания хука делай короче бюджета юнита. Иначе node:test-процесс убьёт сторож, мутант станет `Timeout` (`hang`), и `it.fails` начнёт мигать (анализ, подраздел адаптеров §7.1, п. 1). В фикстуре анализа хук 200 мс, мутант ждёт 450 мс.» 3) «Зависание — только через синхронный цикл: процесс, который ждёт вечный промис, некоторые версии Node завершают сами (`test/adapters/node-test/index.test.ts:764-768`).»"
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "should-fix",
+   "location": "ARCH-00.md:10 (шапка, «Трудоёмкость: M») и :69-84 («Что сделать» — один PR)",
+   "problem": "Трудоёмкость M взята из анализа, где набор планировался для двух адаптеров. Промпт сам признаёт, что адаптеров теперь четыре, но оценку не пересмотрел. План при этом — один PR, хотя шаблон требует «наименьшими PR».",
+   "evidence": "01-architecture.md, подраздел адаптеров, §10, шаг 0: «общая фикстура `test/fixtures/contract/{vitest,node-test}` … M». На main четыре адаптера. Jest 29/30 и Mocha 10/11/12 гоняются по отдельным проектам и отдельным CI-job (`vitest.config.ts:10-22`, `.github/workflows/test.yml:183-210`). Объём существующих тестов эквивалентности: jest — 536 строк, mocha — 849, vitest — 1229, плюс node-test внутри `index.test.ts`. Сверх того нужно подключить набор к CI и разобрать новые расхождения Jest и mocha.",
+   "fix": "В шапке: «Трудоёмкость: L (в анализе M — на два адаптера)». В «Что сделать» добавь: «Делай двумя PR. (1) Набор, общая фикстура и CI-шард для vitest и node-test — ровно шаг 0 §10. (2) Варианты jest и mocha с `it.fails` на найденные у них расхождения.» Строку ARCH-00 в `analysis/task-prompts/README.md` поправь так же."
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "should-fix",
+   "location": "ARCH-00.md:76 («Что сделать», п. 2: `test/adapters/contract/*.test.ts`) и :112-113",
+   "problem": "Путь `test/adapters/contract/` нарушает правило проекта «тест лежит по пути тестируемого файла». Сейчас ему следуют все тесты без исключения, а промпт требует соблюдать стиль проекта и ни словом не упоминает это исключение. Решать здесь автору.",
+   "evidence": "`contributing.md:135` («Tests (Vitest), at the path of the file under test») и `:197-198` («Put the test at the path of the file under test…»). Проверка скриптом: все 850 файлов `test/**/*.test.ts` (без fixtures) соответствуют исходному файлу (`X.aspect.test.ts` → `X.ts`/`.d.ts`/`.js`), сирот 0. Каталога `adapters/contract` нет.",
+   "fix": "В «Риски и границы» добавь: «Путь `test/adapters/contract/` нарушает правило `contributing.md:197-198` (тест лежит по пути тестируемого файла), которому сейчас следуют все `*.test.ts`. Спроси автора. Вариант 1 — оставить путь и записать исключение в раздел о тестах адаптеров в `contributing.md` (он уже есть в критерии готовности). Вариант 2 — путь от контракта, например `test/types/adapter/test-adapter.contract.test.ts`.»"
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "should-fix",
+   "location": "ARCH-00.md:4 («в репозитории azat-io/mootant»), :115-116 («в репозитории сайта»)",
+   "problem": "В промпте указан старый адрес репозитория, а репозиторий сайта не назван. Кроме того, не сказано, как получить файлы анализа из чистого клона main: мелкий клон (`--depth`) по умолчанию берёт только одну ветку, и `origin/analysis/2026-11` в нём не будет.",
+   "evidence": "`package.json` → `repository: mootantjs/mootant`. Коммит 6e0af8b — «chore: update links after the repository move». `contributing.md:188-189`: страницы мутаторов — «`content/mutators/<id>.md` to [mootantjs/website]». Промпт ссылается на `analysis/01-architecture.md`, `analysis/02-bugs.md`, `analysis/bug-prompts/BUG-603.md`; все они есть только в `origin/analysis/2026-11` (`git cat-file -e` — OK).",
+   "fix": "Строка 4: «…в репозитории mootantjs/mootant (старый адрес azat-io/mootant перенаправляется)». Строки 115-116: «…документация — в репозитории сайта mootantjs/website». После шапки добавь: «Файлы анализа лежат в ветке `analysis/2026-11`: `git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:analysis/01-architecture.md`.»"
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "nit",
+   "location": "ARCH-00.md:26-27 (список помощников) и :66-67 («тесты эквивалентности вынесены в отдельные файлы»)",
+   "problem": "Фраза «тесты эквивалентности вынесены в отдельные файлы» противоречит «Контексту» (:25-26): у node:test они по-прежнему внутри `index.test.ts`. Список помощников неполон: не названы обёртки по адаптерам, которые и предстоит обобщать.",
+   "evidence": "`test/adapters/node-test/index.test.ts:714` — `describe('verdict equivalence', …)` (на 170ec52 был `:332`). Отдельный файл появился только у Vitest (`test/adapters/vitest/index.equivalence.test.ts`). Обёртки: `runAllPaths` (`test/adapters/vitest/index.equivalence.test.ts:101`), `runBothWays` (`test/adapters/node-test/index.test.ts:154`), `test/helpers/run-jest-both-ways.ts`, `test/helpers/run-mocha-both-ways.ts` и `read-mocha-reference.ts` (обе используют `run-reference.ts`).",
+   "fix": "Строки 66-67: «Строки анализа `test/adapters/vitest/index.test.ts:801` и `test/adapters/node-test/index.test.ts:332` устарели: у Vitest тесты эквивалентности вынесены в `index.equivalence.test.ts`, у node:test они теперь в `index.test.ts:714`.» Строки 26-27: «…общие помощники — `test/helpers/apply-mutant.ts`, `run-reference-mutants.ts`, `run-reference.ts`; обёртки по адаптерам — `runAllPaths` (vitest), `runBothWays` (`test/adapters/node-test/index.test.ts:154`), `test/helpers/run-jest-both-ways.ts`, `test/helpers/run-mocha-both-ways.ts` с `read-mocha-reference.ts`».»"
+  },
+  {
+   "prompt": "ARCH-00",
+   "severity": "nit",
+   "location": "ARCH-00.md:86-92 («Как проверить»)",
+   "problem": "Не сказано, как гонять только набор. Если запустить его естественным способом, `pnpm test:unit <путь>`, прогон упадёт на порогах покрытия 100 %. Кроме того, полезнее мерить прирост времени шарда CI, а не только всего `test:unit`.",
+   "evidence": "`package.json`: `test:unit` = `vitest --run --coverage`; пороги 100 % заданы в `vitest.config.ts` (`coverage.thresholds`). CI для шардов обнуляет пороги: `.github/workflows/test.yml:239-244` (`--coverage.thresholds.statements=0 …`).",
+   "fix": "В «Как проверить» добавь: «Для итераций гоняй только набор: `pnpm exec vitest --run --project unit test/adapters/contract`. Команда `pnpm test:unit <путь>` включает покрытие с порогом 100 % и на частичном прогоне упадёт. Прирост времени укажи и по шарду CI, и по полному `pnpm test:unit`.»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "must-fix",
+   "location": "ARCH-02.md:70-74 («Что сделать», п. 3 — команда списка номеров), :75-78 (п. 4 — проверка ссылок), :82-83 («Как проверить»)",
+   "problem": "Команда сбора номеров в п. 3 и та же мера в «Как проверить» теряют часть ссылок. Grep берёт только первое число после «catalog» и не видит переносов строк JSDoc. Каталог, собранный по этой команде, не будет содержать разделы 5.3 и 11.7, а критерий «каждый номер из `git grep` есть в каталоге» при этом выполнится. Проверка ссылок, написанная по описанию п. 4 («сверяет номера «catalog N.N»»), повторит ту же дыру. Есть и ссылки на разделы без слова «catalog».",
+   "evidence": "`git grep -oh \"catalog [0-9][0-9.]*\" -- core | sort -u` на 3c8aeb7 даёт 32 номера. Если склеить переносы и разобрать списки после «catalog», номеров 34 (то же на 170ec52). Пропущены: 5.3 — `core/mutators/shared/get-branch-copy-skip.ts:19` («catalog 4.5, 4.11, 4.16; 5.2 O19 and 5.3 R5»), `get-forced-test-justifier.ts:34` («catalog 5.2 O19, 5.3 R4 and R5»), `get-or-default-skip.ts:17` («catalog 5.2 O16 and 5.3 R7»); 11.7 — `core/mutators/assignment-operator.ts:82-83` («catalog 4.3,» ⏎ « * 11.7)»). С переносами файлов со ссылками 101, а не 94. Ссылки без слова: «(2.6)» в `core/mutators/return-value.ts:106` и `core/mutators/statement-removal.ts:74`, «(4.6, rule …)» в `core/mutators/shared/is-constant-eligible-group.ts:17`.",
+   "fix": "П. 3, вместо команды: «Список номеров собери проверкой из п. 4, а не командой `git grep -oh \"catalog [0-9][0-9.]*\"`: она берёт только первое число после слова и не видит переносов JSDoc. На 3c8aeb7 она даёт 32 номера, а код ссылается на 34. Пропущены 5.3 (`core/mutators/shared/get-branch-copy-skip.ts:19`, `get-forced-test-justifier.ts:34`, `get-or-default-skip.ts:17`) и 11.7 (`core/mutators/assignment-operator.ts:82-83`). Полный список на 3c8aeb7: 1.2, 2.1–2.3, 2.6–2.8, 3.2–3.4, 4.1–4.18, 5.1–5.4, 11.2, 11.7. Есть ссылки и без слова «catalog»: «(2.6)» в `core/mutators/return-value.ts:106` и `statement-removal.ts:74`, «(4.6, rule …)» в `core/mutators/shared/is-constant-eligible-group.ts:17`.» П. 4: «Проверка склеивает строки комментария (` * ` после переноса) и разбирает весь список после «catalog» до закрывающей скобки, например «4.5, 4.11, 4.16; 5.2 O19 and 5.3 R5». На 3c8aeb7 она должна найти 34 номера.» «Как проверить», п. 1: «Каждый номер, найденный проверкой ссылок (34 на 3c8aeb7), есть в каталоге…»."
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:22-24 («метки O1–O19 и R1–R7»), :35 («описаны пользователю только в таблицах страниц мутаторов»), :73-74 (п. 3, таблица меток)",
+   "problem": "Набор меток указан неверно и неполно. В коде есть R8, а R1, O2, O5, O6, O9 и O10 не встречаются. Не упомянут реестр `core/skips/skip-rules.ts`, где эти метки — настоящие id правил пропуска; пользователь видит их в `list --skipped`. Код сам указывает, что метки O — это раздел 5.2 каталога, а R — раздел 5.3, а промпт предлагает для них «отдельную таблицу». Пропущены S1 (раздел 5.4) и пометки EQ, NOISE, TIMEOUT.",
+   "evidence": "`core/skips/skip-rules.ts:3-5`: «the ownership (O) and redundancy (R) labels of the catalog». Ключи — `:312-392`: R2–R8 и O1, O3, O4, O7, O8, O11–O19 (на 170ec52 — тот же набор). R8 встречается в `core/mutators/missing-await.ts:57, :86, :127` (`rule: 'R8'`), `:187`; на 170ec52 он был и в `docs/content/mutators/missing-await.md:120`. `test/fixtures/list/expected-skipped.json`: `\"rule\": \"O19\"` ×23. Отнесение к разделам: «catalog 5.2 O16 and 5.3 R7» (`get-or-default-skip.ts:17`), «catalog 4.11 and 5.2, O18» (`number-literal.ts`). S1: «(catalog 5.4 S1)» в `core/mutators/assignment-operator.ts:130`. Пометки в комментариях `core/`: «(EQ» — 22 раза, «(NOISE)» — 10, «(TIMEOUT» — 4.",
+   "fix": "Строки 22-24 и 73-74 замени: «…и на метки из реестра правил пропуска `core/skips/skip-rules.ts:312-392`: O1, O3, O4, O7, O8, O11–O19 и R2–R8 (R8 — `core/mutators/missing-await.ts:127`). R1, O2, O5, O6, O9 и O10 в коде нет — спроси автора, есть ли они в каталоге. Метки — это id правил `SkipNote.rule`, которые пользователь видит в `list --skipped`. Код относит метки O к разделу 5.2, а R — к разделу 5.3 («catalog 5.2 O16 and 5.3 R7»), поэтому таблицы меток — это разделы 5.2 и 5.3 каталога, а не отдельное приложение. Опиши также S1 (раздел 5.4, `core/mutators/assignment-operator.ts:130`) и пометки EQ, NOISE и TIMEOUT. Проверка ссылок сверяет набор меток каталога с ключами `skipRules`.» Строку 35 поправь: «Метки O/R — id правил реестра `core/skips/skip-rules.ts`; для пользователя они описаны в таблицах страниц мутаторов на сайте».»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:70-74 («Что сделать», п. 3: «в разделе — правило в одну-две фразы…»)",
+   "problem": "Код ссылается не только на разделы, но и на пункты внутри них. Раздела в «одну-две фразы» не хватит, чтобы такие ссылки на что-то указывали, и проверка по номерам разделов их не заметит.",
+   "evidence": "`git grep -nE \"catalog [0-9]+\\.[0-9]+(,? [a-z]\\)|, (rule|emissions?) )\" -- core` находит 8 мест: `core/mutators/shared/get-comparison-plan.ts:579` («catalog 4.6, rule 3»), `:621` («4.6, rule 6»), `:736` («4.6, rule 1»), `core/mutators/shared/get-logical-drops.ts:48` («4.8, emissions 1 and 2»), `core/mutators/shared/get-group-constant.ts:37` («4.8, emission 3»), `core/mutators/update-operator.ts:8` («catalog 2.2 a)»), `core/mutators/assignment-operator.ts:89` («catalog 2.2 b)»), `core/mutators/return-value.ts:259` («4.14, emission by kind»). Кроме того: «2.2, first exit», «4.8, fixed operands», «4.9, by method», «4.14, eligible expressions».",
+   "fix": "В п. 3 после описания раздела добавь: «В раздел входят и пункты, на которые ссылается код: «rule 1», «rule 3», «rule 6» в 4.6; «emissions 1 and 2» и «emission 3» в 4.8; «a)» и «b)» в 2.2 и т. п. Найти их можно командой `git grep -nE \"catalog [0-9]+\\.[0-9]+(,? [a-z]\\)|, (rule|emissions?) )\" -- core`; есть ещё «first exit», «fixed operands», «by method». Одной-двух фраз на такой раздел мало. Проверка ссылок выводит список таких пунктов, чтобы автор их подтвердил.»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:75-78 (п. 4: «Стоит держать в `pnpm test`») и :107 («Тест или скрипт сверки ссылок входит в `pnpm test`»)",
+   "problem": "Если проверку сделать отдельным скриптом `test:*`, как допускает промпт, `pnpm test` её подхватит, но CI — нет. CI запускает каждый `test:*` своим job'ом, и нового job не будет. Тогда каталог разойдётся с кодом — ровно то, от чего проверка должна защищать.",
+   "evidence": "`package.json`: `test` = `pnpm run \"/^test:/\"`. В `.github/workflows/test.yml` у каждого скрипта свой job: css, format, js, packages, spelling, types, unit, usage. Job, который запускает весь `pnpm test`, отсутствует. Vitest-тест в `test/core/…` попадает в шард «Core»: `--project unit test/core test/cli` (`test.yml:177-179`).",
+   "fix": "П. 4 и критерий готовности замени: «Проверку сделай vitest-тестом в `test/core/…` (например, `test/core/mutators/ownership-catalog.test.ts`) — так она попадёт в шард CI «Core» (`.github/workflows/test.yml:177-179`). Если делаешь отдельный скрипт `test:catalog`, добавь для него job в `.github/workflows/test.yml`: CI запускает каждый `test:*` своим job'ом, и без нового job проверка в CI не пойдёт.» Критерий: «Проверка ссылок запускается в CI».»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:32-36 («102 файлах `core/` (170ec52)»), :44-48 («разрыв вырос… 94 файла, 144 ссылки»), :54-56 («Все 11 файлов цикла…»), :98 («перенос 11 + 5 файлов»)",
+   "problem": "Вывод «разрыв вырос» опирается на несопоставимые числа. 102 у анализа — это файлы, где слово «catalog» встречается вообще. 94 у промпта — файлы с «catalog N.N». Читатель видит 102 → 94, то есть уменьшение. Действительный рост, причём в самом цикле планов, промпт не показал.",
+   "evidence": "170ec52 против 3c8aeb7: `git grep -il catalog -- core` — 102 → 105 файлов; `git grep -l \"catalog [0-9]\" -- core` — 92 → 94 файла; `git grep -oh \"catalog [0-9][0-9.]*\" -- core | wc -l` — 141 → 144; различных номеров разделов — 34 на обоих коммитах. Компоненту сильной связности пересчитал node-скриптом по импортам `core/` (рёбра с импортами типов; на 170ec52 он воспроизводит число анализа — 11 файлов, 23 ребра). На main — 12 файлов и 25 рёбер: добавился `core/mutators/shared/get-forced-test-justifier.ts`. На 170ec52 этого файла нет; он импортирует `get-owner-constant.ts` и `get-toward-mutant.ts`, а его импортирует `get-branch-copy-skip.ts`. `get-comparison-plan.ts`: 1 087 строк — это все строки файла, в анализе было «617 строк кода».",
+   "fix": "Строки 44-48: «Не сделано; разрыв немного вырос. На 3c8aeb7 против 170ec52: файлов `core/` со словом «catalog» (мера анализа, `git grep -il catalog -- core`) — 105 против 102; файлов с «catalog N.N» — 94 против 92; совпадений `git grep -oh \"catalog [0-9][0-9.]*\"` — 144 против 141; различных номеров разделов — 34 на обоих коммитах.» Строки 54-56: «Цикл планов вырос с 11 файлов и 23 рёбер до 12 файлов и 25 рёбер: добавился `core/mutators/shared/get-forced-test-justifier.ts`. `get-comparison-plan.ts` — 1 087 строк вместе с комментариями (в анализе — 617 строк кода); `core/mutators/plans/` нет; типа `BuiltInMutatorId` нет.» Строка 98: «перенос 12 + 5 файлов». В строке 32 вместо «ссылаются на нумерованные разделы» напиши «упоминают каталог»."
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:8 (шапка, «Трудоёмкость: M»), :60-62 (п. 1, ветка «восстановить по коду»)",
+   "problem": "Оценка M в анализе (§5.3, п. 1; §12, шаг 11) исходит из того, что каталог уже существует и его нужно только «положить в репозиторий». Промпт сам допускает, что каталог придётся восстанавливать по коду, но оценку не разделяет. Кроме того, он не называет готовую опору для восстановления.",
+   "evidence": "Если считать с переносами строк и списками, в `core/` около 174 ссылок на 34 раздела примерно в 102 файлах; меток O/R — 21, плюс S1 и пункты внутри разделов (rule N, emission N, a/b). `test/fixtures/list/source/catalog.ts:1`: «Fixture for the mootant mutator catalog. Each statement exercises the rule in its comment.» `test/fixtures/list/expectations.json` перечисляет ожидаемые мутанты вручную (`contributing.md:216-222`).",
+   "fix": "Шапка: «Трудоёмкость: M, если у автора есть исходный каталог; L, если восстанавливать его по коду (34 раздела, около 170 ссылок примерно в 100 файлах, 21 метка O/R, S1, пункты внутри разделов)». В п. 1 добавь: «Опора для восстановления — `test/fixtures/list/source/catalog.ts` (у каждой строки правило в комментарии) и `test/fixtures/list/expectations.json`.» Строку ARCH-02 в `analysis/task-prompts/README.md` поправь так же."
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "should-fix",
+   "location": "ARCH-02.md:4 («в репозитории azat-io/mootant»), :51-53, :68-69, :74 («репозиторий сайта», «таблицы сайта»)",
+   "problem": "В промпте указан старый адрес репозитория, а репозиторий сайта не назван, хотя на него ссылаются п. 2 (третий вариант) и п. 3 (таблицы меток). Не сказано, как получить файлы анализа из чистого клона main.",
+   "evidence": "`package.json` → `repository: mootantjs/mootant`; коммит 6e0af8b — «chore: update links after the repository move». `contributing.md:188-189`: «add its page `content/mutators/<id>.md` to [mootantjs/website]». Промпт ссылается на `analysis/architecture/data/scc.txt` и `analysis/architecture/scripts/facade-closures.mjs`; оба есть только в `origin/analysis/2026-11` (`git cat-file -e` — OK).",
+   "fix": "Строка 4: «…в репозитории mootantjs/mootant (старый адрес azat-io/mootant перенаправляется)». Строки 51-53, 68-69 и 74: «репозиторий сайта mootantjs/website (страницы мутаторов — `content/mutators/<id>.md`, `contributing.md:188-189`)». После шапки добавь: «Файлы анализа лежат в ветке `analysis/2026-11`: `git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:analysis/architecture/data/scc.txt`.»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "nit",
+   "location": "ARCH-02.md:22-24",
+   "problem": "Примеры к трём номерам вводят в заблуждение. Все три строки `arithmetic-operator.ts` ссылаются на «catalog 4.1», а не на 2.2 и 4.8.",
+   "evidence": "`core/mutators/arithmetic-operator.ts:37` — «(catalog 4.1)», `:78` — «(catalog 4.1):», `:120` — «(catalog 4.1):». «catalog 2.2» есть, например, в `core/mutators/shared/get-branch-pair.ts:30`, «catalog 4.8» — в `core/mutators/logical-operator.ts:36`.",
+   "fix": "«Код ссылается на спецификацию по номерам разделов: «catalog 2.2» (например, `core/mutators/shared/get-branch-pair.ts:30`), «catalog 4.8» (`core/mutators/logical-operator.ts:36`), «catalog 4.1» (`core/mutators/arithmetic-operator.ts:37`, `:78`, `:120`)…»"
+  },
+  {
+   "prompt": "ARCH-02",
+   "severity": "nit",
+   "location": "ARCH-02.md:4 («Источник: … §5.3 и §3 (R2)»), :28-29 («23 внутренними рёбрами (`…/scc.txt`)»)",
+   "problem": "Ссылки на источник неточны. Карточка R2 находится в §3.1. Шаг плана, где анализ сам предлагает «простой скрипт-проверку» ссылок, — §12, шаг 11, а он не назван. Числа 23 в `scc.txt` нет: там только список из 11 файлов, а число рёбер взято из текста §5.3.",
+   "evidence": "01-architecture.md: в §3.1 — строка «R2. Каталог владения в репозитории + `core/mutators/plans/` + типизированные id»; в §12 — строка 11 «Каталог владения в `docs/internals/` | M | … ссылки «catalog N.M» в коде совпадают с заголовками (простой скрипт-проверка)». В `git show origin/analysis/2026-11:analysis/architecture/data/scc.txt` числа рёбер нет; в 01-architecture.md:532 — «цикл из 11 файлов с 23 внутренними рёбрами».",
+   "fix": "Строка 4: «Источник: `analysis/01-architecture.md` §5.3, §3.1 (карточка R2) и §12, шаг 11 (каталог и скрипт-проверка ссылок)». Строки 28-29: «цикл из 11 файлов (`analysis/architecture/data/scc.txt`) с 23 внутренними рёбрами (§5.3)»."
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "must-fix",
+   "location": "ARCH-06.md:46-49 («сейчас e2e идут по исходникам»), :57-62 («Сдвинулось с анализа»), :74-78 (п. 2 «Что сделать»), :87-88",
+   "problem": "Состояние e2e описано так, как было на 170ec52. На main уже есть e2e Vitest на собранном пакете. e2e node:test и mocha запускают preload, который собирает отдельная тестовая конфигурация со своим списком входов и `preserveModules: true`. Промпт об этом не знает. Сессия станет строить e2e на dist с нуля и, что хуже, не узнает о связи с тестовой сборкой: если перевести preload на бандл в `vite.config.ts`, тесты node:test и mocha продолжат проверять старую раскладку и останутся зелёными, даже когда пакет сломан.",
+   "evidence": "`test/adapters/vitest/index.package.test.ts:114-154` (добавлен в 6f482cb, 2026-12-12): `vite build --outDir <tmp>/npx/node_modules/mootant/dist`, затем копирует `bin/mootant.js` и `package.json`, запускает `mootant run src --all --json` и проверяет вердикты. `test/helpers/build-preload.ts:21-53`: собственный `build()` с entry [node-test reporter, `adapters/${adapter}/preload/preload.ts`, `adapters/shared/preload/hooks.ts`] и `preserveModules: true`. Его подставляют через мок `getPreloadPath`: `test/adapters/node-test/index.test.ts:69`, `test/adapters/mocha/index.isolated.test.ts:63-64`; тот же helper используют ещё 6 e2e mocha (index.cache, index.dry, index.equivalence, index.loaders, index.start, inspect-mocha). На 170ec52 был `test/helpers/build-node-test-preload.ts`, то есть preload node:test и тогда шёл собранным; по исходникам шёл только runner Vitest.",
+   "fix": "Строки 46-49: «…надо проверить e2e на собранном пакете. На 170ec52 e2e Vitest шли по исходникам (`adapters/vitest/get-runner-path.ts:12-15` берёт `runner.ts`, если `runner.js` нет).» В «Сдвинулось с анализа» добавить: «Для Vitest e2e на собранном пакете уже есть: `test/adapters/vitest/index.package.test.ts:114-154` собирает пакет через `vite build` во временный `node_modules/mootant` и запускает `bin/mootant.js run`. e2e node:test и mocha запускают preload, который собирает не `vite.config.ts`, а `test/helpers/build-preload.ts:21-53` (свой список входов, `preserveModules: true`); путь к нему подставляет мок `getPreloadPath`.» В п. 2 вместо последней фразы: «Распространить `index.package.test.ts` на node:test, Jest и mocha; пакет собирать один раз на прогон, а не в каждом файле. Перевести `build-preload.ts` на ту же конфигурацию, что и пакет (общий список входов и режим бандла из `vite.config.ts`). Иначе e2e node:test и mocha будут проверять старую раскладку. Если бандл собирается отдельным шагом после `vite build`, этот шаг должен выполнять и `index.package.test.ts`.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "must-fix",
+   "location": "ARCH-06.md:99-101 (риск «Ключ кэша вердиктов может включать хэш файлов рантайма…»), :57-62 («Сдвинулось с анализа»)",
+   "problem": "Риск для кэша описан неверно, а появившийся после анализа механизм, который прямо ограничивает PR 2, не упомянут. Id сборки в ключе кэша — это не «может быть, хэш рантайма», а `BUILD_HASH`. Его считает плагин `buildHash` по именам и коду всех файлов одной сборки и подставляет на место заглушки; если заглушки нет, сборка падает. Бандл, собранный без этого плагина (не из уже собранного dist), сохранит заглушку. Тогда все сборки одной версии получат одинаковый id, и кэш отдаст вердикты, полученные другим кодом. Это тихий риск для вердиктов, и e2e его не ловят. Разовый промах кэша после релиза не связан с раскладкой: версия и хэш меняются в каждом релизе. Отметка в changelog ничего не даст: коммит `build:` в changelog не попадает.",
+   "evidence": "`vite.config.ts:140-175` — плагин `buildHash`: хэширует имя и код каждого файла bundle, делает `replaceAll(BUILD_HASH, value)`, а если заглушки нет, бросает `Cannot find ${BUILD_HASH} in the build.` (`:166-168`). На 170ec52 этого плагина нет (`git show 170ec52:vite.config.ts` — только inlineScript и dts). Также: `core/cache/build-hash.ts:9` (`'__MOOTANT_BUILD_HASH__'`); `core/cache/get-build-id.ts:20-26` (вне `.ts` возвращает `BUILD_HASH`, из исходников — случайный UUID); `core/cache/prepare-run-cache.ts:280` (`build: getBuildId()`); `core/cache/get-dry-snapshot-key.ts:59-61` (`CACHE_VERSION, version, getBuildId()`); `changelog.config.ts:17` (`build: false`).",
+   "fix": "Пункт про кэш заменить: «Ключ кэша. В ключи кэша вердиктов и снимка dry run входит id сборки `getBuildId()` (`core/cache/get-build-id.ts:20-26`; `prepare-run-cache.ts:280`, `get-dry-snapshot-key.ts:61`). Это `BUILD_HASH`: плагин `buildHash` (`vite.config.ts:140-175`, появился после 170ec52) считает его по именам и коду всех файлов сборки и подставляет на место заглушки; без заглушки сборка падает (`:166-168`). Что учесть при бандлинге: (1) каждый выход, в который попадает `core/cache/build-hash`, должен пройти через `buildHash`, иначе `getBuildId()` вернёт `__MOOTANT_BUILD_HASH__` для любой сборки этой версии и кэш отдаст вердикты другого кода; (2) если сборок станет несколько, хэш должен покрывать код всех процессов (CLI, runner, preload, hooks), иначе правка runner или preload не сменит ключ; (3) отдельная сборка без `build-hash` с тем же набором плагинов упадёт. Проверка: `grep -r __MOOTANT_BUILD_HASH__ dist` пуст, а правка любого входа меняет хэш. Промах кэша после обновления пакета — обычное дело (версия в ключе, `get-dry-snapshot-key.ts:60`), в changelog его отмечать не нужно.» В «Сдвинулось с анализа» добавить строку о плагине `buildHash`."
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "must-fix",
+   "location": "ARCH-06.md:92-101 («Риски и границы»), :74-77 (п. 2, список бандлов), :15-17 (перечень входов в «Контексте»)",
+   "problem": "Главный технический риск бандла не назван — зависимость от раскладки dist; названа только идентичность модулей. Код ищет соседние файлы пакета относительно своего модуля. Если собрать бандл CLI (адаптеры грузятся динамическим `import` и попадут в чанк) и склеить preload со `start-unit`, эти пути будут указывать не туда. Один из них, `hooks.js` для `register()`, используется только на Node без `module.registerHooks`: это 20.19+, 22.12–22.14 и 23.0–23.4 из `engines`. CI же идёт на Node 26, поэтому e2e на dist, которых требует промпт, такую поломку не увидят. Кроме того, из перечня входов и из списка бандлов в п. 2 выпал reporter node:test, хотя он грузится в каждом тестовом процессе и ищется рядом с preload.",
+   "evidence": "`adapters/vitest/get-runner-path.ts:12-15`; `adapters/node-test/get-preload-path.ts:13-20`; `adapters/mocha/get-preload-path.ts:13-20`; `adapters/node-test/start-node-test-session.ts:190-193` (`reporter${ext}` рядом с preload); `adapters/shared/preload/start-unit.ts:86-92` (`new URL('hooks'+ext, import.meta.url)`); `adapters/shared/preload/install-module-hooks.ts:100-101` (`api.register(options.hooks)` вызывается, только если нет `registerHooks`); `.github/actions/install-tools/action.yml:14` (Node 26 по умолчанию; кроме него в матрице только 24.11.0, `test.yml:210`); `package.json` engines `^20.19.0 || >=22.12.0`; `core/run/select-run-files.ts:27-28` (`SELF_RUNTIME_PATTERN` по путям `dist/core/runtime/`, `dist/adapters/*/worker/`, `runner.`); `cli/get-built-in-adapters.ts:30-60` (`await import('../adapters/*/index')`); `vite.config.ts:184` (`adapters/node-test/preload/reporter.ts` — 12-й вход, а в перечне «Контекста» входов 11).",
+   "fix": "В «Риски и границы» первым пунктом: «Раскладка `dist`. Соседние файлы пакета ищутся от своего модуля: `adapters/vitest/get-runner-path.ts:12-15` (`runner.js`), `adapters/{node-test,mocha}/get-preload-path.ts:13-20` (`preload/preload.js`), `adapters/node-test/start-node-test-session.ts:190-193` (`reporter.js` рядом с preload), `adapters/shared/preload/start-unit.ts:86-92` (`hooks.js` рядом со `start-unit`, через `import.meta.url`), `core/run/select-run-files.ts:27-28` (`SELF_RUNTIME_PATTERN`). Бандл не должен ломать эти пути: адаптеры — отдельные входы, а не чанки CLI; `hooks.js` и `reporter.js` лежат рядом с файлом, куда попал их код. Либо пути надо сделать явными. `hooks.js` нужен только `register()` на Node без `module.registerHooks` (20.19+, 22.12–22.14, 23.0–23.4; `install-module-hooks.ts:100-101`), а CI идёт на Node 26. Поэтому e2e на dist должны пройти и на Node 20.19 — или нужен тест, что URL хуков из собранного preload указывает на существующий файл.» В «Контекст» и в п. 2 добавить `adapters/node-test/preload/reporter` (вход `vite.config.ts:184`)."
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-06.md:68-73 (п. 1 «Декларации»), :84-86 и :97-98 (проверка через `test:types`)",
+   "problem": "Оба варианта п. 1 даны без условий, при которых они вообще сработают в этом репозитории. Для `rollupTypes` нужен api-extractor, а он не установлен; к тому же свёртка, по-видимому, пойдёт по всем 12 входам. `tsc --emitDeclarationOnly` не копирует рукописные `.d.ts` из `types/`, хотя публичные типы почти целиком там. Ещё он выпускает декларации для всего замыкания импортов и не дописывает `.js` к относительным путям. Наконец, `test:types` видит `dist` только после сборки.",
+   "evidence": "`pnpm-lock.yaml:6011-6019`: у `vite-plugin-dts@5.1.2` пакет `@microsoft/api-extractor` — необязательный peer, отдельной записи пакета в lock нет (`grep -c api-extractor pnpm-lock.yaml` → 4, все в блоках peer). `git ls-files types` → 159 файлов, все `.d.ts`; `core/index.ts` реэкспортирует типы из `../types/...`. `vite.config.ts:218-221`: `copyDtsFiles: true` и `beforeWriteFile`, который дописывает `.js` (`:24-61`). `vite.config.ts:183-196`: 12 входов, публичных из них 6. `tsconfig.json`: `include: [\"**/*.ts\"]`, dist не исключён. `.github/workflows/test.yml:163-167`: job Types сначала выполняет Build Package, потом `pnpm test:types`.",
+   "fix": "Дополнить п. 1: «`rollupTypes`: добавить `@microsoft/api-extractor` в devDependencies (у `vite-plugin-dts` это необязательный peer, в проекте его нет) и проверить, что он принимает код на TypeScript 6. Свёртка по умолчанию идёт по входам `lib.entry` (их 12, публичных 6) — декларации непубличных (cli, runner, preload, hooks, reporter) отсечь. `tsc --emitDeclarationOnly`: tsc выпускает `.d.ts` для всего замыкания импортов, включая реализацию, не копирует рукописные `.d.ts` (все 159 файлов `types/`, на них ссылается `core/index.ts`) и не дописывает `.js` к относительным путям. Значит, нужны копирование достижимых `types/**/*.d.ts`, отсев недостижимых и та же правка путей, что в `beforeWriteFile` (`vite.config.ts:24-61`). Шаг CI с `npm pack --dry-run --json` ставить после `./.github/actions/build-package`.» В «Как проверить»: «`test:types` проверяет `dist/**/*.d.ts` только после `pnpm build` — так устроен CI (`.github/workflows/test.yml:163-167`); локально сначала собрать пакет.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-06.md:7-8 («Польза»), :39-41 (preload), :89-90 («Как проверить»)",
+   "problem": "Оговорки анализа потеряны, прогноз выдан за замер, а критерий замера не определён. Анализ мерил только `--help`. Выигрыш для `list` и `run --mutant` перенесён с него, а разницу preload ≈7 мс сам анализ называет шумом и оценкой. Критерий «медиана не хуже замера анализа» на другой машине и на другом коде (main ≠ 170ec52) проверить нельзя: непонятно, с чем сравнивать — с 93 мс или с 44 мс.",
+   "evidence": "`01-architecture.md` §14: «Разница для preload (≈7 мс) — на уровне шума, это оценка»; «Бандлинг входов проверен только на старте `--help`. Работу адаптеров из бандла не проверял». `startup-bench.txt:36-95`: preload-dist 42…69 мс, preload-bundle 35…73 мс — распределения перекрываются. R6 (§3.1): «`list` и циклы агента быстрее на ≈150 мс» — отдельного замера нет. Медианы и квартили (241/201/253, 93/78/105, 51/46/63, 44/39/49) я пересчитал по сырым 15 запускам — они верны.",
+   "fix": "«Польза: …`mootant --help` быстрее примерно на 150 мс за вызов (замер на 170ec52); для `list` и `run --mutant <id>` это прогноз по тому же замеру.» К пункту про preload: «Анализ считает эту разницу шумом и оценкой (§14).» «Как проверить»: «Замер до и после PR 2 на одной машине, не меньше 15 чередующихся запусков каждого варианта: медиана `mootant --help` после PR ниже, чем до. Числа анализа (241 → 93 мс на 170ec52) — ориентир, а не порог. Для preload достаточно, чтобы медиана и p75 были не хуже, чем до; выигрыша не требовать.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-06.md:79-80 (п. 3 «Перемерить `startup-bench.sh`…»)",
+   "problem": "Шаг не выполнить в том виде, как он написан. На main скриптов нет, а сами скрипты сравнивают два варианта внутри одного каталога: им нужны файлы, которых нет в репозитории, и как их получить, анализ не записал. Про `preload-bench.sh` шаг молчит, хотя «Как проверить» требует замера preload.",
+   "evidence": "`startup-bench.sh:3-6`: `P=$1`; `for v in mootant mootant-bundle; node $P/bin/$v.js --help`. `preload-bench.sh:7-8`: `$P/dist/adapters/node-test/preload/preload.js` и `$P/dist-bundle/preload/preload.js`. `grep -rn mootant-bundle analysis/` находит только сам скрипт. Каталога `analysis/` на main нет.",
+   "fix": "«3. Замер до и после PR 2: `git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:analysis/architecture/scripts/startup-bench.sh > /tmp/startup-bench.sh`, так же `preload-bench.sh`. `startup-bench.sh <P> 15` сравнивает `$P/bin/mootant.js` и `$P/bin/mootant-bundle.js`. Подготовка в корне репозитория: собрать main в `dist`; переключиться на ветку PR и собрать в `dist-bundle` (`vite build --outDir dist-bundle`); создать `bin/mootant-bundle.js` — копию `bin/mootant.js` с импортом `../dist-bundle/cli/index.js`. `preload-bench.sh` ждёт `$P/dist-bundle/preload/preload.js` — поправить путь под раскладку PR (например, `dist-bundle/adapters/node-test/preload/preload.js`). Временные файлы не коммитить.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-06.md:105-106 («PERF-05 … эффекты складываются, мерить отдельно»)",
+   "problem": "PERF-05 подан как будущая задача, но кэш компиляции V8 в тестовых процессах на main уже включён. Значит, замер «до» его эффект уже содержит. Связанный промпт описан по состоянию на 170ec52.",
+   "evidence": "`adapters/shared/enable-compile-cache.ts` (на 170ec52 файла нет: `git cat-file -e 170ec52:adapters/shared/enable-compile-cache.ts` → fatal); вызовы — `adapters/shared/preload/start-unit.ts:74` и `adapters/vitest/runner.ts:517`.",
+   "fix": "«- PERF-05 (кэш компиляции V8) на main уже сделан: `adapters/shared/enable-compile-cache.ts`, вызовы в `adapters/shared/preload/start-unit.ts:74` и `adapters/vitest/runner.ts:517`. Замер «до» его уже включает. Кэш включается в `startUnit`, то есть после загрузки модулей самого preload, поэтому выигрыш от бандла preload он не съедает и на замер preload без юнита (`preload-bench.sh`) не влияет.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-06.md:9-10 («Трудоёмкость: S–M. Тип: реализация, два независимых PR»), :113 (критерий «Входы CLI и preload собраны бандлом»)",
+   "problem": "Трудоёмкость занижена, и у бандла потерян статус «опционально». В анализе декларации оценены в S–M (в отчёте 07 — в M), а бандл — отдельный шаг M с пометкой «опционально». С e2e на dist для четырёх адаптеров, `BUILD_HASH` и путями раскладки (см. замечания выше) PR 2 — не меньше M. При этом критерий готовности требует бандл безусловно, без шага «делать / не делать».",
+   "evidence": "`01-architecture.md` §12 «План миграции»: строка 15 — «Пакет: `.d.ts` только для публичных входов … | S–M»; строка 16 — «Бандлинг входов CLI, воркера и preload (опционально) | M». `07-compat-and-release.md:496-498`: «Собрать `.d.ts` в один файл на точку входа … Трудоёмкость M».",
+   "fix": "«Трудоёмкость: S–M (PR 1, декларации) + M (PR 2, бандл). Тип: PR 1 — реализация; PR 2 — по решению автора, с критерием «делать / не делать»: делать, если замер на main подтверждает выигрыш `--help` того же порядка, что в анализе, а e2e на dist для четырёх адаптеров (в том числе на Node 20.19) проходят без переделки поиска файлов; иначе остановиться на PR 1.» В критерии готовности: «Если PR 2 делается — входы CLI и preload собраны бандлом; e2e на dist для всех адаптеров.»"
+  },
+  {
+   "prompt": "ARCH-03, ARCH-06",
+   "severity": "should-fix",
+   "location": "ARCH-03.md:4, ARCH-06.md:4 (то же в _TEMPLATE.md:4 и README.md:4)",
+   "problem": "Промпты отправляют сессию в репозиторий azat-io/mootant, а он переехал в mootantjs/mootant; старый адрес только перенаправляет.",
+   "evidence": "main 3c8aeb7: `package.json:21` — `\"repository\": \"mootantjs/mootant\"`; коммит 6e0af8b «chore: update links after the repository move»; `contributing.md` ссылается на github.com/mootantjs/mootant.",
+   "fix": "«> Самодостаточный промпт для отдельной сессии Claude Code в репозитории\n> mootantjs/mootant (бывший azat-io/mootant). Источник: …»"
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "should-fix",
+   "location": "ARCH-03.md:92-93 (проверка `git grep`)",
+   "problem": "Проверка критерия «литералов масштаба вне модуля нет» не находит литералы в `run-batch-phases.ts` — а это ровно «копия 2» масштаба из анализа. Не найдёт она и правила «половина воркеров» и «прибавка при raised», если их перепишут без `scale > 1`. Сессия может закончить работу с литералами в одном из шести файлов, а проверка останется зелёной.",
+   "evidence": "Запуск на 3c8aeb7: `git grep -nE \"confirming \\? 2|2 \\* test\\.mutants|scale > 1\" -- core/run` → 6 строк (get-batch-unit-cost.ts:24, :36; plan-batch.ts:73, :97, :117; plan-isolated.ts:28). Не находит: run-batch-phases.ts:77 `planBatch(state, tries, 2)`, :79 `describeBatch(state, plan, 2)`, :161 и :164 (то же с `1`). Расширенный шаблон ниже на main даёт 11 строк в четырёх файлах, включая эти четыре и plan-isolated.ts:31.",
+   "fix": "«- `git grep -nE \"confirming \\? 2|2 \\* (test\\.)?mutants|scale > 1|workers / 2|hitLimit\\.factor \\* limits\\.hitLimit\\.floor|(planBatch|describeBatch|getBatchUnitCost|getTestFileLimits|getTryLimits)\\([^)]*, *[12]\\)\" -- core/run` — совпадения только в новом модуле (на 3c8aeb7 — 11 строк в четырёх файлах).»"
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "should-fix",
+   "location": "ARCH-03.md:29-30 («`scale > 1` → половина воркеров и `2 · k + 1` попыток — в двух»), :60-69 («Политика с анализа усложнилась»), :73-77 (п. 1)",
+   "problem": "За `scale > 1` на main стоят три разных правила. Промпт описывает одно («половина воркеров») и приписывает его обоим файлам. Правило, появившееся после анализа, не названо: подтверждающий batch даёт тесту удвоенный лимит всего файла через новый `get-test-file-limits.ts`. В п. 1 модуль не отвечает ни за это правило, ни за «стоимость подтверждающего юнита».",
+   "evidence": "`plan-batch.ts:72-73` — половина воркеров. `plan-batch.ts:97-101` — `fileLimits = scale > 1 ? getTestFileLimits(state, key, scale) : null`, `timeout: fileLimits?.timeout ?? own.timeout`; на 170ec52 (`plan-batch.ts:92-96`) у теста был собственный лимит. `get-batch-unit-cost.ts:24-26` — `if (scale > 1) return unit.limits.total`, то есть весь бюджет, а не воркеры. `core/run/get-test-file-limits.ts` на 170ec52 нет (`git cat-file -e` → fatal); им пользуются `plan-isolated.ts:25-29` и `plan-batch.ts:97`. Таблица §9.2, строка 7: для get-batch-unit-cost — только «`scale > 1`; `2 · k + 1`».",
+   "fix": "Строки 29-30: «- `scale > 1` и `2 · k + 1` — в двух файлах: в `plan-batch` это половина воркеров и бюджет юнита, в `get-batch-unit-cost` — «подтверждающий юнит стоит весь свой бюджет» и оценка стоимости;». В «Политика с анализа усложнилась» добавить: «- подтверждающий batch даёт каждому тесту удвоенный лимит времени всего файла, а не собственный (`plan-batch.ts:97-101`); лимиты файла считает новый `core/run/get-test-file-limits.ts`, общий для `plan-isolated.ts:25-29` и `plan-batch.ts:97`;». П. 1 дополнить: «…лимит теста в подтверждающем batch (лимит всего файла), стоимость подтверждающего юнита для прогресса (`get-batch-unit-cost.ts:24-26`)…»."
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "should-fix",
+   "location": "ARCH-03.md:73-75 (п. 1, «если так требует «одна функция — один файл»»), :6-8 («один модуль и один тест»), :115-116 (критерий)",
+   "problem": "Правило «одна функция — один файл» не гипотетическое: оно записано в `contributing.md`, и модуль из анализа (константа плюс 3–4 функции в одном файле) его нарушает. Выбор формы модуля — решение автора, а промпт отдаёт его сессии оговоркой «если так требует». Если выбрать папку, польза «один модуль и один тест» и критерий «модуль … с собственными табличными тестами» становятся неточными.",
+   "evidence": "`contributing.md:251`: «One exported function per file, named after the file». `01-architecture.md` §9.2: один файл с `CONFIRM_SCALE`, `needsConfirmation`, `getBatchTries`, `getTryLimits`. Правило группировки «модуль = концепт» (§6.3, ARCH-7) в проекте не принято.",
+   "fix": "П. 1: «Форма модуля — решение автора, потому что действует правило «одна экспортируемая функция на файл» (`contributing.md:251`). Варианты: (а) папка `core/run/timeout-policy/` — по файлу и тесту на функцию; (б) один `core/run/timeout-policy.ts` как исключение по правилу «модуль = концепт» (§6.3, ARCH-7) — его рекомендует анализ. Без ответа автора делать (а).» Польза: «…правка политики в одном месте (`timeout-policy.ts` или папка `timeout-policy/`)…». Критерий: «Политика в `core/run/timeout-policy*` с табличными тестами; …»."
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "should-fix",
+   "location": "ARCH-03.md:109-111 («PERF-08 … и PERF-02 (кэш `hit-limit`) правят ту же политику: кто идёт вторым, встраивается в модуль»)",
+   "problem": "Связь с PERF-02 и PERF-08 описана как будущая, но кэш подтверждённых `hit-limit`-таймаутов на main уже есть, как и снимок dry run из PERF-02. Значит, ARCH-03 идёт вторым. Правило кэша «какой таймаут хранить» — ещё одна запись политики таймаутов, и промпт её не упоминает.",
+   "evidence": "`core/cache/create-run-cache.ts:353-359` (`storable`: из таймаутов только `input.timeouts && origin.path === 'isolated' && cause === 'hit-limit'`), `:311` (повтор из кэша), `core/cache/prepare-run-cache.ts:336` (`timeouts: !input.fast`). Тесты: `test/core/run-mutants.test.ts:1986` («caches a timeout by the hit limit once a unit with the raised limit confirmed it, and replays it»), `:2198`, `:2340`. Снимок dry run — `core/cache/get-dry-snapshot-key.ts`, `test/core/run-mutants.test.ts:1600`.",
+   "fix": "«- Кэш подтверждённых `hit-limit`-таймаутов (PERF-02, PERF-08) на main уже сделан: `core/cache/create-run-cache.ts:353-359` хранит из таймаутов только isolated `hit-limit` вне fast-режима. Правило оставить в кэше, но не повторять в нём политику: либо брать признак окончательного таймаута из модуля, либо сослаться на модуль в JSDoc. Тесты `test/core/run-mutants.test.ts:1986`, `:2198`, `:2340` — без изменения ожиданий. От PERF-08 на main осталась калибровка множителей `run.timeout` (`getTryLimits`), а не политика подтверждения.»"
+  },
+  {
+   "prompt": "ARCH-06",
+   "severity": "nit",
+   "location": "ARCH-06.md:20-22, :57-62",
+   "problem": "Мелкие неточности в диапазонах строк и в формулировках «Сдвинулось с анализа».",
+   "evidence": "`exports` в `package.json` — `:25-51` (закрывающая скобка на :51), а не `:25-50`. `beforeWriteFile` — `vite.config.ts:24-61`. `adapters/jest/write-worker-files.ts:6-9` — три импорта `?inline-cjs` (vm-setup, worker, runner), а не `:6-7`. Входов на 170ec52 было 9 (`git show 170ec52:vite.config.ts`, :116-126). Новые — `adapters/jest/index.ts`, `adapters/mocha/index.ts`, `adapters/mocha/preload/preload.ts`; `adapters/shared/preload/hooks.ts` не добавлен, а переехал из `adapters/node-test/preload/hooks.ts`. `?inline-script` для клиента отчёта был и на 170ec52 (плагин inlineScript, :69-108), новое — только `?inline-cjs`. В `files` пакета появился `./skills` (`package.json:55-59`). `vitest.config.ts:3`, `:25` — `mergeConfig(viteConfig, …)`. REL-02 п. 1 тоже меняет `bin/mootant.js`.",
+   "fix": "Диапазоны исправить на `package.json:25-51`, `vite.config.ts:24-61`, `adapters/jest/write-worker-files.ts:6-9`. «Сдвинулось»: «Входов сборки двенадцать вместо девяти: добавились `adapters/jest/index.ts`, `adapters/mocha/index.ts` и preload mocha, а хуки переехали из `adapters/node-test/preload/hooks.ts` в `adapters/shared/preload/hooks.ts`. Плагин `inlineBundle` (`vite.config.ts:78-138`) к прежнему `?inline-script` клиента отчёта добавил `?inline-cjs` для файлов воркера Jest (`adapters/jest/write-worker-files.ts:6-9`). В `files` пакета появился `./skills` — эталон состава пакета должен его учитывать. `vitest.config.ts` строится из `vite.config.ts` (`mergeConfig`, :3, :25): если меняется форма конфигурации сборки, поправить и его.» В «Связанные промпты»: «REL-02 п. 1 меняет `bin/mootant.js` (проверка версии Node до импорта CLI) — согласовать с PR 2 и с замером старта.»"
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "nit",
+   "location": "ARCH-03.md:87-91 (список тестов «Без изменения ожиданий»)",
+   "problem": "В списке нет тестов файлов, которые затрагивает план: лимитов (п. 3 переносит `get-try-limits`), `raised` и запросов подтверждения. Кроме того, brace-список разорван переносом строки и в таком виде в shell не раскроется.",
+   "evidence": "На main есть: `test/core/run/get-try-limits.test.ts` (:9, :15 — вызовы со `scale` 1 и 2), `test/core/run/get-test-file-limits.test.ts` (:20, :24, :38), `test/core/run/apply-isolated-result.test.ts` (`raised` выставляется в `apply-isolated-result.ts:119`), `test/core/run/run-isolated-rounds.test.ts` (запросы с `confirming` и `raised`: `run-isolated-rounds.ts:84-91`, `:126`).",
+   "fix": "«`test/core/run/{plan-isolated,plan-batch,run-batch-phases,get-batch-unit-cost,get-unit-evidence,apply-batch-result,apply-isolated-result,run-isolated-rounds,get-test-file-limits,get-try-limits,classify-try}.test.ts` — одной строкой. Вызовы со `scale` в тестах можно менять, ожидания — нет.»"
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "nit",
+   "location": "ARCH-03.md:55-56 (JSDoc-копии)",
+   "problem": "Список JSDoc-копий неполон. Прозой («twice», «doubled», «half the workers») политика описана ещё в шести файлах. После смены множителя эти описания станут ложными — та самая ситуация «поменяли в одном месте, забыли в другом», против которой задача.",
+   "evidence": "`git grep -nE \"twice|doubled|half the workers|2 to confirm|or 2 for\" -- core/run` на 3c8aeb7: get-batch-unit-cost.ts:16; plan-batch.ts:33, :36, :41, :86; run-batch-phases.ts:37, :183; plan-isolated.ts:10; apply-batch-result.ts:52; apply-isolated-result.ts:22; get-unit-evidence.ts:21 — в дополнение к названным get-test-file-limits.ts:13 и get-try-limits.ts:13.",
+   "fix": "«- JSDoc «1, or 2 …»: `get-try-limits.ts:13`, `get-test-file-limits.ts:13`, `get-batch-unit-cost.ts:16`, `plan-batch.ts:41`, `:86`, `run-batch-phases.ts:183`. Прозой («twice», «doubled», «half the workers»): `plan-batch.ts:33-37`, `run-batch-phases.ts:36-37`, `plan-isolated.ts:9-12`, `apply-batch-result.ts:52-53`, `apply-isolated-result.ts:22-23`, `get-unit-evidence.ts:18-21`. В JSDoc ссылаться на модуль, а не повторять числа.»"
+  },
+  {
+   "prompt": "ARCH-03",
+   "severity": "nit",
+   "location": "ARCH-03.md:4-5 и :66-67 (два «шага 6»), :36, :57-58, :64-65, :98-99",
+   "problem": "Мелкие неточности в ссылках и формулировках.",
+   "evidence": "`apply-batch-result.ts:172` — переклассификация `time-limit` → `hang`; увод `hit-limit` в isolated — `:173-174`. `get-unit-evidence.ts:33-57` — вся функция (Error, crash, kill), правило таймаута — `:53-57`. «Кода не меньше (−10…−20 строк)» противоречит само себе (в §9.4: «−10…−20 строк»). «§12 (шаг 6)» — это план миграции, ARCH-3, а «шаг 6 плана адаптеров» — §10 подраздела адаптеров, crash: в одном промпте два разных «шага 6». «batch при `confirming` ставит `Timeout` сразу» — кроме `hit-limit`, который и в подтверждающем прогоне уходит в isolated (`apply-batch-result.ts:173-174`).",
+   "fix": "`(apply-batch-result.ts:173-174)`; «причины: `get-unit-evidence.ts:53-57` (isolated; остальное в функции — kill, crash, `Error`)»; «Кода почти столько же (−10…−20 строк)»; «§12 «План миграции», шаг 6» и «шаг 6 плана адаптеров (§10 подраздела адаптеров) сделан»; «batch при `confirming` сразу ставит `Timeout` для `time-limit` и `hang`, а `hit-limit` и тогда уводит в isolated»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "must-fix",
+   "location": "FEAT-01.md:54-55 («Состояние на main»); связано с :81-83 («Решения автора», имя статуса)",
+   "problem": "Обе проверки, на которых держится «не сделано», описаны неверно: команда из промпта находит 57 строк, а `git log -S typecheck` не пуст. Среди находок — существующая категория пропуска `invalid`, с которой конфликтует рабочее имя статуса `Invalid`. Промпт этот конфликт не называет, хотя выбор имени отдан автору.",
+   "evidence": "`git -C /home/user/wt-main grep -i \"typecheck\\|type-check\\|CompileError\\|Invalid\" -- cli core types | wc -l` → 57 строк в 29 файлах: `types/mutant/skip-category.d.ts:14` `| 'invalid'`; `core/skips/skip-rules.ts:184-213` (категория `invalid`, правила `invalid-target` и `invalid-regex`); `cli/html/client/render-skipped-summary.ts:20` `invalid: 'The change cannot be switched on in this place.'`; `core/config/validate-config.ts:49` `Invalid configuration…` и др. `git log --oneline -S typecheck` → `e16a549 fix: run vitest projects with own vite servers`, `cd68c2d docs: improve readme` (опция Vitest `typecheck`, `adapters/vitest/configure-project.ts:28`). Пусты на самом деле `git grep -i \"typecheck\\|type-check\\|CompileError\" -- cli core types` и `git grep -n \"'Invalid'\" -- cli core types`.",
+   "fix": "Заменить :54-55 на: «Не сделано. На 3c8aeb7 `git grep -i \"typecheck\\|type-check\\|CompileError\" -- cli core types` и `git grep -n \"'Invalid'\" -- cli core types` пусты; `git log -S typecheck` находит только опцию Vitest `typecheck` в `adapters/vitest/` (e16a549, cd68c2d). Слово `invalid` уже занято категорией пропуска «кандидата нельзя разместить» (`types/mutant/skip-category.d.ts:1-14`, в HTML — `cli/html/client/render-skipped-summary.ts:20`) и правилами `invalid-target`, `invalid-regex` (`core/skips/skip-rules.ts:184-213`).» В :81-83 дописать: «`Invalid` легко спутать с категорией пропуска `invalid` в `list --skipped` и в HTML-отчёте; у `CompileError` такого конфликта нет.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "must-fix",
+   "location": "FEAT-02.md:92-93 («Как проверить»); связано с :37-40",
+   "problem": "Файлы `analysis/ux/ci/` получены не на `docs/demo`, а на проекте первого запуска (06 §6.1) с веткой PR, которая меняет `getDiscount` в `src/price.ts`. В `docs/demo` такого кода нет, поэтому «сравнить на той же копии `docs/demo`» нельзя: вывод заведомо не совпадёт, и сессия либо застрянет, либо примет расхождение за регрессию. Кроме того, `docs/demo` на main удалена, а «репозиторий сайта» не назван.",
+   "evidence": "`analysis/ux/ci-since-check.txt:1-2`: «refs/pull/1/merge = merge(main@aa4fad7, feature@ac9bae8) # feature меняет src/price.ts (getDiscount), main после ответвления меняет src/slug.ts». Вход прототипа `analysis/ux/ci/pr-since-mootant.json` (schemaVersion 3): 4 мутанта в `src/price.ts:13-14`, тест `test/price.test.ts:10 \"getDiscount > gives members 5% off\"`. Это проект из `analysis/ux/first-run/create-project.sh`: `:35-50` — `src/price.ts` с `getDiscount`, `:82` — `src/slug.ts`, `:134` — `it('gives members 5% off'`. `git show 170ec52:docs/demo/src/price.ts` содержит только `formatPrice`; `getDiscount` в демо лежит в `src/discount.ts`, `slug.ts` нет. `docs/demo` удалена в c45174c; демо теперь в `mootantjs/website`, `demo/` (`readme.md:35`).",
+   "fix": "Заменить :92-93 на: «Сравнить вывод с `analysis/ux/ci/annotations.txt` и `analysis/ux/ci/mootant.sarif`. Их сделал прототип из `analysis/ux/ci/pr-since-mootant.json` — прогона `run src --since origin/main` на проекте первого запуска (`analysis/ux/first-run/create-project.sh`; PR меняет `getDiscount` в `src/price.ts`, см. `analysis/ux/ci-since-check.txt`), а не на `docs/demo`. Достаточно теста форматтера на отчёте с теми же четырьмя мутантами (3 `Survived` и 1 `NoCoverage` в `src/price.ts:13-14`, поля — из `pr-since-mootant.json`). Ожидаемые отличия: `title`, префикс `npx` в `recheck` (BUG-652), `mootantjs/mootant` вместо `azat-io/mootant` в SARIF.» В :37 добавить `pr-since-mootant.json` в список файлов."
+  },
+  {
+   "prompt": "FEAT-01 и FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:3-4, :59, :133; FEAT-02.md:3-4, :52-53, :93, :120",
+   "problem": "В шапках репозиторий назван `azat-io/mootant`, хотя проект переехал в `mootantjs/mootant`; «репозиторий сайта» нигде не назван. В FEAT-02 это влияет на результат: прототип и его SARIF зашивают старый адрес, и реализация «по прототипу» его унаследует.",
+   "evidence": "`package.json` на main: `repository: \"mootantjs/mootant\"`, `homepage: \"https://mootant.org\"`; 6e0af8b «chore: update links after the repository move»; `contributing.md:63-64`: «Update the documentation in [mootantjs/website]»; `readme.md:35`: демо — `mootantjs/website/tree/main/demo`; `analysis/ux/mootant-github.mjs:121`, `:137` и `analysis/ux/ci/mootant.sarif`: `informationUri: \"https://github.com/azat-io/mootant\"`.",
+   "fix": "В обеих шапках: «…в репозитории mootantjs/mootant (бывший azat-io/mootant; старый адрес перенаправляется)». Везде «репозиторий сайта» → «`mootantjs/website` (`contributing.md:63-64`)». В FEAT-02 п. 3 дописать: «`tool.driver.informationUri` и ссылки брать из `package.json` (`repository`, `homepage`), а не из прототипа (`mootant-github.mjs:121`, `:137` — старый адрес); шаблон `helpUri` страниц мутаторов сверить с `mootantjs/website`.»"
+  },
+  {
+   "prompt": "FEAT-01 и FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:38-39, :67-68, :91, :100; FEAT-02.md:8-9, :26, :37-39, :92",
+   "problem": "Оба промпта опираются на файлы ветки анализа: скрипт `typecheck-mutants.mjs`, который лежит внутри markdown, `compare-verdicts.mjs`, стенд, прототип, `analysis/ux/ci/`. Как их получить, не сказано. На main папки `analysis/` нет, а облачная сессия обычно клонирует одну ветку на ограниченную глубину. PERF-промпты дают для этого команды, эти — нет.",
+   "evidence": "В `/home/user/wt-main` нет `analysis/`. `analysis/perf-prompts/PERF-11.md:90-101` и `PERF-01.md:154-156` используют `git fetch origin analysis/2026-11` и `git show origin/analysis/2026-11:…`; в `analysis/task-prompts/*.md` таких команд нет (grep `git fetch\\|git show origin`). Проверено: все 22 упомянутых пути есть (`git cat-file -e origin/analysis/2026-11:<path>`); awk-команда ниже извлекает скрипт (120 строк, `node --check` проходит).",
+   "fix": "В «Контекст» обоих промптов добавить: «Файлов анализа на main нет: `git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:analysis/<путь>` или `git archive origin/analysis/2026-11 analysis/ux analysis/tools | tar -x -C <tmp>`.» В FEAT-01 ещё: «Скрипт проверки типов: `git show origin/analysis/2026-11:analysis/03-competitors.md | awk '/typecheck-mutants.mjs<.code>/{f=1} f&&/^```js$/{p=1;next} p&&/^```$/{exit} p' > typecheck-mutants.mjs` (120 строк).»"
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:67-69 (п. 1), :76-77 (п. 4), «Риски и границы» :106-116, «Критерий готовности» :128-130",
+   "problem": "«TypeScript грузить из проекта» написано без оговорки о версии. У TypeScript 7 (tsgo) нет JS API, на котором построен метод анализа, и такой проект уже есть на стенде, который промпт предлагает для проверки. Поэтому TS 7 — не расширение «на потом» (п. 4), а случай, который нужно обработать сразу. Не указан и готовый механизм загрузки опционального peer из проекта, появившийся после анализа.",
+   "evidence": "`analysis/bench/projects/path-to-regexp/project.sh:11`: «typescript 7 (native) has no JS API for @stryker-mutator/typescript-checker»; `analysis/bench/README.md`, «Известные ограничения», п. 7: `ts.parseConfigFileTextToJson is not a function`; `PERF-11.md:106-108`: «path-to-regexp — на TypeScript 7 без JS API… пропусти проект». Метод опирается на `ts.getParsedCommandLineOfConfigFile` и `ts.createLanguageService` (приложение 03). На main: `core/files/locate-package.ts:45-57` (`locatePackage`), образец — `core/config/import-jiti.ts:17-29` (6f482cb «fix: load peer packages from the project», после анализа).",
+   "fix": "В п. 1 вместо «TypeScript грузить из проекта (optional peer, как `jiti`); без него — …» написать: «TypeScript брать из проекта, как `jiti`: `locatePackage('typescript', root)` (`core/files/locate-package.ts:45-57`, образец — `core/config/import-jiti.ts:17-29`); в `peerDependencies` — optional, с диапазоном версий, у которых есть JS API. Если пакета или `createLanguageService` нет (TypeScript 7 / tsgo, как у path-to-regexp на стенде), проверка выключается с одной диагностикой уровня warning, вердикты — как без неё.» В «Риски»: «Проекты на TypeScript 7 уже есть; для них фича не работает, пока у tsgo нет стабильного API.» В тесты: «TypeScript без JS API».",
+   "checked": ""
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:63-68 (п. 1, «Основа — `typecheck-mutants.mjs`»), :128-132",
+   "problem": "Основа реализации — скрипт анализа, который вставляет замену в текст как есть. На main правило применения мутанта зависит от `kind`. При вставке как есть проверяется не тот код, который тестировали, и диагностика от неверной вставки даст ложное «не компилируется»: настоящий выживший пропадёт из отчёта и из score.",
+   "evidence": "Скрипт анализа (03, приложение): `original.slice(0, m.start) + m.replacement + original.slice(m.end)`. `types/mutant/mutant-kind.d.ts:1-17` на main: `expression` — «the replacement is written inside parentheses, and in place of a quoted JSX attribute value inside braces around them, as in `type={(\"\")}`», `block` — в фигурных скобках, `element`/`property` — как есть. На 170ec52 было только `kind: 'expression' | 'block'` (`types/mutant/mutant.d.ts:19`). Пример: внутренний `a && b` в `a && b && c` с заменой `a || b`. Вставка как есть даёт `a || b && c`, то есть `a || (b && c)`, а протестирован `(a || b) && c`. `PERF-11.md:103-106` предупреждает о том же.",
+   "fix": "В п. 1 добавить: «Мутанта применять по `kind` (`types/mutant/mutant-kind.d.ts:1-17`): `expression` — замена в скобках (в кавычечном JSX-атрибуте — `{(…)}`), `block` — в фигурных скобках, `element`/`property` — как есть. Скрипт анализа вставляет замену как есть и поэтому проверяет не тот код, который тестировали.» В тесты: «замена с более низким приоритетом (`a && b && c`) и замена в кавычечном JSX-атрибуте не дают ложной новой диагностики»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:74-75 (п. 3)",
+   "problem": "Фраза «кэш вердиктов должен учитывать её (ключ кэша)» подталкивает класть новый статус в кэш. Но ключ не видит части того, от чего зависит результат проверки типов, и устаревшее «не компилируется» скроет настоящего выжившего. Это изменение вердикта, которого в задаче быть не должно.",
+   "evidence": "Ключ окружения (`core/cache/get-environment-key.ts:76-95`) — версии, файлы окружения, настройки, мутаторы, Node. Ключ тест-файла (`core/cache/get-test-file-keys.ts:1-10`) — файлы, которые тест загрузил во время выполнения, плюс `tsconfig`, влияющие на загрузчик (`adapters/shared/list-tsconfig-files.ts:8-9`). `.d.ts` и модули из `import type` в граф выполнения не попадают. Итоговые статусы считает `decideResults` (`core/run-mutants.ts:784`) уже после записи кэша (`saveRunCache`, `:746`).",
+   "fix": "Заменить п. 3 на: «Настройка `typecheck: 'off' | …` в конфиге и флаг CLI. Проверку делать над готовыми результатами (после `decideResults`, `core/run-mutants.ts:784`) и в кэш вердиктов не класть: её результат зависит от `.d.ts` и `import type`, которых нет в ключах (`core/cache/get-environment-key.ts:76-95`, `core/cache/get-test-file-keys.ts`), а повторная проверка выживших стоит около 62 мс на мутанта. Тогда ключ кэша не меняется. Время проверки показать отдельно в `summary.duration`, чтобы проверить критерий 10 %.»"
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:65 (п. 1), :129 (тесты)",
+   "problem": "`<script lang=\"ts\">` включён в прототип и в unit-тесты, но метод анализа его не поддерживает: LanguageService по `tsconfig` не разбирает `.vue` и `.svelte`, для них нужен vue-tsc / `@vue/language-core` или svelte2tsx. Замер анализа был только на `.ts`. Риск не назван, и оценка M для прототипа его не учитывает.",
+   "evidence": "03 §6.1 п. 1 (`03-competitors.md:1234`) предлагает SFC, но метод (§1 п. 3 и приложение) берёт файлы из `config.fileNames` по `tsconfig`; файлы вне программы скрипт помечает `outside-project` (`03-competitors.md:2472`). Замер — на 117 файлах `.ts` из `core/{text,regex,git,cache,run}` (`03-competitors.md:257-258`).",
+   "fix": "В п. 1: «…в `.ts/.tsx/.mts/.cts`. SFC (`<script lang=\"ts\">` во `.vue` и `.svelte`) — в п. 4 «Позже»: им нужен языковой сервис фреймворка (vue-tsc / `@vue/language-core`, svelte2tsx). До этого SFC не проверяются и статус не меняют.» В тестах (:129) заменить «`<script lang=\"ts\">`» на «SFC пропускается, статус не меняется»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:47-48 («Прецеденты»), :114-116 («Риски и границы»)",
+   "problem": "«В 10 раз» — замер Stryker на самом себе в 2023 году, до группировки. В «Рисках» эта цифра подана как цена проверки типов всех мутантов для Mootant («это в 10 раз дороже»), хотя анализ считает для Mootant по-другому.",
+   "evidence": "`03-competitors.md:639`: «до группировки *Running StrykerJS on itself took 10x longer…*»; `:1246`: «в 2023 году прогон с ним шёл в 10 раз дольше»; `:661`: проверка всех мутантов при 62 ms — «около 4 минут на 4048 мутантов»; `PERF-11.md:5-6`: выигрыш не измерен, прогноз малый.",
+   "fix": ":47-48 → «Stryker — статус `CompileError` через checker (в 2023 году, до группировки, прогон Stryker на самом себе с checker шёл в 10 раз дольше; группировка ускорила проверку на 43 %)». :114-116 → «Не проверять типы всех мутантов до прогона тестов (как Stryker): это около 62 мс × все мутанты (≈ 4 мин на 4048 мутантов, §3.5) против ≈ 20 с на 300 выживших. Ускорение за счёт отсева — тема PERF-11 (прогноз анализа — малый).»"
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:89-104 («Как проверить»)",
+   "problem": "Тип задачи — «прототип с критерием делать / не делать», но в «Как проверить» есть только условия «включать ли по умолчанию»; при каком результате фичу не делать вовсе, не сказано. «2–3 TS-проекта стенда» не названы, хотя один из трёх TS-проектов стенда этим методом не проверить (TypeScript 7), а mootant-self гоняет собственную сборку проекта на 170ec52.",
+   "evidence": "`analysis/bench/README.md`, «Проекты»: TS — path-to-regexp, cheerio, perfectionist; JS — fast-json-stringify; плюс mootant-self. `projects/path-to-regexp/project.sh:11` — TS 7 без JS API; `projects/mootant-self/project.sh`: `SHA=170ec52…`, `MOOTANT_BIN=bin/mootant.js`. Образец численного раннего выхода — `PERF-11.md:122` («R < 5 % на обоих проектах — итог „не делать“»).",
+   "fix": "В начало раздела: «На TS-проектах стенда `analysis/bench/` (ветка анализа; подготовка с dev-сборкой — PERF-11, шаг 0): cheerio и perfectionist. path-to-regexp — на TypeScript 7 без JS API: на нём проверить, что фича выключается с одной диагностикой. mootant-self запускает собственную сборку проекта (`MOOTANT_BIN`), поэтому ему нужен SHA рабочей ветки.» В конец: «Не делать (оставить прототип), если на cheerio и perfectionist фильтр почти не отсеивает выживших (порог доли автор задаёт до замера — анализ его не даёт) или если ложные отсевы в выборке не устраняются. Не включать по умолчанию, если накладные расходы больше 10 % времени прогона (записать и пик RSS) или в выборке есть ложные отсевы.»"
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:97, :98-101, :140-141",
+   "problem": "«На JS-проекте вывод байт-в-байт тот же» на реальных прогонах выполнить нельзя: в тексте и JSON есть длительности, а они меняются от прогона к прогону. Фраза «меняется только `Survived` → новый статус» (то же в «Ограничениях») противоречит п. 1 и «Решениям автора», где разрешено проверять и `NoCoverage`.",
+   "evidence": "Длительности в выводе: `cli/report/format-run-text-report.ts:194-223`, `cli/report/build-run-report.ts:112`, `:143-150`. `analysis/tools/compare-verdicts.mjs:18-21`: «`cached`, `duration`, `message` are never compared: they legitimately differ between runs». FEAT-01.md:64: «для `Survived` (и по желанию `NoCoverage`)», а также :87.",
+   "fix": ":97 → «на JS-проекте (fast-json-stringify стенда) проверка типов не запускается: `compare-verdicts.mjs --strict` не находит расхождений, счётчики и `score` те же». :100-101 и :140-141 → «меняются только `Survived` (и `NoCoverage`, если решено проверять их) → новый статус; любое другое расхождение — блокер»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "should-fix",
+   "location": "FEAT-01.md:72-73 (п. 2), :133-134 («Документация»)",
+   "problem": "Skill агента лежит в этом репозитории и перечисляет статусы, но в критерий готовности не попал. Кроме того, skill считает, что `Ignored` ставят только комментарии игнорирования. Если реализация буквально сольёт новый статус с `Ignored` («показывать как `Ignored`»), проверка из skill начнёт срабатывать ложно.",
+   "evidence": "`skills/mootant/SKILL.md:109-115` — таблица «Recheck status | Meaning», где для `Ignored` сказано «An ignore comment covers it.»; `:205` — «the new `Ignored` mutants must be exactly the ones you showed».",
+   "fix": "П. 2: «…показывать рядом с `Ignored` (вне score и вне списка мутантов к действию), но под своим именем и не сливая с `Ignored`: skill считает `Ignored` следом комментариев (`skills/mootant/SKILL.md:115`, `:205`).» В «Документация»: «+ строка нового статуса в таблице `skills/mootant/SKILL.md:109-115` (skill лежит в этом репозитории)»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:14-18 (Контекст), :57-59 (п. 1)",
+   "problem": "`ReportFormat` общий у `list` и `run`: если добавить в него `github`, компилятор потребует форматтер и в таблице `list`. Промпт называет только таблицу `run` и не решает, что делать с `list --format github`, а также как `--json` сочетается с `--format`. FEAT-03 это описывает, а FEAT-02, который может оказаться первым, — нет.",
+   "evidence": "`cli/report/format-report.ts:10` (`ReportFormat`), `:15-22` (`Record<ReportFormat, (report: ListReport, …)>`), `cli/run-list.ts:42` (`formatReport(report, options.json ? 'json' : 'text', …)`); FEAT-03.md:16-17 (обе таблицы) и :81-82 («`--json` остаётся синонимом `--format json`»).",
+   "fix": "П. 1: «Ввести `--format <json|text|github>`. `ReportFormat` общий у `list` и `run` (`cli/report/format-report.ts:10`; таблица `list` — `:15-22`, вызов — `cli/run-list.ts:42`), поэтому нужен либо отдельный тип форматов для `run`, либо `list --format github` как явная ошибка разбора аргументов. `--json` — синоним `--format json` (как в FEAT-03); `--json` вместе с другим `--format` — ошибка; `--all` работает только с JSON.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:61-63 (п. 2), :88-90",
+   "problem": "Две проблемы в правилах аннотаций. (1) Из аннотаций без объяснения выброшены мутанты `Error`, хотя прототип выводит их как `::error`, а из-за них `passed: false`: сборка красная, но место ошибки не показано. (2) «10 на тип» двусмысленно. В прототипе лимит считается по уровню (warning/error), а `Survived` и `NoCoverage` оба `warning`. Если понять «тип» как статус, выйдет 20 `::warning`, а GitHub показывает 10 на шаг.",
+   "evidence": "`analysis/ux/mootant-github.mjs:35` `level = { NoCoverage: 'warning', Survived: 'warning', Error: 'error' }`; `:56-64` — проверка `shown[kind] >= max`, где kind — уровень. `06-ux-and-agents.md:363-366`: 10 предупреждений и 10 ошибок на шаг, 50 на задачу. `cli/report/build-run-report.ts:151-156`: для `passed` нужно `counts.Error === 0`.",
+   "fix": "П. 2: «аннотации: `Survived` и `NoCoverage` — `::warning`, `Error` — `::error` с `message` (как в прототипе: из-за них `passed: false`, `cli/report/build-run-report.ts:151-156`). Лимит считается по уровню, а не по статусу: по умолчанию не больше 10 `::warning` (выжившие и непокрытые вместе) и 10 `::error` на шаг; остальные — одной `::notice` и в сводку.» В снапшоты (:88-90) добавить мутантов `Error` и `Ignored`."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:49-53, :102, :111",
+   "problem": "BUG-509 подан как открытый риск, но на main его исправили уже после анализа (a7901fb). Перехват чужого вывода включается только при `json`, поэтому новый формат должен включать его сам. В «Состоянии на main» этого нет, а в FEAT-03 есть.",
+   "evidence": "a7901fb «fix: move project output to stderr in json mode» добавил `cli/terminal/redirect-stdout.ts:1-29`; `cli/run-mutation.ts:55` — `let restore = json ? redirectStdout() : () => {}`, то же в `cli/run-list.ts:23`. Это совпадает с «Ожидаемым поведением» `bug-prompts/BUG-509.md:378-386`. FEAT-03.md:88-90 этот факт учитывает.",
+   "fix": "В «Состояние на main»: «BUG-509 исправлен (a7901fb): при `--json` вывод проекта уходит в stderr (`cli/terminal/redirect-stdout.ts`), но перехват включается только при `json` (`cli/run-mutation.ts:55`, `cli/run-list.ts:23`).» В п. 2: «при `--format github` включать `redirectStdout` так же, как при JSON». :102 → «Формат не должен ломать `--json`; при `github` в stdout — только команды и итог». :111 → «BUG-509 — исправлен в a7901fb; запись прямо в дескриптор 1 по-прежнему не перехватывается (`redirect-stdout.ts:5-6`)»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:75-79 («Решения автора», форма флагов)",
+   "problem": "«Рекомендация — без автовключения» дана без автора и читается как вывод анализа. В анализе её нет: 03 §6.2 предлагает включать аннотации по `GITHUB_ACTIONS=true` (так делают Infection и cargo-mutants), 06 §6.2 — сводку при `GITHUB_ACTIONS=true`. Шаблон требует приводить рекомендацию анализа.",
+   "evidence": "`03-competitors.md:1272-1273` (Infection «включается сам», cargo-mutants — по `$GITHUB_ACTION`); `:1278`: «При `GITHUB_ACTIONS=true` или `--annotations github`»; `06-ux-and-agents.md:376`: «(аннотации и сводка, когда `GITHUB_ACTIONS=true`)»; `_TEMPLATE.md:31-32`: «с вариантами и рекомендацией анализа».",
+   "fix": "«Форма флагов. Анализ: R6 — `--format github` и `--sarif <file>`; 03 §6.2 п. 1 — автовключение при `GITHUB_ACTIONS=true` (как у Infection и cargo-mutants); 06 §6.2 — сводка, когда `GITHUB_ACTIONS=true`. Довод против автовключения (в Actions текстовый вывод неявно сменится аннотациями) — от составителя промпта, не из анализа. Решает автор.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:80-82",
+   "problem": "В анализе нет вывода, что «эту нишу закрывает `--format agent`», и по сути это неверно. `--format compact` нужен problem matchers и редакторам: им нужна строка `path:line:col: …`. Формат из FEAT-03 печатает путь файла один раз на группу мутантов, и problem matcher из такой строки место не извлечёт.",
+   "evidence": "`03-competitors.md:1283-1285`: «`--format compact` в стиле компилятора (`path:line:col: survived <mutator>: <orig> → <repl> [id]`) для problem matchers и редакторов, как у mull». В `06-ux-and-agents.md` (§6.4, R8 — `:856-866`) problem matchers не упоминаются: `grep -n -i matcher` находит только ссылку на toolkit (`:366`). FEAT-03.md:51-56: путь отдельной строкой, затем `<строка>|…` и `<id> :<col> …`.",
+   "fix": "«`--format compact` (`path:line:col: survived <mutator>: <orig> → <repl> [id]`, 03 §6.2 п. 3) — формат для problem matchers и редакторов. Вывода, что его заменяет `--format agent`, в анализе нет: FEAT-03 печатает путь один раз на файл, и problem matcher такую строку не разберёт. Решение автора: делать отдельно (S) или отказаться.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:60-68 (пп. 2–3)",
+   "problem": "Пути в отчёте считаются от корня проекта Mootant (каталог конфига или cwd), а GitHub привязывает `file=` и SARIF `artifactLocation.uri` к путям репозитория. В эксперименте анализа эти корни совпадали. Но при запуске в подкаталоге монорепозитория аннотации не попадут на файлы PR, и этот риск не назван.",
+   "evidence": "`core/config/prepare-run.ts:138` — `root: loaded?.directory ?? cwd`; `core/run/get-display-path.ts:11-13` — `path.relative(root, file)`; прототип берёт `mutant.file` как есть (`analysis/ux/mootant-github.mjs:67`, `:127`). На main есть `core/git/find-git-root.ts:14-25` (`git rev-parse --show-toplevel`).",
+   "fix": "В пп. 2–3: «Пути в `file=` и в SARIF `artifactLocation.uri` считать от корня git-репозитория (`core/git/find-git-root.ts`; для SARIF подходит и `uriBaseId`), а не от корня проекта (`core/config/prepare-run.ts:138`). Иначе в монорепозитории аннотации не привяжутся к файлам PR. Тест: проект в подкаталоге git-репозитория.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:69 (п. 4)",
+   "problem": "Потерян вывод анализа: если прогон не дошёл до отчёта (ошибка git, тесты падают и без мутантов), stdout пуст и в PR ничего не видно. Черновик workflow анализа на этот случай печатает `::error`; со встроенным форматом это должен делать сам Mootant.",
+   "evidence": "`06-ux-and-agents.md:306-308`: «Если в PR тесты падают и без мутантов, stdout пуст, ошибка в stderr, exit 1. Шаг-конвертер должен это различать»; `analysis/ux/mootant-workflow.yml:86-91` — `echo \"::error title=Mootant::The run stopped before writing a report…\"`. На main ветка ошибки `cli/run-mutation.ts:106-119` пишет только в stderr.",
+   "fix": "П. 4: «Код выхода и порог — как у текстового формата. Если прогон не дошёл до отчёта (`cli/run-mutation.ts:106-119`), формат `github` печатает `::error title=Mootant::<сообщение>`, как запасной шаг черновика (`analysis/ux/mootant-workflow.yml:86-91`).» Тест — в `test/cli/run-mutation.test.ts`."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "should-fix",
+   "location": "FEAT-02.md:70-71 (п. 5, рецепт), «Риски и границы» :98-103, «Связанные промпты» :105-113",
+   "problem": "При встроенном `--format github` stdout занят аннотациями, и JSON для артефакта и для `workflow_run` (PR из форков, где workflow «берёт артефакт») без второго прогона не получить. Анализ выделяет это в отдельную рекомендацию R7, но в рецепте и в связях промпта её нет.",
+   "evidence": "`06-ux-and-agents.md:401-404`: «Для логов и артефакта нужны и текст, и JSON, а `--json` заменяет текст. Сейчас это два прогона… Настройка `run.json: 'mootant.json'`… решила бы это без второго прогона»; R7 — `:785` (S); черновик выгружает `mootant.json` в артефакт (`analysis/ux/mootant-workflow.yml:101-107`); `:380` — «отдельный workflow на `workflow_run`, который берёт артефакт».",
+   "fix": "В «Риски и границы»: «С `--format github` JSON-артефакт (и вход для `workflow_run` у форков) без второго прогона не получить. Нужен R7 (`run.json` / `--json-file <path>`, `06-ux-and-agents.md` §6.7, S): сделать вместе или описать в рецепте второй прогон из кэша (он повторит старт и dry run).» В «Связанные»: «R7 из `06-ux-and-agents.md` §6.7»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "nit",
+   "location": "FEAT-01.md:7, :36-37, :93-94",
+   "problem": "Расчёты и ожидания не отделены от замеров. «300 выживших ≈ 20 с» — это расчёт 300 × 62,5 мс без построения программы TS и базовых диагностик файлов. «Ожидание — порядка десятков процентов» среди выживших в анализе нет: 25–29 % — доля всех мутантов на строгом коде Mootant, а долю среди выживших, по анализу, покажет только прогон; в менее строгих проектах она, вероятно, ниже.",
+   "evidence": "`03-competitors.md:1248` («при 62 ms на мутанта… 300 выживших — около 20 с»); `:2393-2394` («порядок величины, а не бенчмарк»); `:363-372` — оговорки 1–2 к §2.5; `analysis/README.md:715-717`.",
+   "fix": ":7 → «(25–29 % всех мутантов на строгом коде Mootant; доля среди выживших не измерена)». :36-37 → «Проверка только выживших: 300 выживших ≈ 20 с (расчёт 300 × 62,5 мс, не замер; без построения программы TS)». :93-94 → «доля выживших, которых отсеял фильтр (анализ её не даёт: она известна только по прогону, а в менее строгих проектах, вероятно, ниже — оговорки 1–2 §2.5)»."
+  },
+  {
+   "prompt": "FEAT-01",
+   "severity": "nit",
+   "location": "FEAT-01.md:81-83, :133-134, :146-147",
+   "problem": "Указание «подними `schemaVersion`» не уточняет, что версия одна на четыре типа отчётов (`list` и `run`, полный и слим). В changelog не названа пометка «влияет на score», которую анализ предлагает для таких изменений: выжившие уходят из score, и `--threshold` может начать проходить.",
+   "evidence": "`schemaVersion: 4` стоит в `types/report/list-report.d.ts:56`, `run-report.d.ts:302`, `slim-list-report.d.ts:44`, `slim-run-report.d.ts:145`; `run-report.d.ts:297-301`: «changes when a field changes meaning or is removed; new fields do not change it». `07-compat-and-release.md:611` — повышение `schemaVersion` относится к major; `:618-621` — секция changelog «Изменения, влияющие на score».",
+   "fix": ":146-147 → «…опиши её и подними `schemaVersion` (он одинаков в `types/report/{list,run,slim-list,slim-run}-report.d.ts`; решить, поднимать ли все четыре)». :133-134 → «changelog: смена формата отчёта (по политике `07-compat-and-release.md` §7.4.3 это major, до 1.0 — следующая 0.x) и пометка «влияет на score»»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "nit",
+   "location": "FEAT-02.md:26, :19-20",
+   "problem": "Прототип назван «130 строк», а в файле 145: число взято из отчёта, который ошибается. Диапазон `core/cache/ci-run-variables.ts:10-23` обрывает список переменных GitHub Actions на `GITHUB_STEP_SUMMARY`.",
+   "evidence": "`wc -l analysis/ux/mootant-github.mjs` → 145, а `06-ux-and-agents.md:361` пишет «130 строк». В `core/cache/ci-run-variables.ts` массив `GITHUB_ACTIONS` заканчивается на `:32` (`'ACTIONS_RUNTIME_TOKEN'`) и `:33` (`]`).",
+   "fix": ":26 → «Прототип `analysis/ux/mootant-github.mjs` (145 строк) делает из `--json`:»; :19-20 → «(`core/cache/ci-run-variables.ts:10-33`)»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "nit",
+   "location": "FEAT-02.md:60-63 (п. 2), :67-68 (п. 3)",
+   "problem": "Формат предлагается строить «от слим-модели», но в ней нет `endLine`, `endColumn`, `original` и `replacement`, есть только строки `before`/`after`. Для конца диапазона в аннотации и в SARIF `region` точнее полный `RunReport`, который форматтер и так получает.",
+   "evidence": "`cli/report/slim-list-mutant.ts:7-12`: «Offsets, end position, kind, the original and replacement texts and the cut lengths are left out». Полный мутант: `types/report/list-report-mutant.d.ts:44-68` (`replacement`, `endColumn`, `original`, `endLine`). Форматтеры получают `RunReport` (`cli/report/format-run-report.ts:11-14`). Прототип вычисляет `endLine = line + before.length - 1` (`mootant-github.mjs:70`).",
+   "fix": "П. 2: «…от отчёта, а не от JSON-текста: поля, общие с `--json`, — из слим-модели (`slimRunReport`), `endLine`/`endColumn` — из полного `RunReport` (в слим-модели их нет, `cli/report/slim-list-mutant.ts:7-12`)». П. 3: «`region` — `startLine`, `startColumn`, `endLine`, `endColumn`»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "nit",
+   "location": "FEAT-02.md:62-66 (п. 2)",
+   "problem": "«Остальное в сводку» ничем не ограничено, хотя рядом сказано «топ выживших». На полном прогоне `main` без `--since` это тысячи блоков `<details>`, а у сводки шага есть предел размера (по документации GitHub — 1 MiB на шаг; анализ это не проверял).",
+   "evidence": "Прототип пишет в сводку всех мутантов (`analysis/ux/mootant-github.mjs:93-106`); черновик workflow гоняет весь проект при push в `main` (`analysis/ux/mootant-workflow.yml:69-71`); 03 §6.2 п. 2 (`03-competitors.md:1281-1282`) говорит о «топе выживших».",
+   "fix": "П. 2: «в сводку — счётчики и первые N выживших (N настраивается, по умолчанию, например, 50) с командами перепроверки; остальные — одной строкой «и ещё K». Предел размера сводки шага сверить с документацией GitHub.»"
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "nit",
+   "location": "FEAT-02.md:91, :94-96",
+   "problem": "Некоторые критерии нельзя проверить в том виде, как они записаны. Валидатору SARIF нужна схема без доступа к сети. Проверку на GitHub сессия без своего репозитория и прав не выполнит, а upload-sarif требует отдельных прав. «Байт-в-байт» осмысленно на уровне форматтера, а не прогона: в выводе есть длительности.",
+   "evidence": "`06-ux-and-agents.md:278-279`: на GitHub workflow не запускался, прав на запись нет. Черновик `analysis/ux/mootant-workflow.yml:12-25` даёт только `contents: read` и `pull-requests: write`, шага upload-sarif в нём нет. Длительности — `cli/report/format-run-text-report.ts:194-223`. Тесты форматтеров — `test/cli/report/format-run-report.test.ts`, `format-report.test.ts`.",
+   "fix": ":91 → «SARIF проходит схему 2.1.0: схема лежит в репозитории как фикстура теста, тесты без сети». :94-95 → «Ручная проверка автора в репозитории с Actions: аннотация на изменённой строке видна в «Files changed», SARIF — в code scanning. Для upload-sarif нужны права `security-events: write`; доступность code scanning в приватных репозиториях и для PR из форков сверить с документацией GitHub». :96 → «существующие тесты `test/cli/report/format-run-report.test.ts` и `format-report.test.ts` проходят без изменений (вывод `json`/`text` на том же отчёте совпадает байт в байт)»."
+  },
+  {
+   "prompt": "FEAT-02",
+   "severity": "nit",
+   "location": "FEAT-02.md:105-113 («Связанные промпты»), :120-121 («Документация»)",
+   "problem": "Нет обратной ссылки на FEAT-01, хотя FEAT-01 требует от FEAT-02 показывать новый статус как `Ignored`, то есть без аннотации; в FEAT-03 такая ссылка есть. В критерии документации нет раздела CI из `readme.md` этого репозитория.",
+   "evidence": "FEAT-01.md:122-123; FEAT-03.md:126; `readme.md:118-128` («## Check changes in CI», `npx mootant run src --since origin/main --threshold 80`).",
+   "fix": "В «Связанные промпты»: «FEAT-01 — новый статус проверки типов не аннотировать и не класть в SARIF (как `Ignored`)». В «Документация»: «+ раздел «Check changes in CI» в `readme.md:118-128` (в этом репозитории)»."
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "must-fix",
+   "location": "FEAT-03.md:84-87 («Что сделать», п. 2); связано с :6-7 (шапка, «Польза») и :110 («`--json` и текст байт-в-байт не меняются»)",
+   "problem": "План требует строить форматтер «из той же слим-модели, что и JSON (`slimRunReport`, `slimListReport`), а не из полного отчёта», и при этом запрещает менять `--json`. Но в слим-модели нет того, что печатает сам формат: точных `original`/`replacement` мутанта (правило 4, часть `original → replacement`) и `runnerVersion` (в шапке стоит `vitest 5.1.0`). Прототип и все числа §6.4 сняты с точными текстами из `--verbose`. Если выполнить п. 2 буквально, получится одно из двух: нечитаемые фрагменты изменений или правка `--json`, которую промпт сам запрещает.",
+   "evidence": "`cli/report/slim-list-mutant.ts:10-12`: «Offsets, end position, kind, the original and replacement texts and the cut lengths are left out». В `cli/report/slim-run-report.ts:27-63` нет `runnerVersion`: он есть только в полном отчёте (`types/report/run-report.d.ts:255`, `cli/report/build-run-report.ts:186`). `focus` с текстами есть лишь у части мутантов: в first-run у 9 из 50. Прототип: `analysis/ux/tokens/measure-run.mjs:24` — `'compact v2 (actionable, exact texts from verbose)': compactRun2({ ...verboseActionable, runnerVersion: verbose.runnerVersion })`; `formats.mjs:150-153` без `m.original` откатывается на `changeOf(before, after)`. Сам анализ относит эти поля к тому, «чего не хватает» слим-отчёту (`06-ux-and-agents.md:652`: «вернуть два коротких поля (есть в `--verbose`)»). Проверка: прогнал `compactRun2` на реальном `--json` (`analysis/ux/first-run/07-run.json`) и на `07-run-verbose-all.json`. Отличаются 39 строк из 130: шапка `vitest 5.1.0` → `vitest`, `count === 1 → count <= 1` → `== → <`, `percent <= 0 → percent < 0` → `= → ∅`, `'USD' → ''` → `USD → ∅`.",
+   "fix": "Заменить п. 2 на: «2. Форматтеры `run` и `list`. Какие мутанты печатаются и какие поля у убитых — так же, как в JSON (логика `slimRunReport`/`slimListReport`), чтобы форматы не разошлись. Но в слим-модели нет того, что печатает формат: точных `original`/`replacement` мутанта (их выбрасывает `cli/report/slim-list-mutant.ts:10-12`) и `runnerVersion` (он есть только в полном отчёте, `types/report/run-report.d.ts:255`). Прототип брал их из `--verbose` (`measure-run.mjs:24`, «exact texts from verbose»), и числа §6.4 сняты именно так. Без этих полей `fmtChange` уходит в `changeOf(before, after)` и печатает `== → <` вместо `count === 1 → count <= 1`, а из шапки пропадает версия раннера. Поэтому форматтер получает полный `RunReport`/`ListReport` (как сейчас `formatters.json`, `cli/report/format-run-report.ts:15-16`) вместе с общей с JSON функцией отбора; другой вариант — внутренняя модель «слим + `original`/`replacement` + `runnerVersion»`. Выбор за автором. В `--json` поля не добавлять: он не меняется байт-в-байт. Логику `compactRun2`/`compactList2` из `formats.mjs` перенести в TypeScript в стиле проекта.» В «Риски» (:114-115) написать: «…поэтому общая с JSON функция отбора и снапшоты».»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "must-fix",
+   "location": "FEAT-03.md:106-107 («Как проверить», 2-й пункт); связано с :39-42",
+   "problem": "Проверка замера сломана в трёх местах. (а) `measure-run.mjs` считает токены прототипа `compactRun2` из `formats.mjs`, а нового форматтера не видит, поэтому «повторить замер этим скриптом» даёт ложный зелёный результат. (б) Порог «≤ 45 % на тех же наборах» противоречит самому замеру анализа: на core/text v2 занимает 56 % от `--json`, на demo — 44,98 %, запаса нет. Порог 45 % в R8 задан только для first-run. (в) На чистом клоне main наборов нет, и промпт не говорит, откуда их взять: demo удалён с main, core/text и list core лежали вне репозитория; не сказано и про зависимость js-tiktoken.",
+   "evidence": "`analysis/ux/tokens/measure-run.mjs:1` (вход — `<verbose-all.json>`, необязательные `slim.json`, `slim-all.json`, `text.txt`; места для вывода реализации нет), `:6`, `:24-25`. Пересчёт по 06:592/598: v2/json — first-run 2731/6816 = 40,07 %, demo 1877/4173 = 44,98 %, core/text 474/842 = 56,29 %, list core 533630/1401715 = 38,07 %. R8 (`06-ux-and-agents.md:864-865`): «размер на `first-run` ≤ 45 % от `--json`»; сводка анализа (`README.md:293-294`): «тот же замер токенов на четырёх наборах», без порога. Наборы (06:576-586): core/text — `/home/user/projects/oracle/...`, list core — `/home/user/artifacts/list-core-skipped-170ec52.json`, оба вне репозитория. `docs/demo` удалил c45174c (`ls /home/user/wt-main/docs` — нет такого каталога), а `git diff --stat 170ec52 c45174c^ -- docs/demo` пуст. Зависимости — 06:568-569. Проверил команды `git archive origin/analysis/2026-11 analysis/ux/tokens analysis/ux/first-run | tar -x` и `git archive c45174c^ docs/demo | tar -x` — обе работают.",
+   "fix": "Заменить пункт на: «- Замер токенов реального вывода, а не прототипа: `measure-run.mjs` считает `compactRun2` из `formats.mjs` и нового форматтера не видит. На одном проекте подряд снять `--json` и `--format agent`: флаги вывода не входят в настройки прогона (`cli/run-mutation.ts:47`), так что второй прогон возьмёт вердикты из кэша. Оба файла посчитать `count.mjs` во временном каталоге вне репозитория: `git archive origin/analysis/2026-11 analysis/ux/tokens | tar -x -C /tmp/tok && cd /tmp/tok/analysis/ux/tokens && npm i js-tiktoken@1.0.21 && node count.mjs <run.json> <run.agent.txt>`. Наборы: first-run — `analysis/ux/first-run/create-project.sh <dir> <tgz>` (tgz — `pnpm build && pnpm pack`); demo — `git archive c45174c^ docs/demo | tar -x -C <dir>` (на `c45174c^` каталог тот же, что на 170ec52). Критерий R8 (§6.7): на first-run ≤ 45 % от `--json` (у прототипа 40 %). У прототипа на demo 44,98 %, на core/text 56 %, на list core 38 %; эти наборы сравнивать с замером анализа, а не с порогом 45 %. Mootant 0.4.0 даёт другой набор мутантов, чем 170ec52, поэтому сравнивать отношения, а не абсолютные числа.» В :41-42 дописать: «`measure-run.mjs` меряет прототип; числа list core (`measure-list3.mjs`) в `*-measure.json` не сохранены — они только в таблице §6.4».»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "must-fix",
+   "location": "FEAT-04.md:1 (заголовок), :5-6 («Польза»), :72-74 (п. 3), :102-103 (тест «(с порогом)»)",
+   "problem": "Сам гейт «нет новых выживших» не определён. Сейчас `passed` зависит только от ошибок и порога. При пороге ниже 100 новый выживший CI не валит, а без порога выжившие на `passed` не влияют вообще. План лишь убирает подавленных из score, а тест говорит «(с порогом)», не уточняя, с каким. Задачу можно сдать с зелёным тестом на `--threshold 100`, а пользователь с `--threshold 80` обещанного гейта не получит.",
+   "evidence": "`cli/report/build-run-report.ts:151-156`: `passed: totalErrors === 0 && counts.Error === 0 && (score.total === null || result.threshold === null || score.total >= result.threshold)`. `types/config/run-config.d.ts:70-73`: threshold «none when omitted». Пример: порог 80, baseline подавил 100 старых выживших, убито 50, появился 1 новый выживший → score 50/51 = 98,04 % → `passed: true`. В анализе (`03-competitors.md:1340-1359`) правило гейта тоже не описано; в «Решениях автора» FEAT-04 этого пункта нет.",
+   "fix": "В «Решения автора» добавить первым пунктом: «- Что такое гейт „нет новых выживших“. Сейчас `passed` — это отсутствие ошибок и `Error` плюс `score.total >= threshold` (`cli/report/build-run-report.ts:151-156`); без порога выжившие на `passed` не влияют вовсе. Варианты: (а) ничего не добавлять: „нет новых“ = baseline + `--threshold 100` (новый `NoCoverage` тоже валит; написать это в документации); (б) правило: при включённом baseline любой неподавленный `Survived` (и `NoCoverage` — на выбор автора) даёт `passed: false` при любом пороге — флаг или опция конфига и строка в сводке.» Тест :102-103 заменить на: «- новый выживший при наличии baseline даёт `passed: false` и exit 1 в выбранном варианте: (а) с `--threshold 100`, (б) без порога и с `--threshold 80`; старый подавленный — нет.»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "should-fix",
+   "location": "FEAT-03.md:3-5 (шапка), :39-42, :86-87, :106 — все ссылки на `analysis/ux/tokens/*`",
+   "problem": "Промпт не самодостаточен: ключевой шаг («перенести логику `compactRun2`/`compactList2` из `formats.mjs`») и замер опираются на файлы, которых на main нет. Как их получить, не сказано. В perf-prompts для этого есть явные команды, здесь — только «(ветка `analysis/2026-11`)». У ветки нет общей истории с main, поэтому её нельзя сливать или перебазировать.",
+   "evidence": "`ls /home/user/wt-main/analysis` — нет такого каталога. `git merge-base origin/main origin/analysis/2026-11` — пусто. Для сравнения: `perf-prompts/_TEMPLATE.md:28-29` (`git fetch origin analysis/2026-11`, `git show origin/analysis/2026-11:…`), `perf-prompts/README.md:10-12`. Команда `git archive origin/analysis/2026-11 analysis/ux/tokens analysis/ux/first-run | tar -x` проверена: 16 и 24 файла.",
+   "fix": "После шапки добавить блок: «Материалы анализа есть только в ветке `analysis/2026-11` (на main папки `analysis/` нет; общей истории с main у ветки нет — не сливать её):\n```sh\ngit fetch origin analysis/2026-11\nA=/tmp/mootant-analysis; mkdir -p \"$A\"\ngit archive origin/analysis/2026-11 analysis/ux/tokens analysis/ux/first-run | tar -x -C \"$A\"\ngit show origin/analysis/2026-11:analysis/06-ux-and-agents.md > \"$A/06-ux-and-agents.md\"  # §6.4, §6.7 R8\n```»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "should-fix",
+   "location": "FEAT-03.md:91 (п. 4 «Обновить skill»), :116-117 (риски)",
+   "problem": "Не назван реальный риск обновления skill. Skill ставится с GitHub (main) независимо от версии пакета, а у пользователей стоят уже выпущенные 0.1–0.4 без `--format`. Если skill перейдёт на `--format agent`, у них он сломается. Кроме того, проверки skill по id (`before.json`/`after.json` через `node -e`, «Done when») работают только с JSON, а один прогон даёт один формат. Как совместить, не сказано, и легко добавить второй прогон ради формата.",
+   "evidence": "`package.json:3` — `\"version\": \"0.4.0\"`; `changelog.md` — v0.3.0, v0.4.0. Установка skill: `skills/readme.md:8`, `readme.md:109` (`npx skills add mootantjs/mootant`). Версию сейчас проверяют только для JSON: `SKILL.md:138-139` («`schemaVersion` other than 3 or 4: stop»). Скриптовые проверки по JSON: `SKILL.md:80-81`, `:88`, `:161`, `:244-249`. `cli/parse-arguments.ts` не знает `--format`, так что старая версия на него ответит ошибкой.",
+   "fix": "П. 4 заменить на: «4. Обновить skill: читать `--format agent`, только если CLI его поддерживает (версия из `node -p \"require('mootant/package.json').version\"` (`SKILL.md:130`) не ниже той, где появился флаг), иначе идти нынешним путём через `--json`: skill ставится с GitHub и работает и с выпущенными 0.1–0.4. Полные id брать из нового формата. Итоговая сверка статусов по id (`SKILL.md:86-88`, «Done when») либо остаётся на `--json --all`, либо переходит на `grep` по `--format agent --all` — решить явно; второй прогон ради формата не добавлять.» В риски добавить: «- Skill и CLI разных версий: skill с main не должен требовать флаг, которого нет в установленной версии.»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "should-fix",
+   "location": "FEAT-03.md:95-96 («Решения автора», имя)",
+   "problem": "Рекомендация «анализ — … не делать отдельно `--format compact` из `03-competitors.md` §6.2» приписана анализу, но в анализе её нет. Это ещё и неверно по сути: `compact` в §6.2 — однострочный формат `path:line:col` для problem matchers и редакторов. В v2 путь и номер строки вынесены в заголовки групп, у мутанта остаётся только `:col`, так что эту нишу `agent` не закрывает.",
+   "evidence": "`grep -n \"format compact\"` по `analysis/*.md` находит только `03-competitors.md:1283-1285` («`--format compact` в стиле компилятора (`path:line:col: survived <mutator>: <orig> → <repl> [id]`) для problem matchers и редакторов»). В 06 `compact` не упоминается; ближе всего 06:375-376 («достаточно встроить два формата: `--format github` … и `--sarif`») — это про CI, а не про `agent`. Формат v2: 06:681-688 (строка `src/price.ts`, затем `10|…`, затем `  <id> :7 …`). То же утверждение есть в FEAT-02.md:80-82.",
+   "fix": "Заменить на: «- Имя: `agent` (анализ) или нейтральное (`compact`, `lines`). `--format compact` из `03-competitors.md` §6.2 п. 3 (`path:line:col: survived …` для problem matchers и редакторов) анализ с `agent` не сводил, и `agent` его не заменяет: путь и строка вынесены в заголовки групп. Делать ли его отдельно — решает автор, вне этой задачи.»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-04.md:21-25 (стабильность id), :45-47 (риски анализа), :98-99 (тесты), :106-111 («Риски и границы»)",
+   "problem": "В описании стабильности id пропущен случай из анализа: id меняется, когда выше в той же области появляется такой же мутант (в id входит порядковый номер). Для baseline это означает, что запись молча переходит на другой мутант: подавлен будет новый, а старый всплывёт как «новый». Не назван и второй практический риск гейта: переименование или перенос файла либо функции делает всех их старых выживших «новыми», и CI краснеет на чистом рефакторинге. Естественная реакция — `--suppress-survivors` — в том же PR примет и действительно новых.",
+   "evidence": "`core/identity/create-mutant-id.ts:12-16`: «Number of earlier mutants of the file with the same scope, mutator, original and replacement»; `:63-71` — path, scope и occurrence входят в хэш. `06-ux-and-agents.md:658-661`: «меняет переименование файла или функции, правка самого выражения и появление такого же мутанта выше в той же области». В FEAT-04.md:23-25 последнего пункта нет.",
+   "fix": ":23-25 заменить на: «…Правка теста или другой функции id не меняет; меняют переименование файла или функции, правка самого выражения и появление такого же мутанта выше в той же области (порядковый номер, `core/identity/create-mutant-id.ts:12-16`).» В «Риски и границы» добавить: «- Порядковый номер: такой же мутант (тот же мутатор и тексты), появившийся выше в той же области, получает id старого — запись подавит новый, а старый всплывёт как новый. Хранить в записи `scope` и предупреждать, когда число одинаковых мутантов в области изменилось. - Переименование или перенос файла и функции делает их старых выживших „новыми“: диагностика „запись осиротела; в `<file>` есть мутант с теми же mutator/original/replacement“ по полям записи.» Тест :98 уточнить: «…сохраняет подавление, если не меняет порядок одинаковых мутантов в области»; добавить тест на случай «такой же мутант выше».»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-04.md:69-71 (п. 2 `--suppress-survivors`), :76 (п. 4 `--prune-suppressions`), :104 (тест про `--since`)",
+   "problem": "Не определено, как запись и чистка baseline ведут себя при частичном прогоне (`--since`, подмножество путей, `--mutant`). «Удалить записи без мутанта» на частичном прогоне сотрёт записи всех мутантов вне прогона, то есть потеряет baseline. Тест :104 проверяет только чтение. Не сказано и про режим: `--fast`, `--parallel-units` и `--incremental` дают ложные или устаревшие `Killed`. Baseline, записанный в таком режиме, оставит реальных выживших незаписанными, и в CI они станут «новыми».",
+   "evidence": "Сужение прогона: `cli/parse-arguments.ts:25-28` (`--since`), `:52-54` (`--mutant`). Режимы: `types/config/run-config.d.ts:45-53` (parallelUnits — «may give false verdicts»), `:55-62` (incremental — «may leave it stale»), `:87-92` (fast — «accept their kills, which may be false»). Skill ради надёжности вердиктов запускает с `--no-fast --no-incremental --no-parallel-units` (`SKILL.md:77`).",
+   "fix": "В п. 2 и 4 дописать: «`--suppress-survivors` и `--prune-suppressions` меняют только записи файлов, которые прогон разобрал целиком; с `--since` и `--mutant` — ошибка или только добавление записей (решение автора), удаление — никогда.» В «Риски и границы» добавить: «- Baseline записывать в том же режиме, что и CI, и без `--fast`, `--parallel-units`, `--incremental`: их `Killed` могут быть ложными или устаревшими (`types/config/run-config.d.ts:45-62`, `:87-92`), и такой мутант станет „новым“ выжившим в CI.» В «Как проверить» добавить: «- `--prune-suppressions src/a.ts` не трогает записи `src/b.ts`; `--suppress-survivors --since main` не удаляет записи вне diff.»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-04.md:44 (п. 4 предложения анализа), :78 (п. 6 «Skill»), «Риски и границы» :106-111",
+   "problem": "Шаг 6 разрешает агенту самому записывать «эквивалентен» в файл подавлений. Это снимает одобрение пользователя, которое skill на main требует для того же решения в виде комментария: агент сможет «закрывать» выживших без тестов, и score с гейтом позеленеют. Риск не назван.",
+   "evidence": "`SKILL.md:23-25` (Rule 2: «Change test files only, apart from ignore comments the user approved. Never edit … Mootant or runner config, thresholds…»), `:38-40` (Rule 6: игнор — только с согласия пользователя), `:197-207` (предложить → показать пользователю → добавить после одобрения). «Done when» (`SKILL.md:247-249`) проверяет, что новых `Survived`/`NoCoverage`/`Error` нет, а подавленных не учитывает.",
+   "fix": "П. 6 заменить на: «6. Skill: агент готовит запись (`by: 'agent'`, `category: 'equivalent'`, `reason` — довод для всей области входов) и выносит её в отчёт; в файл она попадает только после одобрения пользователя, как сейчас комментарий (`SKILL.md:23-25`, `:38-40`, `:197-207`). Проверку „нет новых“ в „Done when“ (`SKILL.md:247-249`) обновить с учётом подавленных.» В «Риски и границы» добавить: «- Агент, который сам пишет подавления, закрывает выживших без тестов; поэтому только после одобрения.»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-04.md:66-71 (пп. 1–2), :101 (тест «запись без `reason`»), :108",
+   "problem": "Модель данных не различает записи baseline и разобранные. Анализ задаёт `category: 'equivalent' | 'unproductive'` и `by: 'human' | 'agent'` (:39-40) и требует обязательный `reason`. Записи, которые пишет `--suppress-survivors`, не подходят ни под одну категорию и не имеют ни автора, ни довода. Правило «не трогать записи с ручным `reason`» и тест «запись без `reason` — диагностика» на них не определены.",
+   "evidence": "FEAT-04.md:39-40 (перечисления из анализа, `03-competitors.md:1341-1342`), :68 (поля `reason`, `category`, `by`), :70-71 («не трогать записи с ручным `reason`»), :101, :108 («`reason` обязательны»).",
+   "fix": "В «Решения автора» добавить: «- Как отличать записи baseline от разобранных: например, `category: 'baseline'` (ещё не разобран) и `by`, означающий запись инструментом. `reason` обязателен для `equivalent` и `unproductive`.» П. 2: «…не трогать записи с `category` ≠ `baseline`». Тест :101: «запись `equivalent`/`unproductive` без `reason` — диагностика».»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-04.md:72-75 (п. 3), :77 (п. 5), :85-86 (решение «Статус подавленных»), :7-8 (трудоёмкость M)",
+   "problem": "Вариант «`Ignored` с причиной (меньше изменений формата)» недооценён. Сейчас `Ignored` значит «не прогонялся»: у него нет `recheck` и `tests`, а `ignoredBy` — комментарий со строкой и столбцом. Подавленному, который прогоняется, нужны новый вид `ignoredBy` и поле с настоящим вердиктом, иначе не сделать диагностику «запись устарела». Это изменение публичных типов. HTML-отчёт в плане не упомянут вовсе, хотя статусы там перечислены вручную. С типами и HTML оценка M («до дня» по шкале анализа) занижена.",
+   "evidence": "`core/run/decide-results.ts:11-12`, `:52` (у игнорируемого нет состояния → `Ignored`); `cli/report/build-run-report.ts:101-104` (`recheck: null` для `Ignored`); `cli/report/slim-run-report.ts:101` (у `Ignored` нет `tests`); `types/mutant/ignore-source.d.ts:4-20` (`directive: 'mootant-ignore-next-line' | 'mootant-ignore-start' | 'mootant-ignore-file'`, плюс line/column). HTML: `cli/html/client/render-status-bar.ts:10-17`, `render-overview.ts:27`, `render-files-view.ts:25`, `render-mutants-view.ts:20`, `unpack-run-report.ts:68-71`.",
+   "fix": ":85-86 заменить на: «- Статус подавленных: (а) `Ignored` — сейчас это мутант, которого не прогоняли (`core/run/decide-results.ts:11-12`): без `recheck` (`cli/report/build-run-report.ts:101-104`) и `tests` (`cli/report/slim-run-report.ts:101`), а `ignoredBy` — комментарий (`types/mutant/ignore-source.d.ts:4-20`). Подавленному нужны новый вид `ignoredBy` и поле с настоящим вердиктом — это тоже смена типов в `types/` и, возможно, `schemaVersion`. (б) Новый статус — `RunStatus`, `computeScore`, HTML. Анализ: „показывать отдельно, как `Ignored`“.» П. 5: «5. Сводка, JSON, текст и HTML-отчёт (`cli/html/client/*`: порядок статусов в `render-status-bar.ts:10-17` и др.): счётчик подавленных; в тексте — одна строка.» Трудоёмкость в шапке: «M без HTML и новых типов; с ними — пересмотреть».»"
+  },
+  {
+   "prompt": "FEAT-03, FEAT-04",
+   "severity": "should-fix",
+   "location": "FEAT-03.md:132-133 и FEAT-04.md:124-125 («Критерий готовности», «Документация: …; changelog»)",
+   "problem": "Пункт «changelog» в критерии готовности подталкивает править `changelog.md` руками. В проекте его собирает changelogen из Conventional Commits при релизе: фичи и фиксы файл не трогают. Ручная запись разойдётся с релизной сборкой.",
+   "evidence": "`package.json`: `\"release:version\": \"changelogen --output changelog.md --release --no-commit --no-tag\"`. `git log -- changelog.md` на main: только `build: publish v0.4.0`, `build: publish v0.3.0`, `chore: update links after the repository move`, `docs: improve readme`. Фикс a7901fb файл не трогал, но попал в раздел v0.4.0 («Move project output to stderr in json mode ([a7901fb])»). В `contributing.md:59-90` о changelog ничего нет.",
+   "fix": "Заменить «changelog» на: «changelog руками не править — его собирает changelogen из Conventional Commits при релизе (`release:version`); нужен коммит `feat: …` с понятным описанием.»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "nit",
+   "location": "FEAT-03.md:6-7 (шапка «Польза»), :35-36 (TOON), :118 (MCP)",
+   "problem": "Три неточности относительно анализа. (1) В шапке сказано «на 55–62 % короче» без оговорки про −44 % на маленьком отчёте. (2) «TOON длиннее v2 на 17–47 %» — неверная база: 17–47 % — это насколько v2 короче TOON-таблицы, а TOON длиннее v2 на 21–90 %. (3) MCP-сервер анализ не отверг, а отложил.",
+   "evidence": "`README.md:284-287` и 06:861: «(на отчёте из трёх выживших — на 44%)». По 06:596/598: TOON-таблица/v2 — 3541/2731 (+29,7 %), 2269/1877 (+20,9 %), 1 011 351/533 630 (+89,5 %); v2 короче на 22,9/17,3/47,2 %. 06:620 говорит «уступает v2 на 17–47 %»; та же оговорка есть в самом анализе (06:910-911). §6.5 (06:718-719): «сейчас не делать; вернуться после 1.0»; R17 (06:795): «после R11 и 1.0».",
+   "fix": ":6-7 — «…на 55–62 % короче `--json` по токенам (на отчёте из трёх выживших — на 44 %)…». :35-36 — «…после «сплющивания» v2 всё равно короче TOON-таблицы на 17–47 % (TOON длиннее v2 на 21–90 %) на отчётах из десятков мутантов». :118 — «Не делать TOON (§6.4 — отвергнут) и MCP-сервер (§6.5 — отложен до быстрой перепроверки R11 и 1.0).»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "nit",
+   "location": "FEAT-03.md:97-98 («Решения автора», `legend:`)",
+   "problem": "Позиция анализа передана наоборот: анализ говорит, что легенду «можно убрать, если формат описан в skill», а довод «формат должен читаться без skill» — не из анализа. «≈100 токенов» в §6.4 — это вся шапка вместе с легендой, а не одна строка `legend:`.",
+   "evidence": "`06-ux-and-agents.md:621-623`: «там у v2 весит шапка с легендой (~100 токенов), которую можно убрать, если формат описан в skill». Строка `legend:` — 140 символов (`wc -m`). Фразы «без skill» в 06 и README нет.",
+   "fix": "«- Строка `legend:` (140 символов; ≈100 токенов в §6.4 — это вся шапка вместе с ней): оставить или убрать, если формат описан в skill. Анализ: „можно убрать, если формат описан в skill“ (§6.4); довод „формат должен читаться без skill“ — за автором.»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "nit",
+   "location": "FEAT-03.md:63-64 (правило 4), :81-83 (п. 1), :88-90 (п. 3)",
+   "problem": "Потеряны детали из анализа и кода, которые понадобятся при реализации. Правило анализа «длинный текст обрезается посередине». В v2 нет `list --skipped`. Сейчас `--all` и `list --verbose` требуют `--json`, а у `run` флаг `--verbose` ещё и показывает вывод тестов, так что «явная ошибка для `--verbose`» этот вывод отнимет. При `--json` диагностики не дублируются в stderr — для `agent` это не сказано.",
+   "evidence": "06:701 («длинный текст обрезается посередине»); `formats.mjs:155-156` (>120 символов → 57 + `…` + 57); `formats.mjs:160-172` (`compactList2` не печатает `skipped`, у v1 — `:40-48`); `cli/parse-arguments.ts:352-357` («--all applies to the JSON report only»), `:412-417`, `:59-62` (`run --verbose`: «show what the tests print»); `cli/run-mutation.ts:83-85`, `cli/run-list.ts:38-40` (`printDiagnostics` только без `--json`).",
+   "fix": "Правило 4 дополнить: «…; длинный текст обрезается посередине (в прототипе больше 120 символов → 57 + `…` + 57, `formats.mjs:155-156`)»; в «Как проверить» — снапшот с длинным `original`. П. 1 дополнить: «`--all` сейчас требует `--json` (`cli/parse-arguments.ts:352-357`), `list --verbose` — тоже (`:412-417`); у `run` `--verbose` ещё и показывает вывод тестов (`:59-62`). `list --skipped`: v2 пропуски не печатает (`formats.mjs:160-172`) — печатать или ошибка.» П. 3 дополнить: «при `agent` не печатать `printDiagnostics` в stderr (`cli/run-mutation.ts:83-85`, `cli/run-list.ts:38-40`): диагностики уже в шапке».»"
+  },
+  {
+   "prompt": "FEAT-03",
+   "severity": "nit",
+   "location": "FEAT-03.md:73-77 («Состояние на main»), :123-125 («Связанные промпты»)",
+   "problem": "Не сказано, что BUG-509 на main уже исправлен. Шаг 3 опирается на этот фикс, а в «Связанных промптах» баг выглядит открытым. Пути `bug-prompts/…` даны без префикса `analysis/`, хотя остальные пути промпта его имеют.",
+   "evidence": "a7901fb «fix: move project output to stderr in json mode» (в истории main, в changelog v0.4.0) добавил `cli/terminal/redirect-stdout.ts`; остаток — `redirect-stdout.ts:5-6` (записи мимо `process.stdout.write` не перехватываются). В ветке файлы лежат по путям `analysis/bug-prompts/BUG-652.md` и `analysis/bug-prompts/BUG-509.md` (`git cat-file -e` — OK).",
+   "fix": "В «Состояние на main» добавить: «BUG-509 закрыт на main (a7901fb, `cli/terminal/redirect-stdout.ts`); не перехватываются только записи мимо `process.stdout.write` (`redirect-stdout.ts:5-6`).» :123-125: «- BUG-652 (`analysis/bug-prompts/BUG-652.md`) — …; - BUG-509 (`analysis/bug-prompts/BUG-509.md`) — закрыт на main, для `agent` включить тот же перехват.»"
+  },
+  {
+   "prompt": "FEAT-04",
+   "severity": "nit",
+   "location": "FEAT-04.md:95 («Тесты из §6.4:»)",
+   "problem": "Под заголовком «Тесты из §6.4» перечислены семь тестов, но в §6.4 их четыре; три добавлены промптом. Нужно отделить, что из анализа, а что нет.",
+   "evidence": "`03-competitors.md:1355-1359`: подавленный не влияет на score и порог; перенос внутри функции; переименование функции; `--prune-suppressions`. Тесты FEAT-04.md:101-104 (запись без `reason`, новый выживший при baseline, `--since` + baseline) в §6.4 отсутствуют.",
+   "fix": "«Тесты (первые четыре — из §6.4, остальные добавлены здесь):»"
+  },
+  {
+   "prompt": "FEAT-03, FEAT-04",
+   "severity": "nit",
+   "location": "FEAT-03.md:4, :77, :132; FEAT-04.md:4, :58, :125",
+   "problem": "Указан старый адрес репозитория, а репозиторий сайта не назван по имени.",
+   "evidence": "`package.json:21` — `\"repository\": \"mootantjs/mootant\"`; `readme.md:109`, `skills/readme.md:8` — `npx skills add mootantjs/mootant`; `contributing.md:64`, `:189` — документация в `mootantjs/website`. Ошибка пришла из шаблона: `_TEMPLATE.md:4`, `README.md:4` этой папки.",
+   "fix": "«…в репозитории mootantjs/mootant (бывший azat-io/mootant)…»; «репозиторий сайта» → «репозиторий сайта `mootantjs/website`». Поправить и в `_TEMPLATE.md:4`, `README.md:4`."
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "must-fix",
+   "location": "REL-02.md:7-9 (риск в шапке), 89-112 (подзадача 4, абзацы «main.» и «Сделать»), 138-139 (критерий); task-prompts/README.md:30",
+   "problem": "Состояние main для R4 описано неверно: пропущен коммит 92a0bc3 «fix: run node tests under yarn plug'n'play» (2026-12-02), который закрывает именно этот пункт. Промпт пишет «результат не перепроверен… и ошибки нет» и предлагает новую ошибку после dry run и новый тест-фиксацию. Но на main уже есть и тест эквивалентности под PnP-подобным лоадером, и ошибка на случай, когда preload не поднялся. Шапка («прогон, который сейчас „зелёный“ без вердиктов, станет ошибкой») тоже устарела. Сессия продублирует механизм и тест.",
+   "evidence": "`git log --format='%h %ad %s' --date=short` на main: `92a0bc3 2026-12-02 fix: run node tests under yarn plug'n'play` (17 файлов, в том числе adapters/node-test/run-dry.ts, write-main-thread-preload.ts, test/fixtures/node-test/loader/*). test/adapters/node-test/index.test.ts:901-938 — «agrees with mutants applied by hand under a legacy loader that loads the modules itself…», в комментарии: «Yarn's Plug'n'Play runs tests so, its loader in NODE_OPTIONS». Тест ожидает вердикты, равные эталону, и одну диагностику `config-overridden`. test/fixtures/node-test/loader/loader.mjs: «Loads the files of the project as Yarn's Plug'n'Play loader does». adapters/node-test/run-dry.ts:100 и adapters/shared/describe-early-end.ts: процесс без start-записи останавливает прогон ошибкой «The test process of … before mootant set up its module hooks.». Документация того же коммита (теперь на сайте), `git show c45174c^:docs/content/guide/compatibility.mdx`, строка 360: «With Yarn Plug'n'Play, Node Test needs Node.js 22.15 or later. On older versions … the run stops with an error. `nodeLinker: node-modules` in `.yarnrc.yml` avoids this.» Mocha под PnP отказывает сразу: adapters/mocha/resolve-mocha.ts:27-37.",
+   "fix": "Подзадачу 4 заменить проверкой: «## 4. Yarn PnP + node:test (R4, п. 9): проверить, что закрыто. **Анализ.** (как сейчас.) **main.** Вероятно, закрыто коммитом 92a0bc3 «fix: run node tests under yarn plug'n'play». При legacy-лоадере первым `--require` идёт модуль, который загружает preload в главном потоке (`adapters/shared/place-test-preload.ts:36-46`, `adapters/shared/write-main-thread-preload.ts`). Тест эквивалентности под лоадером, который, как PnP, сам читает файлы проекта: `test/adapters/node-test/index.test.ts:901-938`, фикстура `test/fixtures/node-test/loader`. Процесс, закончившийся до установки хуков, останавливает прогон ошибкой (`adapters/node-test/run-dry.ts:100`, `adapters/shared/describe-early-end.ts`). На сайте записано: с PnP node:test нужен Node 22.15+, на старых версиях — ошибка, обход — `nodeLinker: node-modules`. Mocha под PnP отказывает сразу (`adapters/mocha/resolve-mocha.ts:27-37`). Предупреждение `config-overridden` осталось (`start-node-test-session.ts:178-187`). **Сделать.** Только проверить на настоящем yarn 4 PnP (yarn через corepack с `COREPACK_NPM_REGISTRY`, как в M10). На Node ≥ 22.15 вердикты должны совпасть с эталоном 6/5/1 (M1), на Node < 22.15 — ошибка вместо 12 «no coverage» с кодом 0. Если совпало — п. 9 вычеркнуть, кода и тестов не добавлять. Опционально (S): если в корне или выше есть `.pnp.cjs`, добавить к этой ошибке совет `nodeLinker: node-modules`, как в `resolve-mocha.ts:29-31`. Если не совпало — описать расхождение в PR и не вводить эвристику «ни один модуль не загружен», пока не ясно, почему не сработал `describeEarlyEnd`.» В шапке: «Риск для вердиктов: нет. … Тип: три маленьких PR и проверка (подзадача 4)». В критерии: «подзадача 4 — отчёт о проверке на yarn 4 PnP». В task-prompts/README.md:30 — «три маленьких PR и проверка PnP»."
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "must-fix",
+   "location": "REL-01.md:100-106 (п. 3), 115 (как проверить), 135-136 (критерий)",
+   "problem": "Сценарий зависания в smoke-джобе может вовсе не проверить W1. «Фикстура уровня M14» — это фикстура Vitest, а Vitest останавливает зависший воркер своим пулом, не через `stopProcessGroup`. Уточнение анализа «под node:test» потерялось. Jest и Mocha в smoke не упомянуты, хотя и они останавливают процессы через `stopProcessGroup`. Критерий «зависший тест даёт Timeout» выполняется зелёным прогоном Vitest, даже если node:test на Windows сломан.",
+   "evidence": "compat-experiments.md:250-266: «M14. Зависший воркер Vitest… Фикстура `hang` (копия `vt-npm`)». 07-compat-and-release.md:169 (W1, «Как проверить»): «…Затем фикстура из M14 под `node:test`». `git grep -n stopProcessGroup -- adapters/vitest` ничего не находит; в Vitest `stopHungWorker` → `pool.stopWorker` → `child.kill('SIGKILL')` (adapters/vitest/stop-hung-worker.ts:26, create-forks-pool.ts:340-346). Готовая фикстура: test/fixtures/node-test/basic/src/pause.js (`export const PAUSED = false`), test/adapters/node-test/index.test.ts:885 ожидает «src/pause.js | boolean-literal | true | Timeout | hang | static». Аналог для Jest — test/fixtures/jest/basic/src/pause.js.",
+   "fix": "П. 3: «**PR 2, CI (M).** Джоб `smoke` с матрицей `windows-latest`, `macos-latest` и `ubuntu-latest` (контроль): собрать и упаковать пакет, поставить tarball в маленькие фикстуры node:test, Mocha, Jest и Vitest, прогнать `mootant run --json` и проверить статусы мутантов и код выхода. Обязательно сценарий с зависшим мутантом под node:test, лучше и под Jest и Mocha: только они останавливают процессы через `stopProcessGroup`. Vitest останавливает зависший воркер пулом (`adapters/vitest/create-forks-pool.ts:340-346`), и его зависание W1 не проверяет. Образец — `test/fixtures/node-test/basic` (мутант в `src/pause.js` даёт `Timeout` с причиной `hang`) или код M14 (`Atomics.wait`) в тесте node:test, как и предлагал анализ (W1: «фикстура из M14 под `node:test`»). Прогон должен закончиться с `Timeout` за разумное время (`timeout-minutes` у джоба).» В «Как проверить» и в критерии: «зависший мутант под node:test (и Jest, Mocha) даёт Timeout»."
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "must-fix",
+   "location": "REL-01.md:64-70 (проверка гипотезы), 113-114 (как проверить)",
+   "problem": "Проверка «команда из „Что нашёл анализ“ до и после правки (после — процесс мёртв)» невыполнима. Сниппет сам вызывает `process.kill(-pid)` и кода Mootant не касается, поэтому после правки он по-прежнему напечатает `ESRCH`, а процесс останется жив. Если гипотеза верна, сниппет к тому же не завершается: stdio по умолчанию `pipe`, `unref` нет, потомок вечный. Шаг CI на `windows-latest` провисит до таймаута джоба, а на машине останется сирота. Windows у сессии нет, так что проверка возможна только в CI, а план ставит CI вторым PR.",
+   "evidence": "REL-01.md:67: в сниппете только `process.kill(-c.pid,'SIGKILL')`. Смоделировал на Linux неудачный сигнал группе: `timeout 4 node -e \"…spawn(…,{detached:true});setTimeout(()=>{console.log(…)},300)\"` вернул код 124 (родитель не вышел), отсоединённый потомок остался жив (`pgrep` его нашёл, пришлось убить). Вариант ниже на Linux завершился с кодом 0 в обоих случаях: обычном (`group signal: ok`, `alive: false`) и со смоделированным ESRCH (`group signal: ESRCH`, `alive: true`, потомок убит). Сирот не осталось.",
+   "fix": "Сниппет заменить самозавершающимся: `node -e \"const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1e3)'],{detached:true,stdio:'ignore'});c.unref();setTimeout(()=>{try{process.kill(-c.pid,'SIGKILL');console.log('group signal: ok')}catch(e){console.log('group signal:',e.code)}setTimeout(()=>{let alive=true;try{process.kill(c.pid,0)}catch{alive=false}console.log('alive:',alive);if(alive)process.kill(c.pid,'SIGKILL')},500)},300)\"` — «Ожидается `group signal: ESRCH` и `alive: true` (на Linux — `ok` и `false`)». «Как проверить»: «Windows у сессии нет, всё про Windows проверяется в CI. До правки — этот сниппет одноразовым шагом в джобе `windows-latest`: подтвердить гипотезу до PR 1 или в той же ветке. Если код не `ESRCH`, запасной путь уже работает и W1 — не причина. После правки — сценарий зависшего мутанта node:test из smoke-джоба: сниппет вызывает `process.kill` напрямую и от правки не зависит.»"
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "should-fix",
+   "location": "REL-01.md:91-99 (пп. 1-2), 117-122 (риски)",
+   "problem": "План меняет `stopProcessGroup` для всех вызовов, но два из них приходятся на уже вышедший процесс. Это добивание после `exit` в `run-test-process.ts:205-208` (на каждый тестовый процесс node:test и Mocha) и в `wait-for-jest-exit.ts:31-32` (на каждый процесс Jest). На Windows `taskkill /T` там бесполезен: корень уже вышел, дерево от него не строится. Зато это синхронный внешний процесс на каждый юнит. PID вышедшего процесса Windows может отдать другому, поэтому любой отложенный `taskkill` или `process.kill(pid)` по нему рискует убить чужой процесс. Кроме того, п. 2 («при его ошибке — `process.kill(pid)`») противоречит п. 1 («ошибки „процесса нет“ глотать»). В рисках этого нет.",
+   "evidence": "adapters/shared/run-test-process.ts:205-208: `child.on('exit', …) { exited = Date.now(); lingering = hung || isGroupAlive(child.pid!); stopProcessGroup(child.pid!)`. adapters/jest/wait-for-jest-exit.ts:31-32: `child.once('exit', …) { stopProcessGroup(pid)`. Node закрывает дескриптор процесса до события `exit`: в `ChildProcess` (`node --expose-internals`) обработчик `onexit` сначала делает `this._handle.close(); this._handle = null;`, затем `this.emit('exit', …)`. Остальные вызовы идут по живым процессам: сторожа `run-test-process.ts:169` и `adapters/jest/run-on-worker.ts:133`; множества групп чистятся при `exit` (`start-test-process.ts:55-60`).",
+   "fix": "В п. 1 добавить: «На `win32` останавливать только живой процесс. В вызовах после `exit` (`run-test-process.ts:208`, `adapters/jest/wait-for-jest-exit.ts:32`) на Windows ничего не делать — например, флагом „процесс уже вышел“ или отдельной функцией для добивания. Потомков вышедшего лидера Windows не найдёт; это ограничение записать в JSDoc. `taskkill` вызывать по абсолютному пути (`%SystemRoot%\\System32\\taskkill.exe`), итог определять по коду выхода, а не по тексту (вывод локализован). При „процесс не найден“ ничего не делать; `process.kill(pid, 'SIGKILL')` — только если `taskkill` не запустился. Синхронный вызов нужен в обработчиках `exit` и сигналов (`stopLiveProcessGroups`); в сторожах он на время `taskkill` блокирует цикл событий CLI.» П. 2: «…если `taskkill` не запустился — `process.kill(pid)`; при „процесс не найден“ — ничего». В риски: «Добивание после `exit` на Windows невозможно и опасно (PID может достаться другому процессу) — пропускать.»"
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "should-fix",
+   "location": "REL-02.md:69-87 (подзадача 3: «main.» и «Сделать», вариант (б))",
+   "problem": "(1) Список «Осталось» неполон: на Node с type stripping `.mts` и `.cts` всегда идут в нативный `import()` (`load-typescript-config.ts:28-30`), так что R17 открыт и для них, в любом пакете. (2) Альтернатива «улучшить ошибку („… установите jiti“)» противоречит самой проблеме: R17 — это как раз случаи, когда jiti установлен и игнорируется, и совет ничего не даст. Анализ предлагал другую альтернативу — задокументировать «на 22.18+ только erasable syntax и явные расширения». (3) Не назван риск рекомендации «предпочитать jiti всегда»: «установлен» здесь значит любой jiti, который резолвится от каталога конфига или от mootant, включая поднятую транзитивную копию. ESM-проекты, где конфиг сейчас грузится нативно, молча перейдут на трансформацию jiti. (4) Атрибуция: в 6f482cb пришёл только поиск jiti; выбор jiti для `.ts` вне `\"type\": \"module\"` был уже в корне cd68c2d.",
+   "evidence": "core/config/load-typescript-config.ts:27-30: `let strips = Boolean(process.features.typescript); if (strips && !file.endsWith('.ts')) { return importConfig(file) }`. 07-compat-and-release.md:564-566 (7.4.2, п. 2): «Либо предпочитать jiti, если он установлен, либо задокументировать: „на 22.18+ только erasable syntax и явные расширения в импортах“». core/config/import-jiti.ts:20-22: `locatePackage('jiti', directory) ?? locatePackage('jiti', import.meta.dirname)`; core/files/locate-package.ts:16-27 резолвит как Node, вверх по `node_modules`. README jiti 2.7.0: «Used in … ESLint, … Knip, … Tailwindcss, … Storybook». `git show 6f482cb -- core/config/load-typescript-config.ts` меняет только `import('jiti')` на `importJiti(path.dirname(real))`; ветка по `type` уже есть в `git show cd68c2d:core/config/load-typescript-config.ts`.",
+   "fix": "Абзац «main.»: «Поиск jiti сначала от каталога конфига, затем рядом с mootant пришёл в 6f482cb (`core/config/import-jiti.ts:17-29`); выбор jiti для `.ts` вне `\"type\": \"module\"` был уже в корне cd68c2d (`load-typescript-config.ts:32-49`). Осталось: … на Node с type stripping нативный `import()` без jiti получают `.ts` в пакете с `\"type\": \"module\"` (`:32-41`) и `.mts`/`.cts` в любом пакете (`:28-30`) — для них R17 не закрыт.» Вариант (б): «Решение автора по R17. Варианты: 1) предпочитать jiti, когда он находится (рекомендация анализа, п. 13). Риск: находится и транзитивная копия (её тянут ESLint, Knip, Tailwind, Storybook), и копия рядом с mootant, так что ESM-конфиги, которые сейчас грузятся нативно, перейдут на jiti; нужны тесты на top-level `await` и `import.meta` в конфиге. 2) Оставить нативный путь и записать на сайте „на 22.18+ только erasable syntax и явные расширения в импортах“ (альтернатива анализа, 7.4.2 п. 2). Ошибку можно уточнить, но не советом „установите jiti“ — в этих случаях он уже установлен. 3) (не из анализа) Сначала нативный `import()`, а при ошибке type stripping (`ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`) или ненайденном относительном импорте — повтор через jiti, если он есть; коды ошибок проверить на 22.18+.»"
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "should-fix",
+   "location": "REL-01.md:95-96 (п. 1, правка `isGroupAlive`), 134 (критерий)",
+   "problem": "Правка `isGroupAlive` на `win32` в `process.kill(pid, 0)` бессмысленна и противоречит контракту функции. Её вызывают только в обработчике `exit`, когда лидер уже вышел, поэтому `process.kill(pid, 0)` проверит мёртвый (или переиспользованный) PID и почти всегда вернёт `false`. JSDoc же обещает для Windows обратное: «counts as one with processes left». Результат (`lingering`) только отключает спаров, а на Windows спаров нет. В анализе такой правки нет: файла `is-group-alive.ts` на 170ec52 не было.",
+   "evidence": "Единственный вызов — adapters/shared/run-test-process.ts:207, внутри `child.on('exit', …)`. adapters/shared/is-group-alive.ts:2-3: «A group that cannot be looked at, as on Windows, counts as one with processes left». `lingering` используется только для спаров: adapters/node-test/run-isolated.ts:104-114, adapters/mocha/run-isolated.ts:195-199. Спары на Windows выключены: start-node-test-session.ts:189 (`pipe = process.platform !== 'win32'`) и `spares: pipe && …`; adapters/mocha/start-mocha-session.ts:173, 182. `git ls-tree -r --name-only 170ec52 | grep is-group-alive` ничего не находит.",
+   "fix": "«Так же `isGroupAlive`: на `win32` — `return true`, как обещает её JSDoc. На вердикты это не влияет: `lingering` только отключает спаров, а на Windows их нет. `process.kill(pid, 0)` не использовать: функцию вызывают после `exit` лидера, и он проверит мёртвый или чужой PID.» Критерий: «юнит-тесты `stopProcessGroup` (и `isGroupAlive`, если её меняли) с веткой `win32`»."
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "should-fix",
+   "location": "REL-02.md:33-40 (подзадача 1, «Сделать»)",
+   "problem": "Вариант «импорт JSON» ломает саму проверку на старых Node: статический импорт `../package.json` с атрибутами разбирается раньше любого кода bin, а синтаксис атрибутов зависит от версии Node. Не названо и решение о строгости: проверка «по `engines`» закроет ещё 21.x и 22.0–22.11, которые анализ не проверял (R11 говорит только о «Node < 20.19»). Не сказано, где должна жить логика, чтобы её покрыли тесты и сборка.",
+   "evidence": "bin/mootant.js — ES-модуль (package.json:24 `\"type\": \"module\"`), статические импорты связываются до выполнения кода. `import … with { type: 'json' }` поддерживается с Node 18.20, а `assert { … }` в Node 22 уже не разбирается, так что импорт JSON ломает разбор bin на одном из краёв диапазона. R11 (07-compat-and-release.md:294): «Node < 20.19: непонятное падение…». M1 проверял только 18.20.8, 20.19.0, 22.12.0, 22.23.4, 24.22.1 и 26.13.0 (compat-experiments.md:25-32). Coverage считается только по `adapters/**`, `cli/**`, `core/**` (vitest.config.ts:59); в dist попадают модули, достижимые из `lib.entry` (vite.config.ts:183-196); test/adapters/vitest/index.package.test.ts:127-132 копирует в пакет только `bin/mootant.js` и `package.json`.",
+   "fix": "«…Диапазон не дублировать вручную: прочитать `engines` через `createRequire(import.meta.url)('../package.json')` (или `readFileSync` и `JSON.parse`), а не импортом JSON — `with` и `assert` разбираются не всеми версиями Node, и статический импорт уронит bin раньше проверки. Решение автора: ошибка строго вне `engines` (закроет и 21.x, и 22.0–22.11, их M1 не проверял) или только ниже 20.19 (это и есть R11). Если логика уходит в отдельный модуль: `bin/` не входит в coverage (`vitest.config.ts:59`), в `dist` попадает только достижимое из `lib.entry` (`vite.config.ts:183-196`), а `test/adapters/vitest/index.package.test.ts:127-132` копирует только `bin/mootant.js` и `package.json` — новый файл в `bin/` добавить и туда. Для воспроизведения M9 нужен бинарник Node 18 (анализ брал его с nodejs.org); без сети хватит теста функции с подменённой версией (`process.versions.node` переопределяется через `Object.defineProperty`).»"
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "should-fix",
+   "location": "REL-01.md:100-109 (пп. 3-4), 115, 117-122 (риски), 135-136 (критерий)",
+   "problem": "Не назван риск: джоб в `test.yml` блокирует релиз. `release.yml` ждёт успешного Test на том же коммите, и от этого зависит `publish`, так что красный или висящий smoke на Windows остановит публикацию. Критерий «джоб … зелёный» не покрывает ветку из п. 4, где Windows объявлен неподдерживаемым и джоб идёт с `continue-on-error`.",
+   "evidence": "release.yml:13-16: джоб `checks` с `timeout-minutes: 60`. release.yml:28-52: ищет запуск `test.yml` с `head_sha=$GITHUB_SHA` и при `conclusion != 'success'` делает `exit 1`. release.yml:54-57: у `publish` стоит `needs: checks`.",
+   "fix": "В риски: «Smoke в `test.yml` блокирует релиз: `release.yml:28-52` ждёт успешного Test на коммите (не дольше 60 минут), от него зависит `publish`. Поэтому `timeout-minutes` у smoke должен быть заметно меньше 60, а пока Windows не зелёный — `continue-on-error: ${{ matrix.os == 'windows-latest' }}`.» Критерий: «macOS зелёный; Windows зелёный или, по решению автора, строка Windows с `continue-on-error` и запись „Windows не поддерживается“»."
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "should-fix",
+   "location": "REL-01.md:107-109 (п. 4), 137 (критерий)",
+   "problem": "Критерий требует правок в `readme.md` и на сайте. Сайт — отдельный репозиторий (mootantjs/website), из этой сессии его не поправить. `readme.md` за версиями и ограничениями сознательно отсылает на страницу совместимости. Критерий нельзя проверить в рамках задачи, и он расходится с тем, как устроена документация.",
+   "evidence": "readme.md:85-86: «See [compatibility](https://mootant.org/guide/compatibility) for supported Node.js versions and other limits.» contributing.md:62-64: «Update the documentation in [mootantjs/website](https://github.com/mootantjs/website) if required». `git cat-file -e HEAD:docs` на main: папки нет.",
+   "fix": "Критерий: «- Документация: какие ОС проверяются — пунктом для страницы `guide/compatibility` в mootantjs/website (текстом в описании PR или отдельным PR туда). `readme.md` не трогать без просьбы автора: он отсылает за ограничениями на эту страницу (`readme.md:85-86`).» В п. 4: «…записать „Windows не поддерживается“ на странице совместимости (mootantjs/website), а в `readme.md` — если автор решит…»."
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "should-fix",
+   "location": "REL-02.md:17-18 (контекст), 140-141 (критерий)",
+   "problem": "Промпт направляет документацию в `readme.md` («требования к Node и заметка про yarn PnP»), а `readme.md` за версиями Node и ограничениями отсылает на страницу совместимости сайта. Заметка про PnP там уже есть (92a0bc3). Получится дубль, который со временем разойдётся с сайтом.",
+   "evidence": "readme.md:85-86. `git show c45174c^:docs/content/guide/compatibility.mdx`, строки 34-36: «Mootant supports Node.js 20 from 20.19.0, and Node.js 22.12.0 or later»; строка 360 — про PnP и node:test. contributing.md:62-64.",
+   "fix": "Контекст: «…правки документации — пунктами для страницы `guide/compatibility` в mootantjs/website (в описании PR); `readme.md` не трогать, он отсылает туда (`readme.md:85-86`).» Критерий: «- Документация: пункты для сайта (BOM, jiti и TS-конфиг на 22.18+, сообщение о версии Node) — в описании PR; про yarn PnP на сайте уже написано (92a0bc3).»"
+  },
+  {
+   "prompt": "REL-01, REL-02",
+   "severity": "should-fix",
+   "location": "REL-01.md:3-4 и REL-02.md:3-4 (шапка); общий источник — _TEMPLATE.md:4 и task-prompts/README.md:4",
+   "problem": "Репозиторий указан по старому адресу azat-io/mootant. Старый адрес перенаправляет, но клонировать и обращаться к API надо по новому.",
+   "evidence": "package.json:21 на main: `\"repository\": \"mootantjs/mootant\"`; коммит 6e0af8b «chore: update links after the repository move»; readme.md и contributing.md ссылаются на github.com/mootantjs/mootant.",
+   "fix": "«> Самодостаточный промпт для отдельной сессии Claude Code в репозитории > mootantjs/mootant (бывший azat-io/mootant). …» То же в `_TEMPLATE.md:4` и `README.md:4` (и в остальных промптах папки). `@azat-io/eslint-config` в «Ограничениях» не менять: это имя пакета (package.json:92)."
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "nit",
+   "location": "REL-01.md:60-62",
+   "problem": "W3 и W4 на main уже исправлены, а W5 smoke-джоб без отдельного сценария не покажет, так что «smoke-джоб их тоже покажет» неверно.",
+   "evidence": "На 170ec52 в adapters/shared/read-tsconfig-extends.ts было `if (found !== undefined && !found.includes('/node_modules/'))`, на main (строки 40-42) — `if (found !== undefined) { files.push(found) }`. W4: adapters/shared/read-node-options.ts:1-37 разбирает `NODE_OPTIONS` с кавычками, «as Node does», вызов — start-node-test-session.ts:137. W5 проверяется запуском из `cd c:\\proj` (07-compat-and-release.md:173).",
+   "fix": "«- Остальное в §7.1.4 — low и не здесь. W3 и W4 на main уже исправлены: `includes('/node_modules/')` из `read-tsconfig-extends.ts` убран, `NODE_OPTIONS` разбирается с кавычками (`adapters/shared/read-node-options.ts`). W5 (регистр буквы диска) smoke-джоб покажет только отдельным сценарием.»"
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "nit",
+   "location": "REL-01.md:83-85 («Smoke собранного пакета нет»), 127-128 (§7.4.6, п. 1)",
+   "problem": "Состояние main описано неточно. Пакетный тест на main есть, хоть только на Linux и только для Vitest. Пункт 1 чек-листа по сути сделан: пул останавливает зависший воркер через его `ChildProcess`, а `/proc` и `ps` — лишь запасной путь.",
+   "evidence": "test/adapters/vitest/index.package.test.ts:114-154 собирает `dist` во временный `node_modules`, копирует `bin/mootant.js` и `package.json` и запускает `bin run src --all --json`. adapters/vitest/stop-hung-worker.ts:26-29 первым вызывает `pool.stopWorker(pid)`; create-forks-pool.ts:340-346 делает `child.kill('SIGKILL')`.",
+   "fix": "«Smoke на других ОС нет; на Linux есть пакетный тест Vitest (`test/adapters/vitest/index.package.test.ts`: сборка во временный `node_modules`, `bin run --json`) — образец для smoke.» И: «§7.4.6 п. 1 на main по сути сделан: зависший воркер Vitest останавливается через его `ChildProcess` (`adapters/vitest/create-forks-pool.ts:340-346`), `/proc` и `ps` — запасной путь; в эту задачу не входит.»"
+  },
+  {
+   "prompt": "REL-01",
+   "severity": "nit",
+   "location": "REL-01.md:100-106 (п. 3, устройство smoke-джоба)",
+   "problem": "Две детали сэкономят прогоны CI. Сборка на каждой ОС ставит все devDependencies репозитория. Harden Runner «как в соседних джобах» на Windows и macOS, скорее всего, не действует, так что allowlist egress там не работает.",
+   "evidence": "Каждый джоб `test.yml` начинается с `step-security/harden-runner` и `egress-policy: block` (например, test.yml:218-225), но все они на `ubuntu-latest`. Сборка — это `pnpm install --frozen-lockfile --ignore-scripts` всего репозитория (`.github/actions/install-dependencies/action.yml`) и `pnpm run build`.",
+   "fix": "В п. 3: «Пакет собрать и упаковать один раз на `ubuntu-latest` (`pnpm build` и `npm pack`), а tarball передать артефактом в строки матрицы: все ОС проверяют один и тот же файл и не ставят devDependencies репозитория. Harden Runner на Windows и macOS, по документации StepSecurity, работает только в enterprise-тарифе: проверить по логу первого прогона, что шаг не падает, и не рассчитывать там на allowlist.»"
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "nit",
+   "location": "REL-02.md:53-58 (подзадача 2, «Сделать»)",
+   "problem": "(1) В строке 53 внутри обратных кавычек стоит невидимый символ U+FEFF: при отрисовке код выглядит пустым, при копировании символ легко потерять или перенести. (2) Другие вызовы `JSON.parse` описаны неточно. `resolve-export.ts:29` читает `package.json` установленных пакетов (jiti, vitest, svelte, vue), а не проекта. `read-package-type.ts:17` ошибку глотает (тип становится `null`, падения нет), и эту функцию используют ещё preload тестовых процессов и проверка TS в node:test, так что общий срез BOM заденет и их.",
+   "evidence": "`grep -n $'\\xef\\xbb\\xbf' REL-02.md` находит строки 45 и 53. Вызовы `resolveExport`: core/config/import-jiti.ts:26, adapters/vitest/detect-vitest.ts:61-64, core/parser/load-svelte-compiler.ts:50, core/parser/load-vue-compiler.ts:68. read-package-type.ts:16-21 — `try { … } catch {}`; её вызывают core/config/load-typescript-config.ts:34, adapters/shared/preload/create-commonjs-route.ts:55, adapters/node-test/check-typescript.ts:66. lilconfig 3.1.4 и 3.1.5, `src/index.js:42`: `const jsonLoader = (_, content) => JSON.parse(content.replace(/^﻿/, ''));`, экспортируется как `defaultLoaders` (строка 88).",
+   "fix": "«**Сделать.** Срезать ведущий BOM (`﻿`, U+FEFF) перед `JSON.parse`, как делает сам lilconfig 3.1.4+ (`content.replace(/^﻿/, '')`). … Без среза `JSON.parse` читает и `package.json` в `core/files/read-package-type.ts:17`. Там ошибка глотается и тип считается `null`; функцию используют загрузка TS-конфига, preload тестовых процессов (`adapters/shared/preload/create-commonjs-route.ts:55`) и проверка TS в node:test (`adapters/node-test/check-typescript.ts:66`). То же в `core/files/resolve-export.ts:29`, но там это манифесты установленных пакетов (jiti, vitest, svelte, vue). Анализ эти места не проверял; общий срез — отдельным PR или с тестом на каждый вызов.»"
+  },
+  {
+   "prompt": "REL-02",
+   "severity": "nit",
+   "location": "REL-02.md:133-134 (связанные промпты)",
+   "problem": "PERF-05 (кэш компиляции V8 в тестовых процессах) на main уже сделан: конфликтовать не с чем, пункт устарел.",
+   "evidence": "Есть adapters/shared/enable-compile-cache.ts; его вызывают adapters/shared/preload/start-unit.ts:74 (`enableCompileCache(moduleApi, unit.directory)`) и adapters/vitest/runner.ts:517. JSDoc adapters/node-test/preload/preload.ts:44: «it turns the compile cache on». Заголовок PERF-05.md: «кэш компиляции V8 в тестовых процессах (воркеры Vitest, процессы node:test)».",
+   "fix": "«- PERF-05 (кэш компиляции) на main уже сделан (`adapters/shared/enable-compile-cache.ts`, вызов в `adapters/shared/preload/start-unit.ts:74`) — пересечений нет.»"
+  },
+  {
+   "prompt": "REL-01, REL-02",
+   "severity": "nit",
+   "location": "REL-01.md:103-104; REL-02.md:19, 116-117 (ссылки на `analysis/data/compat-experiments.md`)",
+   "problem": "Сессия на чистом клоне main не найдёт файлы анализа: папки `analysis/` на main нет, она есть только в ветке `analysis/2026-11`. Шапка называет ветку, но не говорит, как прочитать из неё файл.",
+   "evidence": "`git cat-file -e HEAD:analysis` на 3c8aeb7 — объекта нет. `git cat-file -e origin/analysis/2026-11:analysis/data/compat-experiments.md` — есть (так же 07-compat-and-release.md и perf-prompts/PERF-05.md).",
+   "fix": "Одна строка в «Контекст»: «Файлы анализа лежат в ветке `analysis/2026-11`: `git fetch origin analysis/2026-11`, затем `git show origin/analysis/2026-11:analysis/data/compat-experiments.md`.»"
+  }
+ ]
+}
