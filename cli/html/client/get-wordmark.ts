@@ -1,4 +1,4 @@
-import wordmark from '@mootant/ui/branding/wordmark.svg?raw'
+import wordmark from '@mootant/design/branding/wordmark.svg?raw'
 
 /**
  * Returns the wordmark of the docs for the header of the report, with the class

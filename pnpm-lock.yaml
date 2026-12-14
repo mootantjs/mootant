@@ -68,7 +68,7 @@ importers:
       '@commitlint/types':
         specifier: ^21.3.0
         version: 21.3.0
-      '@mootant/ui':
+      '@mootant/design':
         specifier: ^0.1.0
         version: 0.1.0
       '@sveltejs/vite-plugin-svelte':
@@ -1435,8 +1435,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@mootant/ui@0.1.0':
-    resolution: {integrity: sha512-/5C2V7KjuB2mc0mtHop8rIZn+opU7ZZx1bDFelmIpRbzZv7d3Y2wTAsK6A9onWsFRuKtgFIvKulSqZfOvm4yeA==}
+  '@mootant/design@0.1.0':
+    resolution: {integrity: sha512-cku15Iw0KJd6v2QrbO3TWSXe1cn4MOZF6D+67x5xSvm1P5S69Z+dfl+vWzZ8YkjeKPHFJcVhgSAKFenV0e5rYQ==}
     engines: {node: '>=22.23.4'}
     peerDependencies:
       astro: ^7.4.14
@@ -7894,7 +7894,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@mootant/ui@0.1.0':
+  '@mootant/design@0.1.0':
     dependencies:
       minisearch: 7.2.0
 

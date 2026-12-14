@@ -62,7 +62,7 @@ function beforeWriteFile(
 
 /**
  * Check if a module is external. The HTML report embeds the styles, fonts and
- * icons of `@mootant/ui`, so they are bundled and the package needs no
+ * icons of `@mootant/design`, so they are bundled and the package needs no
  * dependency on it.
  *
  * @param id - The module ID.
@@ -72,16 +72,16 @@ function external(id: string): boolean {
   return (
     !id.startsWith('.') &&
     !path.isAbsolute(id) &&
-    !id.startsWith('@mootant/ui/')
+    !id.startsWith('@mootant/design/')
   )
 }
 
 /**
- * Path of a file of `@mootant/ui` among the modules of the build. The styles
- * and fonts that the HTML report embeds land where the report keeps its own
- * files, not under the `node_modules` path of the package manager.
+ * Path of a file of `@mootant/design` among the modules of the build. The
+ * styles and fonts that the HTML report embeds land where the report keeps its
+ * own files, not under the `node_modules` path of the package manager.
  */
-const UI_FILES = /^node_modules\/(?:.+\/)?@mootant\/ui\//u
+const DESIGN_FILES = /^node_modules\/(?:.+\/)?@mootant\/design\//u
 
 /**
  * Build options of each query that turns an import of a module into its bundled
@@ -212,7 +212,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         entryFileNames: ({ name }) =>
-          `${name.replace(UI_FILES, 'cli/html/')}.js`,
+          `${name.replace(DESIGN_FILES, 'cli/html/')}.js`,
         chunkFileNames: '[name]-[hash].js',
         preserveModules: true,
         topLevelVar: false,

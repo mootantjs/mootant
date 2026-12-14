@@ -149,7 +149,7 @@ mootant/
 ```
 
 The HTML report takes its tokens, base styles, fonts, icons and wordmark from
-the development dependency `@mootant/ui`. The build embeds them, so the
+the development dependency `@mootant/design`. The build embeds them, so the
 published package does not depend on it.
 
 ### Available Scripts

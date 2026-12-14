@@ -98,7 +98,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.3.0",
-    "@mootant/ui": "^0.1.0",
+    "@mootant/design": "^0.1.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
