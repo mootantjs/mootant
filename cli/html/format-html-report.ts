@@ -1,18 +1,19 @@
+import jetbrainsMono from '@mootant/ui/fonts/jetbrains-mono.woff2?inline'
+import soraRegular from '@mootant/ui/fonts/sora-regular.woff2?inline'
+import soraBold from '@mootant/ui/fonts/sora-bold.woff2?inline'
+import scrollbar from '@mootant/ui/styles/scrollbar.css?raw'
+import colors from '@mootant/ui/styles/colors.css?raw'
+import spaces from '@mootant/ui/styles/spaces.css?raw'
+import fonts from '@mootant/ui/styles/fonts.css?raw'
+import sizes from '@mootant/ui/styles/sizes.css?raw'
+import base from '@mootant/ui/styles/base.css?raw'
+
 import type { HtmlReport } from '../../types/report/html-report'
 
-import jetbrainsMono from './fonts/jetbrains-mono.woff2?inline'
 import { serializeReportData } from './serialize-report-data'
-import soraRegular from './fonts/sora-regular.woff2?inline'
-import soraBold from './fonts/sora-bold.woff2?inline'
 import client from './client/main.ts?inline-script'
-import scrollbar from './styles/scrollbar.css?raw'
 import { escapeHtml } from './client/escape-html'
-import colors from './styles/colors.css?raw'
-import spaces from './styles/spaces.css?raw'
-import fonts from './styles/fonts.css?raw'
-import sizes from './styles/sizes.css?raw'
 import favicon from './favicon.svg?inline'
-import base from './styles/base.css?raw'
 import styles from './report.css?raw'
 
 /**
@@ -22,7 +23,7 @@ import styles from './report.css?raw'
 const THEME_SCRIPT = `try{let t=localStorage.getItem('mootant-report-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}`
 
 /**
- * Fonts of the docs, embedded so that the report opens offline.
+ * Fonts of `@mootant/ui`, embedded so that the report opens offline.
  */
 const FONT_FACES = [
   ['Sora', 'normal', soraRegular],
@@ -37,11 +38,11 @@ const FONT_FACES = [
 
 /**
  * Builds the HTML report as one file that opens offline: the tokens, base
- * styles and fonts of the docs, the styles and icon of the report, its data as
- * JSON in a `<script type="application/json">` element, and the client that
- * renders the pages from it. The `@font-face` rules of the docs are dropped,
- * since their files are not next to the report; the fonts come embedded
- * instead.
+ * styles and fonts of `@mootant/ui`, the styles and icon of the report, its
+ * data as JSON in a `<script type="application/json">` element, and the client
+ * that renders the pages from it. The `@font-face` rules of `@mootant/ui` are
+ * dropped, since their files are not next to the report; the fonts come
+ * embedded instead.
  *
  * @param report - Data of the report.
  * @returns Text of the HTML file.
