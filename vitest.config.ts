@@ -8,6 +8,7 @@ import viteConfig from './vite.config.ts'
  * same time instead of one after the other.
  */
 const PER_JEST_VERSION = [
+  'test/adapters/jest/index.contract.test.ts',
   'test/adapters/jest/index.equivalence.test.ts',
   'test/adapters/jest/index.warm-safety-edges.test.ts',
   'test/adapters/jest/index.warm-safety.test.ts',
@@ -19,7 +20,10 @@ const PER_JEST_VERSION = [
  * same time instead of one after the other. CI's job on Node 24.11.0 runs them
  * by name, so a new file goes into its filter too.
  */
-const PER_MOCHA_VERSION = ['test/adapters/mocha/index.equivalence.test.ts']
+const PER_MOCHA_VERSION = [
+  'test/adapters/mocha/index.contract.test.ts',
+  'test/adapters/mocha/index.equivalence.test.ts',
+]
 
 export default defineConfig(
   mergeConfig(viteConfig, {

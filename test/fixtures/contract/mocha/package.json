@@ -1,0 +1,8 @@
+{
+  "name": "contract-mocha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "mocha \"test/*.test.js\""
+  }
+}

@@ -2,14 +2,12 @@ import path from 'node:path'
 
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 import type { RunEvent } from '../../types/run/run-event'
+import type { runMutants } from '../../core/run-mutants'
 
 import { createJestReferenceArguments } from './create-jest-reference-arguments'
 import { jestAdapter } from '../../adapters/jest/index'
-import { classifyVerdict } from './classify-verdict'
-import { runMutants } from '../../core/run-mutants'
-import { createBuiltIns } from './create-built-ins'
-import { describeMutant } from './describe-mutant'
 import { runReference } from './run-reference'
+import { runBothWays } from './run-both-ways'
 
 /**
  * Runs the mutants of a fixture with mootant and by hand, where each source
@@ -53,45 +51,30 @@ export async function runJestBothWays(
   result: Awaited<ReturnType<typeof runMutants>>
   original: boolean
 }> {
-  let { concurrency = 2, nodeFlags = [], jestFlags = [] } = options
-  let result = await runMutants({
-    builtIns: createBuiltIns('jest', options.adapter ?? jestAdapter()),
-    ...(concurrency !== null && { concurrency }),
+  let { nodeFlags = [], jestFlags = [] } = options
+  return runBothWays(root, {
+    reference:
+      options.reference ??
+      (mutants =>
+        runReference(root, mutants, {
+          testFiles:
+            options.testFiles ??
+            (file => {
+              let extension = path.extname(file)
+              return [`test/${path.basename(file, extension)}.test${extension}`]
+            }),
+          args: [
+            ...nodeFlags,
+            ...createJestReferenceArguments(root),
+            ...jestFlags,
+          ],
+          node: process.execPath,
+          timeout: 20_000,
+        })),
+    adapter: options.adapter ?? jestAdapter(),
     parallelUnits: options.parallelUnits,
-    paths: options.paths ?? ['src'],
+    concurrency: options.concurrency,
     onProgress: options.onProgress,
-    cache: false,
-    cwd: root,
+    paths: options.paths,
   })
-  let reference =
-    options.reference ??
-    (await runReference(
-      root,
-      result.results.map(entry => entry.mutant),
-      {
-        testFiles:
-          options.testFiles ??
-          (file => {
-            let extension = path.extname(file)
-            return [`test/${path.basename(file, extension)}.test${extension}`]
-          }),
-        args: [
-          ...nodeFlags,
-          ...createJestReferenceArguments(root),
-          ...jestFlags,
-        ],
-        node: process.execPath,
-        timeout: 20_000,
-      },
-    ))
-  return {
-    rows: result.results.map(entry => ({
-      reference: reference.verdicts.get(entry.mutant.id)!,
-      verdict: classifyVerdict(entry),
-      mutant: describeMutant(entry),
-    })),
-    original: reference.original,
-    reference,
-    result,
-  }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "contract-node-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-timeout=1000 --import ./test/setup.js \"test/*.test.js\""
+  }
+}

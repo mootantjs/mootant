@@ -3,14 +3,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { MochaAdapterOptions } from '../../adapters/mocha/types/mocha-adapter-options'
+import type { runMutants } from '../../core/run-mutants'
 
 import { readMochaReference } from './read-mocha-reference'
 import { mochaAdapter } from '../../adapters/mocha/index'
-import { classifyVerdict } from './classify-verdict'
-import { runMutants } from '../../core/run-mutants'
-import { createBuiltIns } from './create-built-ins'
-import { describeMutant } from './describe-mutant'
 import { runReference } from './run-reference'
+import { runBothWays } from './run-both-ways'
 
 /**
  * Runs the mutants of a copy of a Mocha fixture with mootant and by hand, where
@@ -36,44 +34,29 @@ export async function runMochaBothWays(
   result: Awaited<ReturnType<typeof runMutants>>
   original: boolean
 }> {
-  let result = await runMutants({
-    builtIns: createBuiltIns('mocha', mochaAdapter(options)),
-    paths: ['src'],
-    concurrency: 2,
-    cache: false,
-    cwd: root,
+  return runBothWays(root, {
+    reference: async mutants => {
+      let copy = await mkdtemp(path.join(tmpdir(), 'mootant-mocha-reference-'))
+      try {
+        await cp(root, copy, { recursive: true })
+        let { args, env } = await readMochaReference(copy, options)
+        let tests = await readdir(path.join(copy, 'test'))
+        return await runReference(copy, mutants, {
+          testFiles: file => {
+            let name = path.basename(file, path.extname(file))
+            return tests
+              .filter(test => test.startsWith(`${name}.test.`))
+              .map(test => `test/${test}`)
+          },
+          args: [path.join(copy, 'node_modules/mocha/bin/mocha.js'), ...args],
+          node: process.execPath,
+          timeout: 10_000,
+          env,
+        })
+      } finally {
+        await rm(copy, { recursive: true, force: true })
+      }
+    },
+    adapter: mochaAdapter(options),
   })
-  let copy = await mkdtemp(path.join(tmpdir(), 'mootant-mocha-reference-'))
-  try {
-    await cp(root, copy, { recursive: true })
-    let { args, env } = await readMochaReference(copy, options)
-    let tests = await readdir(path.join(copy, 'test'))
-    let reference = await runReference(
-      copy,
-      result.results.map(entry => entry.mutant),
-      {
-        testFiles: file => {
-          let name = path.basename(file, path.extname(file))
-          return tests
-            .filter(test => test.startsWith(`${name}.test.`))
-            .map(test => `test/${test}`)
-        },
-        args: [path.join(copy, 'node_modules/mocha/bin/mocha.js'), ...args],
-        node: process.execPath,
-        timeout: 10_000,
-        env,
-      },
-    )
-    return {
-      rows: result.results.map(entry => ({
-        reference: reference.verdicts.get(entry.mutant.id)!,
-        verdict: classifyVerdict(entry),
-        mutant: describeMutant(entry),
-      })),
-      original: reference.original,
-      result,
-    }
-  } finally {
-    await rm(copy, { recursive: true, force: true })
-  }
 }

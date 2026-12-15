@@ -1,0 +1,17 @@
+import { describe } from 'vitest'
+import path from 'node:path'
+
+import { describeAdapterContract } from '../../helpers/describe-adapter-contract'
+import { vitestAdapter } from '../../../adapters/vitest/index'
+
+describe('vitestAdapter', () => {
+  describeAdapterContract({
+    reference: root => ({
+      args: [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run'],
+      timeout: 20_000,
+    }),
+    createAdapter: () => vitestAdapter(),
+    packages: { vitest: 'vitest' },
+    variant: 'vitest',
+  })
+})

@@ -205,7 +205,8 @@ jobs:
             report: mocha-node-24.11.0
             filter: >-
               --project unit --project mocha-10 --project mocha-11 --project
-              mocha-12 test/adapters/mocha/index.equivalence.test.ts
+              mocha-12 test/adapters/mocha/index.contract.test.ts
+              test/adapters/mocha/index.equivalence.test.ts
               test/adapters/mocha/index.loaders.test.ts
             node-version: '24.11.0'
           - name: Adapters / Node Test

@@ -38,12 +38,12 @@ import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { createWorkDirectory } from '../../../core/run/create-work-directory'
 import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
 import { nodeTestAdapter } from '../../../adapters/node-test/index'
-import { classifyVerdict } from '../../helpers/classify-verdict'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { shortenDryRuns } from '../../helpers/shorten-dry-runs'
 import { describeMutant } from '../../helpers/describe-mutant'
 import { runReference } from '../../helpers/run-reference'
 import { buildPreload } from '../../helpers/build-preload'
+import { runBothWays } from '../../helpers/run-both-ways'
 import { listMutants } from '../../../core/list-mutants'
 import { runMutants } from '../../../core/run-mutants'
 import { version } from '../../../package.json'
@@ -151,7 +151,7 @@ interface Row {
  * @returns Mootant's run, its progress events, whether the untouched copy
  *   passed, and a row per mutant.
  */
-async function runBothWays(
+async function runNodeTestBothWays(
   root: string,
   options: {
     env?: Record<string, string>
@@ -167,42 +167,27 @@ async function runBothWays(
   rows: Row[]
 }> {
   let events: RunEvent[] = []
-  let result = await runMutants({
-    builtIns: createBuiltIns(
-      'node-test',
-      nodeTestAdapter({ command: options.command, env: options.env, node }),
-    ),
+  let run = await runBothWays(root, {
+    reference: mutants =>
+      runReference(root, mutants, {
+        testFiles: file => [
+          `test/${path.basename(file, path.extname(file))}.test${options.extension}`,
+        ],
+        args: options.args,
+        timeout: 4000,
+        node,
+      }),
+    adapter: nodeTestAdapter({
+      command: options.command,
+      env: options.env,
+      node,
+    }),
     onProgress: event => {
       events.push(event)
     },
     fast: options.fast,
-    paths: ['src'],
-    concurrency: 2,
-    cache: false,
-    cwd: root,
   })
-  let reference = await runReference(
-    root,
-    result.results.map(entry => entry.mutant),
-    {
-      testFiles: file => [
-        `test/${path.basename(file, path.extname(file))}.test${options.extension}`,
-      ],
-      args: options.args,
-      timeout: 4000,
-      node,
-    },
-  )
-  return {
-    rows: result.results.map(entry => ({
-      reference: reference.verdicts.get(entry.mutant.id)!,
-      verdict: classifyVerdict(entry),
-      mutant: describeMutant(entry),
-    })),
-    original: reference.original,
-    result,
-    events,
-  }
+  return { ...run, events }
 }
 
 /**
@@ -729,7 +714,7 @@ describe('nodeTestAdapter', () => {
        * times in a few milliseconds, over the hit limit of its process, though
        * a plain run passes it in time.
        */
-      let { original, result, rows } = await runBothWays(
+      let { original, result, rows } = await runNodeTestBothWays(
         path.join(fixtures, 'hot'),
         { args: ['--test'], extension: '.js' },
       )
@@ -749,7 +734,7 @@ describe('nodeTestAdapter', () => {
     }, 60_000)
 
     it('agrees with mutants applied by hand', async () => {
-      let { original, result, rows } = await runBothWays(
+      let { original, result, rows } = await runNodeTestBothWays(
         path.join(fixtures, 'basic'),
         { args: ['--test'], extension: '.js' },
       )
@@ -912,7 +897,7 @@ describe('nodeTestAdapter', () => {
         '--experimental-loader',
         './loader.mjs',
       ]
-      let { original, result, rows } = await runBothWays(
+      let { original, result, rows } = await runNodeTestBothWays(
         path.join(fixtures, 'loader'),
         {
           env: { NODE_OPTIONS: '--experimental-loader ./loader.mjs' },
@@ -944,7 +929,7 @@ describe('nodeTestAdapter', () => {
        * come from the original text, and a module outside the switch plan that
        * they require in a cycle must still run once.
        */
-      let { original, result, rows } = await runBothWays(
+      let { original, result, rows } = await runNodeTestBothWays(
         path.join(fixtures, 'exports'),
         { args: ['--test'], extension: '.js' },
       )
@@ -963,7 +948,7 @@ describe('nodeTestAdapter', () => {
        * Every unit of the test file uses one fixed file, so two units that ran
        * at once would kill equivalent mutants.
        */
-      let { original, result, rows } = await runBothWays(
+      let { original, result, rows } = await runNodeTestBothWays(
         path.join(fixtures, 'shared'),
         { args: ['--test'], extension: '.js' },
       )
@@ -1470,8 +1455,8 @@ describe('nodeTestAdapter', () => {
         extension: '.ts',
       }
       let root = path.join(fixtures, 'typescript')
-      let isolated = await runBothWays(root, options)
-      let fast = await runBothWays(root, { ...options, fast: true })
+      let isolated = await runNodeTestBothWays(root, options)
+      let fast = await runNodeTestBothWays(root, { ...options, fast: true })
 
       expect(isolated.original).toBe(true)
       expect(isolated.result.diagnostics).toStrictEqual([])
@@ -1495,7 +1480,7 @@ describe('nodeTestAdapter', () => {
     it.skipIf(major < 22 || (major === 22 && minor < 13))(
       'agrees with mutants applied by hand in snapshot tests',
       async () => {
-        let { original, result, rows } = await runBothWays(
+        let { original, result, rows } = await runNodeTestBothWays(
           path.join(fixtures, 'snapshot'),
           { args: ['--test'], extension: '.js' },
         )
@@ -1514,7 +1499,7 @@ describe('nodeTestAdapter', () => {
 
     it('skips only the message mutants of logging calls and runs the rest as by hand', async () => {
       let directory = path.join(fixtures, 'logging')
-      let { original, result, rows } = await runBothWays(directory, {
+      let { original, result, rows } = await runNodeTestBothWays(directory, {
         args: ['--test'],
         extension: '.js',
       })
