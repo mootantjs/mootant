@@ -22,6 +22,7 @@ import type { Diagnostic } from '../../../types/mutant/diagnostic'
 import type { RunResult } from '../../../types/run/run-result'
 
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
+import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
 import { getCachePath } from '../../../core/cache/get-cache-path'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { vitestAdapter } from '../../../adapters/vitest/index'
@@ -339,12 +340,15 @@ async function run(
 /**
  * Copies the fixture into a temporary directory with a `node_modules` of its
  * own, where a link to the repository's Vitest stands for the installed one, so
- * the cache file of every test is private.
+ * the cache file of every test is private, and with the configuration of
+ * `writeTimeoutConfig` where the runs start.
  *
  * @param source - Fixture to copy.
+ * @param project - Directory of the copy the runs start from; the root of the
+ *   copy when omitted.
  * @returns Real path of the copy.
  */
-async function copyFixture(source = fixture): Promise<string> {
+async function copyFixture(source = fixture, project = '.'): Promise<string> {
   let root = await realpath(
     await mkdtemp(path.join(tmpdir(), 'mootant-cache-')),
   )
@@ -357,6 +361,7 @@ async function copyFixture(source = fixture): Promise<string> {
     ),
     path.join(root, 'node_modules/vitest'),
   )
+  await writeTimeoutConfig(path.join(root, project))
   /**
    * Files modified in the millisecond a run starts count as changed during it.
    */
@@ -1101,7 +1106,7 @@ describe('vitestAdapter', () => {
   }, 120_000)
 
   it('runs mutants again after a change of a file of the workspace that tests read outside the root', async () => {
-    let workspace = await copyFixture(workspaceFixture)
+    let workspace = await copyFixture(workspaceFixture, 'packages/app')
     await writeFile(
       path.join(workspace, 'pnpm-lock.yaml'),
       "lockfileVersion: '9.0'\n",

@@ -17,6 +17,7 @@ import type { RunResult } from '../../../types/run/run-result'
 
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { createDryRunRequest } from '../../helpers/create-dry-run-request'
+import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
 import { createJestScope } from '../../helpers/create-jest-scope'
 import { getCachePath } from '../../../core/cache/get-cache-path'
 import { createBuiltIns } from '../../helpers/create-built-ins'
@@ -49,9 +50,8 @@ let majors = getJestMajors()
  * Copies of fixtures and sessions of the current test, which `cleanUp` ends.
  */
 let {
-  createCacheProject,
+  createProject: createScopeProject,
   clearVariables,
-  createProject,
   directories,
   listForked,
   cleanUp,
@@ -157,6 +157,26 @@ function splitCached(result: RunResult): { cached: string[]; ran: string[] } {
 }
 
 /**
+ * Copies a fixture for the current test, as `createScopeProject` does, with the
+ * configuration of `writeTimeoutConfig` where the runs start.
+ *
+ * @param name - Directory of the fixture.
+ * @param major - Major version of Jest the copy gets.
+ * @param project - Directory of the copy the runs start from; the root of the
+ *   copy when omitted.
+ * @returns Root of the copy.
+ */
+async function createProject(
+  name: string,
+  major?: 29 | 30,
+  project = '.',
+): Promise<string> {
+  let root = await createScopeProject(name, major)
+  await writeTimeoutConfig(path.join(root, project))
+  return root
+}
+
+/**
  * Summarizes a verdict for comparison across runs.
  *
  * @param result - Verdict of a mutant.
@@ -200,6 +220,19 @@ async function changeFile(
 ): Promise<void> {
   await (replace ? writeFile : appendFile)(file, text)
   await setTimeout(5)
+}
+
+/**
+ * Copies the `cache` fixture for the current test and waits past the
+ * millisecond of the copy, as a file modified in the millisecond a run starts
+ * counts as changed during it.
+ *
+ * @returns Root of the copy.
+ */
+async function createCacheProject(): Promise<string> {
+  let root = await createProject('cache')
+  await setTimeout(5)
+  return root
 }
 
 describe('jestAdapter', { timeout: 300_000 }, () => {
@@ -1178,7 +1211,7 @@ module.exports = class extends TestEnvironment {
   })
 
   it('runs the mutants again after a change of a file of the workspace that tests read outside the root, whatever its name', async () => {
-    let workspace = await createProject('workspace')
+    let workspace = await createProject('workspace', undefined, 'packages/app')
     await writeFile(
       path.join(workspace, 'pnpm-lock.yaml'),
       "lockfileVersion: '9.0'\n",

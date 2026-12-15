@@ -47,12 +47,17 @@ describe('waitForTurn', () => {
 
     expect(finished).toBe(false)
 
-    let child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 200)'])
+    /**
+     * The worker lives until its input closes, so the test, not a timer that a
+     * busy machine can outrun, decides when it is gone.
+     */
+    let child = spawn(process.execPath, ['-e', 'process.stdin.resume()'])
     await writeFile(path.join(directory, 'claim', 'aaaa-0'), String(child.pid))
     await pause()
 
     expect(finished).toBe(false)
 
+    child.stdin.end()
     await waiting
 
     expect(finished).toBe(true)

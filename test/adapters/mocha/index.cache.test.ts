@@ -28,6 +28,7 @@ import type { RunResult } from '../../../types/run/run-result'
 import { startMochaSession } from '../../../adapters/mocha/start-mocha-session'
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { readNodeRuntime } from '../../../adapters/shared/read-node-runtime'
+import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
 import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
 import { createMochaScope } from '../../helpers/create-mocha-scope'
 import { getCachePath } from '../../../core/cache/get-cache-path'
@@ -181,6 +182,29 @@ function splitCached(result: RunResult): { cached: string[]; ran: string[] } {
 }
 
 /**
+ * Copies a fixture for the current test, with the configuration of
+ * `writeTimeoutConfig` where the runs start, and waits past the millisecond of
+ * the copy, since files modified in the millisecond a run starts count as
+ * changed during it.
+ *
+ * @param name - Directory of the fixture under `test/fixtures/mocha`.
+ * @param major - Major version of Mocha the copy gets.
+ * @param project - Directory of the copy the runs start from; the root of the
+ *   copy when omitted.
+ * @returns Root of the copy.
+ */
+async function createCacheProject(
+  name: string,
+  major?: 10 | 11 | 12,
+  project = '.',
+): Promise<string> {
+  let root = await createProject(name, major)
+  await writeTimeoutConfig(path.join(root, project))
+  await setTimeout(5)
+  return root
+}
+
+/**
  * Lists the replacement, the status and whether the verdict came from the cache
  * of each mutant of a file.
  *
@@ -213,24 +237,6 @@ function summarizeVerdicts(result: RunResult): string[] {
       ...entry.coveredBy,
     ].join(' | '),
   )
-}
-
-/**
- * Copies a fixture for the current test and waits past the millisecond of the
- * copy, since files modified in the millisecond a run starts count as changed
- * during it.
- *
- * @param name - Directory of the fixture under `test/fixtures/mocha`.
- * @param major - Major version of Mocha the copy gets.
- * @returns Root of the copy.
- */
-async function createCacheProject(
-  name: string,
-  major?: 10 | 11 | 12,
-): Promise<string> {
-  let root = await createProject(name, major)
-  await setTimeout(5)
-  return root
 }
 
 /**
@@ -500,7 +506,7 @@ describe('mochaAdapter', { timeout: 300_000 }, () => {
   it.each(majors)(
     'runs the mutants again once an rc file appears in the parent directory of a root without one, where Mocha %i finds it, and replays no saved dry run then',
     async major => {
-      let copy = await createCacheProject('nested', major)
+      let copy = await createCacheProject('nested', major, 'app')
       let root = path.join(copy, 'app')
       let first = await runCached(root, { replay: true })
       let replayed = await runCached(root, { replay: true })
