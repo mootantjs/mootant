@@ -14,8 +14,8 @@ allowBuilds:
 
 sideEffectsCache: false
 
-updateConfig:
-  ignoreDependencies:
+update:
+  ignoreDeps:
     - jest-29
     - jest-environment-jsdom-29
     - mocha-10
