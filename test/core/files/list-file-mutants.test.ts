@@ -4,7 +4,6 @@ import type { PresetSettings } from '../../../types/config/preset-settings'
 
 import { loadSvelteCompiler } from '../../../core/parser/load-svelte-compiler'
 import { installFakeFileSystem } from '../../helpers/install-fake-file-system'
-import { loadVueCompiler } from '../../../core/parser/load-vue-compiler'
 import { listFileMutants } from '../../../core/files/list-file-mutants'
 import { prepareRun } from '../../../core/config/prepare-run'
 
@@ -20,14 +19,6 @@ vi.mock(
   async importOriginal => {
     let original = await importOriginal()
     return { loadSvelteCompiler: vi.fn(original.loadSvelteCompiler) }
-  },
-)
-
-vi.mock(
-  import('../../../core/parser/load-vue-compiler'),
-  async importOriginal => {
-    let original = await importOriginal()
-    return { loadVueCompiler: vi.fn(original.loadVueCompiler) }
   },
 )
 
@@ -103,30 +94,19 @@ describe('listFileMutants', () => {
     },
   )
 
-  it('warns once when the Svelte compiler cannot be loaded', async () => {
-    installFakeFileSystem({
-      '/repo/src/a.svelte': '<p>{y + 2}</p>',
-      '/repo/src/b.svelte': '<p>{y - 2}</p>',
-    })
+  it('passes on the warnings about compilers that cannot be loaded', async () => {
+    installFakeFileSystem({ '/repo/src/a.svelte': '<p>{y + 2}</p>' })
     vi.mocked(loadSvelteCompiler).mockResolvedValueOnce(null)
 
     let listed = await listSource()
 
-    expect(listed.diagnostics).toStrictEqual([
-      {
-        message:
-          'Svelte templates are not mutated, because the svelte package, version 5 or later, cannot be loaded. Install it, or set "templates" to false to hide this warning.',
-        code: 'template-skipped',
-        severity: 'warning',
-        column: null,
-        line: null,
-        file: null,
-      },
-    ])
+    expect(listed.diagnostics.map(diagnostic => diagnostic.code)).toStrictEqual(
+      ['template-skipped'],
+    )
     expect(listed.files.flatMap(file => file.mutants)).toStrictEqual([])
   })
 
-  it('reads Vue templates and warns when their compiler cannot be loaded', async () => {
+  it('reads Vue templates with their compiler', async () => {
     installFakeFileSystem({
       '/repo/src/a.vue': '<template>{{ y + 2 }}</template>',
     })
@@ -137,19 +117,5 @@ describe('listFileMutants', () => {
     expect(listed.files[0]!.mutants.map(mutant => mutant.scope)).toContain(
       '<template>',
     )
-
-    vi.mocked(loadVueCompiler).mockResolvedValueOnce(null)
-
-    expect((await listSource()).diagnostics).toStrictEqual([
-      {
-        message:
-          'Vue templates are not mutated, because the @vue/compiler-dom package, version 3.5 or later, cannot be loaded. Install it, or set "templates" to false to hide this warning.',
-        code: 'template-skipped',
-        severity: 'warning',
-        column: null,
-        line: null,
-        file: null,
-      },
-    ])
   })
 })

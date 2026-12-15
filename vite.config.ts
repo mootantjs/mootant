@@ -204,6 +204,7 @@ export default defineConfig({
         'adapters/vitest/runner.ts',
         'adapters/jest/index.ts',
         'core/runtime/index.ts',
+        'core/testing/index.ts',
         'cli/index.ts',
         'core/index.ts',
       ],

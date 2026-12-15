@@ -44,6 +44,10 @@
       "types": "./dist/core/runtime/index.d.ts",
       "default": "./dist/core/runtime/index.js"
     },
+    "./testing": {
+      "types": "./dist/core/testing/index.d.ts",
+      "default": "./dist/core/testing/index.js"
+    },
     "./vitest": {
       "types": "./dist/adapters/vitest/index.d.ts",
       "default": "./dist/adapters/vitest/index.js"

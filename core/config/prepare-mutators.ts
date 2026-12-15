@@ -1,0 +1,100 @@
+import type { PresetSettings } from '../../types/config/preset-settings'
+import type { ActiveMutator } from '../../types/mutator/active-mutator'
+import type { Config } from '../../types/config/config'
+
+import { createMutatorRegistry } from '../plugins/create-mutator-registry'
+import { findClosestName } from '../text/find-closest-name'
+import { validatePlugin } from '../plugins/validate-plugin'
+import { resolvePreset } from '../plugins/resolve-preset'
+import { compareCodeUnits } from '../compare-code-units'
+import { corePlugin } from '../plugins/core-plugin'
+
+/**
+ * Mutators and settings of a run.
+ */
+export interface PreparedMutators {
+  /**
+   * Settings merged through the presets and the configuration, frozen.
+   */
+  settings: Readonly<PresetSettings>
+
+  /**
+   * Ids of every registered mutator, for the ignore comments.
+   */
+  knownMutatorIds: Set<string>
+
+  /**
+   * Mutators turned on, in rank order.
+   */
+  mutators: ActiveMutator[]
+}
+
+/**
+ * Plugins, presets, mutator settings and settings that decide the mutators of a
+ * run.
+ */
+interface MutatorConfig extends Pick<
+  Config,
+  'mutators' | 'settings' | 'plugins'
+> {
+  /**
+   * Ids of the presets the run extends.
+   */
+  extends: string[]
+}
+
+/**
+ * Id under which the preset of the run is registered; it is not kebab-case, so
+ * no plugin preset can take it.
+ */
+const RUN_PRESET_ID = 'mootant:run'
+
+/**
+ * Prepares the mutators of a run: checks the plugins, registers them next to
+ * the core plugin and resolves a preset made of the presets the run extends and
+ * the mutator settings and settings of the configuration, which win.
+ *
+ * @param config - Plugins, presets, mutator settings and settings of the run.
+ * @param origin - Where the mutator settings come from, as the message about an
+ *   unknown mutator names it, such as the path of the configuration file.
+ * @returns Active mutators, settings and known mutator ids of the run.
+ * @throws Error - When a plugin is invalid, or a preset or mutator id is
+ *   unknown.
+ */
+export function prepareMutators(
+  config: MutatorConfig,
+  origin: string,
+): PreparedMutators {
+  let plugins = Object.fromEntries(
+    Object.entries(config.plugins ?? {}).map(([namespace, plugin]) => [
+      namespace,
+      validatePlugin(plugin, namespace),
+    ]),
+  )
+  let registry = createMutatorRegistry(corePlugin, plugins)
+  for (let presetId of config.extends) {
+    resolvePreset(registry, presetId)
+  }
+  let known = Array.from(registry.mutators.keys(), id => id).toSorted(
+    compareCodeUnits,
+  )
+  if (config.mutators !== undefined) {
+    for (let mutatorId of Object.keys(config.mutators)) {
+      if (!registry.mutators.has(mutatorId)) {
+        let closest = findClosestName(mutatorId, known)
+        let suggestion = closest === null ? '' : ` Did you mean "${closest}"?`
+        throw new Error(
+          `Unknown mutator "${mutatorId}" in ${origin}.${suggestion}`,
+        )
+      }
+    }
+  }
+  registry.presets.set(RUN_PRESET_ID, {
+    description: 'Presets of the run with the settings of the configuration.',
+    mutators: config.mutators ?? {},
+    settings: config.settings ?? {},
+    extends: config.extends,
+  })
+  let { mutators, settings } = resolvePreset(registry, RUN_PRESET_ID)
+  return { knownMutatorIds: new Set(known), mutators, settings }
+}

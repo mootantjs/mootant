@@ -13,7 +13,7 @@ let { parsed, scopes, find, tree } = createTestFile(source)
 
 describe('createSourceCode', () => {
   it('exposes the fields of the parsed file', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
 
     expect(sourceCode).toMatchObject({
       sourceType: parsed.sourceType,
@@ -25,13 +25,13 @@ describe('createSourceCode', () => {
   })
 
   it('reads the text of a node', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
 
     expect(sourceCode.getText(find('BinaryExpression', 'a + b'))).toBe('a + b')
   })
 
   it('finds the position of an offset', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
 
     expect(sourceCode.getPosition(source.indexOf('total'))).toStrictEqual({
       column: 5,
@@ -40,7 +40,7 @@ describe('createSourceCode', () => {
   })
 
   it('navigates through parentheses', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
     let sum = find('BinaryExpression', 'a + b')
     let product = find('BinaryExpression', '((a + b)) * 2')
 
@@ -60,7 +60,7 @@ describe('createSourceCode', () => {
   })
 
   it('resolves bindings', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
     let declared = find('Identifier', 'total', 0)
 
     expect(sourceCode.getBinding(find('Identifier', 'total', 1))).toMatchObject(
@@ -72,8 +72,42 @@ describe('createSourceCode', () => {
     expect(sourceCode.getBinding(find('Identifier', 'other'))).toBeNull()
   })
 
+  it('reads the import that an identifier refers to or declares, and none for other nodes', () => {
+    let file = createTestFile(
+      "import { useEffect as effect } from 'react'\neffect()",
+    )
+    let sourceCode = createSourceCode(file.parsed, file.tree, {
+      scopes: file.scopes,
+    })
+    let expected = { name: 'useEffect', source: 'react', kind: 'named' }
+
+    expect(
+      sourceCode.getImport(file.find('Identifier', 'effect', 1)),
+    ).toStrictEqual(expected)
+    expect(
+      sourceCode.getImport(file.find('Identifier', 'effect')),
+    ).toStrictEqual(expected)
+    expect(sourceCode.getImport(file.find('CallExpression'))).toBeNull()
+  })
+
+  it('looks the names that the program does not declare up among the shared imports', () => {
+    let file = createTestFile('watch(); let ref = 1; ref')
+    let sourceCode = createSourceCode(file.parsed, file.tree, {
+      sharedImports: new Map([
+        ['watch', { source: 'vue', kind: 'named', name: 'watch' } as const],
+        ['ref', { source: 'vue', kind: 'named', name: 'ref' } as const],
+      ]),
+      scopes: file.scopes,
+    })
+
+    expect(
+      sourceCode.getImport(file.find('Identifier', 'watch')),
+    ).toStrictEqual({ source: 'vue', kind: 'named', name: 'watch' })
+    expect(sourceCode.getImport(file.find('Identifier', 'ref', 1))).toBeNull()
+  })
+
   it('finds tokens and operators', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
     let product = find('BinaryExpression', '((a + b)) * 2')
     let start = source.indexOf('*')
 
@@ -85,7 +119,7 @@ describe('createSourceCode', () => {
   })
 
   it('builds replacement texts', () => {
-    let sourceCode = createSourceCode(parsed, tree, scopes)
+    let sourceCode = createSourceCode(parsed, tree, { scopes })
     let call = find('CallExpression')
     let sum = find('BinaryExpression', 'a + b')
 

@@ -40,7 +40,9 @@ interface ListMutantsOptions {
   since?: string
 
   /**
-   * Working directory that display paths are relative to.
+   * Working directory of the run, where the search for the configuration file
+   * starts. Display paths are relative to the project root: the directory of
+   * that file, or the working directory without one.
    */
   cwd: string
 }

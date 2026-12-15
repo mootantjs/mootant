@@ -1,6 +1,14 @@
 import type {
   Function as FunctionNode,
   ArrowFunctionExpression,
+  ExportNamedDeclaration,
+  TSModuleDeclaration,
+  TSGlobalDeclaration,
+  TSEnumDeclaration,
+  ModuleExportName,
+  ExportSpecifier,
+  TSModuleBlock,
+  TSEnumMember,
   Program,
   Class,
   Node,
@@ -18,6 +26,17 @@ import { walkTree } from '../tree/walk-tree'
  * Collections filled during the walk and read when names are resolved.
  */
 interface Analysis {
+  /**
+   * Namespaces and enums that no namespace exports, by the scope they sit in
+   * and then by name.
+   */
+  localSymbols: Map<Scope, Map<string, MemberSymbol>>
+
+  /**
+   * Namespace, module, global and enum declarations by the body they own.
+   */
+  memberOwners: Map<undefined | Node, MemberOwner>
+
   /**
    * Bodies of ambient namespace, module and global declarations, which run no
    * code.
@@ -58,6 +77,16 @@ interface Analysis {
    * Writes of identifiers, resolved after the walk.
    */
   writes: PendingWrite[]
+
+  /**
+   * Names that no declaration of the program binds.
+   */
+  unresolved: Set<Node>
+
+  /**
+   * Names that TypeScript may resolve to a member of a namespace or enum.
+   */
+  ambiguous: Set<Node>
 
   /**
    * Names to resolve after the walk.
@@ -110,6 +139,49 @@ interface Scope {
 }
 
 /**
+ * Namespace or enum as TypeScript merges it from the declarations of one name
+ * in one scope, or of one name exported from the same namespace.
+ */
+interface MemberSymbol {
+  /**
+   * Namespaces and enums that the symbol exports, by name: those declared with
+   * `export` in its bodies, every one in an ambient body, and the next name of
+   * a dotted declaration.
+   */
+  members: Map<string, MemberSymbol>
+
+  /**
+   * Namespace and enum declarations whose body belongs to the symbol, in source
+   * order.
+   */
+  declarations: MemberDeclaration[]
+
+  /**
+   * Names of the values that the bodies of the symbol export, read on first use
+   * after the walk.
+   */
+  exports: Set<string> | null
+}
+
+/**
+ * Namespace, module, global or enum declaration that owns a body, with the
+ * namespaces and enums whose members the body sees.
+ */
+interface MemberOwner {
+  /**
+   * Declaration that owns the body.
+   */
+  declaration: MemberDeclaration
+
+  /**
+   * Namespaces that the dotted name of a namespace declaration declares,
+   * innermost first, the one whose body this is first; the enum of an enum
+   * declaration; none for a global or module declaration.
+   */
+  symbols: MemberSymbol[]
+}
+
+/**
  * Identifier found during the walk that may refer to a declaration.
  */
 interface PendingName {
@@ -129,6 +201,23 @@ interface PendingName {
    */
   scope: Scope
 }
+
+/**
+ * Type signature, whose parameters TypeScript makes visible in its parameter
+ * list and return type.
+ */
+type Signature = Extract<
+  Node,
+  {
+    type:
+      | 'TSConstructSignatureDeclaration'
+      | 'TSCallSignatureDeclaration'
+      | 'TSMethodSignature'
+      | 'TSConstructorType'
+      | 'TSIndexSignature'
+      | 'TSFunctionType'
+  }
+>
 
 /**
  * What a declaration gives every name it declares.
@@ -196,6 +285,13 @@ interface PendingTypeName {
 }
 
 /**
+ * Declaration whose body TypeScript searches for members of the declaration
+ * before the scopes around it.
+ */
+type MemberDeclaration =
+  TSModuleDeclaration | TSGlobalDeclaration | TSEnumDeclaration
+
+/**
  * Identifier node of oxc, whatever role it plays.
  */
 type Identifier = Extract<Node, { type: 'Identifier' }>
@@ -210,6 +306,32 @@ let typeKeys = new Set<string | null>([
   'typeArguments',
   'returnType',
   'implements',
+])
+
+/**
+ * Statements that export names other than those of a declaration, besides
+ * `export {…}`.
+ */
+let exportStatements = new Set<string>([
+  'ExportDefaultDeclaration',
+  'ExportAllDeclaration',
+  'TSExportAssignment',
+])
+
+/**
+ * Functions and type signatures, which open a scope for their parameters.
+ */
+let parameterOwners = new Set<string>([
+  'TSConstructSignatureDeclaration',
+  'TSEmptyBodyFunctionExpression',
+  'TSCallSignatureDeclaration',
+  'ArrowFunctionExpression',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'TSMethodSignature',
+  'TSConstructorType',
+  'TSDeclareFunction',
+  'TSFunctionType',
 ])
 
 /**
@@ -232,10 +354,12 @@ let noValueTypes = new Set<string>([
  * hoisted, and `let`, `const` and `class` bind in their whole block.
  *
  * @param program - Root of the file.
- * @returns Bindings with their references and writes, the same-file
- *   declarations of type names, the owners of type parameters and whether a
- *   direct `eval` call, a `with` statement or a namespace that is not ambient
- *   makes the program opaque.
+ * @returns Bindings with their references and writes, the names that no
+ *   declaration binds, the names that TypeScript may resolve to a namespace or
+ *   enum member or to an ambient namespace, which the analysis does not follow,
+ *   the same-file declarations of type names, the owners of type parameters and
+ *   whether a direct `eval` call, a `with` statement or a namespace that is not
+ *   ambient makes the program opaque.
  */
 export function analyzeScopes(program: Program): ScopeAnalysis {
   let analysis: Analysis = {
@@ -243,6 +367,10 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
     functionBodies: new Set(),
     typeParameters: new Map(),
     ambientBodies: new Set(),
+    memberOwners: new Map(),
+    localSymbols: new Map(),
+    unresolved: new Set(),
+    ambiguous: new Set(),
     contexts: new Map(),
     bindings: new Map(),
     opaque: false,
@@ -261,6 +389,7 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
       scope: enterScope(node, outer.scope, analysis),
     })
     recordDeclarations(node, outer.scope, analysis)
+    recordMemberSymbol(node, slot, analysis)
     recordTypes(node, slot, analysis)
     recordWrites(node, analysis)
     recordOpacity(node, outer.scope, analysis)
@@ -272,11 +401,16 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
 
   for (let { isReference, identifier, scope } of analysis.names) {
     let binding = resolveName(scope, identifier.name)
+    if (mayNameMember(scope, identifier.name, analysis)) {
+      analysis.ambiguous.add(identifier)
+    }
     if (binding) {
       analysis.bindings.set(identifier, binding)
       if (isReference) {
         binding.references.push(identifier)
       }
+    } else {
+      analysis.unresolved.add(identifier)
     }
   }
   for (let { identifier, scope } of analysis.typeNames) {
@@ -295,6 +429,8 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
   return {
     typeReferences: analysis.typeReferences,
     typeParameters: analysis.typeParameters,
+    unresolved: analysis.unresolved,
+    ambiguous: analysis.ambiguous,
     bindings: analysis.bindings,
     opaque: analysis.opaque,
   }
@@ -302,7 +438,8 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
 
 /**
  * Declares the names of declarations that open no scope of their own:
- * variables, imports, enums and namespaces.
+ * variables, imports, enums and namespaces without `declare`, by the first name
+ * of a dotted one.
  *
  * @param node - Node being entered.
  * @param scope - Scope the node sits in.
@@ -336,9 +473,9 @@ function recordDeclarations(
       break
     }
     case 'TSModuleDeclaration':
-      if (!node.declare && node.id.type === 'Identifier') {
+      if (!node.declare && !node.global && node.id.type !== 'Literal') {
         declareNames(
-          node.id,
+          readFirstIdentifier(node.id),
           { kind: 'namespace', declaration: node, scope },
           analysis,
         )
@@ -369,6 +506,71 @@ function recordDeclarations(
       break
     default:
       break
+  }
+}
+
+/**
+ * Creates the scopes a node opens and declares the names that belong to them: a
+ * function's own name and parameters, a class name and a catch parameter.
+ *
+ * @param node - Node being entered.
+ * @param outer - Scope the node sits in.
+ * @param analysis - Collections of the walk.
+ * @returns The scope the children of the node live in.
+ */
+function enterScope(node: Node, outer: Scope, analysis: Analysis): Scope {
+  switch (node.type) {
+    case 'TSConstructSignatureDeclaration':
+    case 'TSCallSignatureDeclaration':
+    case 'TSMethodSignature':
+    case 'TSConstructorType':
+    case 'TSIndexSignature':
+    case 'TSFunctionType':
+      return enterSignature(node, outer, analysis)
+    case 'TSEmptyBodyFunctionExpression':
+    case 'ArrowFunctionExpression':
+    case 'FunctionDeclaration':
+    case 'FunctionExpression':
+    case 'TSDeclareFunction':
+      return enterFunction(node, outer, analysis)
+    case 'ClassDeclaration':
+      if (node.id) {
+        declareNames(
+          node.id,
+          { declaration: node, kind: 'class', scope: outer },
+          analysis,
+        )
+      }
+      return outer
+    case 'SwitchStatement':
+    case 'ForOfStatement':
+    case 'ForInStatement':
+    case 'ForStatement':
+      return createScope(node, outer, false)
+    case 'ClassExpression':
+      return enterNamedScope(node, outer, analysis)
+    case 'BlockStatement':
+      return analysis.functionBodies.has(node) ?
+          enterFunctionBody(outer)
+        : createScope(node, outer, false)
+    case 'TSModuleBlock':
+    case 'StaticBlock':
+      return createScope(node, outer, true)
+    case 'CatchClause': {
+      let scope = createScope(node, outer, false)
+      if (node.param) {
+        declareNames(
+          node.param,
+          { declaration: node, kind: 'catch', scope },
+          analysis,
+        )
+      }
+      return scope
+    }
+    case 'TSEnumBody':
+      return createScope(node, outer, false)
+    default:
+      return outer
   }
 }
 
@@ -430,59 +632,99 @@ function recordTypes(node: Node, slot: NodeSlot, analysis: Analysis): void {
 }
 
 /**
- * Creates the scopes a node opens and declares the names that belong to them: a
- * function's own name and parameters, a class name and a catch parameter.
+ * Records a namespace, module, global or enum declaration as the owner of its
+ * body, and adds it to the namespace or enum of its name, as TypeScript merges
+ * them: among the members of the namespace around it when the declaration is
+ * exported from that namespace, with `export` or by an ambient body that
+ * implies it (see `impliesExports`), or else among the local namespaces and
+ * enums of its scope. Each name after the first of a dotted name is a member of
+ * the one before. A global or module declaration adds to none: declarations in
+ * other files may extend it.
  *
  * @param node - Node being entered.
- * @param outer - Scope the node sits in.
+ * @param slot - Raw slot of the node.
  * @param analysis - Collections of the walk.
- * @returns The scope the children of the node live in.
  */
-function enterScope(node: Node, outer: Scope, analysis: Analysis): Scope {
-  switch (node.type) {
-    case 'TSEmptyBodyFunctionExpression':
-    case 'ArrowFunctionExpression':
-    case 'FunctionDeclaration':
-    case 'FunctionExpression':
-    case 'TSDeclareFunction':
-      return enterFunction(node, outer, analysis)
-    case 'ClassDeclaration':
-      if (node.id) {
-        declareNames(
-          node.id,
-          { declaration: node, kind: 'class', scope: outer },
-          analysis,
-        )
-      }
-      return outer
-    case 'SwitchStatement':
-    case 'ForOfStatement':
-    case 'ForInStatement':
-    case 'ForStatement':
-      return createScope(node, outer, false)
-    case 'ClassExpression':
-      return enterNamedScope(node, outer, analysis)
-    case 'BlockStatement':
-      return analysis.functionBodies.has(node) ?
-          enterFunctionBody(outer)
-        : createScope(node, outer, false)
-    case 'TSModuleBlock':
-    case 'StaticBlock':
-      return createScope(node, outer, true)
-    case 'CatchClause': {
-      let scope = createScope(node, outer, false)
-      if (node.param) {
-        declareNames(
-          node.param,
-          { declaration: node, kind: 'catch', scope },
-          analysis,
-        )
-      }
-      return scope
-    }
-    default:
-      return outer
+function recordMemberSymbol(
+  node: Node,
+  slot: NodeSlot,
+  analysis: Analysis,
+): void {
+  if (
+    node.type !== 'TSModuleDeclaration' &&
+    node.type !== 'TSEnumDeclaration'
+  ) {
+    return
   }
+  if (
+    node.type === 'TSModuleDeclaration' &&
+    (node.global || node.id.type === 'Literal')
+  ) {
+    analysis.memberOwners.set(node.body, { declaration: node, symbols: [] })
+    return
+  }
+  let { scope } = getChildContext(slot, analysis)
+  let outer = analysis.memberOwners.get(scope.node)?.symbols[0]
+  let exported =
+    slot.parent!.type === 'ExportNamedDeclaration' ||
+    impliesExports(scope.node, analysis)
+  let first =
+    outer && exported ? outer.members : getLocalSymbols(scope, analysis)
+  let symbols: MemberSymbol[] = []
+  for (let name of readDeclaredNames(node.id)) {
+    let members = symbols[0]?.members ?? first
+    let symbol = members.get(name) ?? {
+      members: new Map<string, MemberSymbol>(),
+      declarations: [],
+      exports: null,
+    }
+    members.set(name, symbol)
+    symbols.unshift(symbol)
+  }
+  symbols[0]!.declarations.push(node)
+  analysis.memberOwners.set(node.body, { declaration: node, symbols })
+}
+
+/**
+ * Reads the names of the values that the bodies of a namespace export, once:
+ * the namespaces and enums among its members, the variables, functions, classes
+ * and `import x = …` aliases that a body declares with `export`, and the names
+ * of its `export {…}` statements that may name a value (see `exportsValue`). An
+ * ambient body that implies `export` (see `impliesExports`) exports its
+ * declarations without it, aliases excepted. Interfaces and type aliases name
+ * no value, so they never hide one.
+ *
+ * @param symbol - Namespace, merged from its declarations.
+ * @param analysis - Collections of the walk.
+ * @returns Names of the exported values.
+ */
+function readExports(symbol: MemberSymbol, analysis: Analysis): Set<string> {
+  if (!symbol.exports) {
+    let names = new Set(symbol.members.keys())
+    for (let declaration of symbol.declarations) {
+      if (declaration.type === 'TSModuleDeclaration') {
+        let implied = impliesExports(declaration.body!, analysis)
+        let { scope } = analysis.contexts.get(declaration.body!)!
+        for (let statement of declaration.body!.body) {
+          if (statement.type === 'ExportNamedDeclaration') {
+            addValueNames(names, statement.declaration)
+            for (let specifier of statement.specifiers) {
+              if (exportsValue(statement, specifier, scope)) {
+                names.add(readExportName(specifier.exported))
+              }
+            }
+          } else if (
+            implied &&
+            statement.type !== 'TSImportEqualsDeclaration'
+          ) {
+            addValueNames(names, statement)
+          }
+        }
+      }
+    }
+    symbol.exports = names
+  }
+  return symbol.exports
 }
 
 /**
@@ -607,6 +849,36 @@ function enterFunction(
 }
 
 /**
+ * Adds the names of the values that a declaration statement declares:
+ * variables, a function, a class or an `import x = …` alias. An anonymous
+ * class, which oxc accepts after `export`, adds none.
+ *
+ * @param names - Set to add the names to.
+ * @param declaration - Declaration statement, or null for none.
+ */
+function addValueNames(names: Set<string>, declaration: Node | null): void {
+  switch (declaration?.type) {
+    case 'TSImportEqualsDeclaration':
+    case 'FunctionDeclaration':
+    case 'TSDeclareFunction':
+    case 'ClassDeclaration':
+      if (declaration.id) {
+        names.add(declaration.id.name)
+      }
+      break
+    case 'VariableDeclaration':
+      for (let declarator of declaration.declarations) {
+        for (let identifier of collectTargetNames(declarator.id)) {
+          names.add(identifier.name)
+        }
+      }
+      break
+    default:
+      break
+  }
+}
+
+/**
  * Records the code that hides uses of names from the analysis: a `with`
  * statement, a call that may be a direct `eval`, and a namespace that is not
  * ambient. A call is direct when its callee is the name `eval` and the name
@@ -638,6 +910,38 @@ function recordOpacity(node: Node, scope: Scope, analysis: Analysis): void {
       analysis.opaque = true
     }
   }
+}
+
+/**
+ * Tells whether a namespace, module, global or enum declaration may give a name
+ * that its body does not declare a member to refer to.
+ *
+ * @param owner - Declaration that owns the body, with the namespaces or the
+ *   enum whose members the body sees.
+ * @param name - Name used in the body.
+ * @param analysis - Collections of the walk.
+ * @returns True for a member of any declaration of the enum, for a value that a
+ *   declaration of the namespace, or of a namespace its dotted name holds,
+ *   exports, and for any name in a global or module declaration.
+ */
+function givesMember(
+  owner: MemberOwner,
+  name: string,
+  analysis: Analysis,
+): boolean {
+  let { declaration, symbols } = owner
+  if (declaration.type === 'TSEnumDeclaration') {
+    return symbols[0]!.declarations.some(
+      other =>
+        other.type === 'TSEnumDeclaration' &&
+        other.body.members.some(member => readMemberName(member) === name),
+    )
+  }
+  return (
+    declaration.global ||
+    declaration.id.type === 'Literal' ||
+    symbols.some(symbol => readExports(symbol, analysis).has(name))
+  )
 }
 
 /**
@@ -696,6 +1000,127 @@ function recordWrites(node: Node, analysis: Analysis): void {
 }
 
 /**
+ * Tells whether a name of an `export {…}` statement may name a value. Like
+ * TypeScript, it looks the local name up from the body outward: a type-only
+ * name, after `export type` or `type`, names none, and neither does a name
+ * whose nearest declaration is a type alias or an interface. A name that the
+ * file does not declare may be a global value.
+ *
+ * @param statement - Statement with the export list.
+ * @param specifier - One name of the list.
+ * @param scope - Scope of the body that holds the statement.
+ * @returns Whether the exported name may name a value.
+ */
+function exportsValue(
+  statement: ExportNamedDeclaration,
+  specifier: ExportSpecifier,
+  scope: Scope,
+): boolean {
+  if (statement.exportKind === 'type' || specifier.exportKind === 'type') {
+    return false
+  }
+  let name = readExportName(specifier.local)
+  let current: Scope | null = scope
+  while (current && !current.declarations.has(name)) {
+    if (current.types.has(name)) {
+      return false
+    }
+    current = current.parent
+  }
+  return true
+}
+
+/**
+ * Creates the scope of a type signature and declares its parameters there:
+ * TypeScript makes them visible in the parameter list and the return type, so a
+ * `typeof` query in either refers to them.
+ *
+ * @param signature - Function or constructor type, or call, construct, index or
+ *   method signature.
+ * @param outer - Scope the signature sits in.
+ * @param analysis - Collections of the walk.
+ * @returns The scope of the parameters.
+ */
+function enterSignature(
+  signature: Signature,
+  outer: Scope,
+  analysis: Analysis,
+): Scope {
+  let scope = createScope(signature, outer, false)
+  let parameters =
+    signature.type === 'TSIndexSignature' ?
+      signature.parameters
+    : signature.params
+  for (let parameter of parameters) {
+    declareNames(
+      parameter,
+      { declaration: parameter, kind: 'parameter', scope },
+      analysis,
+    )
+  }
+  return scope
+}
+
+/**
+ * Tells whether TypeScript may resolve a name to a namespace or enum member, or
+ * to a namespace, that the analysis does not follow. Before the scopes around
+ * the body of a namespace, TypeScript looks a name up among the exports of
+ * every declaration of the namespace, and of the namespaces that its dotted
+ * name declares; before the scopes around the body of an enum, among the
+ * members of every declaration of the enum. A global or module declaration may
+ * merge with declarations in other files; other declarations in other files,
+ * such as a module augmentation of an exported namespace, are not seen. A
+ * `declare namespace` declares no name for the analysis, as it runs no code,
+ * but TypeScript resolves the name to it.
+ *
+ * @param scope - Scope the name is used in.
+ * @param name - Name to look up.
+ * @param analysis - Collections of the walk.
+ * @returns True when the lookup passes, before a scope that declares the name,
+ *   a scope with a `declare namespace` of that name, or the body of a
+ *   namespace, global or module declaration or enum that may give the name a
+ *   member (see `givesMember`).
+ */
+function mayNameMember(
+  scope: Scope,
+  name: string,
+  analysis: Analysis,
+): boolean {
+  let current: Scope | null = scope
+  while (current && !current.declarations.has(name)) {
+    let owner = analysis.memberOwners.get(current.node)
+    if (
+      (owner && givesMember(owner, name, analysis)) ||
+      analysis.localSymbols.get(current)?.has(name)
+    ) {
+      return true
+    }
+    current = current.parent
+  }
+  return false
+}
+
+/**
+ * Finds what a child sees of its parent's context. The discriminant of a
+ * `switch` is evaluated before the case block exists, so it lives in the scope
+ * around the statement, not in the scope of its cases. The type parameters of a
+ * function or type signature live outside the scope of its parameters:
+ * TypeScript never resolves a name in them to a parameter.
+ *
+ * @param slot - Raw slot of a node that has a parent.
+ * @param analysis - Collections of the walk.
+ * @returns Scope and name context that the child lives in.
+ */
+function getChildContext(slot: NodeSlot, analysis: Analysis): NodeContext {
+  let parent = slot.parent!
+  let context = analysis.contexts.get(parent)!
+  let outside =
+    (parent.type === 'SwitchStatement' && slot.key === 'discriminant') ||
+    (slot.key === 'typeParameters' && parameterOwners.has(parent.type))
+  return outside ? { ...context, scope: context.scope.parent! } : context
+}
+
+/**
  * Opens the scope in which a named function or class expression sees its own
  * name.
  *
@@ -744,23 +1169,6 @@ function holdsNoValues(node: Node, slot: NodeSlot): boolean {
 }
 
 /**
- * Finds what a child sees of its parent's context. The discriminant of a
- * `switch` is evaluated before the case block exists, so it lives in the scope
- * around the statement, not in the scope of its cases.
- *
- * @param slot - Raw slot of a node that has a parent.
- * @param analysis - Collections of the walk.
- * @returns Scope and name context that the child lives in.
- */
-function getChildContext(slot: NodeSlot, analysis: Analysis): NodeContext {
-  let parent = slot.parent!
-  let context = analysis.contexts.get(parent)!
-  return parent.type === 'SwitchStatement' && slot.key === 'discriminant' ?
-      { ...context, scope: context.scope.parent! }
-    : context
-}
-
-/**
  * Finds the same-file type declaration a type name refers to from a scope,
  * walking outward.
  *
@@ -801,6 +1209,44 @@ function resolveName(scope: Scope, name: string): undefined | Binding {
 }
 
 /**
+ * Reads the name of an enum member, given by an identifier, a string or, in
+ * brackets, a template without substitutions.
+ *
+ * @param member - Member of an enum.
+ * @returns The name of the member, or null for a template whose text is not
+ *   valid.
+ */
+function readMemberName(member: TSEnumMember): string | null {
+  let { id } = member
+  switch (id.type) {
+    case 'Identifier':
+      return id.name
+    case 'Literal':
+      return id.value
+    default:
+      return id.quasis[0]!.value.cooked
+  }
+}
+
+/**
+ * Finds the namespaces and enums that no namespace exports in a scope, creating
+ * the map on first use.
+ *
+ * @param scope - Scope the declarations sit in.
+ * @param analysis - Collections of the walk.
+ * @returns The namespaces and enums of the scope by name.
+ */
+function getLocalSymbols(
+  scope: Scope,
+  analysis: Analysis,
+): Map<string, MemberSymbol> {
+  let symbols =
+    analysis.localSymbols.get(scope) ?? new Map<string, MemberSymbol>()
+  analysis.localSymbols.set(scope, symbols)
+  return symbols
+}
+
+/**
  * Creates an empty scope.
  *
  * @param node - Node that owns the scope.
@@ -824,6 +1270,48 @@ function createScope(
 }
 
 /**
+ * Tells whether a statement exports names of its own rather than its
+ * declaration: `export {…}`, `export *`, `export =` or `export default`.
+ *
+ * @param statement - Statement of a body.
+ * @returns Whether the statement is one of these.
+ */
+function isExportStatement(statement: Node): boolean {
+  return statement.type === 'ExportNamedDeclaration' ?
+      statement.declaration === null
+    : exportStatements.has(statement.type)
+}
+
+/**
+ * Reads the names that the identifier or dotted name of a namespace or enum
+ * declaration declares, outermost first: `namespace A.B` declares `A` and `B`
+ * inside it.
+ *
+ * @param name - Identifier or dotted name of the declaration.
+ * @returns The declared names, outermost first.
+ */
+function readDeclaredNames(name: Node): string[] {
+  return name.type === 'TSQualifiedName' ?
+      [...readDeclaredNames(name.left), name.right.name]
+    : [(name as Identifier).name]
+}
+
+/**
+ * Finds the identifier of the outermost name of a namespace declaration: `A` of
+ * `namespace A.B`, which declares `A` in its scope as `namespace A` does.
+ *
+ * @param name - Identifier or dotted name of the declaration.
+ * @returns The first identifier of the name.
+ */
+function readFirstIdentifier(name: Node): Identifier {
+  let current = name
+  while (current.type === 'TSQualifiedName') {
+    current = current.left
+  }
+  return current as Identifier
+}
+
+/**
  * Queues the identifiers of an assignment target as writes.
  *
  * @param target - Written target.
@@ -834,6 +1322,22 @@ function addWrites(target: Node, write: Node, analysis: Analysis): void {
   for (let identifier of collectTargetNames(target)) {
     analysis.writes.push({ identifier, write })
   }
+}
+
+/**
+ * Tells whether the declarations of a body are exported without `export`: as in
+ * TypeScript, those of an ambient body are, unless it has an `export {…}`,
+ * `export *`, `export =` or `export default` statement.
+ *
+ * @param body - Node of a scope: a namespace body or any other.
+ * @param analysis - Collections of the walk.
+ * @returns Whether the body implies `export`.
+ */
+function impliesExports(body: Node, analysis: Analysis): boolean {
+  return (
+    analysis.ambientBodies.has(body) &&
+    !(body as TSModuleBlock).body.some(isExportStatement)
+  )
 }
 
 /**
@@ -890,4 +1394,14 @@ function addTypeDeclaration(name: string, node: Node, scope: Scope): void {
   if (!scope.types.has(name)) {
     scope.types.set(name, node)
   }
+}
+
+/**
+ * Reads a name of an import or export list, which may be a string.
+ *
+ * @param name - Identifier or string of the list.
+ * @returns The text of the identifier or the value of the string.
+ */
+function readExportName(name: ModuleExportName): string {
+  return name.type === 'Literal' ? name.value : name.name
 }

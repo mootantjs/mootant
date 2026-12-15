@@ -130,6 +130,7 @@ mootant/
 │   ├── runtime/       # Runtime the switched files call inside test workers
 │   ├── skips/         # Rules that skip redundant or noisy mutants
 │   ├── syntax/        # Questions about the syntactic position of a node
+│   ├── testing/       # mootant/testing: mutants of a snippet, for mutator tests
 │   ├── text/          # Source text helpers: positions, operators, edits
 │   └── tree/          # Runtime tree: parents, slots, parentheses
 ├── test/              # Tests (Vitest), at the path of the file under test
@@ -145,7 +146,8 @@ mootant/
     ├── report/        # List and run reports
     ├── run/           # Run state, verdicts and results
     ├── source/        # Source files, positions and edits
-    └── syntax/        # Syntax tree helpers and scope analysis
+    ├── syntax/        # Syntax tree helpers and scope analysis
+    └── testing/       # Options and results of mootant/testing
 ```
 
 The HTML report takes its tokens, base styles, fonts, icons and wordmark from

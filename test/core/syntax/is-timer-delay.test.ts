@@ -50,6 +50,39 @@ describe('isTimerDelay', () => {
       text: '2',
     },
     { source: "window['setTimeout'](run, 200)", type: 'Literal', text: '200' },
+    {
+      source:
+        "import { setTimeout as later } from 'node:timers'\nnamespace N { later(run, 100) }",
+      type: 'Literal',
+      text: '100',
+    },
+    {
+      source: [
+        "import { setTimeout as later } from 'node:timers'",
+        'namespace N { export const x = true }',
+        'namespace N { later(run, 100) }',
+      ].join('\n'),
+      type: 'Literal',
+      text: '100',
+    },
+    {
+      source:
+        'namespace M { export const x = 1 }\nnamespace M { setTimeout(run, 100) }',
+      type: 'Literal',
+      text: '100',
+    },
+    {
+      source:
+        'namespace M { export const x = 1 }\nnamespace M { window.setTimeout(run, 200) }',
+      type: 'Literal',
+      text: '200',
+    },
+    {
+      source:
+        'namespace M { export const x = 1 }\nnamespace M { scheduler.wait(300) }',
+      type: 'Literal',
+      text: '300',
+    },
   ] as const)('accepts $text in $source', ({ source, type, text }) => {
     let { scopes, find, tree } = createTestFile(source)
 
@@ -57,6 +90,39 @@ describe('isTimerDelay', () => {
   })
 
   it.each([
+    {
+      source: [
+        "import { setTimeout as later } from 'node:timers'",
+        'namespace M { export function later(run: unknown, count: number) {} }',
+        'namespace M { later(run, 300) }',
+      ].join('\n'),
+      type: 'Literal',
+      text: '300',
+    },
+    {
+      source: [
+        'namespace M { export function setTimeout(run: unknown, count: number) {} }',
+        'namespace M { setTimeout(run, 300) }',
+      ].join('\n'),
+      type: 'Literal',
+      text: '300',
+    },
+    {
+      source: [
+        'namespace M { export const window = { setTimeout(run: unknown, count: number) {} } }',
+        'namespace M { window.setTimeout(run, 300) }',
+      ].join('\n'),
+      type: 'Literal',
+      text: '300',
+    },
+    {
+      source: [
+        'namespace M { export const scheduler = { wait(count: number) {} } }',
+        'namespace M { scheduler.wait(300) }',
+      ].join('\n'),
+      type: 'Literal',
+      text: '300',
+    },
     { source: 'setTimeout(run, 100, 5)', type: 'Literal', text: '5' },
     { source: 'setTimeout(100, run)', type: 'Literal', text: '100' },
     { source: 'delay(run, 100)', type: 'Literal', text: '100' },

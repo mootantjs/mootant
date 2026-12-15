@@ -111,49 +111,6 @@ describe('prepareRun', () => {
     expect(setup.knownMutatorIds.has('acme/zero')).toBe(true)
   })
 
-  it('replaces the loggers of the presets with those of the configuration', async () => {
-    useConfig({
-      plugins: {
-        acme: {
-          ...ACME,
-          presets: {
-            logs: {
-              settings: { loggers: ['consola'] },
-              description: 'Logs.',
-              mutators: {},
-            },
-          },
-        },
-      },
-      extends: ['recommended', 'acme/logs'],
-      settings: { loggers: ['signale'] },
-    })
-    let setup = await prepareRun({ cwd: ROOT })
-
-    expect(setup.settings.loggers).toStrictEqual(['signale'])
-  })
-
-  it('keeps the loggers of the presets when the configuration sets none', async () => {
-    useConfig({
-      plugins: {
-        acme: {
-          ...ACME,
-          presets: {
-            logs: {
-              settings: { loggers: ['consola'] },
-              description: 'Logs.',
-              mutators: {},
-            },
-          },
-        },
-      },
-      extends: ['recommended', 'acme/logs'],
-    })
-    let setup = await prepareRun({ cwd: ROOT })
-
-    expect(setup.settings.loggers).toStrictEqual(['consola'])
-  })
-
   it('returns the run settings of the configuration', async () => {
     useConfig({ run: { paths: ['src'], threshold: 80 } })
 
@@ -179,31 +136,11 @@ describe('prepareRun', () => {
     expect(listIds(replaced)).not.toContain('string-literal')
   })
 
-  it('checks the shape of the plugins of the configuration', async () => {
-    useConfig({ plugins: { acme: { presets: {} } } })
+  it('names the configuration file in an unknown mutator', async () => {
+    useConfig({ mutators: { 'sting-literal': 'off' } })
 
-    await expect(prepareRun({ cwd: ROOT })).rejects.toThrow(
-      'Plugin "acme" is invalid: "mutators" must be an object.',
+    await expect(prepareRun({ cwd: path.join(ROOT, 'src') })).rejects.toThrow(
+      'Unknown mutator "sting-literal" in ../mootant.config.ts. Did you mean "string-literal"?',
     )
-  })
-
-  it('reports an unknown preset of the configuration', async () => {
-    useConfig({ extends: ['struct'] })
-
-    await expect(prepareRun({ cwd: ROOT })).rejects.toThrow(
-      'Unknown preset "struct". Did you mean "strict"?',
-    )
-  })
-
-  it.each([
-    [
-      'sting-literal',
-      'Unknown mutator "sting-literal" in mootant.config.ts. Did you mean "string-literal"?',
-    ],
-    ['acme/zero', 'Unknown mutator "acme/zero" in mootant.config.ts.'],
-  ])('reports the unknown mutator %s', async (id, message) => {
-    useConfig({ mutators: { [id]: 'off' } })
-
-    await expect(prepareRun({ cwd: ROOT })).rejects.toThrow(message)
   })
 })

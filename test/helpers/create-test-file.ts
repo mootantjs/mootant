@@ -120,7 +120,7 @@ export function createTestFile(source: string, file = 'example.ts'): TestFile {
       loggers: DEFAULT_LOGGERS,
     }),
     hints: createTypeHints(createSyntacticTypeProvider(parsed, tree, scopes)),
-    sourceCode: createSourceCode(parsed, tree, scopes),
+    sourceCode: createSourceCode(parsed, tree, { scopes }),
     parsed,
     scopes,
     tree,

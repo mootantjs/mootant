@@ -8,6 +8,7 @@ import type { PresetSettings } from '../../types/config/preset-settings'
 import type { ActiveMutator } from '../../types/mutator/active-mutator'
 import type { SkippedMutant } from '../../types/mutant/skipped-mutant'
 import type { ScopeAnalysis } from '../../types/syntax/scope-analysis'
+import type { ImportedName } from '../../types/syntax/imported-name'
 import type { LoggingCall } from '../../types/syntax/logging-call'
 import type { FileMutants } from '../../types/mutant/file-mutants'
 import type { SkipRuleId } from '../../types/mutant/skip-rule-id'
@@ -30,6 +31,7 @@ import { deduplicateCandidates } from './deduplicate-candidates'
 import { findLoggingCalls } from '../syntax/find-logging-calls'
 import { getSourcePosition } from '../text/get-source-position'
 import { assignMutantIds } from '../identity/assign-mutant-ids'
+import { getSharedImports } from '../syntax/get-shared-imports'
 import { createSourceCode } from '../text/create-source-code'
 import { getSourceBlocks } from '../parser/get-source-blocks'
 import { getSharedScopes } from '../parser/get-shared-scopes'
@@ -49,58 +51,17 @@ import { pickFocus } from './pick-focus'
 import { pickHost } from './pick-host'
 
 /**
- * One file to generate mutants for, with the mutators of the run.
- */
-interface GenerateFileInput {
-  /**
-   * Every registered mutator id, active or not, for checking the ids that
-   * ignore directives list.
-   */
-  knownMutatorIds: ReadonlySet<string>
-
-  /**
-   * Resolved settings of the preset.
-   */
-  settings: Readonly<PresetSettings>
-
-  /**
-   * Active mutators in canonical order.
-   */
-  mutators: readonly ActiveMutator[]
-
-  /**
-   * Compilers that read the templates of Svelte and Vue components; omitted
-   * when templates are not mutated.
-   */
-  compilers?: TemplateCompilers
-
-  /**
-   * Whether the candidates that were considered and not emitted are listed;
-   * false when omitted.
-   */
-  skipped?: boolean
-
-  /**
-   * Whether every mutant gets the digest of its region, which the verdict cache
-   * keys incremental reuse by; false when omitted.
-   */
-  regions?: boolean
-
-  /**
-   * Text of the file as read from disk.
-   */
-  source: string
-
-  /**
-   * Display path of the file, also hashed into mutant ids.
-   */
-  file: string
-}
-
-/**
  * Program of a file that parsed, with what its mutators need.
  */
 interface PreparedProgram {
+  /**
+   * What every name that the other script blocks of a Vue or Svelte component
+   * declare at their top level imports, or null for a name they declare
+   * otherwise (see `getSharedImports`); empty for the template and any other
+   * file.
+   */
+  sharedImports: ReadonlyMap<string, ImportedName | null>
+
   /**
    * Code of a template in source order, or null for a script.
    */
@@ -146,6 +107,56 @@ interface PreparedProgram {
    * Runtime tree of the program.
    */
   tree: TreeIndex
+}
+
+/**
+ * One file to generate mutants for, with the mutators of the run.
+ */
+interface GenerateFileInput {
+  /**
+   * Every registered mutator id, active or not, for checking the ids that
+   * ignore directives list.
+   */
+  knownMutatorIds: ReadonlySet<string>
+
+  /**
+   * Resolved settings of the preset.
+   */
+  settings: Readonly<PresetSettings>
+
+  /**
+   * Active mutators in canonical order.
+   */
+  mutators: readonly ActiveMutator[]
+
+  /**
+   * Compilers that read the templates of Svelte and Vue components. The
+   * template of a framework whose compiler is null or omitted, or of any
+   * framework with the `templates` setting off, is not read.
+   */
+  compilers?: TemplateCompilers
+
+  /**
+   * Whether the candidates that were considered and not emitted are listed;
+   * false when omitted.
+   */
+  skipped?: boolean
+
+  /**
+   * Whether every mutant gets the digest of its region, which the verdict cache
+   * keys incremental reuse by; false when omitted.
+   */
+  regions?: boolean
+
+  /**
+   * Text of the file as read from disk.
+   */
+  source: string
+
+  /**
+   * Display path of the file, also hashed into mutant ids.
+   */
+  file: string
 }
 
 /**
@@ -407,7 +418,7 @@ function collectProgramCandidates(
   rules: readonly IgnoreRule[],
 ): ReturnType<typeof collectCandidates> {
   let { settings, mutators } = input
-  let { handlers, parsed, scopes, tree } = program
+  let { sharedImports, handlers, parsed, scopes, tree } = program
   let activeIds = new Set(mutators.map(active => active.id))
   return collectCandidates({
     services: {
@@ -436,7 +447,7 @@ function collectProgramCandidates(
       isEnabled(id: string): boolean {
         return activeIds.has(id)
       },
-      sourceCode: createSourceCode(parsed, tree, scopes),
+      sourceCode: createSourceCode(parsed, tree, { sharedImports, scopes }),
       settings,
     },
     expressions: program.expressions,
@@ -447,6 +458,58 @@ function collectProgramCandidates(
     rules,
     tree,
   })
+}
+
+/**
+ * Parses the whole text of a JavaScript or TypeScript file, or each script
+ * block of a component, and, with the compiler of its framework and the
+ * `templates` setting on, the template of a Svelte or Vue component. Each
+ * script block of a Vue or Svelte component gets the imports that the others
+ * share with it (see `getSharedImports`).
+ *
+ * @param input - File, text, preset settings, known mutator ids and the
+ *   template compilers.
+ * @returns Programs that parsed, with the parse errors of the others and the
+ *   warning of a template that does not parse.
+ */
+function prepareFilePrograms(input: GenerateFileInput): FilePrograms {
+  let { source, file } = input
+  let templateDiagnostics: Diagnostic[] = []
+  let parseDiagnostics: Diagnostic[] = []
+  let programs: PreparedProgram[] = []
+  let blocks = getSourceBlocks(file, source)
+  for (let block of blocks) {
+    let outcome = parseFile(file, block.text, block)
+    if (outcome.kind === 'failed') {
+      parseDiagnostics.push(...outcome.diagnostics)
+    } else {
+      programs.push(prepareProgram(outcome.parsed, input))
+    }
+  }
+  let shared = getSharedImports(
+    file,
+    programs.map(script => ({
+      program: script.parsed.program,
+      scopes: script.scopes,
+    })),
+  )
+  for (let script of programs) {
+    script.sharedImports = shared.get(script.parsed.program) ?? new Map()
+  }
+  if (input.compilers && input.settings.templates) {
+    let template = parseComponentTemplate(input.compilers, {
+      lang: getTemplateLanguage(blocks),
+      source,
+      file,
+    })
+    if (template.kind === 'parsed') {
+      programs.push(prepareProgram(template.parsed, input, template))
+    }
+    if (template.kind !== 'empty' && template.diagnostic) {
+      templateDiagnostics.push(template.diagnostic)
+    }
+  }
+  return { templateDiagnostics, parseDiagnostics, programs }
 }
 
 /**
@@ -495,46 +558,6 @@ function collectFileCandidates(
 }
 
 /**
- * Parses the whole text of a JavaScript or TypeScript file, or each script
- * block of a component, and, with the compiler of its framework and the
- * `templates` setting on, the template of a Svelte or Vue component.
- *
- * @param input - File, text, preset settings, known mutator ids and the
- *   template compilers.
- * @returns Programs that parsed, with the parse errors of the others and the
- *   warning of a template that does not parse.
- */
-function prepareFilePrograms(input: GenerateFileInput): FilePrograms {
-  let { source, file } = input
-  let templateDiagnostics: Diagnostic[] = []
-  let parseDiagnostics: Diagnostic[] = []
-  let programs: PreparedProgram[] = []
-  let blocks = getSourceBlocks(file, source)
-  for (let block of blocks) {
-    let outcome = parseFile(file, block.text, block)
-    if (outcome.kind === 'failed') {
-      parseDiagnostics.push(...outcome.diagnostics)
-    } else {
-      programs.push(prepareProgram(outcome.parsed, input))
-    }
-  }
-  if (input.compilers && input.settings.templates) {
-    let template = parseComponentTemplate(input.compilers, {
-      lang: getTemplateLanguage(blocks),
-      source,
-      file,
-    })
-    if (template.kind === 'parsed') {
-      programs.push(prepareProgram(template.parsed, input, template))
-    }
-    if (template.kind !== 'empty' && template.diagnostic) {
-      templateDiagnostics.push(template.diagnostic)
-    }
-  }
-  return { templateDiagnostics, parseDiagnostics, programs }
-}
-
-/**
  * Builds what the mutators of one program need besides the ignore rules of the
  * other programs: its tree, with the logger names of the settings, logging
  * calls, scopes and own ignore rules.
@@ -565,6 +588,7 @@ function prepareProgram(
     handlers: template?.handlers ?? new Set(),
     hosts: template?.hosts ?? null,
     rules: ruleCreation.rules,
+    sharedImports: new Map(),
     scopes,
     parsed,
     tree,

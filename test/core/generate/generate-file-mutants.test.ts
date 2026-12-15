@@ -338,6 +338,30 @@ const BOUND: Mutator = {
 }
 
 /**
+ * Writes what the callee of every call imports, as the source code tells it:
+ * the kind, the module and the exported name, in a string literal, so the text
+ * stays one expression.
+ */
+const IMPORTS: Mutator = {
+  create: context => ({
+    CallExpression(node) {
+      let imported = context.sourceCode.getImport(node.callee)
+      return [
+        {
+          text: JSON.stringify(
+            imported ?
+              `${imported.kind} ${imported.source} ${imported.name}`
+            : 'none',
+          ),
+          node,
+        },
+      ]
+    },
+  }),
+  meta: { description: 'Imports.' },
+}
+
+/**
  * Writes, for every `??`, the name it initializes when that name is only read
  * for its truth and why its left side is never falsy, as the syntax helpers
  * tell it, in a string literal, so the text stays one expression.
@@ -4063,6 +4087,158 @@ describe('generateFileMutants', () => {
     ({ expected, source, file }) => {
       let result = generateWithCompilers(source, file, [
         activate('bound', 0, BOUND),
+      ])
+
+      expect(result.mutants.map(mutant => mutant.replacement)).toStrictEqual([
+        expected,
+      ])
+    },
+  )
+
+  it.each([
+    {
+      source: "import { watch } from 'vue'\nwatch(a)",
+      title: 'an import of the same file',
+      expected: '"named vue watch"',
+      file: 'src/a.ts',
+    },
+    {
+      source: [
+        '<script>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script setup>',
+        'watch(a)',
+        '</script>',
+      ].join('\n'),
+      title: 'an import of the other script block of a Vue component',
+      expected: '"named vue watch"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script setup>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script>',
+        'export default { setup() { watch(a) } }',
+        '</script>',
+      ].join('\n'),
+      title: 'an import of the setup script of a Vue component',
+      expected: '"named vue watch"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script module>',
+        "import { tick } from 'svelte'",
+        '</script>',
+        '<script>',
+        'tick()',
+        '</script>',
+      ].join('\n'),
+      title: 'an import of the module script of a Svelte component',
+      expected: '"named svelte tick"',
+      file: 'src/Card.svelte',
+    },
+    {
+      source: [
+        '<script>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script setup>',
+        'const watch = f',
+        'watch(a)',
+        '</script>',
+      ].join('\n'),
+      title: 'a name that shadows an import of the other script block',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '<script lang="ts">',
+        "import * as vue from 'vue'",
+        'namespace N {}',
+        '</script>',
+        '<script setup lang="ts">',
+        'namespace M {}',
+        'vue(a)',
+        '</script>',
+      ].join('\n'),
+      title: 'a namespace import of the other script block, next to namespaces',
+      expected: '"namespace vue null"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script setup lang="ts">',
+        'namespace N { watch(a) }',
+        '</script>',
+      ].join('\n'),
+      title: 'a call in the body of a namespace with one declaration',
+      expected: '"named vue watch"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script setup lang="ts">',
+        'namespace N { watch(a) }',
+        'namespace N { export function watch(value: unknown) {} }',
+        '</script>',
+      ].join('\n'),
+      title: 'a call in the body of a namespace with two declarations',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '<script>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<script setup lang="ts">',
+        'namespace N { watch(a) }',
+        'namespace N { export const x = true }',
+        '</script>',
+      ].join('\n'),
+      title:
+        'a call in the body of a namespace whose other declaration exports another name',
+      expected: '"named vue watch"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script setup>',
+        "import { watch } from 'vue'",
+        '</script>',
+        '<template>{{ watch(a) }}</template>',
+      ].join('\n'),
+      title: 'the template of a Vue component',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '---',
+        "import { watch } from 'vue'",
+        '---',
+        '<script>watch(a)</script>',
+      ].join('\n'),
+      title: 'a client script of an Astro component',
+      file: 'src/Page.astro',
+      expected: '"none"',
+    },
+  ])(
+    'tells the source code what the callee of $title imports',
+    ({ expected, source, file }) => {
+      let result = generateWithCompilers(source, file, [
+        activate('imports', 0, IMPORTS),
       ])
 
       expect(result.mutants.map(mutant => mutant.replacement)).toStrictEqual([

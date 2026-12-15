@@ -31,20 +31,24 @@ let globalObjects = new Set(['globalThis', 'global', 'window', 'self'])
 /**
  * Reads a call of a timer and where its delay is. A callback timer, whose delay
  * is the second argument, is `setTimeout` or `setInterval` called by its plain
- * name when the name is not declared in the file or is imported from
- * `node:timers`, or as a method of an undeclared global object (`globalThis`,
- * `window`, `self`, `global`) or of the namespace or default import of
- * `node:timers`. A promise timer, whose delay is the first argument, is
- * `setTimeout` or `setInterval` imported from `node:timers/promises` by name or
- * called on its namespace or default import, or `wait` of `scheduler`: the
- * undeclared global or the one of that module. `timers/promises` and `timers`
- * count as the `node:` modules. A method is read through a non-computed name or
- * a string key (`window['setTimeout']`). Awaiting a promise `setTimeout` only
- * waits when it gets no options (at most 2 arguments, 1 for `scheduler.wait`,
- * and no spread): an options object may carry an abort signal, which rejects.
- * Nor may its value be a thenable, whose state the timer promise takes on, so
- * that it also waits for the value and passes on its rejection: the value must
- * be absent or known not to be one (`isNonThenable`).
+ * name when the name is undeclared or is imported from `node:timers`, or as a
+ * method of an undeclared global object (`globalThis`, `window`, `self`,
+ * `global`) or of the namespace or default import of `node:timers`. A promise
+ * timer, whose delay is the first argument, is `setTimeout` or `setInterval`
+ * imported from `node:timers/promises` by name or called on its namespace or
+ * default import, or `wait` of `scheduler`: the undeclared global or the one of
+ * that module. A name is undeclared when no declaration of its program binds it
+ * and TypeScript may not resolve it to a namespace or enum member or to a
+ * `declare namespace` (see `ScopeAnalysis.ambiguous`). The other script block
+ * of a component is not seen: a timer name that it declares or imports is taken
+ * for the global. `timers/promises` and `timers` count as the `node:` modules.
+ * A method is read through a non-computed name or a string key
+ * (`window['setTimeout']`). Awaiting a promise `setTimeout` only waits when it
+ * gets no options (at most 2 arguments, 1 for `scheduler.wait`, and no spread):
+ * an options object may carry an abort signal, which rejects. Nor may its value
+ * be a thenable, whose state the timer promise takes on, so that it also waits
+ * for the value and passes on its rejection: the value must be absent or known
+ * not to be one (`isNonThenable`).
  *
  * @param scopes - Scope analysis of the file.
  * @param node - Call to read.
@@ -129,12 +133,14 @@ function readNamedTimer(
   identifier: { name: string } & Node,
 ): TimerKind | null {
   if (!scopes.bindings.has(identifier)) {
-    return timerNames.has(identifier.name) ?
+    return (
+        timerNames.has(identifier.name) && !scopes.ambiguous.has(identifier)
+      ) ?
         { name: identifier.name, promise: false }
       : null
   }
   let imported = readImport(scopes, identifier)
-  if (imported === null || !timerNames.has(imported.name)) {
+  if (imported?.kind !== 'named' || !timerNames.has(imported.name)) {
     return null
   }
   if (callbackModules.has(imported.source)) {
@@ -165,7 +171,7 @@ function isScheduler(scopes: ScopeAnalysis, node: Node): boolean {
     return false
   }
   if (!scopes.bindings.has(node)) {
-    return node.name === 'scheduler'
+    return node.name === 'scheduler' && !scopes.ambiguous.has(node)
   }
   let imported = readImport(scopes, node)
   return imported?.name === 'scheduler' && promiseModules.has(imported.source)
@@ -191,7 +197,7 @@ function isModuleObject(
   let imported = readImport(scopes, node)
   return (
     imported !== null &&
-    (imported.name === '*' || imported.name === 'default') &&
+    (imported.kind === 'namespace' || imported.name === 'default') &&
     modules.has(imported.source)
   )
 }
@@ -216,7 +222,8 @@ function readMemberName(
 }
 
 /**
- * Tells whether a receiver is an undeclared global object name.
+ * Tells whether a receiver is an undeclared global object name, one that no
+ * namespace or enum around it may give either.
  *
  * @param scopes - Scope analysis of the file.
  * @param node - Receiver, without wrappers.
@@ -226,6 +233,7 @@ function isGlobalObject(scopes: ScopeAnalysis, node: Node): boolean {
   return (
     node.type === 'Identifier' &&
     globalObjects.has(node.name) &&
-    !scopes.bindings.has(node)
+    !scopes.bindings.has(node) &&
+    !scopes.ambiguous.has(node)
   )
 }

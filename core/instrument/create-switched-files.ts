@@ -3,11 +3,7 @@ import type { SwitchedFile } from '../../types/adapter/switched-file'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
 import type { Mutant } from '../../types/mutant/mutant'
 
-import { getComponentFramework } from '../parser/get-component-framework'
-import { checkSwitchedParse } from './check-switched-parse'
-import { checkSvelteCompile } from './check-svelte-compile'
-import { checkVueCompile } from './check-vue-compile'
-import { instrumentFile } from './instrument-file'
+import { switchFile } from './switch-file'
 
 /**
  * Listed file to switch.
@@ -50,12 +46,12 @@ interface SwitchedFiles {
 }
 
 /**
- * Builds the switched text of every file that has pending mutants. Ignored
- * mutants get no site. A file whose mutants cannot be hosted is left out and
- * reported, so its mutants end as `Error`; so is a file whose switched text
- * does not parse (see `checkSwitchedParse`), with the message of the parser,
- * and a Svelte or Vue component whose switched text the compiler of its
- * framework rejects, with the message of the compiler.
+ * Builds the switched text of every file that has pending mutants (see
+ * `switchFile`). Ignored mutants get no site. A file whose mutants cannot be
+ * hosted is left out and reported, so its mutants end as `Error`: one whose
+ * switched text cannot be built or does not parse, with the message of the
+ * instrumenter or the parser, and a Svelte or Vue component whose switched text
+ * the compiler of its framework rejects, with the message of the compiler.
  *
  * @param files - Listed files to run, with their text and mutants.
  * @param compilers - Compilers of the project; a compiler that is null, or
@@ -74,29 +70,7 @@ export function createSwitchedFiles(
       continue
     }
     try {
-      let text = instrumentFile({ mutants: pending, compilers, source, file })
-      let component = { original: source, switched: text, file }
-      let unparsed = checkSwitchedParse(component)
-      if (unparsed !== null) {
-        throw new Error(`The switched file does not parse: ${unparsed}`)
-      }
-      let framework = getComponentFramework(file)
-      if (framework === 'svelte' && compilers.svelte) {
-        let problem = checkSvelteCompile(compilers.svelte, component)
-        if (problem !== null) {
-          throw new Error(
-            `Svelte does not compile the switched file: ${problem}`,
-          )
-        }
-      }
-      if (framework === 'vue' && compilers.vue) {
-        let problem = checkVueCompile(compilers.vue, component)
-        if (problem !== null) {
-          throw new Error(
-            `Vue does not compile the switched template: ${problem}`,
-          )
-        }
-      }
+      let text = switchFile({ mutants: pending, source, file }, compilers)
       switched.push({ original: source, file: absolute, switched: text })
     } catch (error) {
       diagnostics.push({

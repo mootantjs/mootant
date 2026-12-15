@@ -64,7 +64,8 @@ export interface SkippedMutant {
   rule: string
 
   /**
-   * Path of the file relative to the working directory, with `/` separators.
+   * Path of the file relative to the project root, with `/` separators: the
+   * directory of the configuration file, or the working directory without one.
    */
   file: string
 

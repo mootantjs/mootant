@@ -1,74 +1,9 @@
-import type { Node } from 'oxc-parser'
-
 import { describe, expect, it } from 'vitest'
-import * as svelte from 'svelte/compiler'
-import * as vue from '@vue/compiler-dom'
 
 import type { BindingClosure } from '../../../types/syntax/binding-closure'
-import type { ScopeAnalysis } from '../../../types/syntax/scope-analysis'
 
-import { parseComponentTemplate } from '../../../core/parser/parse-component-template'
 import { getBindingClosure } from '../../../core/syntax/get-binding-closure'
-import { getSharedScopes } from '../../../core/parser/get-shared-scopes'
-import { getSourceBlocks } from '../../../core/parser/get-source-blocks'
-import { analyzeScopes } from '../../../core/hints/analyze-scopes'
-import { parseFile } from '../../../core/parser/parse-file'
-
-/**
- * Program of a file with what getBindingClosure reads of it.
- */
-interface AnalyzedProgram {
-  /**
-   * Scopes of the program whose names code outside it may read and write.
-   */
-  shared: ReadonlySet<Node>
-
-  /**
-   * Scope analysis of the program.
-   */
-  scopes: ScopeAnalysis
-}
-
-/**
- * Analyzes the scopes of every program of a file, as generateFileMutants splits
- * it: the whole text of a JavaScript or TypeScript file, or every script block
- * and the template of a component. A program that does not parse fails the
- * test.
- *
- * @param file - Path of the file, whose extension tells the framework.
- * @param source - Text of the file.
- * @returns Scope analysis and shared scopes of every program, the template
- *   last.
- * @throws Error - When a program does not parse.
- */
-function analyzePrograms(file: string, source: string): AnalyzedProgram[] {
-  let programs = getSourceBlocks(file, source).map(block => {
-    let outcome = parseFile(file, block.text, block)
-    if (outcome.kind === 'failed') {
-      throw new Error(`A script block of ${file} does not parse.`)
-    }
-    let { program } = outcome.parsed
-    return {
-      shared: getSharedScopes(file, program, null),
-      scopes: analyzeScopes(program),
-    }
-  })
-  let template = parseComponentTemplate(
-    { svelte, vue },
-    { lang: 'js', source, file },
-  )
-  if (template.kind === 'failed') {
-    throw new Error(`The template of ${file} does not parse.`)
-  }
-  if (template.kind === 'parsed') {
-    let { program } = template.parsed
-    programs.push({
-      shared: getSharedScopes(file, program, template.expressions),
-      scopes: analyzeScopes(program),
-    })
-  }
-  return programs
-}
+import { analyzePrograms } from '../../helpers/analyze-programs'
 
 /**
  * Tells the closure of the binding that first declares the name `n` in a file.

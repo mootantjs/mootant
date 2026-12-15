@@ -5,6 +5,7 @@ import type { Diagnostic } from '../../types/mutant/diagnostic'
 
 import { isDeclarationFile } from '../parser/is-declaration-file'
 import { compareCodeUnits } from '../compare-code-units'
+import { getDisplayPath } from './get-display-path'
 import { isSourceFile } from './is-source-file'
 
 /**
@@ -168,7 +169,7 @@ export async function expandPaths(
  * sources or components are skipped silently.
  *
  * @param directory - Real absolute path of the directory.
- * @param root - Real path of the working directory.
+ * @param root - Real path of the directory that display paths are relative to.
  * @returns Source files of the tree and warnings about unreadable directories.
  */
 async function walkDirectory(
@@ -224,7 +225,7 @@ async function walkDirectory(
  * of a directory tree.
  *
  * @param real - Real absolute path given on the command line.
- * @param root - Real path of the working directory.
+ * @param root - Real path of the directory that display paths are relative to.
  * @returns Source files and warnings about the path.
  */
 async function collectPath(
@@ -293,23 +294,6 @@ function createMissingMessage(missing: string[]): string {
       ' Mootant does not expand glob patterns; let the shell expand them or pass a directory.'
   }
   return message
-}
-
-/**
- * Builds the path reports print for a real path: relative to the working
- * directory, with `/` separators, in Unicode normalization form C. The working
- * directory itself is `.`.
- *
- * @param real - Real absolute path.
- * @param root - Real path of the working directory.
- * @returns Path relative to the working directory, such as `src/cart.ts`.
- */
-function getDisplayPath(real: string, root: string): string {
-  let relative = path.relative(root, real)
-  if (relative === '') {
-    return '.'
-  }
-  return relative.replaceAll(path.sep, '/').normalize('NFC')
 }
 
 /**

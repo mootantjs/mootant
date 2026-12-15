@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import * as svelte from 'svelte/compiler'
-import * as vue from '@vue/compiler-dom'
 
 import { createSwitchedFiles } from '../../../core/instrument/create-switched-files'
 import { createMutant } from '../../helpers/create-mutant'
@@ -153,81 +152,6 @@ describe('createSwitchedFiles', () => {
     })
   })
 
-  it('reports a statement text that does not parse', () => {
-    let source = 'export function f(a) {\n  if (a) a()\n}\n'
-
-    expect(
-      createSwitchedFiles([
-        {
-          mutants: [
-            createMutant({
-              replacement: 'if (a {',
-              kind: 'block',
-              file: 'a.js',
-              start: 25,
-              end: 35,
-            }),
-          ],
-          absolute: '/root/a.js',
-          file: 'a.js',
-          source,
-        },
-      ]).diagnostics.map(diagnostic => diagnostic.message),
-    ).toStrictEqual([
-      'Cannot host the mutants of a.js. The switched file does not parse: Expected `)` but found `{`',
-    ])
-  })
-
-  it('reports a jump without a target, which only the whole file shows', () => {
-    let source = 'export function f(a) {\n  a()\n}\n'
-
-    expect(
-      createSwitchedFiles([
-        {
-          mutants: [
-            createMutant({
-              replacement: 'break',
-              kind: 'block',
-              file: 'a.js',
-              start: 25,
-              end: 28,
-            }),
-          ],
-          absolute: '/root/a.js',
-          file: 'a.js',
-          source,
-        },
-      ]).diagnostics.map(diagnostic => diagnostic.message),
-    ).toStrictEqual([
-      'Cannot host the mutants of a.js. The switched file does not parse: Illegal break statement',
-    ])
-  })
-
-  it('serves a CommonJS file with a return at the top level', () => {
-    let source = 'if (!process.env.CI) return\nmodule.exports = 1\n'
-
-    expect(
-      createSwitchedFiles([
-        {
-          mutants: [createMutant({ file: 'a.js', start: 45, end: 46 })],
-          absolute: '/root/a.js',
-          file: 'a.js',
-          source,
-        },
-      ]),
-    ).toStrictEqual({
-      switched: [
-        {
-          switched:
-            'if (!process.env.CI) return\nmodule.exports = (globalThis.__mootant?.hit("m1") ? (x) : (1))\n',
-          file: '/root/a.js',
-          original: source,
-        },
-      ],
-      diagnostics: [],
-    })
-  })
-
   it('reports a Svelte component whose switched text does not compile', () => {
     let source = '<script>let a = $state(1)</script><input bind:value={a} />'
 
@@ -266,68 +190,6 @@ describe('createSwitchedFiles', () => {
           switched: '<p>{(globalThis.__mootant?.hit("m1") ? (x) : (b))}</p>',
           original: '<p>{b}</p>',
           file: '/root/b.svelte',
-        },
-      ],
-    })
-  })
-
-  it('does not compile Svelte components without a compiler', () => {
-    let source = '<script>let a = $state(1)</script><input bind:value={a} />'
-
-    expect(
-      createSwitchedFiles([
-        {
-          mutants: [createMutant({ file: 'a.svelte', start: 53, end: 54 })],
-          absolute: '/root/a.svelte',
-          file: 'a.svelte',
-          source,
-        },
-      ]).diagnostics,
-    ).toStrictEqual([])
-  })
-
-  it('reports a Vue component whose switched template does not compile', () => {
-    let source = '<template><p @click="go(); n++">{{ a }}</p></template>'
-    let compilers = { svelte: null, vue }
-    let broken = createMutant({
-      replacement: 'a +',
-      file: 'a.vue',
-      start: 35,
-      end: 36,
-    })
-    let update = createMutant({
-      replacement: 'n--',
-      file: 'b.vue',
-      start: 27,
-      end: 30,
-    })
-
-    expect(
-      createSwitchedFiles(
-        [
-          { absolute: '/root/a.vue', mutants: [broken], file: 'a.vue', source },
-          { absolute: '/root/b.vue', mutants: [update], file: 'b.vue', source },
-        ],
-        compilers,
-      ),
-    ).toStrictEqual({
-      diagnostics: [
-        {
-          message:
-            'Cannot host the mutants of a.vue. Vue does not compile the switched template: Error parsing JavaScript expression: Unexpected token (1:47)',
-          code: 'instrument-error',
-          severity: 'error',
-          file: 'a.vue',
-          column: null,
-          line: null,
-        },
-      ],
-      switched: [
-        {
-          switched:
-            '<template><p @click="go(); {}(Math[Symbol.for(`mootant`)]?.hit(`m1`) ? (n--) : (n++))">{{ a }}</p></template>',
-          file: '/root/b.vue',
-          original: source,
         },
       ],
     })

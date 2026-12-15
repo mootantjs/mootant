@@ -532,9 +532,9 @@ describe('analyzeScopes', () => {
       index: 1,
     },
     {
-      title: 'a qualified namespace',
+      title: 'the first name of a dotted namespace',
       source: 'namespace A.B {} A',
-      expected: null,
+      expected: 0,
       name: 'A',
       index: 1,
     },
@@ -665,9 +665,9 @@ describe('analyzeScopes', () => {
       index: 1,
     },
     {
+      title: 'an index signature parameter, which declares itself',
       source: 'let key; class C { [key: string]: number }',
-      title: 'an index signature',
-      expected: null,
+      expected: 1,
       name: 'key',
       index: 1,
     },
@@ -843,6 +843,24 @@ describe('analyzeScopes', () => {
       name: 'x',
     },
     { source: 'module x {}', kind: 'namespace', scope: 'Program', name: 'x' },
+    {
+      source: 'namespace x.y {}',
+      kind: 'namespace',
+      scope: 'Program',
+      name: 'x',
+    },
+    {
+      source: 'type F = (x: number) => void',
+      scope: 'TSFunctionType',
+      kind: 'parameter',
+      name: 'x',
+    },
+    {
+      source: 'interface I { [x: string]: number }',
+      scope: 'TSIndexSignature',
+      kind: 'parameter',
+      name: 'x',
+    },
   ])('declares $source', ({ source, scope, name, kind }) => {
     let { binding } = getBinding(source, name)
     expect(binding.kind).toBe(kind)
@@ -887,6 +905,290 @@ describe('analyzeScopes', () => {
     expect(scopes.bindings.get(query!)).toBe(binding)
     expect(binding.references).toStrictEqual([read])
   })
+
+  it('records the names that no declaration binds', () => {
+    let { scopes, text } = analyze(
+      [
+        'let a = 1',
+        'a; g; h = 2; i++',
+        'let t: typeof j = k',
+        'o.p; ({ q: r }); label: for (;;) break label',
+        'export { a as s }',
+      ].join('\n'),
+    )
+    expect(describeNodes([...scopes.unresolved], text)).toStrictEqual([
+      'Identifier g',
+      'Identifier h',
+      'Identifier i',
+      'Identifier j',
+      'Identifier k',
+      'Identifier o',
+      'Identifier r',
+    ])
+  })
+
+  it.each([
+    'type F = (value: number) => typeof value',
+    'type F = new (value: number) => typeof value',
+    'interface I { m(value: string): typeof value }',
+    'interface I { (value: string): typeof value }',
+    'interface I { new (value: string): typeof value }',
+    'interface I { [value: string]: typeof value }',
+    'type F = (value: number, other: typeof value) => void',
+  ])('resolves a type query in %s to the parameter', source => {
+    let { scopes, names } = analyze(`import { value } from 'm'\n${source}`)
+    let [, , parameter, query] = names('value')
+    let binding = scopes.bindings.get(query!)!
+
+    expect(binding.identifier).toBe(parameter)
+    expect(binding.kind).toBe('parameter')
+    expect(binding.references).toStrictEqual([])
+  })
+
+  it.each([
+    'type F = <T extends typeof value>(value: number) => T',
+    'type F = new <T = typeof value>(value: number) => T',
+    'interface I { m<T extends typeof value>(value: string): T }',
+    'interface I { <T extends typeof value>(value: string): T }',
+    'interface I { new <T extends typeof value>(value: string): T }',
+    'function f<T extends typeof value>(value: number): T {}',
+    'declare function f<T extends typeof value>(value: number): T',
+    'let f = <T extends typeof value>(value: number): T => value',
+    'let f = function <T extends typeof value>(value: number) {}',
+    'class C { m<T extends typeof value>(value: number) {} }',
+    'class C { m<T extends typeof value>(value: number): T\n m() {} }',
+  ])(
+    'resolves a type query in the type parameters of %s outside the parameters',
+    source => {
+      let { scopes, names } = analyze(`import { value } from 'm'\n${source}`)
+      let [, local, query] = names('value')
+
+      expect(scopes.bindings.get(query!)!.identifier).toBe(local)
+    },
+  )
+
+  it.each([
+    'let f = function value<T extends typeof value>(value: number) {}',
+    'let c = class value<T extends typeof value> {}',
+    '{ let value = 1; class C<T extends typeof value> {} }',
+  ])(
+    'resolves a type query in the type parameters of %s to the name before them',
+    source => {
+      let { scopes, names } = analyze(source)
+      let [name, query] = names('value')
+
+      expect(scopes.bindings.get(query!)!.identifier).toBe(name)
+    },
+  )
+
+  it.each([
+    {
+      source: "import { a } from 'm'\nnamespace N { a; function f() { a } }",
+      title: 'a namespace with one declaration',
+      expected: [],
+    },
+    {
+      source: [
+        'namespace N { export let a = 1 }',
+        'namespace N { a; b; function f() { let c = 1; c; a } }',
+      ].join('\n'),
+      title: 'a namespace with two declarations',
+      expected: ['a 2', 'a 2'],
+    },
+    {
+      source: [
+        'namespace N {',
+        '  export let [a] = o',
+        '  export function f() {}',
+        '  export class C {}',
+        '  export import I = Q.r',
+        '  export declare function d(): void',
+        '  export enum E {}',
+        '  export namespace M {}',
+        '  export interface T {}',
+        '  export type U = 1',
+        '  function l() {}',
+        '}',
+        'namespace N { a; f; C; I; d; E; M; T; U; l; o }',
+      ].join('\n'),
+      expected: ['a 13', 'f 13', 'C 13', 'I 13', 'd 13', 'E 13', 'M 13'],
+      title: 'the values that another declaration exports',
+    },
+    {
+      source: [
+        'declare namespace N {',
+        '  let a: number',
+        '  function f(): void',
+        '  class C {}',
+        '  enum E {}',
+        '  namespace M {}',
+        '  import I = Q.r',
+        '  interface T {}',
+        '}',
+        'namespace N { a; f; C; E; M; I; T }',
+      ].join('\n'),
+      expected: ['a 10', 'f 10', 'C 10', 'E 10', 'M 10'],
+      title: 'a namespace with an ambient declaration',
+    },
+    {
+      source: [
+        'declare namespace N { const a: number; export { a as b, a as "c" } }',
+        'namespace N { a; b; c }',
+        'declare namespace M { function f(): void; namespace L {} export {} }',
+        'namespace M { f; L }',
+      ].join('\n'),
+      title:
+        'export lists, which stop the exports that an ambient body implies',
+      expected: ['b 2', 'c 2'],
+    },
+    {
+      source: [
+        'type O = string',
+        'declare namespace N {',
+        '  type T = string',
+        '  interface I {}',
+        '  const v: number',
+        '  export type { T as a }',
+        '  export { type T as b, T as c, I as d, v as e, O as g, U as f }',
+        '}',
+        'namespace N { a; b; c; d; e; f; g }',
+      ].join('\n'),
+      title: 'export lists of types',
+      expected: ['e 9', 'f 9'],
+    },
+    {
+      source: [
+        'declare namespace O { namespace N { let a: number } }',
+        'namespace O.N { a }',
+        'declare namespace Q { namespace P { namespace N {} } }',
+        'namespace Q.P { N }',
+      ].join('\n'),
+      title: 'namespaces nested in an ambient body',
+      expected: ['a 2', 'N 4'],
+    },
+    {
+      source: [
+        'namespace N { export class {} }',
+        'declare namespace N { class {} }',
+        'namespace N { a }',
+      ].join('\n'),
+      title: 'anonymous classes',
+      expected: [],
+    },
+    {
+      source: [
+        'namespace P { export namespace A { export let x = 1 } }',
+        'namespace P { export namespace A { x } }',
+        'namespace Q { export enum E { x = 1 } }',
+        'namespace Q { export enum E { B = x } }',
+      ].join('\n'),
+      title: 'namespaces and enums exported from one namespace',
+      expected: ['x 2', 'x 4'],
+    },
+    {
+      source: [
+        'namespace P { namespace A { export let x = 1 } }',
+        'namespace Q { namespace A { x } }',
+        'namespace P { enum E { x = 1 } }',
+        'namespace Q { enum E { B = x } }',
+      ].join('\n'),
+      title: 'namespaces and enums of the same name in other scopes',
+      expected: [],
+    },
+    {
+      source:
+        'namespace N { export let a = 1 }\nnamespace N { namespace M { a } }',
+      title: 'a namespace inside a merged namespace',
+      expected: ['a 2'],
+    },
+    {
+      source: 'namespace A { export let x = 1 }\nnamespace A.B { x }',
+      title: 'a dotted namespace merged by its first name',
+      expected: ['x 2'],
+    },
+    {
+      title: 'the next name of a dotted name',
+      source: 'namespace A.B { A; B; C }',
+      expected: ['B 1'],
+    },
+    {
+      source: [
+        'namespace A.B { export let x = 1 }',
+        'namespace A.B { x }',
+        'namespace A { x; B }',
+      ].join('\n'),
+      title: 'the exports of a dotted namespace',
+      expected: ['x 2', 'B 3'],
+    },
+    {
+      source: [
+        'namespace N { declare namespace M {} M; function f() { M } }',
+        'namespace N { M }',
+        'namespace O { declare module L {} L }',
+        'declare namespace K.J {}',
+        'K',
+      ].join('\n'),
+      title: 'the names of ambient namespaces',
+      expected: ['M 1', 'M 1', 'L 3', 'K 5'],
+    },
+    {
+      source:
+        'namespace N { export declare namespace M {} M }\nnamespace N { M }',
+      title: 'an exported ambient namespace',
+      expected: ['M 1', 'M 2'],
+    },
+    {
+      source: 'declare global { let a: typeof b }',
+      title: 'a global declaration',
+      expected: ['b 1'],
+    },
+    {
+      source: "declare module 'm' { let a: typeof b }",
+      title: 'a module declared with a string',
+      expected: ['b 1'],
+    },
+    {
+      title: 'a namespace named like a module declared with a string',
+      source: "declare module 'N' {}\nnamespace N { a }",
+      expected: [],
+    },
+    {
+      source: 'enum E { A = 1, B = A, C = b }',
+      title: 'the members of an enum',
+      expected: ['A 1'],
+    },
+    {
+      title: 'the members of another declaration of the enum',
+      source: 'enum E { A = 1 }\nenum E { B = A, C = b }',
+      expected: ['A 2'],
+    },
+    {
+      title: 'members named with a string and a template',
+      source: "enum E { 'A' = 1, [`B`] = 2, C = A + B }",
+      expected: ['A 1', 'B 1'],
+    },
+    {
+      source: 'namespace E { export let A = 1 }\nenum E { B = A }',
+      title: 'an enum merged with a namespace',
+      expected: [],
+    },
+    {
+      source: 'enum N { A = 1 }\nnamespace N { A }',
+      title: 'a namespace merged with an enum',
+      expected: [],
+    },
+  ])(
+    'records the names that TypeScript may resolve to a member in $title',
+    ({ expected, source }) => {
+      let { scopes, text } = analyze(source)
+      let ambiguous = [...scopes.ambiguous].map(node => {
+        let line = text.slice(0, node.start).split('\n').length
+        return `${text.slice(node.start, node.end)} ${line}`
+      })
+
+      expect(ambiguous).toStrictEqual(expected)
+    },
+  )
 
   it('attributes parameter default reads to the bindings outside the body', () => {
     let { scopes, names } = analyze(

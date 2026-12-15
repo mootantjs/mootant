@@ -5,7 +5,11 @@ import type { Node } from 'oxc-parser'
  */
 export interface Binding {
   /**
-   * How the name is declared. An `await using` declaration is `using`.
+   * How the name is declared. An `await using` declaration is `using`. A
+   * namespace declares its name or the first name of a dotted one: `namespace
+   * A.B` declares `A`. A `declare namespace` runs no code and declares no name,
+   * but a namespace without `declare` in its body still declares its name
+   * there.
    */
   kind:
     | 'parameter'
@@ -48,7 +52,9 @@ export interface Binding {
 
   /**
    * Node that owns the scope of the name: the Program, a function, a block, a
-   * loop head, a switch, a catch clause, a static block or a namespace body.
+   * loop head, a switch, a catch clause, a static block, a namespace body, or
+   * for a parameter of a type signature, the signature: a function or
+   * constructor type, or a call, construct, index or method signature.
    */
   scope: Node
 }

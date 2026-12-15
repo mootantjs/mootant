@@ -52,8 +52,9 @@ interface MutantFields {
   start: number
 
   /**
-   * Path of the mutated file relative to the working directory, with `/` as the
-   * separator.
+   * Path of the mutated file relative to the project root, with `/` as the
+   * separator: the directory of the configuration file, or the working
+   * directory without one.
    */
   file: string
 

@@ -92,6 +92,68 @@ describe('numberLiteral', () => {
     },
     {
       source:
+        "import { setTimeout as later } from 'node:timers'\nnamespace N { later(run, 100) }",
+      expected: [],
+    },
+    {
+      source: [
+        "import { setTimeout as later } from 'node:timers'",
+        'namespace M { export function later(run: unknown, count: number) {} }',
+        'namespace M { later(run, 300) }',
+      ].join('\n'),
+      expected: ['300 -> 301'],
+    },
+    {
+      source: [
+        "import { setTimeout as later } from 'node:timers'",
+        'namespace N { export const x = true }',
+        'namespace N { later(run, 100) }',
+      ].join('\n'),
+      expected: [],
+    },
+    {
+      source: [
+        'namespace M { export function setTimeout(run: unknown, count: number) {} }',
+        'namespace M { setTimeout(run, 300) }',
+      ].join('\n'),
+      expected: ['300 -> 301'],
+    },
+    {
+      source: [
+        'namespace M { export const window = { setTimeout(run: unknown, count: number) {} } }',
+        'namespace M { window.setTimeout(run, 300) }',
+      ].join('\n'),
+      expected: ['300 -> 301'],
+    },
+    {
+      source: [
+        'declare namespace M { function a(run: unknown, count: number): void; export { a as setTimeout } }',
+        'namespace M { setTimeout(run, 300) }',
+      ].join('\n'),
+      expected: ['300 -> 301'],
+    },
+    {
+      source: [
+        'declare namespace M { function setTimeout(run: unknown, count: number): void; export {} }',
+        'namespace M { setTimeout(run, 100) }',
+      ].join('\n'),
+      expected: [],
+    },
+    {
+      source: [
+        "import { setTimeout as later } from 'node:timers'",
+        'declare namespace N {',
+        '  type T = string',
+        '  export type { T as later }',
+        '}',
+        'namespace N {',
+        '  later(() => {}, 100)',
+        '}',
+      ].join('\n'),
+      expected: [],
+    },
+    {
+      source:
         "import { setTimeout } from 'node:timers/promises'\nsetTimeout(100, 5)",
       expected: ['5 -> 6'],
     },

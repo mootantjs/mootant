@@ -2,6 +2,7 @@ import type { Program, Comment, Node } from 'oxc-parser'
 
 import type { OperatorExpression } from '../syntax/operator-expression'
 import type { ListExpression } from '../syntax/list-expression'
+import type { ImportedName } from '../syntax/imported-name'
 import type { SourcePosition } from './source-position'
 import type { NodeSlot } from '../syntax/node-slot'
 import type { SourceRange } from './source-range'
@@ -44,8 +45,41 @@ export interface SourceCode {
   findTokenStart(start: number, end: number): number
 
   /**
-   * Same-file declaration that an identifier refers to or declares, or null for
-   * globals, undeclared names and nodes that are not identifiers.
+   * What the value import that an identifier refers to or declares reads: one
+   * export, such as `{ kind: 'named', source: 'react', name: 'useEffect' }`,
+   * where the name of a default import is `default`, or the namespace object of
+   * a module, such as `{ kind: 'namespace', source: 'react', name: null }` for
+   * `import * as React from 'react'`. In a script block of a Vue or Svelte
+   * component, a name that the block does not declare is looked up among the
+   * top-level imports of the other script blocks, which share one module with
+   * it. Null for any other declaration, such as a parameter that shadows an
+   * import, for a type-only import, `import x = …` and `import source x`, for
+   * globals and undeclared names, and for nodes that are not identifiers. In a
+   * type, only the bare name of a `typeof` query is resolved: `React` in
+   * `typeof React`, not in `typeof React.useEffect`. Null as well where
+   * TypeScript may resolve the name to a member of a namespace or enum around
+   * it, or to an ambient namespace (see `ScopeAnalysis.ambiguous`): in the body
+   * of a namespace, for a value that the namespace exports, from this or
+   * another of its declarations, and for a name that its dotted name declares,
+   * such as `B` in the body of `namespace A.B`; in the body of an enum, for the
+   * name of a member of any of its declarations; for any name in the body of a
+   * global or module declaration; and for the name of a `declare namespace`.
+   * Only the declarations of the identifier's own program count: a member that
+   * a module augmentation (`declare module './a'`), even in this file, a script
+   * in another file or, in a Vue component, a namespace of the same name in the
+   * other script block adds may hide the import where this method returns it.
+   * So may a declaration in the body of a function for a `typeof` query in its
+   * return type, type parameters or parameter types. Not resolved yet, so null
+   * too: JSX element names and names in the template of a component, even those
+   * a script block imports.
+   */
+  getImport(identifier: Node): ImportedName | null
+
+  /**
+   * Declaration that an identifier refers to or declares, in the same program:
+   * the file, or the script block or template of a component that holds the
+   * identifier. Null for globals, undeclared names, names that another block of
+   * the component declares, and nodes that are not identifiers.
    */
   getBinding(identifier: Node): Binding | null
 
