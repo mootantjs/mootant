@@ -1,4 +1,4 @@
-import type { Node } from 'oxc-parser'
+import type { CallExpression, Node } from 'oxc-parser'
 
 import type { RegisteredSkipRule } from '../../types/mutant/registered-skip-rule'
 import type { TemplateExpression } from '../../types/source/template-expression'
@@ -23,11 +23,14 @@ import type { TextEdit } from '../../types/source/text-edit'
 import type { SkipNote } from '../../types/mutant/skip-note'
 import type { CoreNote } from '../../types/mutant/core-note'
 
+import { createDeclarationCheck } from '../syntax/create-declaration-check'
 import { getComponentFramework } from '../parser/get-component-framework'
 import { getListRemovalRange } from '../text/get-list-removal-range'
+import { groupJoinedElements } from '../text/group-joined-elements'
+import { resolveRelativeId } from '../plugins/resolve-relative-id'
 import { getSourcePosition } from '../text/get-source-position'
 import { findCompilerPins } from '../syntax/find-compiler-pins'
-import { removeListElement } from '../text/remove-list-element'
+import { isValuePosition } from '../syntax/is-value-position'
 import { readReplacementText } from './read-replacement-text'
 import { readLiteralType } from '../syntax/read-literal-type'
 import { validateReplacement } from './validate-replacement'
@@ -41,6 +44,8 @@ import { fitTemplateText } from './fit-template-text'
 import { findListRemoval } from './find-list-removal'
 import { getMutantSite } from './get-mutant-site'
 import { skipRules } from '../skips/skip-rules'
+import { isRecord } from '../plugins/is-record'
+import { editText } from '../text/edit-text'
 import { getSlot } from '../tree/get-slot'
 import { pickFocus } from './pick-focus'
 
@@ -62,6 +67,29 @@ const MAX_LITERAL_COPIES = 8
 const TIMER_DELAY_SKIP: CoreNote = {
   reason: 'it only changes a timer delay',
   rule: 'timer-delay',
+}
+
+/**
+ * Note of the removal of an argument of a call that the mutant switch cannot
+ * wrap where it stands, such as the operand of `delete`, or of an optional
+ * chain that it cannot wrap as a callee or a tag: the mutator asks for a valid
+ * removal that the switch cannot host there.
+ */
+const UNWRAPPED_CALL_SKIP: CoreNote = {
+  reason:
+    'the mutant switch cannot wrap the call the argument is removed from where it stands',
+  rule: 'invalid-target',
+}
+
+/**
+ * Skip of the removal of an argument of a `super` call. The mutant switch would
+ * wrap the call in an expression, and TypeScript and oxc then initialize
+ * parameter properties and fields before it, which throws.
+ */
+const SUPER_CALL_SKIP: CoreNote = {
+  reason:
+    'the mutant switch cannot wrap a super call: compilers would initialize fields before it',
+  rule: 'invalid-target',
 }
 
 /**
@@ -116,10 +144,10 @@ interface CollectInput {
  */
 interface MutatorServices {
   /**
-   * Tells whether a mutant of the mutator with the given id that replaces the
-   * node will run.
+   * Tells whether a mutant of the mutator with the given full id placed at the
+   * start of the range will run (see `getMutantSite`).
    */
-  isActive(id: string, node: Node): boolean
+  isActive(id: string, range: SourceRange): boolean
 
   /**
    * Resolved settings of the preset, frozen.
@@ -127,7 +155,7 @@ interface MutatorServices {
   settings: Readonly<PresetSettings>
 
   /**
-   * Tells whether the preset turned on the mutator with the given id.
+   * Tells whether the preset turned on the mutator with the given full id.
    */
   isEnabled(id: string): boolean
 
@@ -190,23 +218,29 @@ interface VisitorEntry {
  * creates its visitors once, in rank order; then every dispatched node is
  * passed, in pre-order, to the visitors registered for its type. Each returned
  * replacement is validated and becomes a candidate with its kind, scope path,
- * solitary ranges and ignore rule, which ignore directives decide where it is
- * placed (see `getMutantSite`). A throwing `create` or visitor and an invalid
- * replacement become mutator errors and cost only that mutator, visit or
- * replacement. A replacement that would move code its framework compiler reads
- * where it stands, such as a Svelte rune call or a Vue compiler macro, is
- * dropped. A replacement that only changes a literal in the delay of a known
- * timer call, such as `1000` turned into `1001`, is skipped as noise, even when
- * its visitor skipped it for another rule; a replacement there that touches a
+ * solitary ranges, the `countsForSolitary` it gives, if any, and ignore rule,
+ * which ignore directives decide where it is placed (see `getMutantSite`). A
+ * throwing `create` or visitor and an invalid replacement, such as one with a
+ * `countsForSolitary` other than true or false, become mutator errors and cost
+ * only that mutator, visit or replacement. A replacement that would move code
+ * its framework compiler reads where it stands, such as a Svelte rune call, the
+ * name of a rune or a Vue compiler macro, is dropped, and so is the removal of
+ * an argument from a Svelte rune whose number of arguments the compiler checks
+ * (see `CompilerPin.only`). A replacement that only changes a literal in the
+ * delay of a known timer call, such as `1000` turned into `1001`, or that
+ * removes such a delay from the end of its call, is skipped as noise, even when
+ * its visitor skipped it for another rule, unless the removed delay is not a
+ * number and a promise timer rejects it; a replacement there that touches a
  * name, a member read, a call or a guard stays a candidate. Without the
  * `timeouts` setting, a replacement of the value that advances a loop is
  * dropped, except a removed `?.`: optional-chaining decides that itself, since
  * only it knows which link it removes. A replacement that a visitor marks as
  * skipped is never validated and never becomes a candidate; on request it is
  * collected with its rule, like dropped and invalid replacements, so that
- * skipped replacements never change the candidates. Its rule is checked in
- * every run: it is one of the skip rules of the mutator's plugin, else a
- * built-in rule (see `findSkipRule`); a skip with any other rule is a mutator
+ * skipped replacements never change the candidates. Its rule and its `by` are
+ * checked in every run: the rule is one of the skip rules of the mutator's
+ * plugin, else a built-in rule (see `findSkipRule`), and `by`, when given, has
+ * a mutator id and a node; a skip with any other rule or `by` is a mutator
  * error, and its replacement is dropped. Rules of the collection itself, such
  * as a timer delay, are built-in rules whatever the mutator. In a template only
  * expressions are replaced: a replacement of a statement, a declaration or a
@@ -221,18 +255,31 @@ interface VisitorEntry {
  * language of the file and in the function around the node (see
  * `readReplacementText`). The texts of built-in mutators are not checked.
  *
- * A replacement with an empty text for an element of an array literal or a
- * member of an object literal removes that element (see `findListRemoval`). Its
- * candidate replaces only the element with the comma next to it (see
- * `getListRemovalRange`), with the element as its focus, and is hosted with the
- * other removals of its literal. A removal that is not narrowed replaces the
- * whole literal instead, which takes a copy of the literal per removal; when a
- * literal has more than eight such removals, none of them becomes a candidate,
- * and each is skipped in the narrowed shape, without a copy. Every check that
- * looks at the replaced node, such as the template filter, compiler pins and
- * loop advances, looks at the literal of a removal, as it does for the whole
- * literal. In a Vue template, a removal that would join the text around it into
- * the delimiter of the template code is skipped.
+ * A replacement with an empty text for an element of an array literal, a member
+ * of an object literal or an argument of a call or `new` removes that element
+ * with the comma next to it (see `findListRemoval` and `getListRemovalRange`).
+ * The candidate of a narrowed removal replaces only the element with its comma,
+ * with the element as its focus, and is hosted with the other removals of its
+ * literal. A removal of an element or a member that is not narrowed replaces
+ * the whole literal instead, which takes a copy of the literal per removal;
+ * when a literal has more than eight such removals, none of them becomes a
+ * candidate, and each is skipped in the narrowed shape, without a copy. The
+ * removal of an argument replaces the call, or the optional chain around it,
+ * with the text of that node without the argument, has the argument as its
+ * focus and is hosted as an expression. In TypeScript a removal puts
+ * parentheses around the elements before the removed one that it would join
+ * into type arguments with the elements after it, so `f(a < b, x + 1, c > (d))`
+ * without `x + 1` gives `f((a < b), c > (d))` (see `groupJoinedElements`); the
+ * candidate of a narrowed removal then starts at the first of them, so that it
+ * gives the same file as the removal that replaces the whole literal. The
+ * removal of an argument of a `super` call is skipped, since the switch would
+ * wrap the call in an expression, and so is the removal of an argument of a
+ * call that the switch cannot wrap where it stands, such as the operand of
+ * `delete`, both without a mutator error. Every check that looks at the
+ * replaced node, such as the template filter, compiler pins and loop advances,
+ * looks at the literal or the call of a removal, as it does for a replacement
+ * of the whole node. In a Vue template, a removal that would join the text
+ * around it into the delimiter of the template code is skipped.
  *
  * @param input - Mutators, parsed file, runtime tree, ignore rules and shared
  *   context services.
@@ -259,7 +306,8 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
    * @param registered - Mutator that returned the replacement.
    * @param change - Range, text, kind and focus of the replacement.
    * @param note - Reason and justifying mutant of the skip, with the rule it
-   *   names.
+   *   names; a justifying mutator written with `./` gets the full id of the
+   *   plugin of the mutator (see `resolveRelativeId`).
    */
   function keepSkipped(
     registered: RegisteredMutator,
@@ -269,7 +317,14 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     if (input.skipped) {
       let { rule, by } = note
       skipped.push({
-        by: by ? { start: by.node.start, mutator: by.mutator, id: null } : null,
+        by:
+          by ?
+            {
+              mutator: resolveRelativeId(by.mutator, registered.id),
+              start: by.node.start,
+              id: null,
+            }
+          : null,
         heuristic: rule.heuristic || note.heuristic === true,
         emission: skipped.length,
         category: rule.category,
@@ -305,10 +360,15 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
   /**
    * Reads what a replacement writes: the range and text of its node, grouped
    * for its slot (see `groupReplacement`), or, for a removal, the element with
-   * the comma next to it and an empty text, or the whole literal without the
-   * element when the removal replaces the whole literal. The text of a plugin
-   * mutator is read where it stands first (see `readReplacementText`), once for
-   * the grouping and the check of the text.
+   * the comma next to it and an empty text when the removal is narrowed, else
+   * the node the removal replaces, the literal, the call or the optional chain
+   * around the call, without the element. Either way the elements that the
+   * removal would join into TypeScript type arguments get parentheses (see
+   * `groupJoinedElements`), and the range of a narrowed removal then starts at
+   * the first of them. The removal of an argument has the argument as its
+   * focus, whatever the mutator gives. The text of a plugin mutator, a
+   * removal's included, is read where it stands first (see
+   * `readReplacementText`), once for the grouping and the check of the text.
    *
    * @param registered - Mutator that returned the replacement.
    * @param replacement - Replacement the visitor returned.
@@ -322,15 +382,21 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     replacement: Replacement,
     removal: ListRemoval | null,
   ): { reading: undefined | Node | null; change: Change } {
-    if (removal?.narrow) {
-      let { start, end } = replacement.node
+    let { start, end } = replacement.node
+    if (removal !== null && removal.kind !== 'argument' && removal.narrow) {
+      let removed = getListRemovalRange(parsed, removal.list, removal.index)
+      let groups = groupJoinedElements(parsed, removal.list, removal.index)
+      let range: SourceRange = {
+        start: groups[0]?.start ?? removed.start,
+        end: removed.end,
+      }
       return {
         change: {
-          ...getListRemovalRange(parsed, removal.list, removal.index),
+          text: editText(parsed, range, [{ ...removed, text: '' }, ...groups]),
           list: { start: removal.list.start, end: removal.list.end },
           focus: { text: '', start, end },
           kind: removal.kind,
-          text: '',
+          ...range,
         },
         reading: undefined,
       }
@@ -338,8 +404,17 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     let written: Replacement =
       removal === null ? replacement : (
         {
-          text: removeListElement(parsed, removal.list, removal.index),
-          node: removal.list,
+          text: editText(parsed, removal.target, [
+            {
+              ...getListRemovalRange(parsed, removal.list, removal.index),
+              text: '',
+            },
+            ...groupJoinedElements(parsed, removal.list, removal.index),
+          ]),
+          ...(removal.kind === 'argument' && {
+            focus: { text: '', start, end },
+          }),
+          node: removal.target,
         }
       )
     let reading =
@@ -361,15 +436,22 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
   /**
    * Tells whether a replacement only changes a literal in a timer delay: the
    * value of the replaced node only reaches the delay of a known timer call,
-   * and the node and the replacement are both literal-only expressions with a
-   * value of the same type, such as `1000` turned into `1001` or `60 * 1000`
-   * into `60 / 1000`. Its mutant can only change how long the timer waits.
+   * the node is a literal-only expression, and the replacement either is one
+   * too, with a value of the same type, such as `1000` turned into `1001` or
+   * `60 * 1000` into `60 / 1000`, or removes the delay from the end of the
+   * call: any delay of a callback timer, which reads it as a number, such as
+   * `'10'` from `setTimeout(run, '10')`, or a number delay of a promise timer.
+   * Its mutant can only change how long the timer waits. A removed string delay
+   * of a promise timer is not one: the timer rejects it, and without it the
+   * timer waits.
    *
-   * @param node - Replaced node.
-   * @param text - Text written in place of the node.
+   * @param node - Replaced node, or the removed argument.
+   * @param text - Text written in place of the node, or null for a removed
+   *   argument that ends its call; an argument after it would take its place
+   *   and change more than the wait.
    * @returns Whether the replacement is skipped as a timer delay.
    */
-  function isTimerDelay(node: Node, text: string): boolean {
+  function isTimerDelay(node: Node, text: string | null): boolean {
     let { syntax } = services
     if (!syntax.isRuntimeNode(node) || !syntax.isTimerDelay(node)) {
       return false
@@ -378,13 +460,20 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     if (type === null) {
       return false
     }
+    if (text === null) {
+      let call = services.sourceCode.getParent(node) as CallExpression
+      return type === 'number' || syntax.readTimerCall(call)?.delay === 1
+    }
     let written = parseExpression(text, lang)
     return written !== null && readLiteralType(written) === type
   }
   /**
    * Fits the text of a change into the Vue template code around it: the text
-   * itself, or, for a narrowed removal, the text it joins, the characters
-   * before and after the deleted range.
+   * itself, or, for a narrowed removal, the two characters that the deletion
+   * joins, the last one written before the code after the removal and the first
+   * one of that code. The parentheses that a removal writes around the elements
+   * before it (see `groupJoinedElements`) join nothing, and the rest of its
+   * text is already in the template.
    *
    * @param change - Range, text and kind of the change.
    * @param delimiter - Text that ends the template code around the change.
@@ -398,8 +487,9 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       return fitTemplateText(change.text, delimiter, lang)
     }
     let joint =
-      parsed.text.slice(change.start - 1, change.start) +
-      parsed.text.slice(change.end, change.end + 1)
+      (parsed.text.slice(change.start - 1, change.start) + change.text).slice(
+        -1,
+      ) + parsed.text.slice(change.end, change.end + 1)
     let fit = fitTemplateText(joint, delimiter, lang)
     return fit.kind === 'fit' ? { text: change.text, kind: 'fit' } : fit
   }
@@ -418,21 +508,31 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     replacement: Replacement,
   ): void {
     let removal = findListRemoval(tree, replacement, svelteTemplate)
-    let target = removal?.list ?? replacement.node
+    let target = removal?.target ?? replacement.node
     if (
       hosts !== null &&
       (hosts.has(target) || getReplacementKind(target) !== 'expression')
     ) {
       return
     }
-    let copied =
-      removal !== null && !removal.narrow && removal.copies > MAX_LITERAL_COPIES
-    if (copied && removal !== null) {
+    let copied = false
+    if (
+      removal !== null &&
+      removal.kind !== 'argument' &&
+      !removal.narrow &&
+      removal.copies > MAX_LITERAL_COPIES
+    ) {
+      copied = true
       removal = { ...removal, narrow: true }
     }
     let { reading, change } = readChange(registered, replacement, removal)
+    let delayed =
+      removal?.kind === 'argument' ?
+        removal.index === removal.list.arguments.length - 1 &&
+        isTimerDelay(replacement.node, null)
+      : isTimerDelay(target, change.text)
     if (replacement.skip) {
-      let { rule: name } = replacement.skip
+      let { rule: name, by } = replacement.skip
       let rule = findSkipRule(registered, name)
       if (rule === null) {
         diagnostics.push(
@@ -442,23 +542,49 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
             describeUnknownRule(registered, name),
           ),
         )
-      } else if (isTimerDelay(target, change.text)) {
+      } else if (!isJustifierNote(by)) {
+        diagnostics.push(
+          createMutatorError(
+            parsed,
+            node,
+            `Mutator "${registered.id}" returned a skip whose by is not { mutator, node }.`,
+          ),
+        )
+      } else if (delayed) {
         skip(registered, change, TIMER_DELAY_SKIP)
       } else {
         keepSkipped(registered, change, { ...replacement.skip, rule })
       }
       return
     }
+    if (removal?.kind === 'argument' && removal.list.callee.type === 'Super') {
+      skip(registered, change, SUPER_CALL_SKIP)
+      return
+    }
+    if (removal?.kind === 'argument' && !isValuePosition(tree, target)) {
+      skip(registered, change, UNWRAPPED_CALL_SKIP)
+      return
+    }
     let empty =
       removal === null &&
       replacement.text === '' &&
-      change.kind === 'expression'
+      change.kind === 'expression' &&
+      tree.slots.has(target)
     let violation =
       empty ?
-        `returned an empty text for a ${target.type} node; only an element of an array literal or a member of an object literal is removed with an empty text.`
+        `returned an empty text for a ${target.type} node; only an element of an array literal, a member of an object literal or an argument of a call or \`new\` is removed with an empty text.`
       : validateReplacement(tree, target, change)
     if (violation === null && removal === null && reading === null) {
       violation = `returned a text that does not parse as ${change.kind === 'block' ? 'a statement list inside braces' : 'an expression inside parentheses'} in place of its node.`
+    }
+    let counts: unknown = replacement.countsForSolitary
+    if (
+      violation === null &&
+      counts !== undefined &&
+      typeof counts !== 'boolean'
+    ) {
+      violation =
+        'returned a replacement whose countsForSolitary is not true or false.'
     }
     if (violation !== null) {
       diagnostics.push(
@@ -480,7 +606,11 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
         start <= entry.start &&
         entry.end <= end &&
         entry.region.start <= start &&
-        end <= entry.region.end,
+        end <= entry.region.end &&
+        (entry.only === undefined ||
+          (entry.only === 'argument' ?
+            removal?.kind === 'argument'
+          : change.kind === 'expression')),
     )
     if (pin) {
       skip(registered, change, {
@@ -503,7 +633,7 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       })
       return
     }
-    if (isTimerDelay(target, change.text)) {
+    if (delayed) {
       skip(registered, change, TIMER_DELAY_SKIP)
       return
     }
@@ -530,7 +660,7 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       change.kind === 'element' || change.kind === 'property' ?
         { focus: change.focus, kind: change.kind, list: change.list }
       : { kind: change.kind!, ...pickFocus(change) }
-    let site = getMutantSite({ ...host, start: change.start })
+    let site = getMutantSite(change)
     candidates.push({
       ignoreRule: findIgnoreRule(rules, {
         line: getSourcePosition(parsed.lineStarts, site).line,
@@ -538,6 +668,9 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
         start: site,
       }),
       scope: hosts === null ? getScopePath(tree, target) : TEMPLATE_SCOPE,
+      ...(replacement.countsForSolitary !== undefined && {
+        countsForSolitary: replacement.countsForSolitary,
+      }),
       solitary: getSolitaryRanges(replacement.solitary),
       emission: candidates.length,
       start: change.start,
@@ -547,7 +680,11 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       ...host,
     })
   }
-  let pins = findCompilerPins(tree, parsed.file)
+  let pins = findCompilerPins(
+    tree,
+    parsed.file,
+    createDeclarationCheck(tree, services.sourceCode, input.expressions),
+  )
   let hosts = input.hosts ?? null
   let svelteTemplate =
     hosts !== null && getComponentFramework(parsed.file) === 'svelte'
@@ -584,8 +721,10 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
 
 /**
  * Creates the visitors of every mutator, in rank order, and files them by node
- * type. A mutator whose `create` throws gets a mutator error without a position
- * and registers no visitor.
+ * type. The context of a mutator answers `isEnabled` and `isActive` for an id
+ * that it writes with `./` as for the full id of its plugin (see
+ * `resolveRelativeId`). A mutator whose `create` throws gets a mutator error
+ * without a position and registers no visitor.
  *
  * @param input - Active mutators, parsed file and shared context services.
  * @param diagnostics - Mutator errors of the file; a throwing `create` adds
@@ -603,6 +742,10 @@ function createVisitorTable(
     try {
       visitors = registered.mutator.create({
         ...services,
+        isActive: (id, range) =>
+          services.isActive(resolveRelativeId(id, registered.id), range),
+        isEnabled: id =>
+          services.isEnabled(resolveRelativeId(id, registered.id)),
         options: registered.options,
         id: registered.id,
         file: parsed.file,
@@ -709,6 +852,29 @@ function findSkipRule(
     return null
   }
   return { ...skipRules[name as SkipRuleId], id: name }
+}
+
+/**
+ * Tells whether the `by` of a skip that a visitor returned has the shape the
+ * core reads: omitted, null, or a mutator id with the node its mutant
+ * replaces.
+ *
+ * @param by - Value of `by`, as the visitor returned it.
+ * @returns Whether the value is omitted, null or such an object.
+ */
+function isJustifierNote(by: unknown): boolean {
+  if (by === undefined || by === null) {
+    return true
+  }
+  if (!isRecord(by)) {
+    return false
+  }
+  let { mutator, node } = by
+  return (
+    typeof mutator === 'string' &&
+    isRecord(node) &&
+    typeof node['start'] === 'number'
+  )
 }
 
 /**

@@ -4,6 +4,7 @@ import type { PresetSettings } from '../../types/config/preset-settings'
 import type { ActiveMutator } from '../../types/mutator/active-mutator'
 
 import { findClosestName } from '../text/find-closest-name'
+import { getUnknownIdHint } from './get-unknown-id-hint'
 import { compareCodeUnits } from '../compare-code-units'
 
 /**
@@ -49,7 +50,8 @@ interface PresetCollection {
  * Applies a preset and the presets it extends: turns on the mutators they
  * enable, with preset options merged over each mutator's default options, and
  * merges their shared settings. Mutators that no applied preset mentions stay
- * off.
+ * off. The error about an unknown id tells when it starts with `./` or names a
+ * namespace that no plugin is registered as (see `getUnknownIdHint`).
  *
  * @param registry - Mutators and presets of the loaded plugins.
  * @param presetId - Id of the preset to apply, such as `recommended`.
@@ -129,8 +131,9 @@ function collectPreset(
         )
       }
       if (!registry.presets.has(extendedId)) {
+        let hint = getUnknownIdHint(extendedId, registry.namespaces)
         throw new Error(
-          `Preset "${presetId}" extends unknown preset "${extendedId}".`,
+          `Preset "${presetId}" extends unknown preset "${extendedId}".${hint}`,
         )
       }
       collectPreset(registry, extendedId, collection)
@@ -140,8 +143,9 @@ function collectPreset(
 
   for (let [mutatorId, setting] of Object.entries(preset.mutators)) {
     if (!registry.mutators.has(mutatorId)) {
+      let hint = getUnknownIdHint(mutatorId, registry.namespaces)
       throw new Error(
-        `Preset "${presetId}" refers to unknown mutator "${mutatorId}".`,
+        `Preset "${presetId}" refers to unknown mutator "${mutatorId}".${hint}`,
       )
     }
     collection.mutators.set(mutatorId, setting)
@@ -154,8 +158,9 @@ function collectPreset(
  *
  * @param registry - Mutators and presets of the loaded plugins.
  * @param presetId - Preset id that matched no preset.
- * @returns Message with a suggestion when a preset id is close enough, and the
- *   list of available presets.
+ * @returns Message with the hint about the id (see `getUnknownIdHint`), a
+ *   suggestion when a preset id is close enough, and the list of available
+ *   presets.
  */
 function createUnknownPresetMessage(
   registry: MutatorRegistry,
@@ -167,5 +172,6 @@ function createUnknownPresetMessage(
 
   let closest = findClosestName(presetId, available)
   let suggestion = closest === null ? '' : ` Did you mean "${closest}"?`
-  return `Unknown preset "${presetId}".${suggestion} Available presets: ${available.join(', ')}.`
+  let hint = getUnknownIdHint(presetId, registry.namespaces)
+  return `Unknown preset "${presetId}".${hint}${suggestion} Available presets: ${available.join(', ')}.`
 }

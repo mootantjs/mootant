@@ -18,7 +18,7 @@ export interface HtmlReportMutant {
   /**
    * Part of the range the change amounts to, as offsets and the text written in
    * its place, when the mutator names one or the mutant removes an array
-   * element or an object member.
+   * element, an object member or an argument.
    */
   focus?: { replacement: string; start: number; end: number }
 
@@ -160,7 +160,7 @@ export interface HtmlReportSkipped {
   /**
    * Part of the range the change amounts to, as offsets and the text written in
    * its place, when the mutator names one or the mutant removes an array
-   * element or an object member.
+   * element, an object member or an argument.
    */
   focus?: { replacement: string; start: number; end: number }
 

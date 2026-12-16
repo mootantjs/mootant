@@ -181,7 +181,121 @@ describe('createMutatorRegistry', () => {
     ])
   })
 
+  it('names the mutators and presets of its own plugin that a preset names with ./', () => {
+    let registry = createMutatorRegistry(
+      {
+        presets: {
+          strict: {
+            mutators: { './alpha': 'on' },
+            extends: ['./recommended'],
+            description: 'Strict.',
+          },
+          recommended: createPreset([]),
+        },
+        mutators: { alpha: createMutator('A.') },
+      },
+      {
+        acme: {
+          presets: {
+            all: {
+              mutators: {
+                './no-await': ['on', { deep: true }],
+                'beta/zero': 'off',
+                alpha: 'off',
+              },
+              extends: ['./base', 'recommended'],
+              settings: { timeouts: true },
+              description: 'All.',
+            },
+            base: createPreset(['./no-await']),
+          },
+          mutators: { 'no-await': createMutator('N.') },
+        },
+      },
+    )
+
+    expect(registry.presets.get('strict')).toStrictEqual({
+      mutators: { alpha: 'on' },
+      extends: ['recommended'],
+      description: 'Strict.',
+    })
+    expect(registry.presets.get('acme/all')).toStrictEqual({
+      mutators: {
+        'acme/no-await': ['on', { deep: true }],
+        'beta/zero': 'off',
+        alpha: 'off',
+      },
+      extends: ['acme/base', 'recommended'],
+      settings: { timeouts: true },
+      description: 'All.',
+    })
+    expect(registry.presets.get('acme/base')).toStrictEqual(
+      createPreset(['acme/no-await']),
+    )
+  })
+
+  it('gives each namespace of one plugin its own ids and keeps the plugin as it is', () => {
+    let plugin = {
+      presets: {
+        all: {
+          mutators: { './alpha': 'on' as const },
+          extends: ['./base'],
+          description: 'All.',
+        },
+        base: createPreset([]),
+      },
+      mutators: { alpha: createMutator('A.') },
+    }
+    let registry = createMutatorRegistry(
+      { mutators: {} },
+      { second: plugin, first: plugin },
+    )
+
+    expect(registry.presets.get('first/all')).toStrictEqual({
+      mutators: { 'first/alpha': 'on' },
+      extends: ['first/base'],
+      description: 'All.',
+    })
+    expect(registry.presets.get('second/all')).toStrictEqual({
+      mutators: { 'second/alpha': 'on' },
+      extends: ['second/base'],
+      description: 'All.',
+    })
+    expect(plugin.presets.all).toStrictEqual({
+      mutators: { './alpha': 'on' },
+      extends: ['./base'],
+      description: 'All.',
+    })
+  })
+
+  it('keeps the namespaces of the plugins, even of a plugin without ids', () => {
+    let registry = createMutatorRegistry(
+      { mutators: { alpha: createMutator('A.') } },
+      {
+        acme: { mutators: { zero: createMutator('Z.') } },
+        empty: { mutators: {} },
+      },
+    )
+
+    expect(registry.namespaces).toStrictEqual(new Set(['empty', 'acme']))
+  })
+
   it.each<RegistryError>([
+    {
+      plugins: {
+        acme: {
+          presets: {
+            all: {
+              mutators: { 'acme/zero': 'off', './zero': 'on' },
+              description: 'All.',
+            },
+          },
+          mutators: { zero: createMutator('Z.') },
+        },
+      },
+      message: 'Preset "all" in plugin "acme" names mutator "acme/zero" twice.',
+      core: { mutators: {} },
+    },
     {
       message:
         'Mutator name "StringLiteral" in the core plugin is not kebab-case.',

@@ -7,6 +7,12 @@ import { isMutatorSetting } from './is-mutator-setting'
 import { isRecord } from './is-record'
 
 /**
+ * Start and shape of a web address written in full: `http://` or `https://`,
+ * then text without spaces and backslashes that does not start with a slash.
+ */
+const WEB_ADDRESS_PATTERN = /^https?:\/\/[^\s/\\][^\s\\]*$/iu
+
+/**
  * Every category of a skip rule.
  */
 const SKIP_CATEGORIES: Record<SkipCategory, true> = {
@@ -22,10 +28,12 @@ const SKIP_CATEGORIES: Record<SkipCategory, true> = {
 /**
  * Checks the shape of a plugin loaded at runtime: an object with a `mutators`
  * object of mutators, each with a `create` function and a `meta` object with a
- * description, optional skip rules with a category and a heuristic flag, and
- * optional presets with a description, mutator settings with only known options
- * of a built-in mutator, `extends` and settings. Names and ids are checked when
- * the plugin is registered.
+ * description and an optional `http` or `https` address, optional skip rules
+ * with a category and a heuristic flag, and optional presets with a
+ * description, mutator settings with only known options of a built-in mutator,
+ * `extends` and settings. Names, and a preset that names one mutator twice once
+ * its `./` ids are expanded, are checked when the plugin is registered; the
+ * other ids of its presets when a preset is applied.
  *
  * @param value - Default export of a plugin package, or a plugin object.
  * @param namespace - Namespace the plugin is loaded under.
@@ -78,6 +86,45 @@ function getPresetProblem(value: unknown): string | null {
     if (problem !== null) {
       return `has invalid settings: ${problem}`
     }
+  }
+  return null
+}
+
+/**
+ * Finds what is wrong with the shape of a mutator.
+ *
+ * @param value - Mutator to check.
+ * @returns Description of the first problem, or null when there is none.
+ */
+function getMutatorProblem(value: unknown): string | null {
+  if (!isRecord(value)) {
+    return 'must be an object'
+  }
+  if (typeof value['create'] !== 'function') {
+    return 'has no create function'
+  }
+  let { meta } = value
+  if (!isRecord(meta) || typeof meta['description'] !== 'string') {
+    return 'has no meta.description'
+  }
+  if (
+    meta['defaultOptions'] !== undefined &&
+    !isRecord(meta['defaultOptions'])
+  ) {
+    return 'has meta.defaultOptions that is not an object'
+  }
+  if (
+    meta['countsForSolitary'] !== undefined &&
+    typeof meta['countsForSolitary'] !== 'boolean'
+  ) {
+    return 'has meta.countsForSolitary that is not true or false'
+  }
+  let { url } = meta
+  if (url !== undefined && typeof url !== 'string') {
+    return 'has meta.url that is not a string'
+  }
+  if (typeof url === 'string' && !isWebAddress(url)) {
+    return 'has meta.url that is not an http or https address'
   }
   return null
 }
@@ -154,33 +201,23 @@ function getSkipRulesProblem(value: unknown): string | null {
 }
 
 /**
- * Finds what is wrong with the shape of a mutator.
+ * Tells whether a text is an absolute `http` or `https` URL written in full, so
+ * that a report can link to it as it is: with `//` after the scheme, a host
+ * right after it, and no spaces or backslashes. Forms that a URL parser
+ * repairs, such as `https:example.com`, `https:///example.com` or
+ * `https://example.com\swap`, do not count.
  *
- * @param value - Mutator to check.
- * @returns Description of the first problem, or null when there is none.
+ * @param text - Text to check.
+ * @returns Whether the text is such a URL.
  */
-function getMutatorProblem(value: unknown): string | null {
-  if (!isRecord(value)) {
-    return 'must be an object'
+function isWebAddress(text: string): boolean {
+  if (!WEB_ADDRESS_PATTERN.test(text)) {
+    return false
   }
-  if (typeof value['create'] !== 'function') {
-    return 'has no create function'
+  try {
+    let { host } = new URL(text)
+    return host !== ''
+  } catch {
+    return false
   }
-  let { meta } = value
-  if (!isRecord(meta) || typeof meta['description'] !== 'string') {
-    return 'has no meta.description'
-  }
-  if (
-    meta['defaultOptions'] !== undefined &&
-    !isRecord(meta['defaultOptions'])
-  ) {
-    return 'has meta.defaultOptions that is not an object'
-  }
-  if (
-    meta['countsForSolitary'] !== undefined &&
-    typeof meta['countsForSolitary'] !== 'boolean'
-  ) {
-    return 'has meta.countsForSolitary that is not true or false'
-  }
-  return null
 }

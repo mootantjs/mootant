@@ -29,7 +29,9 @@ export interface MutantSite {
   mutator: string
 
   /**
-   * Node the mutant replaces.
+   * Node the mutant replaces. The plans name only mutants without a focus, or
+   * whose focus starts at that node or lies in its token, so the node places
+   * them as ignore directives do (see `getMutantSite`).
    */
   node: Node
 }

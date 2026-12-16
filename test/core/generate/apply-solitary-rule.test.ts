@@ -99,6 +99,12 @@ interface CandidateFields {
   solitary?: [number, number][]
 
   /**
+   * Whether the replacement says the candidate counts for the solitary rule;
+   * left to the meta of its mutator when omitted.
+   */
+  countsForSolitary?: boolean
+
+  /**
    * Whether an ignore rule covers the candidate.
    */
   ignored?: boolean
@@ -135,6 +141,9 @@ function createCandidate(fields: CandidateFields): MutantCandidate {
     solitary:
       fields.solitary?.map(range => ({ start: range[0], end: range[1] })) ??
       null,
+    ...(fields.countsForSolitary !== undefined && {
+      countsForSolitary: fields.countsForSolitary,
+    }),
     ignoreRule: fields.ignored ? IGNORE_RULE : null,
     registered: fields.registered ?? FINE,
     text: fields.text ?? '',
@@ -211,6 +220,41 @@ describe('applySolitaryRule', () => {
     let optional = createCandidate({ registered: OPTIONAL, start: 2, end: 5 })
 
     expect(apply([coarse, optional])).toStrictEqual([coarse, optional])
+  })
+
+  it('counts a candidate whose replacement opts in over the meta of its mutator', () => {
+    let coarse = createCoarse(0, 10)
+    let optional = createCandidate({
+      countsForSolitary: true,
+      registered: OPTIONAL,
+      start: 2,
+      end: 5,
+    })
+
+    expect(apply([coarse, optional])).toStrictEqual([optional])
+  })
+
+  it('does not count a candidate whose replacement opts out', () => {
+    let coarse = createCoarse(0, 10)
+    let fine = createCandidate({ countsForSolitary: false, start: 2, end: 5 })
+
+    expect(apply([coarse, fine])).toStrictEqual([coarse, fine])
+  })
+
+  it('names a counted candidate of a mutator whose earlier candidate opts out', () => {
+    let coarse = createCoarse(0, 23)
+    let removal = createCandidate({
+      countsForSolitary: false,
+      registered: PLUGIN,
+      start: 0,
+      end: 23,
+    })
+    let emptied = createCandidate({ registered: PLUGIN, start: 16, end: 22 })
+    let outcome = applySolitaryRule(
+      [coarse, removal, emptied].toSorted(compareCandidates),
+    )
+
+    expect(outcome.dropped).toStrictEqual(new Map([[coarse, emptied]]))
   })
 
   it('does not count variants of the same mutator on the same range', () => {

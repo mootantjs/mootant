@@ -96,5 +96,6 @@ export let logicalOperator: Mutator<LogicalOperatorOptions> = {
       nullishSwap: 'distinguishing',
       nullishNormalization: false,
     },
+    url: 'https://mootant.org/mutators/logical-operator',
   },
 }

@@ -80,13 +80,14 @@ export function selectChangedMutants(
 
 /**
  * Finds the mutants that skipped candidates are left to. A skip names a listed
- * mutant by its id; otherwise it names a mutator and a place (see
- * `getMutantSite`), and every mutant of that mutator there counts, since such a
- * skip does not tell which replacement it is left to, such as condition's
- * `true` or `false`. A skipped candidate of that mutator there, such as a
- * duplicate or a change left to yet another mutant, is followed in turn, on
- * whatever line of the file it is, until the chain ends at listed mutants or at
- * a skip that names none.
+ * mutant by its id; otherwise it names a mutator and a place, where the mutant
+ * stands (see `getMutantSite`) or where the range it replaces starts, as a skip
+ * that a mutator returns names a mutant with a focus by the node it replaces,
+ * and every mutant of that mutator there counts, since such a skip does not
+ * tell which replacement it is left to, such as condition's `true` or `false`.
+ * A skipped candidate of that mutator there, such as a duplicate or a change
+ * left to yet another mutant, is followed in turn, on whatever line of the file
+ * it is, until the chain ends at listed mutants or at a skip that names none.
  *
  * @param file - Listed file with every skipped candidate.
  * @param skipped - Skipped candidates whose mutants are sought.
@@ -99,8 +100,11 @@ function findJustifiers(
   let byId = new Map(file.mutants.map(mutant => [mutant.id, mutant]))
   let bySite = new Map<string, (SkippedMutant | Mutant)[]>()
   for (let entry of [...file.mutants, ...file.skipped]) {
-    let key = getSiteKey(entry.mutator, getMutantSite(entry))
-    bySite.set(key, [...(bySite.get(key) ?? []), entry])
+    let places = new Set([getMutantSite(entry), entry.start])
+    for (let place of places) {
+      let key = getSiteKey(entry.mutator, place)
+      bySite.set(key, [...(bySite.get(key) ?? []), entry])
+    }
   }
   let found = new Set<Mutant>()
   let followed = new Set(skipped)

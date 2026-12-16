@@ -65,6 +65,7 @@ export let numberLiteral: Mutator<NumberLiteralOptions> = {
     }
   },
   meta: {
+    url: 'https://mootant.org/mutators/number-literal',
     description: 'Adds one to a numeric constant.',
     defaultOptions: { caseTests: false },
   },

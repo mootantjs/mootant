@@ -48,11 +48,13 @@ let listedStatements = new Map<string, ListedStatements>()
  * replacement is written inside parentheses, as a branch of the switch (see
  * `renderBranch`), and a block replacement inside braces, and the removal of an
  * array element or an object member is written as is, which deletes the element
- * with its comma. An expression that starts an expression statement of a
- * statement list gets the guard of that statement in front, so a previous line
- * without a semicolon does not take the parentheses as call arguments; the
- * statements of Svelte and Vue templates count too. An expression in place of a
- * quoted JSX attribute value gets braces around the parentheses.
+ * with its comma, with parentheses around the elements before it that it would
+ * join into TypeScript type arguments (see `MutantKind`). An expression that
+ * starts an expression statement of a statement list gets the guard of that
+ * statement in front, so a previous line without a semicolon does not take the
+ * parentheses as call arguments; the statements of Svelte and Vue templates
+ * count too. An expression in place of a quoted JSX attribute value gets braces
+ * around the parentheses.
  *
  * @param source - Text of the file the mutant belongs to.
  * @param mutant - Mutant with its range, replacement, kind and file name.

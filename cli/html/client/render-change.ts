@@ -17,8 +17,9 @@ const LEADING_CONTEXT = 12
 /**
  * Renders a change on one line as `before → after`, with runs of whitespace
  * folded: the whole range, or its focus when the mutator names one and the
- * range is long or the change removes it, such as an array element with its
- * comma. A removal shows `removed`.
+ * range is long or the change removes the focus, such as an array element with
+ * its comma, an argument of a call, or, in TypeScript, an element with
+ * parentheses put around the elements before it. A removal shows `removed`.
  *
  * @param source - Text of the file.
  * @param change - Range, replacement and focus of the change.
@@ -29,7 +30,7 @@ export function renderChange(source: string, change: ShownChange): string {
   let after = fold(change.replacement)
   if (
     change.focus &&
-    (before.length > MAX_LENGTH || change.replacement === '')
+    (before.length > MAX_LENGTH || change.focus.replacement === '')
   ) {
     before = fold(source.slice(change.focus.start, change.focus.end))
     after = fold(change.focus.replacement)

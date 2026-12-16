@@ -5,7 +5,7 @@ import type { TreeIndex } from '../../types/syntax/tree-index'
 import { getEnclosingFunction } from './get-enclosing-function'
 import { unwrapExpression } from '../tree/unwrap-expression'
 import { getContextSlot } from '../tree/get-context-slot'
-import { getMemberPath } from './get-member-path'
+import { readRunePath } from './read-rune-path'
 import { getSlot } from '../tree/get-slot'
 
 /**
@@ -38,19 +38,25 @@ let initializerKeys = new Map([
  * inside a constructor, reached directly or through parentheses and TypeScript
  * expression wrappers. The Svelte compiler rejects a rune anywhere else
  * (`state_invalid_placement`), so wrapping the call in the mutant switch would
- * break the whole file. The check is by name.
+ * break the whole file. A call of a name that is declared, such as a parameter
+ * named `$state`, is a plain call to the compiler (see `readRunePath`).
  *
  * @param tree - Runtime tree of the file.
  * @param node - Node of the runtime tree.
+ * @param isDeclared - Tells whether the compiler reads a name as declared.
  * @returns Whether the node is a rune call the compiler must see as it is.
  */
-export function isRuneCall(tree: TreeIndex, node: Node): boolean {
+export function isRuneCall(
+  tree: TreeIndex,
+  node: Node,
+  isDeclared: (node: Node) => boolean,
+): boolean {
   let call = unwrapExpression(node)
   if (call.type !== 'CallExpression') {
     return false
   }
-  let path = getMemberPath(call.callee)?.join('.')
-  if (path === undefined || !runePaths.has(path)) {
+  let path = readRunePath(call, isDeclared)
+  if (path === null || !runePaths.has(path)) {
     return false
   }
   let { parent, key } = getContextSlot(tree, node)
@@ -62,7 +68,9 @@ export function isRuneCall(tree: TreeIndex, node: Node): boolean {
 
 /**
  * Tells whether a plain assignment sets a field of `this` inside a class
- * constructor, where Svelte accepts a rune as the assigned value.
+ * constructor, where Svelte accepts a rune as the assigned value. Parentheses
+ * and TypeScript expression wrappers around the target and around `this` are
+ * looked through, as the compiler drops them before it reads the assignment.
  *
  * @param tree - Runtime tree of the file.
  * @param node - Assignment of the runtime tree.
@@ -72,10 +80,11 @@ function isConstructorField(
   tree: TreeIndex,
   node: AssignmentExpression,
 ): boolean {
+  let target = unwrapExpression(node.left)
   if (
     node.operator !== '=' ||
-    node.left.type !== 'MemberExpression' ||
-    node.left.object.type !== 'ThisExpression'
+    target.type !== 'MemberExpression' ||
+    unwrapExpression(target.object).type !== 'ThisExpression'
   ) {
     return false
   }

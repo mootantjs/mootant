@@ -195,16 +195,18 @@ outputs in a throwaway test and recheck: `Killed` or `Timeout` means you found a
 real test, so keep it; otherwise delete the throwaway test.
 
 An ignore comment hides every mutant of the named mutators on the next line, not
-one id; a mutant is on its `line`, and one of `kind` `element` or `property` on
-the line of its `focus`. Before you propose
+one id; a mutant is on the line of its `focus` when it has one, and on its
+`line` otherwise. When the line before it is inside a string or template that
+spans lines, no next-line comment reaches the mutant: propose
+`// mootant-ignore-start <mutator>: <reason>` and `// mootant-ignore-end` around
+the statement instead, with the same checks. Before you propose
 `// mootant-ignore-next-line <mutator>: <reason>`, with mutator names separated
 by commas and never without one, list what it would hide with
-`<mootant> list <file> --json --verbose`, which gives `kind`. Propose it only
-when each of those mutants is equivalent, and show the user each one with its
-reason. When the user approves, add the comment and list the file again: the new
-`Ignored` mutants must be exactly the ones you showed, with no
-`malformed-directive` or `unknown-mutator` in `diagnostics`. A coarse mutant
-that comes back gets its own row.
+`<mootant> list <file> --json`. Propose it only when each of those mutants is
+equivalent, and show the user each one with its reason. When the user approves,
+add the comment and list the file again: the new `Ignored` mutants must be
+exactly the ones you showed, with no new warning in `diagnostics`. A coarse
+mutant that comes back gets its own row.
 
 ## Report
 

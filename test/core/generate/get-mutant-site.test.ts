@@ -16,9 +16,13 @@ describe('getMutantSite', () => {
     expect(getMutantSite(mutant)).toBe(8)
   })
 
-  it('places any other mutant at its range, even with a focus', () => {
+  it('places a mutant with a focus at its focus', () => {
     let focus = { text: 'g', start: 12, end: 13 }
 
-    expect(getMutantSite(createMutant({ start: 3, end: 14, focus }))).toBe(3)
+    expect(getMutantSite(createMutant({ start: 3, end: 14, focus }))).toBe(12)
+  })
+
+  it('places a mutant without a focus at its range', () => {
+    expect(getMutantSite(createMutant({ start: 3, end: 14 }))).toBe(3)
   })
 })

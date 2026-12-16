@@ -74,6 +74,132 @@ const RUNE: Plugin = {
 }
 
 /**
+ * Plugin with a mutator that empties the dependency array of a hook call, the
+ * way array-element empties an array of one element.
+ */
+const HOOKS: Plugin = {
+  mutators: {
+    dependencies: {
+      create: () => ({
+        CallExpression: node =>
+          node.arguments[1]?.type === 'ArrayExpression' ?
+            [{ node: node.arguments[1], text: '[]' }]
+          : [],
+      }),
+      meta: { description: 'Empties the dependencies of a hook.' },
+    },
+  },
+}
+
+/**
+ * Plugin with a mutator that removes each argument of a call.
+ */
+const ARGUMENTS: Plugin = {
+  mutators: {
+    arguments: {
+      create: () => ({
+        CallExpression: node =>
+          node.arguments.map(argument => ({ node: argument, text: '' })),
+      }),
+      meta: { description: 'Removes an argument.' },
+    },
+  },
+}
+
+/**
+ * Plugin with two mutators that remove the middle element of an array of three:
+ * one by an empty text for the element, one by the text of the literal without
+ * it.
+ */
+const ELEMENTS: Plugin = {
+  mutators: {
+    whole: {
+      create: context => ({
+        ArrayExpression: node =>
+          node.elements.length === 3 ?
+            [{ text: context.sourceCode.removeListElement(node, 1), node }]
+          : [],
+      }),
+      meta: { description: 'Removes the middle element with its literal.' },
+    },
+    narrow: {
+      create: () => ({
+        ArrayExpression: node =>
+          node.elements.length === 3 ?
+            [{ node: node.elements[1]!, text: '' }]
+          : [],
+      }),
+      meta: { description: 'Removes the middle element.' },
+    },
+  },
+}
+
+/**
+ * Plugin with the mutator of `ARGUMENTS` and a preset that names it with `./`,
+ * so the preset works under any namespace.
+ */
+const RELATIVE: Plugin = {
+  presets: {
+    recommended: {
+      mutators: { './arguments': 'on' },
+      description: 'Removes arguments.',
+    },
+  },
+  mutators: ARGUMENTS.mutators,
+}
+
+/**
+ * Plugin with a mutator that empties the dependency array of an effect, a
+ * mutant that counts for the solitary rule, and removes the array, a mutant
+ * that opts out. It counts `[]` only to exercise the rule: a real mutator of
+ * effect dependencies should not, since a test that kills it may pass without
+ * the whole call too (see `Replacement.countsForSolitary`).
+ */
+const EFFECTS: Plugin = {
+  mutators: {
+    dependencies: {
+      create: () => ({
+        CallExpression(node) {
+          let [, dependencies] = node.arguments
+          return dependencies?.type === 'ArrayExpression' ?
+              [
+                { node: dependencies, text: '[]' },
+                { countsForSolitary: false, node: dependencies, text: '' },
+              ]
+            : []
+        },
+      }),
+      meta: { description: 'Changes the dependencies of an effect.' },
+    },
+  },
+}
+
+/**
+ * Plugin with a mutator that empties the array a call ends with, as a change of
+ * the whole call whose focus is the array, as a mutator of hook dependencies
+ * may do.
+ */
+const FOCUSED: Plugin = {
+  mutators: {
+    empty: {
+      create: context => ({
+        CallExpression(node) {
+          let last = node.arguments.at(-1)
+          if (last?.type !== 'ArrayExpression') {
+            return []
+          }
+          let focus = { start: last.start, end: last.end, text: '[]' }
+          return [
+            { text: context.sourceCode.editText(node, [focus]), focus, node },
+          ]
+        },
+      }),
+      meta: { description: 'Forgets the dependencies.' },
+    },
+  },
+}
+
+/**
  * Golden reports of the list fixture, by preset.
  */
 let reports = [
@@ -279,10 +405,241 @@ describe('listMutants', () => {
           settings: { templates },
         }),
       ).rejects.toThrow(
-        'Cannot host the mutants of src/App.svelte:\n1:17: acme/rune replaces "1" with "($state(0))". Svelte does not compile the switched file: `$state(...)` can only be used',
+        'Cannot host the mutants of src/App.svelte:\n1:17: acme/rune replaces "1" with "$state(0)". Svelte does not compile the switched file: `$state(...)` can only be used',
       )
       expect(vi.mocked(loadSvelteCompiler).mock.calls).toStrictEqual([
         [process.cwd()],
+      ])
+    },
+  )
+
+  it('skips a text of a plugin mutator that gives the mutated file of a built-in mutant', async () => {
+    let { mutants, skipped } = await listMutants({
+      mutators: { 'acme/dependencies': 'on', 'array-element': 'on' },
+      code: 'useEffect(connect, [roomId])',
+      plugins: { acme: HOOKS },
+      skipped: true,
+    })
+
+    expect(mutants.map(mutant => [mutant.mutator, mutant.code])).toStrictEqual([
+      ['array-element', 'useEffect(connect, [])'],
+    ])
+    expect(skipped).toStrictEqual([
+      {
+        by: {
+          mutator: 'array-element',
+          id: mutants[0]!.id,
+          column: 21,
+          line: 1,
+        },
+        reason:
+          'it produces the same mutated file as an earlier array-element mutant',
+        mutator: 'acme/dependencies',
+        category: 'duplicate',
+        original: '[roomId]',
+        replacement: '[]',
+        rule: 'duplicate',
+        heuristic: false,
+        column: 20,
+        line: 1,
+      },
+    ])
+  })
+
+  it('turns on a plugin preset that names its mutators with ./ under any namespace', async () => {
+    let { mutants } = await listMutants({
+      extends: ['renamed/recommended'],
+      plugins: { renamed: RELATIVE },
+      code: 'save(item)',
+    })
+
+    expect(
+      mutants.map(mutant => [mutant.mutator, mutant.replacement]),
+    ).toStrictEqual([['renamed/arguments', 'save()']])
+  })
+
+  it('lists the removal of an argument with the argument as its focus', async () => {
+    let { mutants } = await listMutants({
+      code: 'useEffect(subscribe, [roomId, connect])',
+      mutators: { 'acme/arguments': 'on' },
+      plugins: { acme: ARGUMENTS },
+    })
+
+    expect(mutants.map(({ id, ...mutant }) => mutant)).toStrictEqual([
+      {
+        focus: { original: 'subscribe', replacement: '', column: 11, line: 1 },
+        original: 'useEffect(subscribe, [roomId, connect])',
+        replacement: 'useEffect([roomId, connect])',
+        code: 'useEffect([roomId, connect])',
+        mutator: 'acme/arguments',
+        column: 1,
+        line: 1,
+      },
+      {
+        focus: {
+          original: '[roomId, connect]',
+          replacement: '',
+          column: 22,
+          line: 1,
+        },
+        original: 'useEffect(subscribe, [roomId, connect])',
+        replacement: 'useEffect(subscribe)',
+        code: 'useEffect(subscribe)',
+        mutator: 'acme/arguments',
+        column: 1,
+        line: 1,
+      },
+    ])
+  })
+
+  it.each([
+    {
+      code: '<template>{{ f(a, b) }}</template>',
+      expected: ['f(b)', 'f(a)'],
+      filename: 'src/App.vue',
+    },
+    {
+      code: '<template><p :title="f(a, b)" /></template>',
+      expected: ['f(b)', 'f(a)'],
+      filename: 'src/App.vue',
+    },
+    {
+      filename: 'src/App.svelte',
+      expected: ['f(b)', 'f(a)'],
+      code: '<p>{f(a, b)}</p>',
+    },
+  ])(
+    'removes an argument of a call in the template of $filename',
+    async ({ filename, expected, code }) => {
+      let { diagnostics, mutants } = await listMutants({
+        mutators: { 'acme/arguments': 'on' },
+        plugins: { acme: ARGUMENTS },
+        filename,
+        code,
+      })
+
+      expect(diagnostics).toStrictEqual([])
+      expect(mutants.map(mutant => mutant.replacement)).toStrictEqual(expected)
+      expect(mutants.map(mutant => mutant.focus?.original)).toStrictEqual([
+        'a',
+        'b',
+      ])
+    },
+  )
+
+  it('lists one mutant for an element removal that TypeScript would join into type arguments', async () => {
+    let { skipped, mutants } = await listMutants({
+      mutators: {
+        'array-element': 'on',
+        'acme/narrow': 'on',
+        'acme/whole': 'on',
+      },
+      code: 'x = [a < b, x + 1, c > (d)]',
+      plugins: { acme: ELEMENTS },
+      filename: 'example.ts',
+      skipped: true,
+    })
+
+    expect(mutants.map(mutant => [mutant.mutator, mutant.code])).toStrictEqual([
+      ['array-element', 'x = [(a < b), c > (d)]'],
+      ['array-element', 'x = [x + 1, c > (d)]'],
+      ['array-element', 'x = [a < b, x + 1]'],
+    ])
+    expect(mutants[0]!.focus).toStrictEqual({
+      original: 'x + 1',
+      replacement: '',
+      column: 13,
+      line: 1,
+    })
+    expect(
+      skipped!.map(candidate => [candidate.mutator, candidate.rule]),
+    ).toStrictEqual([
+      ['acme/whole', 'duplicate'],
+      ['acme/narrow', 'duplicate'],
+    ])
+  })
+
+  it('removes an argument of a call of a name that a block of a Svelte template declares', async () => {
+    let { diagnostics, skipped, mutants } = await listMutants({
+      code: [
+        '<script>let a = $state(1)</script>',
+        '{#snippet display($effect)}<p>{$effect(1, 2)}</p>{/snippet}',
+        '{#await load() then $inspect}<p>{$inspect(3, 4)}</p>{:catch error}<p>{$state.snapshot(a)}</p>{/await}',
+      ].join('\n'),
+      mutators: { 'acme/arguments': 'on' },
+      plugins: { acme: ARGUMENTS },
+      filename: 'src/App.svelte',
+      skipped: true,
+    })
+
+    expect(diagnostics).toStrictEqual([])
+    expect(mutants.map(mutant => mutant.replacement)).toStrictEqual([
+      '$effect(2)',
+      '$effect(1)',
+      '$inspect(4)',
+      '$inspect(3)',
+    ])
+    expect(
+      skipped!.map(candidate => [candidate.rule, candidate.replacement]),
+    ).toStrictEqual([
+      ['compiler-macro', '$state()'],
+      ['compiler-macro', '$state.snapshot()'],
+    ])
+  })
+
+  it('drops a statement removal for the mutant that counts of a mutator whose other mutant does not', async () => {
+    let { mutants, skipped } = await listMutants({
+      mutators: { 'acme/dependencies': 'on', 'statement-removal': 'on' },
+      code: 'useEffect(sync, [a, b])',
+      plugins: { acme: EFFECTS },
+      skipped: true,
+    })
+    let emptied = mutants.find(mutant => mutant.replacement === '[]')!
+
+    expect(mutants.map(mutant => mutant.replacement)).toStrictEqual([
+      'useEffect(sync)',
+      '[]',
+    ])
+    expect(
+      skipped!.map(candidate => [
+        candidate.mutator,
+        candidate.rule,
+        candidate.reason,
+        candidate.by,
+      ]),
+    ).toStrictEqual([
+      [
+        'statement-removal',
+        'solitary',
+        'a finer acme/dependencies mutant lies inside the code it removes, and killing that mutant needs a test that observes this code',
+        {
+          mutator: 'acme/dependencies',
+          id: emptied.id,
+          column: 17,
+          line: 1,
+        },
+      ],
+    ])
+  })
+
+  it.each([
+    { place: 'the focus', ignored: 1, index: 2, line: 1 },
+    { place: 'the call', ignored: 0, index: 0, line: 2 },
+  ])(
+    'places a plugin mutant at its focus for a comment above $place',
+    async ({ ignored, index, line }) => {
+      let code = ['f(', '  a,', '  [b],', ')']
+        .toSpliced(index, 0, '// mootant-ignore-next-line acme/empty')
+        .join('\n')
+      let result = await listMutants({
+        mutators: { 'acme/empty': 'on' },
+        plugins: { acme: FOCUSED },
+        code,
+      })
+
+      expect(result.ignored).toHaveLength(ignored)
+      expect([...result.ignored, ...result.mutants]).toMatchObject([
+        { focus: { column: 3, line: 4 }, line },
       ])
     },
   )

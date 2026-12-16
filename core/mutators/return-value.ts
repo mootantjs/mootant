@@ -124,6 +124,7 @@ export let returnValue: Mutator = {
   meta: {
     description:
       "Replaces a returned value with an empty default ('', 0, false and true, [] or undefined), or a promise of one.",
+    url: 'https://mootant.org/mutators/return-value',
   },
 }
 

@@ -25,4 +25,20 @@ export interface TemplateExpression extends SourceRange {
    * expressions as JavaScript.
    */
   delimiter?: '}}' | '"' | "'"
+
+  /**
+   * Names starting with `$` that the blocks of a Svelte template around the
+   * code declare for it, which the synthetic module does not: the parameters of
+   * a snippet, the item and index of an `#each` block, and the value of `:then`
+   * and the error of `:catch` of an `#await` block. The compiler reads such a
+   * name as a plain name, not as a rune. Omitted when there are none, and for
+   * Vue. Names of `@const` and declaration tags, of snippets and of `let:`
+   * directives are left out, so a call of one that shadows a rune is read as
+   * the rune, and the mutants that the rune would not take, such as the removal
+   * of an argument, are skipped as `compiler-macro`. This errs on the safe
+   * side: their scope follows the fragments of the template and, for the
+   * children of a component, its slots, and a name read beyond it would let a
+   * mutant change a real rune, which would then not compile.
+   */
+  declared?: readonly string[]
 }

@@ -2,6 +2,7 @@ import type { IndexedMutant } from '../../../types/html/indexed-mutant'
 import type { ReportIndex } from '../../../types/html/report-index'
 import type { RunStatus } from '../../../types/run/run-status'
 
+import { renderDocumentationLink } from './render-documentation-link'
 import { pluralize } from '../../../core/text/pluralize'
 import { renderMutantLink } from './render-mutant-link'
 import { renderTestName } from './render-test-name'
@@ -38,13 +39,13 @@ const DETAILS: Record<
 
 /**
  * Renders the panel of a mutant: its id, position and status with buttons to
- * the previous and next mutant of the list; its mutator, scope, tests and time;
- * the change as a diff; for a kill the test that failed and its message; for a
- * survivor or a mutant without coverage the test files to extend, the covering
- * test to start from and every covering test; the reason of an error or of an
- * ignore comment; the other mutants and the skipped candidates at the same
- * place; and the command that runs it again with a button that copies an ignore
- * comment.
+ * the previous and next mutant of the list; its mutator, linked to its page
+ * when it has one, scope, tests and time; the change as a diff; for a kill the
+ * test that failed and its message; for a survivor or a mutant without coverage
+ * the test files to extend, the covering test to start from and every covering
+ * test; the reason of an error or of an ignore comment; the other mutants and
+ * the skipped candidates at the same place; and the command that runs it again
+ * with a button that copies an ignore comment.
  *
  * @param index - Index of the report.
  * @param mutant - Mutant to show.
@@ -121,9 +122,10 @@ export function renderMutantPanel(
       <dl class="fields">
         <dt>mutator</dt>
         <dd>
-          <code>${escapeHtml(mutator.id)}</code><br /><span class="muted"
-            >${escapeHtml(mutator.description)}</span
-          >
+          ${renderDocumentationLink(
+            mutator,
+            html`<code>${escapeHtml(mutator.id)}</code>`,
+          )}<br /><span class="muted">${escapeHtml(mutator.description)}</span>
         </dd>
         ${
           mutant.scope === undefined ?

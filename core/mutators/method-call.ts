@@ -151,6 +151,7 @@ export let methodCall: Mutator<MethodCallOptions> = {
   meta: {
     description:
       'Swaps a method with its opposite (startsWith/endsWith, min/max, ...) or removes a transforming call (trim, filter, sort, ...).',
+    url: 'https://mootant.org/mutators/method-call',
     defaultOptions: { anyReceiver: false },
   },
   create(context) {

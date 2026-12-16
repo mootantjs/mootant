@@ -15,10 +15,10 @@ export interface ListReportMutant extends ListReportDiff {
   ignoredBy: IgnoreSource | null
 
   /**
-   * Part of the range the change amounts to, present when the mutator names one
-   * and on every mutant of kind `element` or `property`; text reports show its
-   * position and texts, and ignore directives cover a mutant of those kinds at
-   * its line.
+   * Part of the range the change amounts to, present when the mutator names
+   * one, on every mutant of kind `element` or `property` and on the removal of
+   * an argument; text reports show its position and texts, and ignore
+   * directives cover the mutant at its line rather than at `line`.
    */
   focus?: ListReportFocus
 

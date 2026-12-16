@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import type { SkippedMutant } from '../../../types/mutant/skipped-mutant'
 import type { FileMutants } from '../../../types/mutant/file-mutants'
 import type { Diagnostic } from '../../../types/mutant/diagnostic'
+import type { Plugin } from '../../../types/config/plugin'
 
 import { selectChangedMutants } from '../../../core/files/select-changed-mutants'
+import { generateListing } from '../../../core/testing/generate-listing'
+import { prepareListing } from '../../../core/testing/prepare-listing'
 import { createMutant } from '../../helpers/create-mutant'
 
 /**
@@ -12,6 +15,61 @@ import { createMutant } from '../../helpers/create-mutant'
  * line separator that git does not count as line breaks.
  */
 const SOURCE = 'let a = 1\nlet b = "\r\u{2028}" + 2\nlet c = 3\nlet d = 4\n'
+
+/**
+ * Plugin whose mutants stand at their focus while a skip names them by the node
+ * they replace: `empty` empties the array a call ends with as a change of the
+ * whole call, `drop` removes the last argument of a call, and `flip` skips a
+ * literal in favor of their mutants of the call of the first statement.
+ */
+const JUSTIFIED: Plugin = {
+  mutators: {
+    flip: {
+      create: context => ({
+        Literal(node) {
+          let [statement] = context.sourceCode.program.body
+          if (statement?.type !== 'ExpressionStatement') {
+            return []
+          }
+          return ['./empty', './drop'].map(mutator => ({
+            skip: {
+              by: { node: statement.expression, mutator },
+              reason: 'the call covers it',
+              rule: 'receiver-type',
+            },
+            text: '3',
+            node,
+          }))
+        },
+      }),
+      meta: { description: 'Flips a literal.' },
+    },
+    empty: {
+      create: context => ({
+        CallExpression(node) {
+          let last = node.arguments.at(-1)
+          if (last?.type !== 'ArrayExpression') {
+            return []
+          }
+          let focus = { start: last.start, end: last.end, text: '[]' }
+          return [
+            { text: context.sourceCode.editText(node, [focus]), focus, node },
+          ]
+        },
+      }),
+      meta: { description: 'Forgets the dependencies.' },
+    },
+    drop: {
+      create: () => ({
+        CallExpression: node =>
+          node.arguments
+            .slice(-1)
+            .map(argument => ({ node: argument, text: '' })),
+      }),
+      meta: { description: 'Removes the last argument.' },
+    },
+  },
+}
 
 /**
  * Warning of the file.
@@ -298,6 +356,64 @@ describe('selectChangedMutants', () => {
       'plugin',
       'element',
       'comparison',
+    ])
+  })
+
+  it('follows a skip to a mutant placed at its focus', () => {
+    let file = createFile('/repo/src/a.ts', SOURCE, {})
+    file.mutants = [
+      createMutant({
+        focus: { end: offset('2') + 1, start: offset('2'), text: '3' },
+        start: offset('let b'),
+        end: offset('2') + 1,
+        mutator: 'acme/edit',
+        id: 'focused',
+      }),
+    ]
+    file.skipped = [
+      {
+        ...createSkipped(offset('3'), offset('3') + 1),
+        by: { mutator: 'acme/edit', start: offset('2'), id: null },
+      },
+    ]
+
+    let [selected] = selectChangedMutants(
+      [file],
+      new Map([['/repo/src/a.ts', new Set([3])]]),
+      true,
+    )
+
+    expect(selected!.mutants.map(mutant => mutant.id)).toStrictEqual([
+      'focused',
+    ])
+  })
+
+  it('follows a skip that names a mutant by the node it replaces to the mutant placed at its focus', () => {
+    let listing = generateListing(
+      prepareListing({
+        mutators: { 'acme/empty': 'on', 'acme/drop': 'on', 'acme/flip': 'on' },
+        plugins: { acme: JUSTIFIED },
+        code: 'f(a, [b])\nx = 2\n',
+        skipped: true,
+      }),
+      { compilers: { svelte: null, vue: null }, diagnostics: [] },
+    )
+
+    let [selected] = selectChangedMutants(
+      [{ ...listing, absolute: '/repo/example.ts' }],
+      new Map([['/repo/example.ts', new Set([2])]]),
+      true,
+    )
+
+    expect(
+      selected!.mutants.map(mutant => [mutant.mutator, mutant.replacement]),
+    ).toStrictEqual([
+      ['acme/drop', 'f(a)'],
+      ['acme/empty', 'f(a, [])'],
+    ])
+    expect(selected!.skipped.map(skip => skip.by)).toStrictEqual([
+      { mutator: 'acme/empty', start: 0, id: null },
+      { mutator: 'acme/drop', start: 0, id: null },
     ])
   })
 

@@ -284,6 +284,36 @@ describe('resolvePreset', () => {
     })
   })
 
+  it('resolves a plugin preset that names its own mutators and presets with ./ under any namespace', () => {
+    let registry = createMutatorRegistry(
+      {
+        mutators: { 'string-literal': createMutator({ caseTests: false }) },
+        presets: {},
+      },
+      {
+        renamed: {
+          presets: {
+            all: {
+              mutators: { './no-await': ['on', { extra: 'x' }] },
+              extends: ['./base'],
+              description: 'All.',
+            },
+            base: {
+              mutators: { 'string-literal': 'on', './no-await': 'on' },
+              description: 'Base.',
+            },
+          },
+          mutators: { 'no-await': createMutator() },
+        },
+      },
+    )
+
+    expect(resolveOptions(registry, 'renamed/all')).toStrictEqual([
+      ['string-literal', { caseTests: false }],
+      ['renamed/no-await', { extra: 'x' }],
+    ])
+  })
+
   it.each<SettingsCase>([
     {
       expected: {
@@ -405,6 +435,16 @@ describe('resolvePreset', () => {
         'Unknown preset "everything". Available presets: acme/extra, recommended, strict.',
       presetId: 'everything',
     },
+    {
+      message:
+        'Unknown preset "react/recommended". No plugin is registered as "react". Available presets: acme/extra, recommended, strict.',
+      presetId: 'react/recommended',
+    },
+    {
+      message:
+        'Unknown preset "./recommended". Only a plugin names its own mutators and presets with "./"; use the full id. Did you mean "recommended"? Available presets: acme/extra, recommended, strict.',
+      presetId: './recommended',
+    },
   ])('throws for the unknown preset $presetId', ({ presetId, message }) => {
     let registry = createRegistry({
       strict: { description: 'Strict.', mutators: {} },
@@ -470,6 +510,33 @@ describe('resolvePreset', () => {
         top: { description: 'Top.', extends: ['base'], mutators: {} },
       },
       message: 'Preset "base" refers to unknown mutator "no-await".',
+    },
+    {
+      presets: {
+        top: {
+          mutators: { 'react/effect-dependencies': 'on' },
+          description: 'Top.',
+        },
+      },
+      message:
+        'Preset "top" refers to unknown mutator "react/effect-dependencies". No plugin is registered as "react".',
+    },
+    {
+      presets: {
+        top: { mutators: { 'acme/missing': 'on' }, description: 'Top.' },
+      },
+      message: 'Preset "top" refers to unknown mutator "acme/missing".',
+    },
+    {
+      presets: {
+        top: {
+          extends: ['react/recommended'],
+          description: 'Top.',
+          mutators: {},
+        },
+      },
+      message:
+        'Preset "top" extends unknown preset "react/recommended". No plugin is registered as "react".',
     },
   ])('throws "$message"', ({ message, presets }) => {
     let registry = createRegistry(presets)

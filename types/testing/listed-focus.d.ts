@@ -1,7 +1,7 @@
 /**
  * Part of the range of a mutant that the mutant changes, such as the edited
- * part of a regular expression pattern or a removed array element without its
- * comma.
+ * part of a regular expression pattern, or a removed array element or argument
+ * without its comma.
  */
 export interface ListedFocus {
   /**

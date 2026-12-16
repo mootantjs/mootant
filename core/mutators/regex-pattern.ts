@@ -54,6 +54,7 @@ export let regexPattern: Mutator<RegexPatternOptions> = {
       quantifiers: false,
       negations: false,
     },
+    url: 'https://mootant.org/mutators/regex-pattern',
   },
   create(context) {
     return createRegexVisitors(context, source =>

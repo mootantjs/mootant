@@ -1,5 +1,6 @@
 import type { ReportIndex } from '../../../types/html/report-index'
 
+import { renderDocumentationLink } from './render-documentation-link'
 import { pluralize } from '../../../core/text/pluralize'
 import { renderCountCells } from './render-count-cells'
 import { renderStatusBar } from './render-status-bar'
@@ -9,9 +10,9 @@ import { html } from './html'
 
 /**
  * Renders the page of mutators, the lowest score first: each with its
- * description, a bar of the statuses of its mutants, its score, counts and
- * skipped candidates, then the mutators without mutants in the run. A row lists
- * the mutants of the mutator.
+ * description, a link to its page when it has one, a bar of the statuses of its
+ * mutants, its score, counts and skipped candidates, then the mutators without
+ * mutants in the run. A row lists the mutants of the mutator.
  *
  * @param index - Index of the report.
  * @returns HTML of the page.
@@ -39,7 +40,9 @@ export function renderMutatorsView(index: ReportIndex): string {
               href="#/mutants"
               data-mutator="${escapeHtml(mutator.id)}"
               ><code>${escapeHtml(mutator.id)}</code></a
-            ><span class="description">${escapeHtml(mutator.description)}</span>
+            >${renderDocumentationLink(mutator, '')}<span class="description"
+              >${escapeHtml(mutator.description)}</span
+            >
           </th>
           <td class="bar-cell">${renderStatusBar(mutator.counts, true)}</td>
           <td class="name">${formatScore(mutator.score)}</td>

@@ -115,19 +115,16 @@ describe('indexReport', () => {
     ])
   })
 
-  it('places a removal at its element and other entries at their range', () => {
+  it('places an entry at its focus, or at its range without one', () => {
     let report = createHtmlReport()
     report.files[0]!.source = 'let a = [\n  1,\n  2,\n]'
-    let removal = {
-      focus: { replacement: '', start: 17, end: 18 },
-      replacement: '',
-      start: 14,
-      end: 19,
-    }
+    let range = { replacement: '', start: 14, end: 19 }
+    let removal = { ...range, focus: { replacement: '', start: 17, end: 18 } }
     report.mutants = [
       { ...report.mutants[0]!, ...removal, kind: 'element' },
       { ...report.mutants[0]!, ...removal, kind: 'property' },
       { ...report.mutants[0]!, ...removal },
+      { ...report.mutants[0]!, ...range },
     ]
     report.skipped = [{ ...report.skipped[0]!, ...removal }]
     let index = indexReport(report)
@@ -142,8 +139,9 @@ describe('indexReport', () => {
     ).toStrictEqual([
       [3, 3, 3, '\n  2,'],
       [3, 3, 3, '\n  2,'],
+      [3, 3, 3, '\n  2,'],
       [2, 5, 3, '\n  2,'],
-      [2, 5, 3, '\n  2,'],
+      [3, 3, 3, '\n  2,'],
     ])
   })
 

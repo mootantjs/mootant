@@ -11,6 +11,13 @@ import { renderBranch } from './render-branch'
  */
 interface Placement {
   /**
+   * Offsets where the right operands of a lone `>`, `>>` or `>>>` of TypeScript
+   * start, whose hosts need an array around them, each with the ends of the
+   * nodes that start there and are called.
+   */
+  typeArgumentEnds: ReadonlyMap<number, ReadonlySet<number>>
+
+  /**
    * Guards by the offsets where the expression statements of statement lists
    * start.
    */
@@ -28,7 +35,8 @@ interface Placement {
 
   /**
    * Whether a guard may precede the host; false right after the `(` or the `:`
-   * of a parent expression host, where it would be a syntax error.
+   * of a parent expression host, where it would be a syntax error and where no
+   * `>` comes before the host.
    */
   guarded: boolean
 }
@@ -51,7 +59,14 @@ type RemovalMutant = Extract<Mutant, { kind: 'property' | 'element' }>
  * expression group or a group of removals that starts a statement of a
  * statement list gets the guard of that statement in front. An expression group
  * at a quoted JSX attribute value is hosted in braces, where a conditional
- * expression may stand for the value.
+ * expression may stand for the value. A group that follows a lone `>`, `>>` or
+ * `>>>` of TypeScript is hosted in an array that it is read from, as
+ * `[(host)][0]`, since TypeScript would read its parentheses as the arguments
+ * of type arguments that the `>` ends; reading an element calls nothing that
+ * tests may replace. A group there that is called or tags a template is popped
+ * from the array instead, as `[(host)].pop()`, since the element read would get
+ * the array as its `this`, while the popped value, like the parenthesized one,
+ * carries none.
  *
  * @param range - Group to render.
  * @param source - Text of the file the mutants belong to.
@@ -60,6 +75,10 @@ type RemovalMutant = Extract<Mutant, { kind: 'property' | 'element' }>
  *   statements of statement lists start (see `findStatementStarts`).
  * @param context.attributeValues - Offsets where quoted JSX attribute values
  *   start (see `findAttributeValues`); none when omitted.
+ * @param context.typeArgumentEnds - Offsets where the right operands of a lone
+ *   `>`, `>>` or `>>>` of TypeScript start, each with the ends of the nodes
+ *   that start there and are called (see `findTypeArgumentEnds`); none when
+ *   omitted.
  * @param context.syntax - How the code reaches the mutant runtime; the syntax
  *   of script code when omitted.
  * @returns Text that replaces the range in the switched file.
@@ -68,12 +87,14 @@ export function renderMutantRange(
   range: MutantRange,
   source: string,
   context: {
+    typeArgumentEnds?: ReadonlyMap<number, ReadonlySet<number>>
     statementStarts: ReadonlyMap<number, string>
     attributeValues?: ReadonlySet<number>
     syntax?: SiteSyntax
   },
 ): string {
   return renderRange(range, source, {
+    typeArgumentEnds: context.typeArgumentEnds ?? new Map(),
     attributeValues: context.attributeValues ?? new Set(),
     syntax: context.syntax ?? getSiteSyntax(false),
     statementStarts: context.statementStarts,
@@ -86,8 +107,8 @@ export function renderMutantRange(
  *
  * @param range - Group to render.
  * @param source - Text of the file the mutants belong to.
- * @param placement - Statement starts, quoted attribute values, runtime syntax
- *   and whether a guard may precede the host.
+ * @param placement - Statement starts, ends of type arguments, quoted attribute
+ *   values, runtime syntax and whether the host may need a guard.
  * @returns Text that replaces the range.
  */
 function renderRange(
@@ -95,17 +116,16 @@ function renderRange(
   source: string,
   placement: Placement,
 ): string {
-  let { attributeValues, statementStarts, guarded, syntax } = placement
+  let { typeArgumentEnds, attributeValues, statementStarts, guarded, syntax } =
+    placement
   let { runtime, quote } = syntax
   let original = ''
   let cursor = range.start
   for (let child of range.children) {
     original += source.slice(cursor, child.start)
     original += renderRange(child, source, {
+      ...placement,
       guarded: range.kind === 'block' || child.start !== range.start,
-      attributeValues,
-      statementStarts,
-      syntax,
     })
     cursor = child.end
   }
@@ -118,16 +138,22 @@ function renderRange(
     return `{ ${branches.join(' else ')} else {${original}} }`
   }
   let guard = guarded ? (statementStarts.get(range.start) ?? '') : ''
-  if (range.kind !== 'expression') {
+  let host: string
+  if (range.kind === 'expression') {
+    let branches = range.mutants.map(
+      mutant =>
+        `${runtime}?.hit(${quote(mutant.id)}) ? ${renderBranch(mutant.replacement)} : `,
+    )
+    host = `${guard}(${branches.join('')}${renderBranch(original)})`
+  } else {
     let ids = range.mutants.map(mutant => quote(mutant.id)).join(', ')
     let copy = renderCopy(range, source, syntax)
-    return `${guard}(${runtime}?.hitAny([${ids}]) ? ${copy} : ${original})`
+    host = `${guard}(${runtime}?.hitAny([${ids}]) ? ${copy} : ${original})`
   }
-  let branches = range.mutants.map(
-    mutant =>
-      `${runtime}?.hit(${quote(mutant.id)}) ? ${renderBranch(mutant.replacement)} : `,
-  )
-  let host = `${guard}(${branches.join('')}${renderBranch(original)})`
+  let called = guarded ? typeArgumentEnds.get(range.start) : undefined
+  if (called) {
+    return called.has(range.end) ? `[${host}].pop()` : `[${host}][0]`
+  }
   return attributeValues.has(range.start) ? `{${host}}` : host
 }
 

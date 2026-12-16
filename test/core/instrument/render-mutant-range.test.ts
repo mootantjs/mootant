@@ -111,6 +111,44 @@ describe('renderMutantRange', () => {
     ])
   })
 
+  it('hosts a group after a lone > of TypeScript in an array that it is read from, or popped from where it is called', () => {
+    let source = 'f(a < b, c > d.e, c > [x, y], c > g()(z), c > g()(z))'
+    let removal = { replacement: '', text: '' }
+    let ranges = groupMutantRanges([
+      createMutant({ replacement: 'g', start: 13, id: 'm1', end: 16 }),
+      createMutant({ replacement: 'h', start: 13, id: 'm2', end: 14 }),
+      createMutant({
+        focus: { ...removal, start: 23, end: 24 },
+        list: { start: 22, end: 28 },
+        ...removal,
+        kind: 'element',
+        start: 23,
+        id: 'm3',
+        end: 26,
+      }),
+      createMutant({ replacement: 'h()', start: 34, id: 'm4', end: 37 }),
+      createMutant({ replacement: 'y', start: 46, id: 'm5', end: 52 }),
+    ])
+    let placement = {
+      typeArgumentEnds: new Map([
+        [13, new Set<number>()],
+        [22, new Set<number>()],
+        [34, new Set([35, 37])],
+        [46, new Set([47, 49])],
+      ]),
+      statementStarts: new Map(),
+    }
+
+    expect(
+      ranges.map(range => renderMutantRange(range, source, placement)),
+    ).toStrictEqual([
+      `[(${check('m1')} ? (g) : ((${check('m2')} ? (h) : (d)).e))][0]`,
+      `[(${RUNTIME}?.hitAny(["m3"]) ? ${RUNTIME}.cut([(${active('m3')} ? ${RUNTIME}.gap : x), y]) : [x, y])][0]`,
+      `[(${check('m4')} ? (h()) : (g()))].pop()`,
+      `[(${check('m5')} ? (y) : (g()(z)))][0]`,
+    ])
+  })
+
   it('hosts a quoted JSX attribute value in braces', () => {
     let [range] = groupMutantRanges([
       createMutant({ replacement: '""', start: 5, end: 8 }),

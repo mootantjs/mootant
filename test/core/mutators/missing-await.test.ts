@@ -207,6 +207,7 @@ describe('missingAwait', () => {
     "let timers = require('node:timers/promises')\nawait timers.setTimeout(100)",
     "import { setTimeout as sleep } from 'node:timers/promises'\nawait sleep(100, pendingOperation)",
     "import { setTimeout as sleep } from 'node:timers/promises'\nawait sleep(100, load())",
+    "import { setTimeout } from 'node:timers/promises'\nawait setTimeout('1000')",
   ])('keeps an await that does more than wait in %s', code => {
     expect(listMutantTexts('missing-await', [code])).toHaveLength(1)
   })

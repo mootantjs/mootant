@@ -5,10 +5,11 @@ import type { MutatorContext } from '../../../types/mutator/mutator-context'
 /**
  * Tells whether an `await` only waits for a timer: its argument is a call of a
  * promise timer, such as `setTimeout(1000)` of `node:timers/promises` or
- * `scheduler.wait(1000)`, without options that may carry an abort signal and
+ * `scheduler.wait(1000)`, without options that may carry an abort signal,
+ * without a delay that the timer rejects, such as `'1000'` or `null`, and
  * without a value that may be a thenable, whose state the timer promise takes
- * on (architecture `readTimerCall`), and nothing reads the awaited value.
- * Without the `await`, or without the statement, the code only runs earlier.
+ * on (see `readTimerCall`), and nothing reads the awaited value. Without the
+ * `await`, or without the statement, the code only runs earlier.
  *
  * @param node - Await expression.
  * @param context - Mutator context of the file.

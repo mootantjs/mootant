@@ -62,6 +62,32 @@ describe('removeListElement', () => {
   })
 
   it.each([
+    ['f(a < b, x + 1, c > (d))', 1, 'f((a < b), c > (d))'],
+    ['f(...a < b, x + 1, c > `d`)', 1, 'f(...(a < b), c > `d`)'],
+    ['[i < lo, x + 1, i > (y)]', 1, '[(i < lo), i > (y)]'],
+    ['new C(a < b, x + 1, c > (d))', 1, 'new C((a < b), c > (d))'],
+    ['f(a < b, x + 1, c > d)', 1, 'f(a < b, c > d)'],
+    ['f(a < b, x + 1, c > (d))', 0, 'f(x + 1, c > (d))'],
+    ['f(a, x + 1, c > (d))', 1, 'f(a, c > (d))'],
+    ['({ a: x < y, b, c: z > (w) })', 1, '{ a: x < y, c: z > (w) }'],
+  ])(
+    'keeps the elements around the one it removes from %j at %i apart',
+    (source, index, expected) => {
+      let { parsed } = createTestFile(source)
+
+      expect(removeListElement(parsed, getList(parsed), index)).toBe(expected)
+    },
+  )
+
+  it('joins elements in JavaScript, which reads no type arguments', () => {
+    let { parsed } = createTestFile('f(a < b, x + 1, c > (d))', 'example.js')
+
+    expect(removeListElement(parsed, getList(parsed), 1)).toBe(
+      'f(a < b, c > (d))',
+    )
+  })
+
+  it.each([
     ['[a, , b]', 2, '[a, ,]'],
     ['[, a]', 1, '[,]'],
     ['[, a,]', 1, '[,]'],

@@ -3,6 +3,7 @@ import type { ActiveMutator } from '../../types/mutator/active-mutator'
 import type { Config } from '../../types/config/config'
 
 import { createMutatorRegistry } from '../plugins/create-mutator-registry'
+import { getUnknownIdHint } from '../plugins/get-unknown-id-hint'
 import { findClosestName } from '../text/find-closest-name'
 import { validatePlugin } from '../plugins/validate-plugin'
 import { resolvePreset } from '../plugins/resolve-preset'
@@ -52,7 +53,10 @@ const RUN_PRESET_ID = 'mootant:run'
 /**
  * Prepares the mutators of a run: checks the plugins, registers them next to
  * the core plugin and resolves a preset made of the presets the run extends and
- * the mutator settings and settings of the configuration, which win.
+ * the mutator settings and settings of the configuration, which win. The error
+ * about an unknown id tells when it starts with `./`, which only a plugin
+ * writes, or names a namespace that no plugin is registered as (see
+ * `getUnknownIdHint`).
  *
  * @param config - Plugins, presets, mutator settings and settings of the run.
  * @param origin - Where the mutator settings come from, as the message about an
@@ -83,8 +87,9 @@ export function prepareMutators(
       if (!registry.mutators.has(mutatorId)) {
         let closest = findClosestName(mutatorId, known)
         let suggestion = closest === null ? '' : ` Did you mean "${closest}"?`
+        let hint = getUnknownIdHint(mutatorId, registry.namespaces)
         throw new Error(
-          `Unknown mutator "${mutatorId}" in ${origin}.${suggestion}`,
+          `Unknown mutator "${mutatorId}" in ${origin}.${hint}${suggestion}`,
         )
       }
     }

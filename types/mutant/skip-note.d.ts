@@ -6,7 +6,10 @@ import type { Node } from 'oxc-parser'
 export interface SkipNote {
   /**
    * Mutant that justifies the skip, named by its mutator and the node it
-   * replaces; omitted or null when no single mutant does.
+   * replaces, or for a mutant with a focus, the node the focus starts at;
+   * omitted or null when no single mutant does. The mutator is a full id, or
+   * `./name` for a mutator of the same plugin. A `by` of another shape is a
+   * mutator error.
    */
   by?: { mutator: string; node: Node } | null
 

@@ -1,7 +1,7 @@
 import type { ListReportDiff } from '../../types/report/list-report-diff'
 
+import { separateReplacement } from '../../core/text/separate-replacement'
 import { getSourcePosition } from '../../core/text/get-source-position'
-import { separateReplacement } from './separate-replacement'
 
 /**
  * Line terminator: CRLF, CR, LF, U+2028 or U+2029.

@@ -55,6 +55,30 @@ function createResult(
 }
 
 /**
+ * Creates a mutator a preset turned on.
+ *
+ * @param id - Full id the registry gave the mutator.
+ * @param description - Sentence of its meta.
+ * @param url - Address of its page, if any.
+ * @returns Active mutator without visitors.
+ */
+function createActiveMutator(
+  id: string,
+  description: string,
+  url?: string,
+): ActiveMutator {
+  return {
+    mutator: {
+      meta: { description, ...(url !== undefined && { url }) },
+      create: () => ({}),
+    },
+    options: {},
+    rank: 0,
+    id,
+  }
+}
+
+/**
  * Creates a warning of `example.ts` at line 1, column 1.
  *
  * @param overrides - Fields that differ from the default diagnostic.
@@ -69,22 +93,6 @@ function createDiagnostic(overrides: Partial<Diagnostic>): Diagnostic {
     column: 1,
     line: 1,
     ...overrides,
-  }
-}
-
-/**
- * Creates a mutator a preset turned on.
- *
- * @param id - Full id the registry gave the mutator.
- * @param description - Sentence of its meta.
- * @returns Active mutator without visitors.
- */
-function createActiveMutator(id: string, description: string): ActiveMutator {
-  return {
-    mutator: { meta: { description }, create: () => ({}) },
-    options: {},
-    rank: 0,
-    id,
   }
 }
 
@@ -306,6 +314,7 @@ describe('buildListReport', () => {
         createActiveMutator(
           'arithmetic-operator',
           'Replaces an arithmetic operator with its inverse.',
+          'https://mootant.org/mutators/arithmetic-operator',
         ),
         createActiveMutator('string-literal', 'Empties a string literal.'),
       ],
@@ -367,6 +376,7 @@ describe('buildListReport', () => {
       mutators: [
         {
           description: 'Replaces an arithmetic operator with its inverse.',
+          url: 'https://mootant.org/mutators/arithmetic-operator',
           id: 'arithmetic-operator',
           mutants: 0,
         },
@@ -374,6 +384,7 @@ describe('buildListReport', () => {
           description: 'Empties a string literal.',
           id: 'string-literal',
           mutants: 2,
+          url: null,
         },
       ],
       files: [

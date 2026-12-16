@@ -65,6 +65,7 @@ export let arrayElement: Mutator = {
   meta: {
     description:
       'Removes one element from an array literal, or puts undefined into an empty one.',
+    url: 'https://mootant.org/mutators/array-element',
   },
 }
 

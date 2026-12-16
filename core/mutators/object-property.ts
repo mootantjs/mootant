@@ -28,5 +28,6 @@ export let objectProperty: Mutator = {
   },
   meta: {
     description: 'Removes one property or spread from an object literal.',
+    url: 'https://mootant.org/mutators/object-property',
   },
 }

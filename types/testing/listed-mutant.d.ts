@@ -6,17 +6,19 @@ import type { ListedFocus } from './listed-focus'
 export interface ListedMutant {
   /**
    * Part of the range that the mutant changes, which reports show in place of
-   * the whole range; present when the mutator names one, and on a removal that
-   * drops one array element or object member with its comma. A removal that
-   * replaces the whole literal, such as that of an accessor, has none.
+   * the whole range, and at whose line ignore comments cover the mutant rather
+   * than at `line`; present when the mutator names one, on a removal that drops
+   * one array element or object member with its comma, and on the removal of an
+   * argument. A removal that replaces the whole literal, such as that of an
+   * accessor, has none.
    */
   focus?: ListedFocus
 
   /**
-   * Text written in place of `original`: the text the mutator returned, in
-   * parentheses where its place needs them. The text of a plugin mutator gets
-   * them in any place that does not take every expression, unless it is one
-   * token or in parentheses already.
+   * Text written in place of `original`, in parentheses where its place needs
+   * them, by the same rules for a plugin mutator as for a built-in one. `[]` in
+   * place of `[a]` in an argument stays `[]`, and `{}` at the start of a
+   * statement becomes `({})`.
    */
   replacement: string
 
@@ -43,9 +45,17 @@ export interface ListedMutant {
   /**
    * Whole snippet with `replacement` in place of `original`: the file that
    * deduplication compares, so no two mutants of a listing have the same one.
-   * The switched file of `mootant run` writes the replacement in parentheses
-   * and apart from the tokens around it, while here a replacement can run into
-   * them: with `flag` in place of `!flag`, `return!flag` turns into one word.
+   * The switched file of `mootant run` writes the replacement in parentheses,
+   * which keep it apart from the tokens around it; here a space does that where
+   * the two would run together: with `true` in place of `!flag`, `return!flag`
+   * reads `return true`. In TypeScript a replacement without `<` or `>` may
+   * still let the elements of a list around it read as type arguments, while
+   * the switched file keeps them apart: with `t.x` in place of `original()`,
+   * `f(a < b, original(), c > (d))` reads `f(a<b, t.x, c>(d))` here, and so
+   * does the file with the replacement in parentheses. A plugin mutant that
+   * writes the same text in place of the whole call gives the same snippet, so
+   * the listing keeps only that one, though the switched file runs the two
+   * differently.
    */
   code: string
 

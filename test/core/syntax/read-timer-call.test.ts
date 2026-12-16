@@ -55,6 +55,41 @@ describe('readTimerCall', () => {
       WAIT,
     ],
     ["import { setTimeout as sleep } from 'timers/promises'\nsleep(100)", WAIT],
+    ["import { setTimeout } from 'node:timers/promises'\nsetTimeout()", WAIT],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(delay)",
+      WAIT,
+    ],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout('10')",
+      ITERATOR,
+    ],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(`10`, 'done')",
+      ITERATOR,
+    ],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(('1' + 0) as any)",
+      ITERATOR,
+    ],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(null)",
+      ITERATOR,
+    ],
+    [
+      `import { setTimeout } from 'node:timers/promises'\nsetTimeout(\`\${ms}\`)`,
+      ITERATOR,
+    ],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(ms + 'ms')",
+      ITERATOR,
+    ],
+    ["scheduler.wait(('1' + ms) as any)", ITERATOR],
+    [
+      "import { setTimeout } from 'node:timers/promises'\nsetTimeout(ms - '1')",
+      WAIT,
+    ],
+    ['scheduler.wait(true)', ITERATOR],
     [
       "import { setTimeout } from 'node:timers/promises'\nsetTimeout(1, 'done')",
       WAIT,

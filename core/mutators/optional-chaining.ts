@@ -100,6 +100,7 @@ export let optionalChaining: Mutator<OptionalChainingOptions> = {
   },
   meta: {
     description: 'Replaces ?. with ., as if the value could never be nullish.',
+    url: 'https://mootant.org/mutators/optional-chaining',
     defaultOptions: { nonNullable: false },
     countsForSolitary: false,
   },

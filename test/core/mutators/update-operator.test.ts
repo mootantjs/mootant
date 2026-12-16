@@ -36,7 +36,7 @@ describe('updateOperator', () => {
     },
     {
       expected: [
-        { replacement: '--b', original: '++b' },
+        { replacement: '(--b)', original: '++b' },
         { replacement: 'b++', original: '++b' },
       ],
       source: 'x = a-++b',

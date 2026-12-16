@@ -71,6 +71,7 @@ export let arithmeticOperator: Mutator = {
   meta: {
     description:
       'Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric.',
+    url: 'https://mootant.org/mutators/arithmetic-operator',
   },
 }
 

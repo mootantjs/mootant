@@ -551,6 +551,31 @@ describe('startReport', () => {
     expect(modified.defaultPrevented).toBe(false)
   })
 
+  it('leaves the link to the page of a mutator to the browser', async () => {
+    let report = createHtmlReport()
+    report.mutators.find(mutator => mutator.id === 'arithmetic-operator')!.url =
+      'https://mootant.org/mutators/arithmetic-operator'
+    start(report)
+    await open('/mutators')
+    let prevented: boolean | null = null
+    document.addEventListener(
+      'click',
+      event => {
+        prevented = event.defaultPrevented
+        event.preventDefault()
+      },
+      { once: true },
+    )
+    get('.documentation-link svg').dispatchEvent(
+      new MouseEvent('click', { cancelable: true, bubbles: true }),
+    )
+    await settle()
+
+    expect(prevented).toBe(false)
+    expect(location.hash).toBe('#/mutators')
+    expect(document.querySelector('.mutator-filter')).toBeNull()
+  })
+
   it('opens a file again from its own link', async () => {
     start()
     await open('/file/src/cart.ts')

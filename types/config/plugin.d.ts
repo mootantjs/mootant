@@ -21,7 +21,9 @@ export interface Plugin {
   mutators: Record<string, Mutator>
 
   /**
-   * Presets keyed by kebab-case name.
+   * Presets keyed by kebab-case name. They name the mutators and presets of the
+   * plugin as `./name`, so they work under any namespace; reports and users
+   * give a preset the id `namespace/name`.
    */
   presets?: Record<string, Preset>
 }

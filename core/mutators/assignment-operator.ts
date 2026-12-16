@@ -118,6 +118,7 @@ export let assignmentOperator: Mutator<AssignmentOperatorOptions> = {
   meta: {
     description:
       'Swaps a compound assignment operator, or makes a logical assignment unconditional, never happen, or swapped between ?? and ||.',
+    url: 'https://mootant.org/mutators/assignment-operator',
     defaultOptions: { nullishSwap: 'distinguishing' },
   },
 }

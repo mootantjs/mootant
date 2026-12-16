@@ -6,7 +6,8 @@
 export interface ShownChange {
   /**
    * Part of the range the change amounts to, when the mutator names one or the
-   * change removes an array element or an object member with its comma.
+   * change removes an array element, an object member or an argument with its
+   * comma.
    */
   focus?: { replacement: string; start: number; end: number }
 

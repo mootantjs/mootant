@@ -1,6 +1,5 @@
-import type { Node } from 'oxc-parser'
-
 import type { MutatorContext } from '../../types/mutator/mutator-context'
+import type { SourceRange } from '../../types/source/source-range'
 import type { TestFile } from './create-test-file'
 
 import { parseIgnoreDirectives } from '../../core/ignore/parse-ignore-directives'
@@ -69,12 +68,12 @@ export function createTestContext(
   let { rules } = createIgnoreRules(parsed, directives)
   return {
     context: {
-      isActive(id: string, node: Node): boolean {
+      isActive(id: string, range: SourceRange): boolean {
         return (
           enabled.has(id) &&
           findIgnoreRule(rules, {
-            line: getSourcePosition(parsed.lineStarts, node.start).line,
-            start: node.start,
+            line: getSourcePosition(parsed.lineStarts, range.start).line,
+            start: range.start,
             mutator: id,
           }) === null
         )

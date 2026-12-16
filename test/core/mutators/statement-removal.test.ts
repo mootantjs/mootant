@@ -659,12 +659,21 @@ describe('statementRemoval', () => {
     "import { setInterval } from 'node:timers/promises'\nawait setInterval(1000)",
     'await load(delay)',
     "import { setTimeout as sleep } from 'node:timers/promises'\nawait sleep(100, pendingOperation)",
+    "import { setTimeout } from 'node:timers/promises'\nawait setTimeout('1000')",
   ])('removes an awaited statement that does more than wait in %s', code => {
     expect(
       listMutantTexts('statement-removal', [code], {
         mutators: { 'missing-await': 'off' },
       }),
     ).toHaveLength(1)
+  })
+
+  it('removes the statement of a Svelte rune that must stand as one', () => {
+    expect(
+      listMutantTexts('statement-removal', ['$effect(sync)', '$inspect(a);'], {
+        file: 'store.svelte.js',
+      }),
+    ).toStrictEqual(['$effect(sync) -> ;', '$inspect(a); -> ;'])
   })
 
   it('keeps a statement that advances a loop to the timeouts setting', () => {

@@ -15,8 +15,8 @@ export interface IndexedMutant extends HtmlReportMutant {
   endLine: number
 
   /**
-   * 1-based UTF-16 column of the first replaced character, or of the removed
-   * element for kinds `element` and `property`.
+   * 1-based UTF-16 column of the first character of the focus when there is
+   * one, and of the first replaced character otherwise.
    */
   column: number
 
@@ -26,8 +26,8 @@ export interface IndexedMutant extends HtmlReportMutant {
   index: number
 
   /**
-   * 1-based line of the first replaced character, or of the removed element for
-   * kinds `element` and `property`.
+   * 1-based line of the first character of the focus when there is one, and of
+   * the first replaced character otherwise.
    */
   line: number
 }

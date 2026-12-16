@@ -11,6 +11,7 @@ import type { ScopeAnalysis } from '../../types/syntax/scope-analysis'
 import type { ImportedName } from '../../types/syntax/imported-name'
 import type { LoggingCall } from '../../types/syntax/logging-call'
 import type { FileMutants } from '../../types/mutant/file-mutants'
+import type { SourceRange } from '../../types/source/source-range'
 import type { SkipRuleId } from '../../types/mutant/skip-rule-id'
 import type { ParsedFile } from '../../types/source/parsed-file'
 import type { IgnoreRule } from '../../types/mutant/ignore-rule'
@@ -433,12 +434,12 @@ function collectProgramCandidates(
         fileText: input.source,
         discarded: handlers,
       }),
-      isActive(id: string, node: Node): boolean {
+      isActive(id: string, range: SourceRange): boolean {
         return (
           activeIds.has(id) &&
           findIgnoreRule(rules, {
-            line: getSourcePosition(parsed.lineStarts, node.start).line,
-            start: node.start,
+            line: getSourcePosition(parsed.lineStarts, range.start).line,
+            start: range.start,
             mutator: id,
           }) === null
         )

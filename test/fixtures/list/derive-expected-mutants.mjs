@@ -698,6 +698,7 @@ function buildReport(expectations, sources, preset) {
     mutators: mutatorIds.map(id => ({
       id,
       description: DESCRIPTIONS[id],
+      url: `https://mootant.org/mutators/${id}`,
       mutants: mutants.filter(mutant => mutant.mutator === id).length,
     })),
     files: expectations.files.map(({ parsed, file }) => ({

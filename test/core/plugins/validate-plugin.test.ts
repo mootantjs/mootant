@@ -18,6 +18,18 @@ describe('validatePlugin', () => {
       mutators: {
         swap: {
           ...MUTATOR,
+          meta: { url: 'https://example.com/mutators/swap', description: 'x' },
+        },
+        flip: {
+          ...MUTATOR,
+          meta: { url: 'HTTP://example.com/flip#rules', description: 'x' },
+        },
+      },
+    },
+    {
+      mutators: {
+        swap: {
+          ...MUTATOR,
           meta: {
             defaultOptions: { deep: false },
             description: 'Swaps a thing.',
@@ -93,6 +105,33 @@ describe('validatePlugin', () => {
       },
       'mutator "swap" has meta.countsForSolitary that is not true or false',
     ],
+    ...[
+      '',
+      'example.com/mutators/swap',
+      '//example.com/mutators/swap',
+      '/mutators/swap',
+      'javascript:alert(1)',
+      'ftp://example.com/swap',
+      'https://',
+      'https:/example.com/swap',
+      'https:example.com/swap',
+      ' https://example.com/swap',
+      'https://example.com/swap ',
+      'https://example.com/mutators swap',
+      'https://[::1/swap',
+      'https:///example.com/swap',
+      'https://\\example.com/swap',
+      'https://example.com\\swap',
+    ].map((url): [unknown, string] => [
+      { mutators: { swap: { ...MUTATOR, meta: { description: 'x', url } } } },
+      'mutator "swap" has meta.url that is not an http or https address',
+    ]),
+    ...[null, 1, new URL('https://example.com/swap')].map(
+      (url): [unknown, string] => [
+        { mutators: { swap: { ...MUTATOR, meta: { description: 'x', url } } } },
+        'mutator "swap" has meta.url that is not a string',
+      ],
+    ),
     [{ skipRules: [], mutators: {} }, '"skipRules" must be an object'],
     [
       { skipRules: { 'unknown-receiver': 1 }, mutators: {} },

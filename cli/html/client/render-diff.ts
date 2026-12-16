@@ -1,7 +1,7 @@
 import type { ShownChange } from '../../../types/html/shown-change'
 
+import { separateReplacement } from '../../../core/text/separate-replacement'
 import { getSourcePosition } from '../../../core/text/get-source-position'
-import { separateReplacement } from '../../diff/separate-replacement'
 import { getLineEnd } from './get-line-end'
 import { escapeHtml } from './escape-html'
 

@@ -45,6 +45,7 @@ export let unaryOperator: Mutator = {
   },
   meta: {
     description: 'Removes a numeric unary operator (-x, +x, ~x).',
+    url: 'https://mootant.org/mutators/unary-operator',
   },
 }
 

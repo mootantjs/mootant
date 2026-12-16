@@ -6,6 +6,22 @@ import { indexReport } from '../../../../cli/html/client/index-report'
 import { squashHtml } from '../../../helpers/squash-html'
 
 describe('renderSkipPanel', () => {
+  it('links the mutator of the skip to its page when it has one', () => {
+    let report = createHtmlReport()
+    let index = indexReport(report)
+    let [file] = index.files
+    let skip = file!.skipped[0]!
+    let mutator = report.mutators[skip.mutator]!
+    mutator.url = `https://mootant.org/mutators/${mutator.id}`
+    let html = renderSkipPanel(index, file!, skip)
+
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        `<dt>mutator</dt><dd><a class="documentation-link" href="https://mootant.org/mutators/${mutator.id}" target="_blank" rel="noopener noreferrer" title="Documentation of ${mutator.id}" aria-label="Documentation of ${mutator.id}"><code>${mutator.id}</code><svg`,
+      ),
+    )
+  })
+
   it('explains the skip with the mutant that justifies it and the mutants there', () => {
     let index = indexReport(createHtmlReport())
     let [file] = index.files

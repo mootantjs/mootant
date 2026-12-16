@@ -8,6 +8,12 @@ export interface ListReportMutator {
   description: string
 
   /**
+   * Address of the page that documents it, from its meta, or null when it has
+   * none.
+   */
+  url: string | null
+
+  /**
    * Number of its mutants, pending and ignored.
    */
   mutants: number

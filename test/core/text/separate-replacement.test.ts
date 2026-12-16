@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { separateReplacement } from '../../../cli/diff/separate-replacement'
+import { separateReplacement } from '../../../core/text/separate-replacement'
 
 /**
  * Separates the replacement of the first occurrence of a fragment.
@@ -45,6 +45,13 @@ describe('separateReplacement', () => {
       expected: ' a ',
     },
     { source: 'x = a-(0)-b', fragment: '(0)', replacement: '', expected: ' ' },
+    {
+      source: 'x = item10(b).c',
+      fragment: '(b)',
+      replacement: '',
+      expected: '',
+    },
+    { source: 'x = 10(b).c', fragment: '(b)', replacement: '', expected: ' ' },
   ])(
     'writes $replacement in place of $fragment in $source as "$expected"',
     ({ replacement, fragment, expected, source }) => {

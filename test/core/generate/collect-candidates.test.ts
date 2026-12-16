@@ -2,6 +2,8 @@ import type {
   VariableDeclaration,
   ObjectExpression,
   ArrayExpression,
+  CallExpression,
+  NewExpression,
   Node,
 } from 'oxc-parser'
 
@@ -27,6 +29,12 @@ interface CollectSetup {
    * Template code the snippet stands for, if any.
    */
   expressions?: TemplateExpression[]
+
+  /**
+   * Ids of the mutators that `isEnabled` and `isActive` answer true for; every
+   * id when omitted.
+   */
+  enabled?: Set<string>
 
   /**
    * Whether mutants that may cause timeouts are kept.
@@ -94,8 +102,8 @@ function collect(
         templates: true,
         loggers: [],
       }),
-      isEnabled: () => true,
-      isActive: () => true,
+      isEnabled: id => setup.enabled?.has(id) ?? true,
+      isActive: id => setup.enabled?.has(id) ?? true,
       sourceCode,
       syntax,
       hints,
@@ -199,6 +207,54 @@ describe('collectCandidates', () => {
     expect(context!.isEnabled('first')).toBe(true)
     expect(context!.hints.getType).toBeTypeOf('function')
     expect(context!.syntax.isLoopTest).toBeTypeOf('function')
+  })
+
+  it('answers isEnabled and isActive for an id with ./ as an id of the plugin of the mutator', () => {
+    let { contexts } = collect(
+      ['a'],
+      [
+        activate('acme/first', 0, () => ({})),
+        activate('second', 1, () => ({})),
+      ],
+      { enabled: new Set(['acme/other', 'other']) },
+    )
+    let [plugin, core] = contexts
+    let { program } = plugin!.sourceCode
+
+    expect([
+      plugin!.isEnabled('./other'),
+      plugin!.isActive('./other', program),
+      plugin!.isEnabled('./second'),
+      core!.isEnabled('./other'),
+      core!.isActive('./other', program),
+      core!.isEnabled('./first'),
+    ]).toStrictEqual([true, true, false, true, true, false])
+  })
+
+  it('names the justifying mutant of a skip with ./ by an id of the plugin of the mutator', () => {
+    let { skipped } = collect(
+      ['x = a + b'],
+      [
+        activate('acme/first', 0, () => ({
+          BinaryExpression: node => [
+            {
+              skip: {
+                by: { mutator: './other', node: node.right },
+                reason: 'Owned.',
+                rule: 'O1',
+              },
+              text: 'a',
+              node,
+            },
+          ],
+        })),
+      ],
+      { skipped: true },
+    )
+
+    expect(skipped.map(candidate => candidate.by)).toStrictEqual([
+      { mutator: 'acme/other', start: 8, id: null },
+    ])
   })
 
   it('turns replacements into candidates in emission order', () => {
@@ -785,22 +841,88 @@ describe('collectCandidates', () => {
         },
       ])
       expect(result.candidates.map(candidate => candidate.text)).toStrictEqual([
-        '(a - b)',
+        'a - b',
       ])
       expect(result.skipped).toStrictEqual([])
     },
   )
 
-  it('reports an empty text for anything but an element or a member', () => {
+  it.each([false, true])(
+    'reports a skip whose by is not a mutator and a node as a mutator error and drops it (skipped %s)',
+    skipped => {
+      let result = collect(
+        ['x = a + b'],
+        [
+          activate('acme/swap', 0, () => ({
+            BinaryExpression(node) {
+              let rule = 'receiver-type'
+              return [
+                {
+                  skip: { by: { node } as never, reason: 'No id.', rule },
+                  text: 'a',
+                  node,
+                },
+                {
+                  skip: {
+                    by: { mutator: './swap' } as never,
+                    reason: '',
+                    rule,
+                  },
+                  text: 'b',
+                  node,
+                },
+                {
+                  skip: { by: 'acme/swap' as never, reason: 'Text.', rule },
+                  text: 'c',
+                  node,
+                },
+                {
+                  skip: { by: { mutator: './swap', node }, reason: '', rule },
+                  text: 'd',
+                  node,
+                },
+                { skip: { reason: 'None.', by: null, rule }, text: 'e', node },
+                { text: 'a - b', node },
+              ]
+            },
+          })),
+        ],
+        { skipped },
+      )
+
+      expect(
+        result.diagnostics.map(diagnostic => [
+          diagnostic.code,
+          diagnostic.message,
+        ]),
+      ).toStrictEqual(
+        Array.from({ length: 3 }, () => [
+          'mutator-error',
+          'Mutator "acme/swap" returned a skip whose by is not { mutator, node }.',
+        ]),
+      )
+      expect(result.candidates.map(candidate => candidate.text)).toStrictEqual([
+        'a - b',
+      ])
+      expect(
+        result.skipped.map(candidate => [candidate.text, candidate.by]),
+      ).toStrictEqual(
+        skipped ?
+          [
+            ['d', { mutator: 'acme/swap', start: 4, id: null }],
+            ['e', null],
+          ]
+        : [],
+      )
+    },
+  )
+
+  it('reports an empty text for anything but an element, a member or an argument', () => {
     let { diagnostics, candidates, skipped } = collect(
-      ['f(a, b)', 'run()'],
+      ['x = a + b', 'run()'],
       [
         activate('first', 0, () => ({
-          CallExpression: node =>
-            node.arguments.slice(0, 1).map(argument => ({
-              node: argument,
-              text: '',
-            })),
+          BinaryExpression: node => [{ node: node.right, text: '' }],
           ExpressionStatement: node => [{ text: '', node }],
         })),
       ],
@@ -812,11 +934,30 @@ describe('collectCandidates', () => {
       'block',
     ])
     expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
-      'Mutator "first" returned an empty text for a Identifier node; only an element of an array literal or a member of an object literal is removed with an empty text.',
+      'Mutator "first" returned an empty text for a Identifier node; only an element of an array literal, a member of an object literal or an argument of a call or `new` is removed with an empty text.',
     ])
     expect(
       skipped.map(candidate => [candidate.rule, candidate.text]),
     ).toStrictEqual([['invalid-target', '']])
+  })
+
+  it('reports an empty text for an argument outside the runtime code as a node there', () => {
+    let { diagnostics } = collect(
+      ['@track(a, b)', 'class A {}'],
+      [
+        activate('first', 0, () => ({
+          ClassDeclaration: node =>
+            node.decorators.map(decorator => ({
+              node: (decorator.expression as CallExpression).arguments[0]!,
+              text: '',
+            })),
+        })),
+      ],
+    )
+
+    expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
+      'Mutator "first" returned a replacement for a node outside the runtime code of the file.',
+    ])
   })
 
   it('hosts a quoted JSX attribute value only where braces keep its meaning', () => {
@@ -875,6 +1016,66 @@ describe('collectCandidates', () => {
     ])
   })
 
+  it('gives a candidate the countsForSolitary that its replacement gives', () => {
+    let { candidates } = collect(
+      ['x = a + b'],
+      [
+        activate('acme/sum', 0, () => ({
+          BinaryExpression: node => [
+            { countsForSolitary: false, text: 'a - b', node },
+            { countsForSolitary: true, text: 'a * b', node },
+            { text: 'a / b', node },
+          ],
+        })),
+      ],
+    )
+
+    expect(
+      candidates.map(candidate => [
+        candidate.text,
+        'countsForSolitary' in candidate ? candidate.countsForSolitary : null,
+      ]),
+    ).toStrictEqual([
+      ['a - b', false],
+      ['a * b', true],
+      ['a / b', null],
+    ])
+  })
+
+  it('reports a countsForSolitary that is not true or false as a mutator error', () => {
+    let { diagnostics, candidates, skipped } = collect(
+      ['x = a + b'],
+      [
+        activate('acme/sum', 0, () => ({
+          BinaryExpression: node => [
+            { countsForSolitary: 'false' as never, text: 'a - b', node },
+            { countsForSolitary: null as never, text: 'a * b', node },
+            { countsForSolitary: undefined, text: 'a / b', node },
+          ],
+        })),
+      ],
+      { skipped: true },
+    )
+    let violation =
+      'returned a replacement whose countsForSolitary is not true or false'
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual(['a / b'])
+    expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
+      `Mutator "acme/sum" ${violation}.`,
+      `Mutator "acme/sum" ${violation}.`,
+    ])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        candidate.text,
+        candidate.reason,
+      ]),
+    ).toStrictEqual([
+      ['invalid-target', 'a - b', `the mutator ${violation}`],
+      ['invalid-target', 'a * b', `the mutator ${violation}`],
+    ])
+  })
+
   it('drops a text of a plugin mutator that does not parse and keeps the rest of the visit', () => {
     let { diagnostics, candidates } = collect(
       ['function add(a, b) {', '  return a + b', '}', 'let x = f(a + b)'],
@@ -892,7 +1093,7 @@ describe('collectCandidates', () => {
 
     expect(candidates.map(candidate => candidate.text)).toStrictEqual([
       'a - b',
-      '(a - b)',
+      'a - b',
     ])
     expect(diagnostics).toStrictEqual([
       {
@@ -988,7 +1189,7 @@ describe('collectCandidates', () => {
 
     expect(candidates.map(candidate => candidate.text)).toStrictEqual([
       '(a + b)',
-      '(a + b)',
+      'a + b',
     ])
     expect(
       diagnostics.map(diagnostic => [diagnostic.line, diagnostic.column]),
@@ -1028,7 +1229,7 @@ describe('collectCandidates', () => {
 
     expect(jsx.diagnostics).toStrictEqual([])
     expect(jsx.candidates.map(candidate => candidate.text)).toStrictEqual([
-      '(<span />)',
+      '<span />',
     ])
     expect(generator.candidates.map(candidate => candidate.text)).toStrictEqual(
       ['yield await'],
@@ -1071,6 +1272,27 @@ describe('collectCandidates', () => {
     ])
   })
 
+  it('groups the text of a plugin mutator as it groups the text of a built-in one', () => {
+    let create: Mutator['create'] = () => ({
+      BinaryExpression: node =>
+        node.operator === '&' ? [{ text: 'b | c', node }] : [],
+      ArrayExpression: node => [{ text: '[]', node }],
+    })
+    let { candidates } = collect(
+      ['useEffect(connect, [roomId])', 'x = a ^ b & c'],
+      [activate('first', 0, create), activate('acme/first', 1, create)],
+    )
+
+    expect(
+      candidates.map(candidate => [candidate.registered.id, candidate.text]),
+    ).toStrictEqual([
+      ['first', '[]'],
+      ['acme/first', '[]'],
+      ['first', '(b | c)'],
+      ['acme/first', '(b | c)'],
+    ])
+  })
+
   it('lists a replacement that would move a rune call as skipped', () => {
     let lines = [
       'class Box {',
@@ -1106,6 +1328,56 @@ describe('collectCandidates', () => {
     expect(
       collect(lines, [mutator], { file: 'box.js' }).candidates,
     ).toHaveLength(2)
+  })
+
+  it.each<[string, string, string[]]>([
+    [
+      'example.ts',
+      'x = [a < b, x + 1, c > (d)]',
+      ['a < b, x + 1, ', '(a < b), '],
+    ],
+    [
+      'example.ts',
+      'x = [...a < b, x + 1, c > (d)]',
+      ['a < b, x + 1, ', '(a < b), '],
+    ],
+    ['example.js', 'x = [a < b, x + 1, c > (d)]', ['x + 1, ', '']],
+  ])(
+    'puts parentheses around the elements before a narrowed removal that TypeScript would join with the elements after it in %s: %s',
+    (file, source, written) => {
+      let { candidates } = collect(
+        [source],
+        [activate('first', 0, () => ({ ArrayExpression: removeAll }))],
+        { file },
+      )
+      let [, middle] = candidates
+
+      expect(candidates).toHaveLength(3)
+      expect([
+        middle!.kind,
+        source.slice(middle!.start, middle!.end),
+        middle!.text,
+        source.slice(middle!.focus!.start, middle!.focus!.end),
+      ]).toStrictEqual(['element', ...written, 'x + 1'])
+    },
+  )
+
+  it('fits a narrowed removal with parentheses into the template code around it', () => {
+    let { candidates, skipped } = collect(
+      ['x = [a < b, x + 1, c > (d)]'],
+      [activate('first', 0, () => ({ ArrayExpression: removeAll }))],
+      {
+        expressions: [{ delimiter: '}}', wrap: 'value', start: 4, end: 27 }],
+        skipped: true,
+      },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '',
+      '(a < b), ',
+      '',
+    ])
+    expect(skipped).toStrictEqual([])
   })
 
   it('removes an element or a member with the comma next to it', () => {
@@ -1168,6 +1440,495 @@ describe('collectCandidates', () => {
         end: 42,
       },
     ])
+  })
+
+  it('removes an argument with the comma next to it, in place of its call', () => {
+    let lines = [
+      'useEffect(connect, [roomId])',
+      'x = new Foo(a)',
+      'f(...a, b,)',
+      'g<T>((a), /* b */ b)',
+    ]
+    let code = lines.join('\n')
+    let { diagnostics, candidates } = collect(lines, [
+      activate('acme/arguments', 0, () => ({
+        CallExpression: removeArguments,
+        NewExpression: removeArguments,
+      })),
+    ])
+
+    expect(diagnostics).toStrictEqual([])
+    expect(
+      candidates.map(candidate => [
+        candidate.kind,
+        code.slice(candidate.start, candidate.end),
+        candidate.text,
+        code.slice(candidate.focus!.start, candidate.focus!.end),
+        candidate.focus!.text,
+      ]),
+    ).toStrictEqual([
+      [
+        'expression',
+        'useEffect(connect, [roomId])',
+        'useEffect([roomId])',
+        'connect',
+        '',
+      ],
+      [
+        'expression',
+        'useEffect(connect, [roomId])',
+        'useEffect(connect)',
+        '[roomId]',
+        '',
+      ],
+      ['expression', 'new Foo(a)', 'new Foo()', 'a', ''],
+      ['expression', 'f(...a, b,)', 'f(b,)', '...a', ''],
+      ['expression', 'f(...a, b,)', 'f(...a,)', 'b', ''],
+      ['expression', 'g<T>((a), /* b */ b)', 'g<T>(b)', '(a)', ''],
+      ['expression', 'g<T>((a), /* b */ b)', 'g<T>((a))', 'b', ''],
+    ])
+  })
+
+  it('removes an argument of a call that an optional link can skip in place of its chain', () => {
+    let lines = [
+      'x = f?.(a, b)',
+      'y = a?.b(c, d).e',
+      'z = (a?.b(c, d)).e',
+      'w = f(a)?.b',
+    ]
+    let code = lines.join('\n')
+    let { diagnostics, candidates } = collect(lines, [
+      activate('acme/arguments', 0, () => ({
+        CallExpression: removeArguments,
+      })),
+    ])
+
+    expect(diagnostics).toStrictEqual([])
+    expect(
+      candidates.map(candidate => [
+        code.slice(candidate.start, candidate.end),
+        candidate.text,
+        code.slice(candidate.focus!.start, candidate.focus!.end),
+      ]),
+    ).toStrictEqual([
+      ['f?.(a, b)', 'f?.(b)', 'a'],
+      ['f?.(a, b)', 'f?.(a)', 'b'],
+      ['a?.b(c, d).e', 'a?.b(d).e', 'c'],
+      ['a?.b(c, d).e', 'a?.b(c).e', 'd'],
+      ['a?.b(c, d)', 'a?.b(d)', 'c'],
+      ['a?.b(c, d)', 'a?.b(c)', 'd'],
+      ['f(a)', 'f()', 'a'],
+    ])
+  })
+
+  it('keeps the arguments around a removed one apart, which TypeScript would read as type arguments', () => {
+    let { candidates } = collect(
+      ['f(a < b, x + 1, c > (d))'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'f(x + 1, c > (d))',
+      'f((a < b), c > (d))',
+      'f(a < b, x + 1)',
+    ])
+  })
+
+  it('skips the removal of a number timer delay as noise', () => {
+    let { candidates, skipped } = collect(
+      ['setTimeout(run, 1000)', 'setTimeout(run, delay)'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'setTimeout(1000)',
+      'setTimeout(delay)',
+      'setTimeout(run)',
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([['timer-delay', 'setTimeout(run)']])
+  })
+
+  it('removes a string timer delay that a promise timer rejects, and skips one that a callback timer reads as a number', () => {
+    let { candidates, skipped } = collect(
+      [
+        "import { setTimeout as sleep } from 'node:timers/promises'",
+        "sleep('10')",
+        'sleep(10)',
+        "setTimeout(run, '10')",
+        "setInterval(run, '1' + '0')",
+      ],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'sleep()',
+      "setTimeout('10')",
+      "setInterval('1' + '0')",
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([
+      ['timer-delay', 'sleep()'],
+      ['timer-delay', 'setTimeout(run)'],
+      ['timer-delay', 'setInterval(run)'],
+    ])
+  })
+
+  it('removes a literal-only timer delay that an argument follows, since the argument takes its place', () => {
+    let { candidates, skipped } = collect(
+      ['setTimeout(resolve, 1000, value)'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'setTimeout(1000, value)',
+      'setTimeout(resolve, value)',
+      'setTimeout(resolve, 1000)',
+    ])
+    expect(skipped).toStrictEqual([])
+  })
+
+  it('skips the removal of an argument of a call the switch cannot wrap where it stands without a mutator error', () => {
+    let { diagnostics, candidates, skipped } = collect(
+      ['delete f(a)', 'x = (a?.b(c))(d)'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { skipped: true },
+    )
+    let reason =
+      'the mutant switch cannot wrap the call the argument is removed from where it stands'
+
+    expect(diagnostics).toStrictEqual([])
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '(a?.b(c))()',
+    ])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        candidate.text,
+        candidate.reason,
+      ]),
+    ).toStrictEqual([
+      ['invalid-target', 'f()', reason],
+      ['invalid-target', 'a?.b()', reason],
+    ])
+  })
+
+  it('skips the removal of an argument of a super call without a mutator error', () => {
+    let { diagnostics, candidates, skipped } = collect(
+      [
+        'class A extends B {',
+        '  constructor(a, b) {',
+        '    super(a, b)',
+        '    super.save(a)',
+        '  }',
+        '}',
+      ],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { skipped: true },
+    )
+    let reason =
+      'the mutant switch cannot wrap a super call: compilers would initialize fields before it'
+
+    expect(diagnostics).toStrictEqual([])
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'super.save()',
+    ])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        candidate.text,
+        candidate.reason,
+      ]),
+    ).toStrictEqual([
+      ['invalid-target', 'super(b)', reason],
+      ['invalid-target', 'super(a)', reason],
+    ])
+  })
+
+  it('lists the removal of an argument of a rune call as skipped', () => {
+    let { candidates, skipped } = collect(
+      ['let count = $state(0)', 'let label = format(count, 2)'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { file: 'count.svelte.js', skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'format(2)',
+      'format(count)',
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([['compiler-macro', '$state()']])
+  })
+
+  it('lists the removal of an argument of a rune that the compiler checks as written as skipped', () => {
+    let { candidates, skipped } = collect(
+      [
+        '$effect(() => sync(a))',
+        '$inspect(a, b)',
+        '$inspect(a).with(log)',
+        'let snapshot = $state.snapshot(a)',
+        'let stop = $effect.root(() => {})',
+        'let label = format(a, 2)',
+      ],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { file: 'store.svelte.js', skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      'sync()',
+      'format(2)',
+      'format(a)',
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([
+      ['compiler-macro', '$effect()'],
+      ['compiler-macro', '$inspect(b)'],
+      ['compiler-macro', '$inspect(a)'],
+      ['compiler-macro', '$inspect(a).with()'],
+      ['compiler-macro', '$inspect()'],
+      ['compiler-macro', '$state.snapshot()'],
+      ['compiler-macro', '$effect.root()'],
+    ])
+  })
+
+  it('removes the statement of a rune call that the compiler checks where it stands', () => {
+    let { candidates, skipped } = collect(
+      ['$effect(sync)', '$effect.pre(sync);', '$inspect(a).with(log)'],
+      [
+        activate('acme/statements', 0, () => ({
+          ExpressionStatement: node => [{ text: ';', node }],
+        })),
+      ],
+      { file: 'store.svelte.js', skipped: true },
+    )
+
+    expect(
+      candidates.map(candidate => [candidate.kind, candidate.text]),
+    ).toStrictEqual([
+      ['block', ';'],
+      ['block', ';'],
+      ['block', ';'],
+    ])
+    expect(skipped).toStrictEqual([])
+  })
+
+  it('replaces a call of a rune that the compiler checks by its number of arguments', () => {
+    let lines = [
+      '$effect(sync)',
+      'let snapshot = $state.snapshot(a)',
+      'let stop = $effect.root(() => {})',
+      'let eager = $state.eager(a)',
+    ]
+    let source = lines.join('\n')
+    let { candidates, skipped } = collect(
+      lines,
+      [
+        activate('acme/calls', 0, () => ({
+          CallExpression: node => [{ text: 'undefined', node }],
+        })),
+      ],
+      { file: 'store.svelte.js', skipped: true },
+    )
+
+    expect(
+      candidates.map(candidate => source.slice(candidate.start, candidate.end)),
+    ).toStrictEqual([
+      '$state.snapshot(a)',
+      '$effect.root(() => {})',
+      '$state.eager(a)',
+    ])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        source.slice(candidate.start, candidate.end),
+      ]),
+    ).toStrictEqual([['compiler-macro', '$effect(sync)']])
+  })
+
+  it('pins a rune call that the compiler reads through parentheses, a type or a declaration that it strips', () => {
+    let { candidates, skipped } = collect(
+      [
+        'declare function $state<T>(value: T): T',
+        'let count = $state(0);',
+        '($inspect(count)).with(log);',
+        '$inspect(count)!.with(log)',
+      ],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { file: 'store.svelte.ts', skipped: true },
+    )
+
+    expect(candidates).toStrictEqual([])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([
+      ['compiler-macro', '$state()'],
+      ['compiler-macro', '($inspect(count)).with()'],
+      ['compiler-macro', '$inspect()'],
+      ['compiler-macro', '$inspect(count)!.with()'],
+      ['compiler-macro', '$inspect()'],
+    ])
+  })
+
+  it('pins a rune call that must stand as a statement within the types around it', () => {
+    let lines = [
+      '$effect(sync) as void;',
+      '($inspect(a) as Inspect).with(log) as void;',
+      'track(sync) as void;',
+    ]
+    let source = lines.join('\n')
+    let { candidates, skipped } = collect(
+      lines,
+      [
+        activate('acme/types', 0, () => ({
+          TSAsExpression: node => [{ text: 'undefined', node }],
+        })),
+      ],
+      { file: 'store.svelte.ts', skipped: true },
+    )
+
+    expect(
+      candidates.map(candidate => source.slice(candidate.start, candidate.end)),
+    ).toStrictEqual(['track(sync) as void'])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        source.slice(candidate.start, candidate.end),
+      ]),
+    ).toStrictEqual([
+      ['compiler-macro', '$effect(sync) as void'],
+      ['compiler-macro', '($inspect(a) as Inspect).with(log) as void'],
+      ['compiler-macro', '$inspect(a) as Inspect'],
+    ])
+  })
+
+  it('pins the name of a rune to the call that the compiler requires it in', () => {
+    let lines = [
+      '$effect(sync)',
+      'let copy = ($state).snapshot(count)',
+      'let other = track(sync)',
+    ]
+    let source = lines.join('\n')
+    let { candidates, skipped } = collect(
+      lines,
+      [
+        activate('acme/names', 0, () => ({
+          Identifier: node =>
+            ['$effect', '$state', 'track'].includes(node.name) ?
+              [{ text: 'watch', node }]
+            : [],
+        })),
+      ],
+      { file: 'store.svelte.js', skipped: true },
+    )
+
+    expect(
+      candidates.map(candidate => source.slice(candidate.start, candidate.end)),
+    ).toStrictEqual(['track'])
+    expect(
+      skipped.map(candidate => [
+        candidate.rule,
+        source.slice(candidate.start, candidate.end),
+      ]),
+    ).toStrictEqual([
+      ['compiler-macro', '$effect'],
+      ['compiler-macro', '$state'],
+    ])
+  })
+
+  it('removes an argument of a call of a name that a block of a template declares', () => {
+    let { candidates, skipped } = collect(
+      ['$effect(1, 2);', '$state.snapshot(a)'],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      {
+        expressions: [
+          { declared: ['$effect'], wrap: 'value', start: 0, end: 13 },
+          { wrap: 'value', start: 15, end: 33 },
+        ],
+        file: 'store.svelte.js',
+        skipped: true,
+      },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '$effect(2)',
+      '$effect(1)',
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.text]),
+    ).toStrictEqual([['compiler-macro', '$state.snapshot()']])
+  })
+
+  it('pins no call of a name that the code declares, as the compiler reads it as a plain call', () => {
+    let { candidates, skipped } = collect(
+      [
+        'function watch($effect, $state, $inspect) {',
+        '  $effect(sync)',
+        '  let count = $state(0)',
+        '  $inspect(a).with(log)',
+        '}',
+      ],
+      [
+        activate('acme/arguments', 0, () => ({
+          CallExpression: removeArguments,
+        })),
+      ],
+      { file: 'store.svelte.js', skipped: true },
+    )
+
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '$effect()',
+      '$state()',
+      '$inspect(a).with()',
+      '$inspect()',
+    ])
+    expect(skipped).toStrictEqual([])
   })
 
   it('replaces the whole literal for up to eight removals of one literal', () => {
@@ -1318,6 +2079,77 @@ describe('collectCandidates', () => {
     },
   )
 
+  it.each([
+    {
+      lines: [
+        'f(',
+        '  a,',
+        '  // mootant-ignore-next-line first',
+        '  [b],',
+        ')',
+      ],
+      ignored: true,
+    },
+    {
+      lines: ['// mootant-ignore-next-line first', 'f(', '  a,', '  [b],', ')'],
+      ignored: false,
+    },
+    {
+      lines: [
+        'f(',
+        '  a,',
+        '  // mootant-ignore-start first',
+        '  [b],',
+        '  // mootant-ignore-end',
+        ')',
+      ],
+      ignored: true,
+    },
+    {
+      lines: [
+        '// mootant-ignore-start first',
+        'f(',
+        '  a,',
+        '  // mootant-ignore-end',
+        '  [b],',
+        ')',
+      ],
+      ignored: false,
+    },
+    {
+      lines: ['f(', '  a,', '  [b],', ')', '// mootant-ignore-file first'],
+      ignored: true,
+    },
+  ])(
+    'looks up the ignore directives of a mutant at its focus in $lines',
+    ({ ignored, lines }) => {
+      let { candidates } = collect(lines, [
+        activate('first', 0, emptyLastArray),
+      ])
+
+      expect(
+        candidates.map(candidate => candidate.ignoreRule !== null),
+      ).toStrictEqual([ignored])
+    },
+  )
+
+  it('looks up the ignore directives of an argument removal at its argument', () => {
+    let { candidates } = collect(
+      [
+        'useEffect(',
+        '  sync,',
+        '  // mootant-ignore-next-line first',
+        '  [a],',
+        ')',
+      ],
+      [activate('first', 0, () => ({ CallExpression: removeArguments }))],
+    )
+
+    expect(
+      candidates.map(candidate => candidate.ignoreRule !== null),
+    ).toStrictEqual([false, true])
+  })
+
   it('checks a removal against the value that advances a loop by its literal', () => {
     let lines = [
       'while (!state.done) {',
@@ -1410,6 +2242,28 @@ describe('collectCandidates', () => {
 })
 
 /**
+ * Empties the array a call ends with, as a change of the whole call whose focus
+ * is the array.
+ *
+ * @param context - Context of the mutator.
+ * @returns Visitors of the mutator.
+ */
+function emptyLastArray(
+  context: MutatorContext,
+): ReturnType<Mutator['create']> {
+  return {
+    CallExpression(node) {
+      let last = node.arguments.at(-1)
+      if (last?.type !== 'ArrayExpression') {
+        return []
+      }
+      let focus = { start: last.start, end: last.end, text: '[]' }
+      return [{ text: context.sourceCode.editText(node, [focus]), focus, node }]
+    },
+  }
+}
+
+/**
  * Removes every element of an array literal, holes aside, or member of an
  * object literal, each as the replacement of the element with an empty text.
  *
@@ -1422,4 +2276,15 @@ function removeAll(node: ObjectExpression | ArrayExpression): Replacement[] {
   return elements
     .filter(element => element !== null)
     .map(element => ({ solitary: [element], node: element, text: '' }))
+}
+
+/**
+ * Removes every argument of a call or `new`, each as the replacement of the
+ * argument with an empty text.
+ *
+ * @param node - Call or `new` expression.
+ * @returns One removal per argument.
+ */
+function removeArguments(node: CallExpression | NewExpression): Replacement[] {
+  return node.arguments.map(argument => ({ node: argument, text: '' }))
 }

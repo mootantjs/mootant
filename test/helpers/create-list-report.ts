@@ -29,6 +29,7 @@ export function createListReport(
         description: 'Empties a string literal.',
         id: 'string-literal',
         mutants: 1,
+        url: null,
       },
     ],
     files: [{ file: 'example.ts', parsed: true, mutants: 1 }],

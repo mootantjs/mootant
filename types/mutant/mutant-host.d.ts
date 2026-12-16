@@ -21,7 +21,9 @@ interface RangeHost {
 
   /**
    * Edit inside the replaced range that the mutant amounts to, which reports
-   * show in place of the whole range; absent when the mutator names none.
+   * show in place of the whole range: the one the mutator names, or, for the
+   * removal of an argument, the argument with an empty text; absent otherwise.
+   * The mutant is placed at its start (see `getMutantSite`).
    */
   focus?: TextEdit
 }

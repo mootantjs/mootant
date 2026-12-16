@@ -54,13 +54,15 @@ interface SolitaryOutcome {
  * Drops coarse candidates, such as a removed statement, when a finer candidate
  * lies inside one of their solitary ranges: a test that kills the finer mutant
  * is likely to observe the effect the coarse mutant erases. A finer candidate
- * counts unless its mutator opts out with `countsForSolitary: false`, it is a
- * variant of the same mutator on the same range, it is the empty string that
+ * counts unless it opts out with `countsForSolitary: false`, it is a variant of
+ * the same mutator on the same range, it is the empty string that
  * string-literal writes over a whole element that array-element removes (see
  * `isEmptiedElement`), it was dropped itself, or it is ignored while the coarse
- * candidate will run. Candidates are placed, ordered and told apart by their
- * targets (see `getTarget`), so the removal of an element lies where its whole
- * literal does. Coarse candidates are decided innermost first.
+ * candidate will run. Its replacement says whether it opts out, else the meta
+ * of its mutator, so one mutator may have mutants of both kinds (see
+ * `Replacement.countsForSolitary`). Candidates are placed, ordered and told
+ * apart by their targets (see `getTarget`), so the removal of an element lies
+ * where its whole literal does. Coarse candidates are decided innermost first.
  *
  * @param candidates - Candidates of one file in canonical order.
  * @returns The candidates that are kept, in canonical order, and the dropped
@@ -129,13 +131,17 @@ function findCountedCandidate(search: RangeSearch): MutantCandidate | null {
 
 /**
  * Tells whether a finer candidate keeps a coarse candidate from being listed.
+ * Whether it opts out of the rule is what its replacement says, else what the
+ * meta of its mutator says; it counts when neither says.
  *
  * @param inner - Candidate inside a solitary range of the coarse candidate.
  * @param coarse - Coarse candidate being decided.
  * @returns Whether the inner candidate counts for the solitary rule.
  */
 function countsFor(inner: MutantCandidate, coarse: MutantCandidate): boolean {
-  if (inner.registered.mutator.meta.countsForSolitary === false) {
+  let counts =
+    inner.countsForSolitary ?? inner.registered.mutator.meta.countsForSolitary
+  if (counts === false) {
     return false
   }
   let target = getTarget(inner)

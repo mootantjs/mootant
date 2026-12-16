@@ -106,6 +106,7 @@ export function buildListReport(result: ListResult): ListReport {
     },
     mutators: result.mutators.map(active => ({
       description: active.mutator.meta.description,
+      url: active.mutator.meta.url ?? null,
       mutants: counts.get(active.id)!,
       id: active.id,
     })),

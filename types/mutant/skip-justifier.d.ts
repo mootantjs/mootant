@@ -15,9 +15,10 @@ export interface SkipJustifier {
   mutator: string
 
   /**
-   * Offset where the justifying mutant is placed: at its removed element for
-   * kinds `element` and `property`, and at the start of the range it replaces
-   * otherwise.
+   * Offset where the justifying mutant is placed: the start of its focus when
+   * it has one, and of the range it replaces otherwise (see `getMutantSite`). A
+   * skip that a mutator returns names it at the start of the node in its `by`,
+   * which may also be the start of the range a mutant with a focus replaces.
    */
   start: number
 }

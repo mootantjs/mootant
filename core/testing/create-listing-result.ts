@@ -8,6 +8,7 @@ import type { TextEdit } from '../../types/source/text-edit'
 import type { PreparedListing } from './prepare-listing'
 import type { Mutant } from '../../types/mutant/mutant'
 
+import { separateReplacement } from '../text/separate-replacement'
 import { getSourcePosition } from '../text/get-source-position'
 import { compareDiagnostics } from '../compare-diagnostics'
 import { getLineStarts } from '../text/get-line-starts'
@@ -15,9 +16,10 @@ import { getLineStarts } from '../text/get-line-starts'
 /**
  * Builds the result of a listing from the mutants of its snippet: ids,
  * positions and source texts in place of offsets, the whole mutated snippet of
- * every mutant, pending and ignored mutants apart, the skipped candidates only
- * when they were listed, and the warnings without a file, sorted as reports
- * sort them.
+ * every mutant, with a space where the replacement would run into the code next
+ * to it (see `separateReplacement`), pending and ignored mutants apart, the
+ * skipped candidates only when they were listed, and the warnings without a
+ * file, sorted as reports sort them.
  *
  * @param listing - Mutants, skipped candidates and warnings of the snippet.
  * @param prepared - Text of the snippet and whether skipped candidates were
@@ -40,8 +42,9 @@ export function createListingResult(
    */
   function createMutantEntry(mutant: Mutant): ListedMutant {
     let { replacement, start, end } = mutant
+    let separated = separateReplacement(code, { replacement, start, end })
     return {
-      code: `${code.slice(0, start)}${replacement}${code.slice(end)}`,
+      code: `${code.slice(0, start)}${separated}${code.slice(end)}`,
       ...getSourcePosition(lineStarts, start),
       original: code.slice(start, end),
       mutator: mutant.mutator,

@@ -104,6 +104,15 @@ describe('corePlugin', () => {
     },
   )
 
+  it('gives every built-in mutator the address of its page on the website', () => {
+    expect(
+      Object.entries(corePlugin.mutators).filter(
+        ([name, mutator]) =>
+          mutator.meta.url !== `https://mootant.org/mutators/${name}`,
+      ),
+    ).toStrictEqual([])
+  })
+
   it('lets only optional-chaining stay out of the solitary rule', () => {
     expect(
       Object.entries(corePlugin.mutators)

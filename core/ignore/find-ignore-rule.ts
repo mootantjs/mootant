@@ -1,7 +1,7 @@
 import type { IgnoreRule } from '../../types/mutant/ignore-rule'
 
 /**
- * Mutant, or node about to be mutated, whose ignore rule is looked up.
+ * Mutant, or place about to be mutated, whose ignore rule is looked up.
  */
 interface IgnoreTarget {
   /**
@@ -11,7 +11,7 @@ interface IgnoreTarget {
 
   /**
    * Offset where the mutant is placed: the start of its focus, or of its range
-   * when it has none.
+   * when it has none (see `getMutantSite`).
    */
   start: number
 
@@ -55,7 +55,10 @@ export function findIgnoreRule(
 }
 
 /**
- * Tells whether a rule covers a mutant.
+ * Tells whether a rule covers a mutant. A region or a file rule covers the
+ * offsets from its start to its end, both included: only an insertion can be
+ * placed at the end, such as a flag added to a regular expression literal that
+ * ends the file, and it is still inside the code the rule covers.
  *
  * @param rule - Rule of the file.
  * @param target - Mutant to check.
@@ -69,7 +72,7 @@ function appliesTo(rule: IgnoreRule, target: IgnoreTarget): boolean {
   if (rule.kind === 'next-line') {
     return rule.line === target.line
   }
-  return rule.start <= target.start && target.start < rule.end
+  return rule.start <= target.start && target.start <= rule.end
 }
 
 /**

@@ -19,9 +19,10 @@ export interface ListedSkip {
 
   /**
    * Part of the range that the candidate changes, which reports show in place
-   * of the whole range; present when the mutator names one, and on a removal
-   * that drops one array element or object member with its comma. A removal
-   * that replaces the whole literal, such as that of an accessor, has none.
+   * of the whole range; present when the mutator names one, on a removal that
+   * drops one array element or object member with its comma, and on the removal
+   * of an argument. A removal that replaces the whole literal, such as that of
+   * an accessor, has none.
    */
   focus?: ListedFocus
 

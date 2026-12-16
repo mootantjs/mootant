@@ -11,7 +11,14 @@ export interface MutatorRegistry {
   mutators: Map<string, RegisteredMutator>
 
   /**
-   * Presets keyed by `name` (core) or `namespace/name`.
+   * Presets keyed by `name` (core) or `namespace/name`, with the ids that a
+   * plugin writes with `./` turned into full ids.
    */
   presets: Map<string, Preset>
+
+  /**
+   * Namespaces of the registered plugins, also of a plugin without mutators and
+   * presets.
+   */
+  namespaces: Set<string>
 }

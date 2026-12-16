@@ -6,7 +6,8 @@
 export interface TimerCall {
   /**
    * Whether the call returns a promise that settles after the delay with a
-   * value that is not a thenable, so that awaiting it only waits.
+   * value that is not a thenable, and its delay is not known to be rejected, as
+   * a string is, so that awaiting it only waits.
    */
   waits: boolean
 

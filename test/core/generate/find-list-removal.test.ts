@@ -1,7 +1,27 @@
+import type { CallExpression, Node } from 'oxc-parser'
+
 import { describe, expect, it } from 'vitest'
 
 import { findListRemoval } from '../../../core/generate/find-list-removal'
 import { createTestFile } from '../../helpers/create-test-file'
+
+/**
+ * Finds an argument of a call by its source text.
+ *
+ * @param call - Call whose arguments are searched.
+ * @param text - Source text of the argument.
+ * @param source - Source of the file of the call.
+ * @returns First argument with that text.
+ */
+function findArgument(
+  call: CallExpression,
+  text: string,
+  source: string,
+): Node {
+  return call.arguments.find(
+    argument => source.slice(argument.start, argument.end) === text,
+  )!
+}
 
 describe('findListRemoval', () => {
   it('reads the removal of an array element', () => {
@@ -12,6 +32,7 @@ describe('findListRemoval', () => {
       findListRemoval(tree, { node: find('Identifier', 'b'), text: '' }, false),
     ).toStrictEqual({
       kind: 'element',
+      target: list,
       narrow: true,
       copies: 0,
       index: 1,
@@ -28,6 +49,7 @@ describe('findListRemoval', () => {
     ).toStrictEqual({
       kind: 'element',
       narrow: false,
+      target: list,
       copies: 3,
       index: 2,
       list,
@@ -60,7 +82,14 @@ describe('findListRemoval', () => {
           { node: find('Property', member), text: '' },
           false,
         ),
-      ).toStrictEqual({ kind: 'property', index: 1, narrow, copies, list })
+      ).toStrictEqual({
+        kind: 'property',
+        target: list,
+        index: 1,
+        narrow,
+        copies,
+        list,
+      })
     },
   )
 
@@ -73,6 +102,7 @@ describe('findListRemoval', () => {
     ).toStrictEqual({
       kind: 'element',
       narrow: false,
+      target: list,
       copies: 2,
       index: 1,
       list,
@@ -98,13 +128,67 @@ describe('findListRemoval', () => {
       false,
     )
 
-    expect([first?.narrow, first?.copies]).toStrictEqual([false, 1])
-    expect([second?.narrow, second?.copies]).toStrictEqual([true, 1])
+    expect([first, second]).toMatchObject([
+      { narrow: false, copies: 1 },
+      { narrow: true, copies: 1 },
+    ])
   })
 
   it.each([
+    { source: 'f(a, b)', argument: 'b', index: 1 },
+    { source: 'f(...a, b)', argument: '...a', index: 0 },
+    { source: 'f((a), b)', argument: '(a)', index: 0 },
+    { source: 'f<T>(a, b)', argument: 'a', index: 0 },
+    { source: 'x = f(a)?.b', argument: 'a', index: 0 },
+  ])(
+    'reads the removal of $argument from the call in $source',
+    ({ argument, source, index }) => {
+      let { tree, find } = createTestFile(source)
+      let call = find('CallExpression')
+
+      expect(
+        findListRemoval(
+          tree,
+          { node: findArgument(call, argument, source), text: '' },
+          false,
+        ),
+      ).toStrictEqual({ kind: 'argument', target: call, list: call, index })
+    },
+  )
+
+  it('reads the removal of an argument from a new expression', () => {
+    let { tree, find } = createTestFile('x = new Foo(a)')
+    let call = find('NewExpression')
+
+    expect(
+      findListRemoval(tree, { node: call.arguments[0]!, text: '' }, true),
+    ).toStrictEqual({ kind: 'argument', target: call, list: call, index: 0 })
+  })
+
+  it.each([
+    { source: 'x = f?.(a, b)', root: 'f?.(a, b)' },
+    { source: 'x = a?.b(c, d).e', root: 'a?.b(c, d).e' },
+    { source: 'x = (a?.b(c, d)).e', root: 'a?.b(c, d)' },
+  ])(
+    'replaces the chain $root for a removal from a call it can skip',
+    ({ source, root }) => {
+      let { tree, find } = createTestFile(source)
+      let call = find('CallExpression')
+
+      expect(
+        findListRemoval(tree, { node: call.arguments[1]!, text: '' }, false),
+      ).toStrictEqual({
+        target: find('ChainExpression', root),
+        kind: 'argument',
+        list: call,
+        index: 1,
+      })
+    },
+  )
+
+  it.each([
     { source: 'x = [a, b]', node: 'b', text: 'c' },
-    { source: 'f(a, b)', node: 'b', text: '' },
+    { source: 'x = { a: b }', node: 'b', text: '' },
     { source: 'x = a + b', node: 'b', text: '' },
   ])(
     'finds no removal for $text in place of $node in $source',

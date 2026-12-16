@@ -37,6 +37,22 @@ describe('renderChange', () => {
     ).toContain(squashHtml('<span class="before"><del>b</del></span>'))
   })
 
+  it('shows the focus that a change removes with the text around it', () => {
+    let shown = squashHtml(
+      renderChange('[a < b, x + 1, c > (d)]', {
+        focus: { replacement: '', start: 8, end: 13 },
+        replacement: '(a < b), ',
+        start: 1,
+        end: 15,
+      }),
+    )
+
+    expect(shown).toContain(
+      squashHtml('<span class="before"><del>x + 1</del></span>'),
+    )
+    expect(shown).toContain(squashHtml('<span class="removed">removed</span>'))
+  })
+
   it('shows the focus of a long range, and cuts long text', () => {
     let pattern = `/${'a'.repeat(70)}b/`
     let focused = renderChange(pattern, {

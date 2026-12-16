@@ -138,6 +138,7 @@ export let stringLiteral: Mutator<StringLiteralOptions> = {
     description:
       'Empties a string or the static text of a template literal, or fills an empty one.',
     defaultOptions: { jsxAttributes: false, caseTests: false },
+    url: 'https://mootant.org/mutators/string-literal',
   },
 }
 

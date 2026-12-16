@@ -135,6 +135,7 @@ export let statementRemoval: Mutator<StatementRemovalOptions> = {
   meta: {
     description:
       'Removes one statement with an effect: a call, assignment, delete, throw, early return or case break.',
+    url: 'https://mootant.org/mutators/statement-removal',
     defaultOptions: { jumps: false },
   },
 }

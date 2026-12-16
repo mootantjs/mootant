@@ -1,5 +1,6 @@
 import type { MutantCandidate } from '../../types/mutant/mutant-candidate'
 
+import { separateReplacement } from '../text/separate-replacement'
 import { compareTargets } from './compare-targets'
 
 /**
@@ -25,8 +26,11 @@ interface DeduplicationOutcome {
  * literal, as the whole literal it amounts to does. Two candidates are compared
  * by the smallest edit that turns the original text into their mutated text, so
  * a nested duplicate, such as dropping either `!` of `!!a`, is found as well as
- * the same replacement from two mutators. Statuses do not matter: the first
- * candidate wins even when it is ignored.
+ * the same replacement from two mutators. The mutated text has the spaces that
+ * keep a replacement apart from the code next to it, as the mutant switch does
+ * (see `separateReplacement`): `List()` in place of `[y]` in `typeof[y]` gives
+ * `typeof List()`, not the `typeofList()` of another candidate. Statuses do not
+ * matter: the first candidate wins even when it is ignored.
  *
  * @param candidates - Candidates of one file in canonical order.
  * @param text - Text of the file.
@@ -68,7 +72,11 @@ export function deduplicateCandidates(
  */
 function getCanonicalEdit(text: string, candidate: MutantCandidate): string {
   let { start, end } = candidate
-  let replacement = candidate.text
+  let replacement = separateReplacement(text, {
+    replacement: candidate.text,
+    start,
+    end,
+  })
   let mutatedLength = text.length - (end - start) + replacement.length
   let limit = Math.min(text.length, mutatedLength)
 

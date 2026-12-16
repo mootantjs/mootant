@@ -2,11 +2,16 @@ import type { ListExpression } from '../../types/syntax/list-expression'
 import type { ParsedFile } from '../../types/source/parsed-file'
 
 import { getListRemovalRange } from './get-list-removal-range'
+import { groupJoinedElements } from './group-joined-elements'
+import { editText } from './edit-text'
 
 /**
  * Builds the text of a list expression with one element removed: an array
  * element, an object member or a call argument, with the comma next to it (see
- * `getListRemovalRange`).
+ * `getListRemovalRange`). In TypeScript the elements before it that the removal
+ * would join with the elements after it into type arguments get parentheses:
+ * without `x + 1`, `f(a < b, x + 1, c > (d))` gives `f((a < b), c > (d))`, not
+ * the call `a<b, c>(d)` (see `groupJoinedElements`).
  *
  * @param parsed - File the node belongs to.
  * @param node - Array, object, call or `new` expression.
@@ -19,9 +24,8 @@ export function removeListElement(
   node: ListExpression,
   index: number,
 ): string {
-  let removed = getListRemovalRange(parsed, node, index)
-  let { text } = parsed
-  return (
-    text.slice(node.start, removed.start) + text.slice(removed.end, node.end)
-  )
+  return editText(parsed, node, [
+    { ...getListRemovalRange(parsed, node, index), text: '' },
+    ...groupJoinedElements(parsed, node, index),
+  ])
 }

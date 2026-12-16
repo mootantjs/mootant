@@ -307,10 +307,10 @@ describe('regexFlag', () => {
   })
 
   it.each([
-    { place: 'the call', status: 'Ignored', index: 0 },
-    { place: 'the pattern', status: 'Pending', index: 1 },
+    { place: 'the call', status: 'Pending', index: 0 },
+    { place: 'the pattern', status: 'Ignored', index: 1 },
   ])(
-    'covers a flag added to a call over several lines by a comment above $place',
+    'places a flag added to a call over several lines at its pattern, for a comment above $place',
     ({ status, index }) => {
       let lines = ['let re = new RegExp(', "  'ab+c',", ')'].toSpliced(
         index,
@@ -324,6 +324,17 @@ describe('regexFlag', () => {
           preset: 'strict',
         }).map(mutant => mutant.status),
       ).toStrictEqual([status])
+    },
+  )
+
+  it.each(['mootant-ignore-file', 'mootant-ignore-start'])(
+    'covers a flag added at the end of the file by %s',
+    directive => {
+      expect(
+        runMutator('regex-flag', `// ${directive} regex-flag\nx = /a/`, {
+          mutators: { 'regex-flag': ['on', { additions: true }] },
+        }).map(mutant => mutant.status),
+      ).toStrictEqual(['Ignored'])
     },
   )
 })

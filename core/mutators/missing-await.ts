@@ -76,6 +76,7 @@ export let missingAwait: Mutator = {
   },
   meta: {
     description: 'Removes an await, as if the promise was not awaited.',
+    url: 'https://mootant.org/mutators/missing-await',
   },
 }
 

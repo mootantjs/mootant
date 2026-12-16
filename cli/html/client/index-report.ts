@@ -10,6 +10,7 @@ import type { IndexedFile } from '../../../types/html/indexed-file'
 import type { RunStatus } from '../../../types/run/run-status'
 
 import { getSourcePosition } from '../../../core/text/get-source-position'
+import { getMutantSite } from '../../../core/generate/get-mutant-site'
 import { getLineStarts } from '../../../core/text/get-line-starts'
 import { countStatuses } from '../../../core/run/count-statuses'
 import { computeScore } from '../../../core/run/compute-score'
@@ -110,10 +111,9 @@ export function indexReport(report: HtmlReport): ReportIndex {
 
 /**
  * Reads where a mutant or a skipped candidate is in its file, the text it
- * replaces and its whole replacement. It is placed at the start of its range,
- * and a mutant that removes an array element or an object member at the start
- * of the element, since its range may start at the comma after the element
- * before, as ignore comments cover it.
+ * replaces and its whole replacement. It is placed where the text reports show
+ * it and ignore comments cover it: at the start of its focus when it has one,
+ * and of its range otherwise (see `getMutantSite`).
  *
  * @param entry - Mutant or skipped candidate as packed.
  * @param file - Its file with source and line starts.
@@ -126,11 +126,7 @@ function locateEntry(
   IndexedMutant,
   'replacement' | 'original' | 'endLine' | 'column' | 'line'
 > {
-  let removed =
-    'kind' in entry && (entry.kind === 'element' || entry.kind === 'property') ?
-      entry.focus
-    : undefined
-  let start = getSourcePosition(file.lineStarts, (removed ?? entry).start)
+  let start = getSourcePosition(file.lineStarts, getMutantSite(entry))
   let original = file.source.slice(entry.start, entry.end)
   return {
     endLine: getSourcePosition(

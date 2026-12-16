@@ -61,6 +61,7 @@ export let regexFlag: Mutator<RegexFlagOptions> = {
   meta: {
     description:
       'Removes a flag of a regular expression (i, m, s, or g where it picks all matches).',
+    url: 'https://mootant.org/mutators/regex-flag',
     defaultOptions: { additions: false },
   },
   create(context) {

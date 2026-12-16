@@ -34,7 +34,8 @@ numbers convert their operands to 32-bit integers, so a nonzero input can become
 
 A mutator whose id has a `/` comes from a plugin and has no row here. Read its
 description in `<mootant> list <file> --json --verbose`, the changed source and
-the mutant's entry in the report.
+the mutant's entry in the report. When the mutator has a `url` in `mutators` of
+that report, open it: the plugin documents the mutator there.
 
 These mutants often have no test that can catch them. Check the whole input
 domain before you propose an ignore comment:

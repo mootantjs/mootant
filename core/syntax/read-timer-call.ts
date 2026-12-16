@@ -45,10 +45,11 @@ let globalObjects = new Set(['globalThis', 'global', 'window', 'self'])
  * A method is read through a non-computed name or a string key
  * (`window['setTimeout']`). Awaiting a promise `setTimeout` only waits when it
  * gets no options (at most 2 arguments, 1 for `scheduler.wait`, and no spread):
- * an options object may carry an abort signal, which rejects. Nor may its value
- * be a thenable, whose state the timer promise takes on, so that it also waits
- * for the value and passes on its rejection: the value must be absent or known
- * not to be one (`isNonThenable`).
+ * an options object may carry an abort signal, which rejects. Nor may its delay
+ * be known not to be a number, such as `'10'` or `null`, which the timer
+ * rejects, nor its value a thenable, whose state the timer promise takes on, so
+ * that it also waits for the value and passes on its rejection: the value must
+ * be absent or known not to be one (`isNonThenable`).
  *
  * @param scopes - Scope analysis of the file.
  * @param node - Call to read.
@@ -74,12 +75,13 @@ export function readTimerCall(
   }
   let limit = timer.name === 'wait' ? 1 : 2
   let { arguments: list } = node
-  let [, value] = list
+  let [delay, value] = list
   return {
     waits:
       timer.name !== 'setInterval' &&
       list.length <= limit &&
       list.every(argument => argument.type !== 'SpreadElement') &&
+      !isRejectedDelay(delay) &&
       (value === undefined || isNonThenable(scopes, value)),
     delay: 0,
   }
@@ -178,6 +180,31 @@ function isScheduler(scopes: ScopeAnalysis, node: Node): boolean {
 }
 
 /**
+ * Tells whether an expression always gives a string: a string literal, a
+ * template, with or without substitutions, or a `+` with such an operand on
+ * either side, such as `'1' + ms`.
+ *
+ * @param node - Expression to read.
+ * @returns Whether its value is always a string.
+ */
+function isStringValue(node: Node): boolean {
+  let value = unwrapExpression(node)
+  switch (value.type) {
+    case 'BinaryExpression':
+      return (
+        value.operator === '+' &&
+        (isStringValue(value.left) || isStringValue(value.right))
+      )
+    case 'TemplateLiteral':
+      return true
+    case 'Literal':
+      return typeof value.value === 'string'
+    default:
+      return false
+  }
+}
+
+/**
  * Tells whether a receiver is the namespace or default import of one of the
  * modules.
  *
@@ -219,6 +246,27 @@ function readMemberName(
   return key.type === 'Literal' && typeof key.value === 'string' ?
       key.value
     : null
+}
+
+/**
+ * Tells whether the delay of a promise timer is known not to be a number, so
+ * that the timer rejects it: a literal other than a number, such as `'10'`,
+ * `null` or `true`, or an expression that always gives a string (see
+ * `isStringValue`). An absent delay and a delay of unknown type, such as a
+ * name, are taken for a number.
+ *
+ * @param delay - First argument of the timer call, if any.
+ * @returns Whether the timer rejects the delay.
+ */
+function isRejectedDelay(delay: undefined | Node): boolean {
+  if (delay === undefined) {
+    return false
+  }
+  let value = unwrapExpression(delay)
+  if (value.type === 'Literal') {
+    return typeof value.value !== 'number'
+  }
+  return isStringValue(value)
 }
 
 /**

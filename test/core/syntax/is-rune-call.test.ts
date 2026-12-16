@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { createDeclarationCheck } from '../../../core/syntax/create-declaration-check'
 import { createTestFile } from '../../helpers/create-test-file'
 import { isRuneCall } from '../../../core/syntax/is-rune-call'
 
@@ -16,10 +17,18 @@ describe('isRuneCall', () => {
     ['let id = $props.id()', '$props.id()'],
     ['class A { constructor() { this.n = $state(0) } }', '$state(0)'],
     ['class A { constructor() { this.#n = $state(0) } }', '$state(0)'],
+    ['class A { constructor() { (this as any).n = $state(0) } }', '$state(0)'],
+    ['class A { constructor() { (this).n = $state(0) } }', '$state(0)'],
+    ['class A { constructor() { this.n! = $state(0) } }', '$state(0)'],
+    ['class A { constructor() { (this.n as any) = $state(0) } }', '$state(0)'],
+    ['class A { constructor() { (this.n = $state(0)); } }', '$state(0)'],
   ])('accepts the rune in %s', (source, text) => {
-    let { find, tree } = createTestFile(source)
+    let { sourceCode, find, tree } = createTestFile(source)
+    let isDeclared = createDeclarationCheck(tree, sourceCode, null)
 
-    expect(isRuneCall(tree, find('CallExpression', text))).toBe(true)
+    expect(isRuneCall(tree, find('CallExpression', text), isDeclared)).toBe(
+      true,
+    )
   })
 
   it.each([
@@ -33,15 +42,34 @@ describe('isRuneCall', () => {
     ['class A { constructor() { a.n = $state(0) } }', '$state(0)'],
     ['class A { constructor() { this.n += $state(0) } }', '$state(0)'],
     ['class A { constructor() { this.n = h || $state(0) } }', '$state(0)'],
+    ['function f($state) { let count = $state(0) }', '$state(0)'],
+    ['let f = ($derived) => { let d = $derived.by(g) }', '$derived.by(g)'],
   ])('rejects the call in %s', (source, text) => {
-    let { find, tree } = createTestFile(source)
+    let { sourceCode, find, tree } = createTestFile(source)
+    let isDeclared = createDeclarationCheck(tree, sourceCode, null)
 
-    expect(isRuneCall(tree, find('CallExpression', text))).toBe(false)
+    expect(isRuneCall(tree, find('CallExpression', text), isDeclared)).toBe(
+      false,
+    )
+  })
+
+  it('rejects a call of a name that a block of a template declares', () => {
+    let { sourceCode, find, tree } = createTestFile('let count = $state(0)')
+    let isDeclared = createDeclarationCheck(tree, sourceCode, [
+      { declared: ['$state'], wrap: 'declaration', start: 0, end: 21 },
+    ])
+
+    expect(
+      isRuneCall(tree, find('CallExpression', '$state(0)'), isDeclared),
+    ).toBe(false)
   })
 
   it('rejects a node that is not a call', () => {
-    let { find, tree } = createTestFile('let count = $state')
+    let { sourceCode, find, tree } = createTestFile('let count = $state')
+    let isDeclared = createDeclarationCheck(tree, sourceCode, null)
 
-    expect(isRuneCall(tree, find('Identifier', '$state'))).toBe(false)
+    expect(isRuneCall(tree, find('Identifier', '$state'), isDeclared)).toBe(
+      false,
+    )
   })
 })

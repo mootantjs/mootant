@@ -13,6 +13,24 @@ describe('renderMutantPanel', () => {
   let index = indexReport(report)
   let { mutants } = index
 
+  it('links the mutator to its page when it has one', () => {
+    let linked = createHtmlReport()
+    linked.mutators[linked.mutants[2]!.mutator]!.url =
+      'https://mootant.org/mutators/comparison-operator'
+    let linkedIndex = indexReport(linked)
+    let html = renderMutantPanel(
+      linkedIndex,
+      linkedIndex.mutants[2]!,
+      linkedIndex.mutants,
+    )
+
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        '<dt>mutator</dt><dd><a class="documentation-link" href="https://mootant.org/mutators/comparison-operator" target="_blank" rel="noopener noreferrer" title="Documentation of comparison-operator" aria-label="Documentation of comparison-operator"><code>comparison-operator</code><svg',
+      ),
+    )
+  })
+
   it('shows a survivor with where to add a test and how to run it again', () => {
     let html = renderMutantPanel(index, mutants[2]!, mutants)
 

@@ -16,7 +16,8 @@ export interface IndexedSkip extends HtmlReportSkipped {
   endLine: number
 
   /**
-   * 1-based UTF-16 column of the first replaced character.
+   * 1-based UTF-16 column of the first character of the focus when there is
+   * one, and of the first replaced character otherwise.
    */
   column: number
 
@@ -26,7 +27,8 @@ export interface IndexedSkip extends HtmlReportSkipped {
   index: number
 
   /**
-   * 1-based line of the first replaced character.
+   * 1-based line of the first character of the focus when there is one, and of
+   * the first replaced character otherwise.
    */
   line: number
 }

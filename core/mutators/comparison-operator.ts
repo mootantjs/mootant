@@ -34,5 +34,6 @@ export let comparisonOperator: Mutator = {
   meta: {
     description:
       "Moves a comparison's boundary or literal, flips its direction, or makes it constant: the minimal set that subsumes all other comparison mutants.",
+    url: 'https://mootant.org/mutators/comparison-operator',
   },
 }

@@ -15,9 +15,9 @@ export interface ListedJustifier {
   mutator: string
 
   /**
-   * 1-based UTF-16 column where the justifying mutant is placed: at its focus
-   * when it drops one array element or object member with its comma, and at the
-   * start of the range it replaces otherwise.
+   * 1-based UTF-16 column where the justifying mutant is placed: at the start
+   * of its focus when it has one, and of the range it replaces otherwise. A
+   * skip that a mutator returns names it at the start of the node in its `by`.
    */
   column: number
 

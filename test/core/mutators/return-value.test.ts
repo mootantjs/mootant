@@ -192,6 +192,16 @@ describe('returnValue', () => {
     },
   )
 
+  it('replaces the snapshot that a Svelte module returns', () => {
+    expect(
+      listMutantTexts(
+        'return-value',
+        ['export function read() {', '  return $state.snapshot(items)', '}'],
+        { file: 'store.svelte.js' },
+      ),
+    ).toStrictEqual(['$state.snapshot(items) -> undefined'])
+  })
+
   it('keeps the default that empties a callback with other statements', () => {
     expect(
       listMutantTexts(

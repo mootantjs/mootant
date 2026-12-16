@@ -23,7 +23,10 @@ export interface SourceCode {
 
   /**
    * Returns the text of the node with one element of its comma-separated list
-   * removed: an array element, an object member or a call argument.
+   * removed: an array element, an object member or a call argument. To remove
+   * just that element, return an empty text for it instead (see
+   * `Replacement.text`): the mutated file is the same, and the mutant gets the
+   * element as its focus.
    */
   removeListElement(node: ListExpression, index: number): string
 

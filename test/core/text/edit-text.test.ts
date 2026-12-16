@@ -113,6 +113,12 @@ describe('editText', () => {
       source: '1?.x;',
     },
     {
+      description: 'separates a digit after a spread from a dot',
+      edits: [{ text: '.', start: 5, end: 7 }],
+      expected: '[...1 .x];',
+      source: '[...1?.x];',
+    },
+    {
       description: 'keeps the text without edits',
       expected: 'a + b;',
       source: 'a + b;',
@@ -122,6 +128,24 @@ describe('editText', () => {
     let { parsed } = createTestFile(source)
 
     expect(editText(parsed, getStatement(parsed), edits)).toBe(expected)
+  })
+
+  it('edits a range that is not a node', () => {
+    let { parsed } = createTestFile('x = [a < b, x + 1, c > (d)]')
+
+    expect(
+      editText(parsed, { start: 5, end: 19 }, [
+        { text: '(a < b)', start: 5, end: 10 },
+        { start: 12, text: '', end: 19 },
+      ]),
+    ).toBe('(a < b), ')
+    expect(() =>
+      editText(parsed, { start: 5, end: 19 }, [
+        { start: 12, text: '', end: 20 },
+      ]),
+    ).toThrow(
+      new RangeError('Edits must lie inside the node and must not overlap.'),
+    )
   })
 
   it.each([

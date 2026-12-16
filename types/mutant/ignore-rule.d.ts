@@ -36,12 +36,15 @@ export interface IgnoreRule {
   order: number
 
   /**
-   * First offset at which a covered mutant may start.
+   * First offset at which a mutant that a region or file rule covers may be
+   * placed (see `getMutantSite`).
    */
   start: number
 
   /**
-   * Offset before which a covered mutant must start.
+   * Last offset at which a mutant that a region or file rule covers may be
+   * placed: the start of the end comment, or the end of the file. Only an
+   * insertion is placed there.
    */
   end: number
 }

@@ -86,9 +86,10 @@ describe('findIgnoreRule', () => {
     [19, undefined],
     [20, 'region 1'],
     [39, 'region 1'],
-    [40, undefined],
+    [40, 'region 1'],
+    [41, undefined],
   ])(
-    'covers a mutant starting at %i with a region from 20 to 40 as %j',
+    'covers a mutant placed at %i with a region from 20 to 40 as %j',
     (start, reason) => {
       let rule = createRule('region', 1)
 

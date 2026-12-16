@@ -16,7 +16,8 @@ export interface ListReportJustifier {
 
   /**
    * 1-based UTF-16 column of the justifying mutant: of its focus, or of the
-   * range it replaces when it has none.
+   * range it replaces when it has none. A skip that a mutator returns names it
+   * at the start of the node in its `by`.
    */
   column: number
 

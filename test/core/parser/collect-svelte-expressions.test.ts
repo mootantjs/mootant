@@ -153,6 +153,42 @@ describe('collectSvelteExpressions', () => {
     })
   })
 
+  it('notes the rune names that the blocks around an expression declare', () => {
+    let source = [
+      '{#snippet row($effect, { a, b: [c = 1, , ...$inspect], ...$host })}{$effect(a)}{/snippet}',
+      '{#each items as $effect, i}{$effect(i)}{#if i}{i}{/if}{:else}{$effect(0)}{/each}',
+      '{#await load() then $inspect}{$inspect(1)}{:catch $derived}{$derived(2)}{/await}',
+      '{#await load()}{:then}{y}{/await}',
+      '{#each items as $effect}{#snippet s($inspect)}{$effect($inspect)}{/snippet}{/each}',
+      '{x}',
+    ].join('\n')
+    let { expressions } = collectSvelteExpressions(
+      parse(source, { modern: true }),
+    )
+
+    expect(
+      expressions.map(expression => [
+        source.slice(expression.start, expression.end),
+        expression.declared,
+      ]),
+    ).toStrictEqual([
+      ['$effect(a)', ['$effect', '$inspect', '$host']],
+      ['items', undefined],
+      ['$effect(i)', ['$effect']],
+      ['i', ['$effect']],
+      ['i', ['$effect']],
+      ['$effect(0)', undefined],
+      ['load()', undefined],
+      ['$inspect(1)', ['$inspect']],
+      ['$derived(2)', ['$derived']],
+      ['load()', undefined],
+      ['y', undefined],
+      ['items', undefined],
+      ['$effect($inspect)', ['$effect', '$inspect']],
+      ['x', undefined],
+    ])
+  })
+
   it('collects the HTML comments of the template', () => {
     expect(
       collect([

@@ -30,6 +30,13 @@ interface CandidateFields {
   registered: RegisteredMutator
 
   /**
+   * Whether the candidate counts for the solitary rule, as its replacement
+   * says; omitted when the replacement does not say, and then the meta of its
+   * mutator decides.
+   */
+  countsForSolitary?: boolean
+
+  /**
    * Dotted names of the declarations around the replaced node.
    */
   scope: string | null

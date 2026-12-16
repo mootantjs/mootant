@@ -1,3 +1,4 @@
+import type { ExpressionStatement, CallExpression } from 'oxc-parser'
 import type { TemplateChildNode, RootNode } from '@vue/compiler-dom'
 
 import { compile as compileDom, parse as parseDom } from '@vue/compiler-dom'
@@ -6,6 +7,7 @@ import { compileModule, compile } from 'svelte/compiler'
 import { createContext, runInContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { readFile } from 'node:fs/promises'
+import { parseSync } from 'oxc-parser'
 
 import type { MutatorSetup } from '../../helpers/generate-candidates'
 
@@ -606,6 +608,74 @@ describe('instrumentFile', () => {
     expect(switched.split('deep')).toHaveLength(depth + 2)
   })
 
+  it('keeps the arguments of a TypeScript call apart where a host follows a lone > or >>', () => {
+    let source = 'f(a < b, c > d.e, g < h, i < j >> k, l > m()(n))'
+    let switched = instrumentFile({
+      mutants: [
+        createMutant({ replacement: 'x', start: 13, end: 14 }),
+        createMutant({ replacement: 'y', start: 34, id: 'm2', end: 35 }),
+        createMutant({ replacement: 'o()', start: 41, id: 'm3', end: 44 }),
+      ],
+      file: 'example.ts',
+      source,
+    })
+    let [statement] = parseSync('example.ts', switched).program.body
+
+    expect(switched).toBe(
+      [
+        'f(a < b, c > [(globalThis.__mootant?.hit("m1") ? (x) : (d))][0].e, ',
+        'g < h, i < j >> [(globalThis.__mootant?.hit("m2") ? (y) : (k))][0], ',
+        'l > [(globalThis.__mootant?.hit("m3") ? (o()) : (m()))].pop()(n))',
+      ].join(''),
+    )
+    expect(
+      ((statement as ExpressionStatement).expression as CallExpression)
+        .arguments,
+    ).toHaveLength(5)
+  })
+
+  it('keeps the this of a called host after a > of TypeScript as the original does', async () => {
+    let source = [
+      'function g<T>(this: T) {',
+      '  return Array.isArray(this) ? 3 : 1',
+      '}',
+      'function h() {',
+      '  return 2',
+      '}',
+      'function f(limit: number) {',
+      '  return [limit > g<number>?.(), limit > g!(), limit > g()]',
+      '}',
+    ].join('\n')
+    let file = 'example.ts'
+    let mutants = ['g<number>?.()', 'g!()', 'g()]'].map((text, index) => {
+      let start = source.indexOf(text)
+      return createMutant({
+        id: `m${index + 1}`,
+        replacement: 'h',
+        end: start + 1,
+        start,
+      })
+    })
+    let switched = instrumentFile({ mutants, source, file })
+    let inputs = [[2]]
+    let original = await runProgram(source, file, inputs)
+    let expected = await Promise.all(
+      mutants.map(mutant =>
+        runProgram(applyMutant(source, mutant), file, inputs),
+      ),
+    )
+    let actual = await Promise.all(
+      mutants.map(mutant =>
+        runSwitchedProgram({ active: mutant.id, switched, file }, inputs),
+      ),
+    )
+
+    await expect(
+      runSwitchedProgram({ active: null, switched, file }, inputs),
+    ).resolves.toStrictEqual(original)
+    expect(actual).toStrictEqual(expected)
+  })
+
   it('reaches the runtime through Math in a Vue template', () => {
     let source = [
       '<script setup>let a = 1 + 2</script>',
@@ -638,7 +708,7 @@ describe('instrumentFile', () => {
     )
   })
 
-  it('runs the array iterator only where the code it switches does', () => {
+  it('runs the methods of the array prototype only where the code it switches does', () => {
     let source = 'list = [a, ...rest, [b]]'
     let file = 'example.js'
     let mutants = generateMutants(source, { preset: 'strict', file }).filter(
@@ -647,14 +717,32 @@ describe('instrumentFile', () => {
     let switched = instrumentFile({ mutants, source, file })
 
     expect(mutants).toHaveLength(4)
-    expect(runCountingIterator(switched, null)).toStrictEqual(
-      runCountingIterator(source, null),
+    expect(runCountingArrayCalls(switched, null)).toStrictEqual(
+      runCountingArrayCalls(source, null),
     )
     for (let mutant of mutants) {
-      expect(runCountingIterator(switched, mutant.id)).toStrictEqual(
-        runCountingIterator(applyMutant(source, mutant), null),
+      expect(runCountingArrayCalls(switched, mutant.id)).toStrictEqual(
+        runCountingArrayCalls(applyMutant(source, mutant), null),
       )
     }
+  })
+
+  it('runs no method of the array prototype in the hosts after a > or >> of TypeScript', () => {
+    let source = 'result = [a > b - 1, a >> b * 2]'
+    let file = 'example.ts'
+    let mutants = generateMutants(source, { preset: 'strict', file })
+    let switched = instrumentFile({ mutants, source, file })
+
+    expect(runCountingArrayCalls(switched, null)).toStrictEqual(
+      runCountingArrayCalls(source, null),
+    )
+    for (let mutant of mutants) {
+      expect(runCountingArrayCalls(switched, mutant.id)).toStrictEqual(
+        runCountingArrayCalls(applyMutant(source, mutant), null),
+      )
+    }
+    expect(switched).toContain('a > [(')
+    expect(switched).toContain('a >> [(')
   })
 
   it('throws when the text does not parse', () => {
@@ -1100,15 +1188,15 @@ describe('instrumentFile', () => {
 })
 
 /**
- * Runs a script in a realm of its own whose array iterator counts its calls,
- * with `a`, `b` and `rest` defined and a mutant runtime with the given mutant
- * active.
+ * Runs a script in a realm of its own whose array prototype counts the calls of
+ * its methods, its iterator among them, with `a`, `b` and `rest` defined and a
+ * mutant runtime with the given mutant active.
  *
  * @param code - Script whose last statement gives the result.
  * @param active - Id of the active mutant, or null for the original code.
- * @returns The result as JSON and the number of calls of the array iterator.
+ * @returns The result as JSON and the number of calls of array methods.
  */
-function runCountingIterator(
+function runCountingArrayCalls(
   code: string,
   active: string | null,
 ): { result: string; calls: number } {
@@ -1125,8 +1213,12 @@ function runCountingIterator(
   })
   runInContext(
     [
-      'let iterator = Array.prototype[Symbol.iterator]',
-      'Array.prototype[Symbol.iterator] = function () { count(); return iterator.call(this) }',
+      'for (let key of Reflect.ownKeys(Array.prototype)) {',
+      '  let method = Array.prototype[key]',
+      "  if (typeof method === 'function' && key !== 'constructor') {",
+      '    Array.prototype[key] = function (...values) { count(); return Reflect.apply(method, this, values) }',
+      '  }',
+      '}',
       'let a = 1, b = 2, rest = [3, 4]',
     ].join('\n'),
     context,

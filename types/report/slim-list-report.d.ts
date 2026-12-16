@@ -72,8 +72,8 @@ export interface SlimListReportMutant extends Pick<
 
   /**
    * Part of the range the change amounts to, when the mutator names one or the
-   * mutant removes an array element or an object member with its comma, which
-   * ignore directives then cover at the line of the focus.
+   * mutant removes an element, a member or an argument with its comma; ignore
+   * directives cover the mutant at its line.
    */
   focus?: SlimReportFocus
 
@@ -103,7 +103,8 @@ export interface SlimListReportSkipped extends Omit<
 
   /**
    * Part of the range the change amounts to, when the mutator names one or the
-   * change removes an array element or an object member with its comma.
+   * change removes an array element, an object member or an argument with its
+   * comma.
    */
   focus?: SlimReportFocus
 }

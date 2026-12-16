@@ -245,6 +245,7 @@ const GROUPS =
  */
 let knownMutatorIds = new Set([
   'arithmetic',
+  'focused',
   'skipper',
   'removal',
   'probe',
@@ -272,6 +273,24 @@ const ARITHMETIC: Mutator = {
     },
   }),
   meta: { description: 'Arithmetic.' },
+}
+
+/**
+ * Empties the array a call ends with, as a change of the whole call whose focus
+ * is the array.
+ */
+const FOCUSED: Mutator = {
+  create: context => ({
+    CallExpression(node) {
+      let last = node.arguments.at(-1)
+      if (last?.type !== 'ArrayExpression') {
+        return []
+      }
+      let focus = { start: last.start, end: last.end, text: '[]' }
+      return [{ text: context.sourceCode.editText(node, [focus]), focus, node }]
+    },
+  }),
+  meta: { description: 'Focused.' },
 }
 
 /**
@@ -3642,6 +3661,47 @@ describe('generateFileMutants', () => {
       'e + f true false true false',
       'g + h false false true false',
     ])
+  })
+
+  it('answers isActive at a range such as the focus of a mutant', () => {
+    let answers: boolean[] = []
+    let probe: Mutator = {
+      create: context => ({
+        CallExpression(node) {
+          let last = node.arguments.at(-1)!
+          answers.push(
+            context.isActive('focused', node),
+            context.isActive('focused', { start: last.start, end: last.end }),
+          )
+          return []
+        },
+      }),
+      meta: { description: 'Probe.' },
+    }
+
+    let { mutants } = generate(
+      ['f(', '  a,', '  // mootant-ignore-next-line focused', '  [b],', ')'],
+      [activate('focused', 0, FOCUSED), activate('probe', 1, probe)],
+    )
+
+    expect(answers).toStrictEqual([true, false])
+    expect(mutants.map(mutant => mutant.status)).toStrictEqual(['Ignored'])
+  })
+
+  it('places a template mutant at its focus, below a comment above its node', () => {
+    let { mutants } = generateWithCompilers(
+      [
+        '<!-- mootant-ignore-next-line focused -->',
+        '<p>{f(',
+        '  a,',
+        '  [b],',
+        ')}</p>',
+      ].join('\n'),
+      'src/Card.svelte',
+      [activate('focused', 0, FOCUSED)],
+    )
+
+    expect(mutants.map(mutant => mutant.status)).toStrictEqual(['Pending'])
   })
 
   it('assigns ids before duplicates are dropped', () => {

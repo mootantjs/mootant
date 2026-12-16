@@ -6,6 +6,7 @@ import type { IgnoreRule } from '../../../types/mutant/ignore-rule'
 
 import { deduplicateCandidates } from '../../../core/generate/deduplicate-candidates'
 import { compareCandidates } from '../../../core/generate/compare-candidates'
+import { separateReplacement } from '../../../core/text/separate-replacement'
 
 /**
  * Mutator that every candidate of these tests belongs to.
@@ -31,6 +32,34 @@ const IGNORE_RULE: IgnoreRule = {
 }
 
 /**
+ * Keeps the candidates whose whole mutated text, with the spaces that keep each
+ * replacement apart from the code next to it, no earlier candidate gives.
+ *
+ * @param candidates - Candidates in order.
+ * @param text - Text the candidates replace in.
+ * @returns The first candidate of each mutated text.
+ */
+function keepFirstMutatedTexts(
+  candidates: MutantCandidate[],
+  text: string,
+): MutantCandidate[] {
+  let seen = new Set<string>()
+  return candidates.filter(candidate => {
+    let mutated =
+      text.slice(0, candidate.start) +
+      separateReplacement(text, {
+        replacement: candidate.text,
+        start: candidate.start,
+        end: candidate.end,
+      }) +
+      text.slice(candidate.end)
+    let isNew = !seen.has(mutated)
+    seen.add(mutated)
+    return isNew
+  })
+}
+
+/**
  * Builds a candidate for every range of a text and every replacement, ordered
  * by start, then end, then replacement.
  *
@@ -52,29 +81,6 @@ function createAllCandidates(
         ),
       ),
   )
-}
-
-/**
- * Keeps the candidates whose whole mutated text no earlier candidate gives.
- *
- * @param candidates - Candidates in order.
- * @param text - Text the candidates replace in.
- * @returns The first candidate of each mutated text.
- */
-function keepFirstMutatedTexts(
-  candidates: MutantCandidate[],
-  text: string,
-): MutantCandidate[] {
-  let seen = new Set<string>()
-  return candidates.filter(candidate => {
-    let mutated =
-      text.slice(0, candidate.start) +
-      candidate.text +
-      text.slice(candidate.end)
-    let isNew = !seen.has(mutated)
-    seen.add(mutated)
-    return isNew
-  })
 }
 
 /**
@@ -131,6 +137,37 @@ describe('deduplicateCandidates', () => {
     expect(
       deduplicateCandidates([ignored, pending], 'x = 1').kept,
     ).toStrictEqual([ignored])
+  })
+
+  it('keeps a text that the mutant switch keeps apart from the code before it', () => {
+    let text = 'x = typeof[y]'
+    let call = createCandidate(4, 13, 'typeofList()')
+    let operand = createCandidate(10, 13, 'List()')
+
+    expect(deduplicateCandidates([call, operand], text).kept).toStrictEqual([
+      call,
+      operand,
+    ])
+  })
+
+  it('drops a text that gives the same file once kept apart from the code next to it', () => {
+    let text = 'return!flag'
+    let spaced = createCandidate(6, 11, ' true')
+    let bare = createCandidate(6, 11, 'true')
+
+    expect(deduplicateCandidates([spaced, bare], text).kept).toStrictEqual([
+      spaced,
+    ])
+  })
+
+  it('drops a name that ends with a digit before a member as the same file', () => {
+    let text = 'x = s1.trim().trim()'
+    let outer = createCandidate(4, 20, 's1.trim()')
+    let inner = createCandidate(4, 13, 's1')
+
+    expect(deduplicateCandidates([outer, inner], text).kept).toStrictEqual([
+      outer,
+    ])
   })
 
   it('keeps texts that differ only in whitespace', () => {

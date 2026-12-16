@@ -34,7 +34,9 @@ let listeningTypes = new Set<FragmentNode['type']>([
  * snippet names and parameters, the callee of `@render` tags, `@debug` tags and
  * a `this` written as a string. The handler of an `on:` directive, and of an
  * `on*` attribute of an element, is marked, because its result is discarded.
- * The script blocks and `<svelte:options>` are not part of the fragment.
+ * Each expression notes the names starting with `$` that the blocks around it
+ * declare (see `TemplateExpression.declared`). The script blocks and
+ * `<svelte:options>` are not part of the fragment.
  *
  * @param root - Tree of the component.
  * @returns Expressions to mutate and the HTML comments, in source order.
@@ -46,6 +48,12 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
   type ElementAttribute = AST.BaseElement['attributes'][number]
   let expressions: TemplateExpression[] = []
   let comments: Comment[] = []
+
+  /**
+   * Names starting with `$` that the blocks around the visited node declare for
+   * it.
+   */
+  let declared: readonly string[] = []
 
   /**
    * Adds an expression. Svelte gives every node of its trees a `start` and an
@@ -60,7 +68,12 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
   ): void {
     if (node) {
       let { start, end } = node as SourceRange
-      expressions.push({ start, wrap, end })
+      expressions.push({
+        ...(declared.length > 0 && { declared }),
+        start,
+        wrap,
+        end,
+      })
     }
   }
 
@@ -141,6 +154,23 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
   }
 
   /**
+   * Visits the fragment of a block with the names starting with `$` that the
+   * block declares for it, such as the parameters of a snippet for its body.
+   *
+   * @param fragment - Fragment of the block, or null when it has none.
+   * @param names - Names that the block declares for the fragment.
+   */
+  function visitScope(
+    fragment: AST.Fragment | undefined | null,
+    names: readonly string[],
+  ): void {
+    let outer = declared
+    declared = [...outer, ...names.filter(name => name.startsWith('$'))]
+    visitFragment(fragment)
+    declared = outer
+  }
+
+  /**
    * Adds the code of a template node and of the nodes inside it.
    *
    * @param node - Node of a fragment.
@@ -157,13 +187,13 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
         add(node.expression)
         break
       case 'SnippetBlock':
-        visitFragment(node.body)
+        visitScope(node.body, node.parameters.flatMap(readPatternNames))
         break
       case 'AwaitBlock':
         add(node.expression)
         visitFragment(node.pending)
-        visitFragment(node.then)
-        visitFragment(node.catch)
+        visitScope(node.then, readPatternNames(node.value))
+        visitScope(node.catch, readPatternNames(node.error))
         break
       case 'RenderTag': {
         let call =
@@ -179,7 +209,10 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
         if (node.context !== null) {
           add(node.expression)
         }
-        visitFragment(node.body)
+        visitScope(node.body, [
+          ...readPatternNames(node.context),
+          ...(node.index === undefined ? [] : [node.index]),
+        ])
         visitFragment(node.fallback)
         break
       case 'DebugTag':
@@ -223,6 +256,42 @@ export function collectSvelteExpressions(root: AST.Root): TemplateParts {
       (left, right) => left.start - right.start,
     ),
     comments: comments.toSorted((left, right) => left.start - right.start),
+  }
+}
+
+/**
+ * Reads the names that a binding pattern of the Svelte tree declares, as the
+ * compiler reads them: an identifier, and the identifiers in object and array
+ * patterns, their defaults and their rest elements.
+ *
+ * @param pattern - Snippet parameter, `#each` item, or `#await` value or error,
+ *   or null when the block has none.
+ * @returns The declared names in source order.
+ */
+function readPatternNames(
+  pattern: AST.SnippetBlock['parameters'][number] | null,
+): string[] {
+  let current = pattern
+  while (
+    current?.type === 'AssignmentPattern' ||
+    current?.type === 'RestElement'
+  ) {
+    current =
+      current.type === 'AssignmentPattern' ? current.left : current.argument
+  }
+  switch (current?.type) {
+    case 'ObjectPattern':
+      return current.properties.flatMap(property =>
+        readPatternNames(
+          property.type === 'RestElement' ? property : property.value,
+        ),
+      )
+    case 'ArrayPattern':
+      return current.elements.flatMap(readPatternNames)
+    case 'Identifier':
+      return [current.name]
+    default:
+      return []
   }
 }
 

@@ -2,6 +2,7 @@ import type { ReportIndex } from '../../../types/html/report-index'
 import type { IndexedFile } from '../../../types/html/indexed-file'
 import type { IndexedSkip } from '../../../types/html/indexed-skip'
 
+import { renderDocumentationLink } from './render-documentation-link'
 import { renderMutantLink } from './render-mutant-link'
 import { describeStatus } from './describe-status'
 import { isOverlapping } from './is-overlapping'
@@ -12,8 +13,9 @@ import { html } from './html'
 
 /**
  * Renders the panel of a skipped candidate: why there is no mutant here, with
- * its category, mutator, rule and reason, the mutant that justifies the skip,
- * the change it would make, and the mutants that run at the same place.
+ * its category, mutator, linked to its page when it has one, rule and reason,
+ * the mutant that justifies the skip, the change it would make, and the mutants
+ * that run at the same place.
  *
  * @param index - Index of the report.
  * @param file - File of the candidate.
@@ -76,7 +78,12 @@ export function renderSkipPanel(
     <div class="panel-section">
       <dl class="fields">
         <dt>mutator</dt>
-        <dd><code>${escapeHtml(mutators[skip.mutator]!.id)}</code></dd>
+        <dd>
+          ${renderDocumentationLink(
+            mutators[skip.mutator]!,
+            html`<code>${escapeHtml(mutators[skip.mutator]!.id)}</code>`,
+          )}
+        </dd>
         <dt>rule</dt>
         <dd>
           <code>${escapeHtml(skip.rule)}</code

@@ -20,8 +20,8 @@ export interface SkippedCandidate {
 
   /**
    * How the mutant switch would host the replacement, derived from the replaced
-   * node or from the literal of a removed element or member; null when it
-   * cannot host it.
+   * node, from the literal of a removed element or member, or from the call or
+   * optional chain of a removed argument; null when it cannot host it.
    */
   kind: MutantKind | null
 
@@ -38,8 +38,9 @@ export interface SkippedCandidate {
 
   /**
    * Edit inside the replaced range that the mutant amounts to, which reports
-   * show in place of the whole range; set when the mutator names one, and on
-   * every removal of kind `element` or `property`.
+   * show in place of the whole range; set when the mutator names one, on every
+   * removal of kind `element` or `property`, and on the removal of an
+   * argument.
    */
   focus?: TextEdit
 

@@ -35,6 +35,7 @@ export let booleanLiteral: Mutator = {
     }
   },
   meta: {
+    url: 'https://mootant.org/mutators/boolean-literal',
     description: 'Inverts a boolean literal.',
   },
 }

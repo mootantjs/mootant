@@ -53,6 +53,7 @@ export let bitwiseOperator: Mutator = {
   meta: {
     description:
       'Swaps a bitwise or shift operator, or drops a | 0 truncation.',
+    url: 'https://mootant.org/mutators/bitwise-operator',
   },
 }
 

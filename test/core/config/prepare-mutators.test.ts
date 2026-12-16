@@ -134,7 +134,14 @@ describe('prepareMutators', () => {
       'sting-literal',
       'Unknown mutator "sting-literal" in mootant.config.ts. Did you mean "string-literal"?',
     ],
-    ['acme/zero', 'Unknown mutator "acme/zero" in mootant.config.ts.'],
+    [
+      'acme/zero',
+      'Unknown mutator "acme/zero" in mootant.config.ts. No plugin is registered as "acme".',
+    ],
+    [
+      './zero',
+      'Unknown mutator "./zero" in mootant.config.ts. Only a plugin names its own mutators and presets with "./"; use the full id.',
+    ],
   ])('reports the unknown mutator %s', (id, message) => {
     expect(() =>
       prepareMutators({ mutators: { [id]: 'off' }, extends: [] }, ORIGIN),

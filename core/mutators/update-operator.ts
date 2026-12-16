@@ -62,5 +62,6 @@ export let updateOperator: Mutator = {
   meta: {
     description:
       'Swaps ++ and --, or prefix and postfix when the value is used.',
+    url: 'https://mootant.org/mutators/update-operator',
   },
 }

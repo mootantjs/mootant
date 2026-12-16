@@ -55,6 +55,7 @@ export let condition: Mutator = {
   meta: {
     description:
       'Forces a condition that is not a logical expression to true or false.',
+    url: 'https://mootant.org/mutators/condition',
   },
 }
 

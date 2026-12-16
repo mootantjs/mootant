@@ -175,6 +175,43 @@ describe('createListingResult', () => {
     })
   })
 
+  it('keeps a replacement apart from the code next to it in the mutated snippet', () => {
+    let code = 'x = typeof[y]\nreturn!flag\n'
+    let mutants = [
+      createMutant({
+        replacement: 'typeofList()',
+        mutator: 'acme/call',
+        start: 4,
+        end: 13,
+      }),
+      createMutant({
+        replacement: 'List()',
+        mutator: 'acme/list',
+        start: 10,
+        id: 'm2',
+        end: 13,
+      }),
+      createMutant({
+        mutator: 'acme/flag',
+        replacement: 'true',
+        start: 20,
+        id: 'm3',
+        end: 25,
+      }),
+    ]
+
+    expect(
+      createListingResult(
+        { diagnostics: [], skipped: [], mutants },
+        { skipped: false, code },
+      ).mutants.map(mutant => mutant.code),
+    ).toStrictEqual([
+      'x = typeofList()\nreturn!flag\n',
+      'x = typeof List()\nreturn!flag\n',
+      'x = typeof[y]\nreturn true\n',
+    ])
+  })
+
   it('leaves the skipped candidates out unless they were listed', () => {
     expect(
       createListingResult(
