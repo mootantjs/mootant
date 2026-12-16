@@ -7,7 +7,8 @@ import { html } from './html'
 
 /**
  * Renders the list of files grouped by directory, with a badge for survivors,
- * mutants without coverage and errors of each file.
+ * mutants without coverage and errors of each file. Files of the root, often
+ * configurations, come after the directories, under `./` when there are any.
  *
  * @param files - Files of the report.
  * @param current - File shown, marked as the current page.
@@ -32,7 +33,11 @@ export function renderTree(
     return '<li class="tree-empty">No file matches.</li>'
   }
   return [...directories]
-    .toSorted(([first], [second]) => first.localeCompare(second))
+    .toSorted(
+      ([first], [second]) =>
+        Number(first === '') - Number(second === '') ||
+        first.localeCompare(second),
+    )
     .map(([directory, list]) => {
       let items = list
         .toSorted((first, second) => first.name.localeCompare(second.name))
@@ -72,7 +77,13 @@ export function renderTree(
           </li>`
         })
         .join('')
-      return `${directory ? html`<li class="tree-directory">${escapeHtml(directory)}/</li>` : ''}${items}`
+      let heading = ''
+      if (directory) {
+        heading = `<li class="tree-directory">${escapeHtml(directory)}/</li>`
+      } else if (directories.size > 1) {
+        heading = '<li class="tree-directory tree-root">./</li>'
+      }
+      return `${heading}${items}`
     })
     .join('')
 }

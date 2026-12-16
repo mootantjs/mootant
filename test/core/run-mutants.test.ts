@@ -812,6 +812,7 @@ describe('runMutants', () => {
     let asked = await run({ tests }, { mutantIds: [add!], html: true })
     useRunConfig({})
     let defaulted = await run({ tests }, { html: true })
+    let shown = await run({ tests }, { skipped: true })
     useRunConfig({ html: true })
     let refused = await run({ tests }, { html: false })
 
@@ -832,8 +833,18 @@ describe('runMutants', () => {
     expect(asked.result.html).toBe(path.join(root, 'out/report.html'))
     expect(defaulted.result.html).toBe(path.join(root, '.mootant/report.html'))
     expect(refused.result.html).toBeNull()
+    expect(shown.result.html).toBeNull()
     expect(math(configured.result)).toStrictEqual(['0'])
+    expect(math(shown.result)).toStrictEqual(['0'])
     expect(math(refused.result)).toStrictEqual([])
+    expect(
+      shown.result.results.map(verdict => [verdict.mutant.id, verdict.status]),
+    ).toStrictEqual(
+      refused.result.results.map(verdict => [
+        verdict.mutant.id,
+        verdict.status,
+      ]),
+    )
   })
 
   it('lists the skip of a plugin mutator under the rule of its plugin in a run that writes an HTML report', async () => {
@@ -989,6 +1000,10 @@ describe('runMutants', () => {
       }
 
       let { result } = await run(world, { since: 'main' })
+      let { result: shown } = await run(world, {
+        skipped: true,
+        since: 'main',
+      })
       let { result: pinned } = await run(world, {
         mutantIds: [owners[1]!],
         since: 'main',
@@ -1008,6 +1023,15 @@ describe('runMutants', () => {
       expect(
         result.files.map(entry => [entry.file, entry.skipped]),
       ).toStrictEqual([['src/access.ts', []]])
+      expect(
+        shown.files.map(entry => [
+          entry.file,
+          entry.skipped.map(skip => skip.replacement),
+        ]),
+      ).toStrictEqual([['src/access.ts', [';']]])
+      expect(
+        shown.results.map(verdict => [verdict.mutant.id, verdict.status]),
+      ).toStrictEqual(owners.map(id => [id, 'Survived']))
       expect(pinned.results.map(verdict => verdict.mutant.id)).toStrictEqual([
         owners[1],
       ])
@@ -1055,6 +1079,40 @@ describe('runMutants', () => {
       )
     },
   )
+
+  it('stops once the files are listed when only a list is asked for, with their skipped candidates and no mutants, the files a run leaves out included', async () => {
+    let [add] = ids['src/math.ts']!
+    let tests = [
+      {
+        file: path.join(root, 'test/math.test.ts'),
+        covers: [add!],
+        id: 'math',
+      },
+    ]
+    let full = await run({ tests }, { skipped: true })
+    let { result, fake } = await run({ tests }, { skipped: true, list: true })
+
+    expect(fake.context).toBeNull()
+    expect(result).toMatchObject({
+      timing: { batch: null, isolated: 0, dryRun: 0 },
+      runnerVersion: null,
+      unrepeatable: null,
+      runner: 'fake',
+      cache: false,
+      results: [],
+      since: null,
+      tests: [],
+      runs: {},
+    })
+    expect(result.files[0]).toMatchObject({
+      file: 'src/card.astro',
+      mutants: [],
+    })
+    expect(result.files.slice(1)).toStrictEqual(
+      full.result.files.map(file => ({ ...file, mutants: [] })),
+    )
+    expect(result.listedIds).toStrictEqual(full.result.listedIds)
+  })
 
   it('reports unrepeatable tests before the batch phases', async () => {
     let [ratio, two] = ids['src/flag.ts']!

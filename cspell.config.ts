@@ -10,6 +10,7 @@ export default defineConfig({
     'mootant',
     'mootantjs',
     'mootantrc',
+    'nosniff',
     'nosystem',
     'numstat',
     'oldpwd',

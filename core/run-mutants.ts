@@ -121,6 +121,13 @@ interface RunMutantsOptions {
   threshold?: number
 
   /**
+   * Whether to list the skipped candidates of the files as a run with an HTML
+   * report does, without writing one: the page of `mootant run --ui` shows
+   * them. They never change the mutants or their verdicts.
+   */
+  skipped?: boolean
+
+  /**
    * Files and directories to mutate, relative to `cwd`; `run.paths`, relative
    * to the directory of the configuration, when empty.
    */
@@ -142,6 +149,16 @@ interface RunMutantsOptions {
    * `--no-cache`); over `run.cache`.
    */
   cache?: boolean
+
+  /**
+   * Whether to stop once the files are listed, before the test runner starts:
+   * the result has the files with their sources and diagnostics but no mutants,
+   * so no verdicts, and `listedIds` still names every mutant. Files a run
+   * leaves out, such as test files, stay, since only the test runner tells
+   * them; the page of `mootant run --ui` shows the result before its first
+   * run.
+   */
+  list?: boolean
 
   /**
    * Git revision given with `--since`: only mutants on lines changed since its
@@ -227,19 +244,20 @@ interface Executed {
  * diagnostics. With `--since`, only the mutants on lines changed since the
  * merge base of the revision and `HEAD` run, with the mutants that skipped
  * candidates on those lines are left to (see `selectChangedMutants`), and when
- * there are none the test runner does not start. With `--since` or `--mutant`,
- * the dry run still relates tests to the same files as a run of every mutant,
- * not only to the files of the mutants that run. A run that writes an HTML
- * report also lists the candidates its mutators skipped. The adapter is closed
- * and the work directory removed whatever happens; what the adapter tells of
- * its close, such as a global teardown that failed, joins the diagnostics of a
- * run that went through, after its cache was saved. Unless the cache is off, in
- * fast mode, or with `--since` or `--mutant`, a run first tries to decide its
- * mutants from the dry run an earlier run saved and cached verdicts, without
- * starting the test runner (`replayDrySnapshot`); a run that starts it hashes
- * everything under the project root first, and once its session closed with
- * nothing to tell, saves its own dry run, leaving out its work directory, which
- * may lie in the project, or removes the saved one when it cannot be replayed
+ * there are none the test runner does not start; nor does it when only a list
+ * is asked for (`list`). With `--since` or `--mutant`, the dry run still
+ * relates tests to the same files as a run of every mutant, not only to the
+ * files of the mutants that run. A run that writes an HTML report also lists
+ * the candidates its mutators skipped. The adapter is closed and the work
+ * directory removed whatever happens; what the adapter tells of its close, such
+ * as a global teardown that failed, joins the diagnostics of a run that went
+ * through, after its cache was saved. Unless the cache is off, in fast mode, or
+ * with `--since` or `--mutant`, a run first tries to decide its mutants from
+ * the dry run an earlier run saved and cached verdicts, without starting the
+ * test runner (`replayDrySnapshot`); a run that starts it hashes everything
+ * under the project root first, and once its session closed with nothing to
+ * tell, saves its own dry run, leaving out its work directory, which may lie in
+ * the project, or removes the saved one when it cannot be replayed
  * (`saveDrySnapshot`), with a note that names a path that changed during the
  * run; the time it takes counts in the isolated phase. With parallel units, an
  * adapter that runs them may run the isolated units of one test file at the
@@ -287,8 +305,9 @@ export async function runMutants(
     : await readChangedLines(root, options.since)
   let since: SinceRevision | null =
     changes === null ? null : { ref: options.since!, base: changes.base }
+  let listSkipped = html !== null || options.skipped === true
   let listing = await listFileMutants({
-    skipped: html !== null || changes !== null,
+    skipped: listSkipped || changes !== null,
     knownMutatorIds: setup.knownMutatorIds,
     cwd: fromConfig ? root : options.cwd,
     regions: runSettings.cache,
@@ -301,7 +320,7 @@ export async function runMutants(
     changed:
       changes === null ?
         listing.files
-      : selectChangedMutants(listing.files, changes.files, html !== null),
+      : selectChangedMutants(listing.files, changes.files, listSkipped),
     ids: options.mutantIds,
     listed: listing.files,
     since,
@@ -343,7 +362,7 @@ export async function runMutants(
       kind: 'note',
     })
   }
-  if (since !== null && mutants.length === 0) {
+  if (options.list === true || (since !== null && mutants.length === 0)) {
     let total = performance.now() - started
     return {
       timing: {
@@ -353,6 +372,10 @@ export async function runMutants(
         dryRun: 0,
         total,
       },
+      files:
+        options.list === true ?
+          files.map(file => ({ ...file, mutants: [] }))
+        : files,
       diagnostics: listing.diagnostics,
       mode: fast ? 'fast' : 'isolated',
       unrepeatable: fast ? [] : null,
@@ -368,7 +391,6 @@ export async function runMutants(
       tests: [],
       threshold,
       runs: {},
-      files,
       since,
       html,
       root,

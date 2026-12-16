@@ -8,6 +8,7 @@ import { downloadJson } from '../../../../cli/html/client/download-json'
 import { startReport } from '../../../../cli/html/client/start-report'
 import { createHtmlReport } from '../../../helpers/create-html-report'
 import { setMarkup } from '../../../../cli/html/client/set-markup'
+import { trackListeners } from '../../../helpers/track-listeners'
 
 vi.mock(import('../../../../cli/html/client/download-json'), () => ({
   downloadJson: vi.fn<typeof downloadJson>(),
@@ -18,23 +19,6 @@ vi.mock(import('../../../../cli/html/client/download-json'), () => ({
  * and window, where they would answer the events of a later report too.
  */
 let stops: (() => void)[] = []
-
-/**
- * Keeps a remover of every listener added to a target.
- *
- * @param target - Document or window.
- */
-function trackListeners(target: EventTarget): void {
-  let add = target.addEventListener.bind(target)
-  vi.spyOn(target, 'addEventListener').mockImplementation(
-    (name, listener, options) => {
-      stops.push(() => {
-        target.removeEventListener(name, listener, options)
-      })
-      add(name, listener, options)
-    },
-  )
-}
 
 /**
  * Starts a report page with the given data, alone on the document.
@@ -128,10 +112,9 @@ async function open(hash: string): Promise<void> {
  * Removes the listeners of the reports started so far.
  */
 function stop(): void {
-  for (let remove of stops) {
+  for (let remove of stops.splice(0)) {
     remove()
   }
-  stops = []
 }
 
 describe('startReport', () => {
@@ -139,8 +122,8 @@ describe('startReport', () => {
     location.hash = ''
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
     vi.spyOn(globalThis, 'scrollTo').mockImplementation(() => {})
-    trackListeners(document)
-    trackListeners(globalThis)
+    trackListeners(document, stops)
+    trackListeners(globalThis, stops)
   })
 
   afterEach(() => {

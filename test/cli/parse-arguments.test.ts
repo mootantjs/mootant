@@ -54,6 +54,9 @@ const HELP_TEXT = [
   '                       for more',
   '  --html               run: also write an HTML report to .mootant/report.html,',
   '                       or to the path of run.html in the configuration',
+  '  --ui                 run: show the files in the browser and run from there',
+  '                       everything, a folder, a file or a mutant, with live',
+  '                       progress; keeps running until Ctrl+C',
   '  --verbose            With --json, print the full report (offsets, original',
   '                       and replacement texts, every covering test, timings);',
   '                       run: show what the tests print, the covering test of',
@@ -267,6 +270,12 @@ describe('parseArguments', () => {
     [['--no-incremental'], { incremental: false }],
     [['--parallel-units'], { parallelUnits: true }],
     [['--no-parallel-units'], { parallelUnits: false }],
+    [['--ui'], { ui: true }],
+    [['--no-ui'], { ui: false }],
+    [
+      ['--ui', '--mutant', 'k3m9x2p7q4w8'],
+      { mutantIds: ['k3m9x2p7q4w8'], ui: true },
+    ],
   ])('reads %j', (flags, option) => {
     expect(parseArguments(['run', 'src', ...flags], '1.0.0')).toStrictEqual({
       options: {
@@ -364,6 +373,15 @@ describe('parseArguments', () => {
     {
       message: '--html applies to the run command only.',
       argv: ['list', 'src', '--html'],
+    },
+    {
+      message: '--ui applies to the run command only.',
+      argv: ['list', 'src', '--ui'],
+    },
+    {
+      message:
+        '--ui shows the report in the browser, not as JSON; drop --json.',
+      argv: ['run', 'src', '--ui', '--json'],
     },
     {
       message: '--incremental reuses cached verdicts; drop --no-cache.',

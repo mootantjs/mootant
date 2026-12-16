@@ -21,12 +21,20 @@ describe('renderTree', () => {
   })
   let index = indexReport(report)
 
-  it('groups files by directory with their badges', () => {
+  it('groups files by directory with their badges, the files of the root last under ./', () => {
     let html = renderTree(index.files, index.files[0]!, '')
 
     expect(squashHtml(html)).toBe(
       squashHtml(
-        '<li><a class="tree-file" href="#/file/index.ts"><span class="file-name">index.ts</span><span class="tally status-error" title="1 error">1</span></a></li><li class="tree-directory">src/</li><li><a class="tree-file nested" href="#/file/src/a.ts"><span class="file-name">a.ts</span></a></li><li><a class="tree-file nested" href="#/file/src/cart.ts" aria-current="page"><span class="file-name">cart.ts</span><span class="tally status-survived" title="1 survived">1</span><span class="tally status-no-coverage" title="1 without coverage">1</span><span class="tally status-error" title="1 error">1</span></a></li>',
+        '<li class="tree-directory">src/</li><li><a class="tree-file nested" href="#/file/src/a.ts"><span class="file-name">a.ts</span></a></li><li><a class="tree-file nested" href="#/file/src/cart.ts" aria-current="page"><span class="file-name">cart.ts</span><span class="tally status-survived" title="1 survived">1</span><span class="tally status-no-coverage" title="1 without coverage">1</span><span class="tally status-error" title="1 error">1</span></a></li><li class="tree-directory tree-root">./</li><li><a class="tree-file" href="#/file/index.ts"><span class="file-name">index.ts</span><span class="tally status-error" title="1 error">1</span></a></li>',
+      ),
+    )
+  })
+
+  it('puts no heading over the files of the root when they are all there is', () => {
+    expect(squashHtml(renderTree(index.files, null, 'index'))).toBe(
+      squashHtml(
+        '<li><a class="tree-file" href="#/file/index.ts"><span class="file-name">index.ts</span><span class="tally status-error" title="1 error">1</span></a></li>',
       ),
     )
   })

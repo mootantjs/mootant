@@ -1,17 +1,19 @@
 import path from 'node:path'
 
+import type { RunOutcome } from '../types/cli/run-outcome'
 import type { RunResult } from '../types/run/run-result'
 import type { TextStyle } from '../types/cli/text-style'
+import type { LiveRun } from '../types/cli/live-run'
 import type { RunOptions } from './parse-arguments'
 
 import { getShortIdLength } from './report/get-short-id-length'
+import { formatRecheckCommand } from './format-recheck-command'
 import { printDiagnostics } from './report/print-diagnostics'
 import { formatRunReport } from './report/format-run-report'
 import { getBuiltInAdapters } from './get-built-in-adapters'
 import { redirectStdout } from './terminal/redirect-stdout'
-import { buildHtmlReport } from './html/build-html-report'
+import { buildPageReport } from './html/build-page-report'
 import { writeHtmlReport } from './html/write-html-report'
-import { readProjectName } from './html/read-project-name'
 import { buildRunReport } from './report/build-run-report'
 import { createRunProgress } from './create-run-progress'
 import { getFileScores } from './report/get-file-scores'
@@ -19,7 +21,6 @@ import { getTextStyle } from './terminal/get-text-style'
 import { formatCommand } from './report/format-command'
 import { watchInterrupts } from './watch-interrupts'
 import { runMutants } from '../core/run-mutants'
-import { version } from '../package.json'
 
 /**
  * Runs the run command and prints its report. Live progress goes to stderr and
@@ -39,16 +40,60 @@ import { version } from '../package.json'
  * printed and the process ends by that signal, after 5 seconds even when the
  * cleanup did not end. With `--json`, what the project's code writes to stdout
  * during the run, such as a configuration's `console.log`, goes to stderr
- * (`redirectStdout`).
+ * (`redirectStdout`). With `--ui`, nothing runs at first: the browser shows the
+ * files of the paths, listed as `mootant list` lists them, and the command runs
+ * what the page asks for, each run printed as above, until Ctrl+C (`startUi`);
+ * a list or a page that fails is an error.
  *
  * @param options - Options of the run command.
  */
 export async function runMutation(options: RunOptions): Promise<void> {
-  let { verbose, json, all, ...settings } = options
+  if (options.ui !== true) {
+    await runOnce(options, null)
+    return
+  }
+  let { startUi } = await import('./ui/start-ui')
+  try {
+    await startUi(
+      options,
+      () => listForPage(options),
+      (scope, live) => runOnce({ ...options, ...scope }, live),
+    )
+  } catch (error) {
+    let { colors } = getTextStyle(process.stderr)
+    console.error(`${colors.red('Error:')} ${(error as Error).message}`)
+    process.exitCode = 1
+  }
+}
+
+/**
+ * Runs the mutants once, as `runMutation` describes. A run of `mootant run
+ * --ui` also passes its events on and lists the skipped candidates as a run
+ * with an HTML report does, for the page; its controller stops it, and the
+ * watch of the signals aborts it as well. A run that the page stopped prints
+ * only that it stopped and keeps the exit code, even when it ended with a
+ * result anyway, so the page keeps what it showed; an error other than the stop
+ * stays a failure.
+ *
+ * @param options - Options of the run command.
+ * @param live - Controller and listener of a run of `--ui`, or null.
+ * @returns How the run ended.
+ */
+async function runOnce(
+  options: RunOptions,
+  live: LiveRun | null,
+): Promise<RunOutcome> {
+  let { verbose, json, all, ui, ...settings } = options
   let errorStyle = getTextStyle(process.stderr)
   let interrupts = watchInterrupts()
   let progress = createRunProgress(errorStyle, verbose)
-  interrupts.signal.addEventListener('abort', () => {
+  let signal = live?.controller.signal ?? interrupts.signal
+  if (live) {
+    interrupts.signal.addEventListener('abort', () => {
+      live.controller.abort()
+    })
+  }
+  signal.addEventListener('abort', () => {
     progress.stop()
   })
   try {
@@ -58,9 +103,11 @@ export async function runMutation(options: RunOptions): Promise<void> {
       result = await runMutants({
         onProgress: event => {
           progress.handle(event)
+          live?.onProgress(event)
         },
         builtIns: getBuiltInAdapters(),
-        signal: interrupts.signal,
+        signal,
+        ...(live && { skipped: true }),
         ...settings,
         cwd: process.cwd(),
       })
@@ -68,17 +115,14 @@ export async function runMutation(options: RunOptions): Promise<void> {
       restore()
     }
     if (interrupts.end()) {
-      return
+      return { kind: 'stopped' }
     }
     progress.finish()
-    let recheck = formatCommand('run', {
-      parallelUnits: options.parallelUnits,
-      incremental: options.incremental,
-      config: options.config,
-      preset: options.preset,
-      paths: options.paths,
-      fast: options.fast,
-    })
+    if (live?.controller.signal.aborted) {
+      console.error(errorStyle.colors.gray('The run was stopped.'))
+      return { kind: 'stopped' }
+    }
+    let recheck = formatRecheckCommand(options)
     let report = buildRunReport(result, { recheck, all })
     if (!json) {
       printDiagnostics(report.diagnostics, errorStyle)
@@ -103,20 +147,27 @@ export async function runMutation(options: RunOptions): Promise<void> {
         recheck,
       })
     }
+    return { kind: 'done', result }
   } catch (error) {
     if (interrupts.end()) {
-      return
+      return { kind: 'stopped' }
     }
     progress.finish()
-    let output = progress.output()
     let { colors } = errorStyle
+    if (live && error === live.controller.signal.reason) {
+      console.error(colors.gray('The run was stopped.'))
+      return { kind: 'stopped' }
+    }
+    let output = progress.output()
     if (output.trim() !== '') {
       console.error(
         `${colors.gray('Output of the tests:')}\n${output.replace(/\n$/u, '')}\n`,
       )
     }
-    console.error(`${colors.red('Error:')} ${(error as Error).message}`)
+    let { message } = error as Error
+    console.error(`${colors.red('Error:')} ${message}`)
     process.exitCode = 1
+    return { kind: 'failed', message }
   }
 }
 
@@ -140,15 +191,10 @@ async function saveHtmlReport(
   options: { style: TextStyle; recheck: string; command: string },
 ): Promise<void> {
   let { colors } = options.style
-  let now = new Date()
   try {
-    let report = buildHtmlReport(result, {
-      idLength: getShortIdLength(result.listedIds),
-      project: readProjectName(result.root),
+    let report = buildPageReport(result, {
       recheck: options.recheck,
       command: options.command,
-      date: now.toISOString(),
-      version,
     })
     let { formatHtmlReport } = await import('./html/format-html-report')
     await writeHtmlReport(file, formatHtmlReport(report))
@@ -161,4 +207,25 @@ async function saveHtmlReport(
     )
     process.exitCode = 1
   }
+}
+
+/**
+ * Lists the mutants of the command line for the page of `mootant run --ui`,
+ * with the skipped candidates, before anything runs: the test runner does not
+ * start, and `--mutant` is left to the runs, so the page shows every file of
+ * the paths.
+ *
+ * @param options - Options of the run command.
+ * @returns Files of the paths with their mutants, and no verdicts.
+ */
+function listForPage(options: RunOptions): Promise<RunResult> {
+  let { verbose, json, all, ui, ...settings } = options
+  return runMutants({
+    builtIns: getBuiltInAdapters(),
+    ...settings,
+    cwd: process.cwd(),
+    mutantIds: [],
+    skipped: true,
+    list: true,
+  })
 }

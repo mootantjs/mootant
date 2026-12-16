@@ -6,6 +6,7 @@ import {
   afterAll,
   expect,
   it,
+  vi,
 } from 'vitest'
 import { writeFile, mkdtemp } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -417,6 +418,33 @@ describe('inspectMocha', { timeout: 60_000 }, () => {
       ),
     )
     expect(output).toStrictEqual([])
+  })
+
+  it('rejects with the reason of the signal when the run was interrupted while the process ran', async () => {
+    let { context, root } = await createProject(12, {
+      '.mocharc.js': "process.kill(process.pid, 'SIGKILL')\n",
+    })
+    let reason = new Error('The run was interrupted.')
+    let signal = {
+      throwIfAborted: vi
+        .fn()
+        .mockReturnValueOnce(undefined)
+        .mockImplementation(() => {
+          throw reason
+        }),
+    }
+
+    await expect(
+      inspectMocha({
+        context: { ...context, signal: signal as never },
+        mocha: await resolveMocha(root),
+        command: createCommand([]),
+        preload: preload.path,
+        groups: new Set(),
+        env: process.env,
+      }),
+    ).rejects.toBe(reason)
+    expect(signal.throwIfAborted).toHaveBeenCalledTimes(2)
   })
 
   it('starts no process once the run was interrupted', async () => {

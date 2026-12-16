@@ -56,6 +56,9 @@ Options:
                        for more
   --html               run: also write an HTML report to .mootant/report.html,
                        or to the path of run.html in the configuration
+  --ui                 run: show the files in the browser and run from there
+                       everything, a folder, a file or a mutant, with live
+                       progress; keeps running until Ctrl+C
   --verbose            With --json, print the full report (offsets, original
                        and replacement texts, every covering test, timings);
                        run: show what the tests print, the covering test of
@@ -85,6 +88,7 @@ let parserOptions = {
   fast: { type: 'boolean' },
   json: { type: 'boolean' },
   all: { type: 'boolean' },
+  ui: { type: 'boolean' },
 } as const
 
 /**
@@ -100,6 +104,7 @@ let runOnlyOptions = [
   'mutant',
   'html',
   'all',
+  'ui',
 ] as const
 
 /**
@@ -182,6 +187,11 @@ export interface RunOptions {
    * Whether the JSON report lists every mutant, not only the ones to act on.
    */
   all: boolean
+
+  /**
+   * True when `--ui` is given, false with `--no-ui`.
+   */
+  ui?: boolean
 }
 
 /**
@@ -361,6 +371,13 @@ function parseRunOptions(
       kind: 'error',
     }
   }
+  if (values.ui === true && values.json === true) {
+    return {
+      message:
+        '--ui shows the report in the browser, not as JSON; drop --json.',
+      kind: 'error',
+    }
+  }
   return {
     options: {
       ...(values.concurrency !== undefined && {
@@ -375,6 +392,7 @@ function parseRunOptions(
       }),
       ...(values.fast !== undefined && { fast: values.fast }),
       ...(values.html !== undefined && { html: values.html }),
+      ...(values.ui !== undefined && { ui: values.ui }),
       ...(values.cache !== undefined && { cache: values.cache }),
       ...(values.config !== undefined && { config: values.config }),
       ...(values.preset !== undefined && { preset: values.preset }),

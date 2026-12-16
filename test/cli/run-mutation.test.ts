@@ -6,6 +6,7 @@ import path from 'node:path'
 import type { RunProgress } from '../../cli/create-run-progress'
 import type { RunReport } from '../../types/report/run-report'
 import type { RunOptions } from '../../cli/parse-arguments'
+import type { LiveRun } from '../../types/cli/live-run'
 
 import { formatRunTextReport } from '../../cli/report/format-run-text-report'
 import { getBuiltInAdapters } from '../../cli/get-built-in-adapters'
@@ -19,11 +20,33 @@ import { createRunResult } from '../helpers/create-run-result'
 import { watchInterrupts } from '../../cli/watch-interrupts'
 import { runMutation } from '../../cli/run-mutation'
 import { runMutants } from '../../core/run-mutants'
+import { startUi } from '../../cli/ui/start-ui'
 
 vi.mock(import('../../core/run-mutants'))
 vi.mock(import('../../cli/html/write-html-report'))
 vi.mock(import('../../cli/create-run-progress'))
 vi.mock(import('../../cli/watch-interrupts'))
+vi.mock(import('../../cli/ui/start-ui'), () => ({
+  startUi: vi.fn<typeof startUi>(),
+}))
+
+/**
+ * Runs `mootant run src --ui` with a page that ends at once, and hands back the
+ * functions the page lists and runs the mutants with.
+ *
+ * @param options - Options that differ from those of `runSource`, besides
+ *   `--ui`.
+ * @returns Functions that list the mutants and run them once for the page.
+ */
+async function startPage(options: Partial<RunOptions> = {}): Promise<{
+  list: Parameters<typeof startUi>[1]
+  run: Parameters<typeof startUi>[2]
+}> {
+  vi.mocked(startUi).mockResolvedValue()
+  await runSource({ ...options, ui: true })
+  let [, list, run] = vi.mocked(startUi).mock.calls[0]!
+  return { list, run }
+}
 
 /**
  * Runs `mootant run src` with the result the mocked core resolves.
@@ -41,6 +64,37 @@ function runSource(options: Partial<RunOptions> = {}): Promise<void> {
     all: false,
     ...options,
   })
+}
+
+/**
+ * Creates what a run of the page gets: a controller of its own, which Stop on
+ * the page aborts, and a listener of its events.
+ *
+ * @returns Controller and mocked listener of a run of the page.
+ */
+function createLive(): {
+  onProgress: Mock<LiveRun['onProgress']>
+  controller: AbortController
+} {
+  return {
+    onProgress: vi.fn<LiveRun['onProgress']>(),
+    controller: new AbortController(),
+  }
+}
+
+/**
+ * Runs `mootant run src --ui` with a page that ends at once, and hands back the
+ * function the page runs the mutants with.
+ *
+ * @param options - Options that differ from those of `runSource`, besides
+ *   `--ui`.
+ * @returns Function that runs the mutants once for the page.
+ */
+async function startLive(
+  options: Partial<RunOptions> = {},
+): Promise<Parameters<typeof startUi>[2]> {
+  let { run } = await startPage(options)
+  return run
 }
 
 /**
@@ -519,5 +573,309 @@ describe('runMutation', () => {
         delete (process.stdout as { isTTY?: boolean }).isTTY
       }
     }
+  })
+
+  it('hands the options and the functions that list and run the mutants to the page with --ui, and runs nothing itself', async () => {
+    vi.mocked(startUi).mockResolvedValue()
+
+    await expect(
+      runSource({ since: 'main', ui: true }),
+    ).resolves.toBeUndefined()
+
+    expect(startUi).toHaveBeenCalledExactlyOnceWith(
+      {
+        paths: ['src'],
+        verbose: false,
+        mutantIds: [],
+        since: 'main',
+        json: false,
+        all: false,
+        ui: true,
+      },
+      expect.any(Function),
+      expect.any(Function),
+    )
+    expect(runMutants).not.toHaveBeenCalled()
+    expect(watchInterrupts).not.toHaveBeenCalled()
+    expect(createRunProgress).not.toHaveBeenCalled()
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('lists every file of the paths for the page with the skipped candidates, starting no test run and printing nothing', async () => {
+    let { list } = await startPage({
+      mutantIds: ['survived0001'],
+      parallelUnits: true,
+      since: 'main',
+      verbose: true,
+      all: true,
+    })
+    let result = createPassingResult()
+    vi.mocked(runMutants).mockResolvedValue(result)
+
+    await expect(list()).resolves.toBe(result)
+    expect(runMutants).toHaveBeenCalledExactlyOnceWith({
+      builtIns: expect.objectContaining({
+        vitest: expect.any(Object) as unknown,
+      }) as unknown,
+      parallelUnits: true,
+      cwd: process.cwd(),
+      paths: ['src'],
+      since: 'main',
+      mutantIds: [],
+      skipped: true,
+      list: true,
+    })
+    expect(watchInterrupts).not.toHaveBeenCalled()
+    expect(createRunProgress).not.toHaveBeenCalled()
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+  })
+
+  it('runs once without the page with --no-ui and keeps the flag from the core', async () => {
+    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+
+    await runSource({ ui: false })
+
+    let [options] = vi.mocked(runMutants).mock.calls[0]!
+
+    expect(startUi).not.toHaveBeenCalled()
+    expect(options).toStrictEqual({
+      builtIns: expect.objectContaining({
+        vitest: expect.any(Object) as unknown,
+      }) as unknown,
+      onProgress: expect.any(Function) as unknown,
+      signal: interrupts.controller.signal,
+      cwd: process.cwd(),
+      paths: ['src'],
+      mutantIds: [],
+    })
+    expect(options.signal).toBe(interrupts.controller.signal)
+  })
+
+  it('runs what the page asks over the options, stopped by the controller of the page, and lists the skipped candidates', async () => {
+    let run = await startLive({ since: 'main' })
+    let live = createLive()
+    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+
+    await run({ mutantIds: ['survived0001'], since: undefined }, live)
+
+    let [options] = vi.mocked(runMutants).mock.calls[0]!
+
+    expect(options).toStrictEqual({
+      builtIns: expect.objectContaining({
+        vitest: expect.any(Object) as unknown,
+      }) as unknown,
+      onProgress: expect.any(Function) as unknown,
+      signal: live.controller.signal,
+      mutantIds: ['survived0001'],
+      cwd: process.cwd(),
+      since: undefined,
+      paths: ['src'],
+      skipped: true,
+    })
+    expect(options.signal).toBe(live.controller.signal)
+    expect(live.controller.signal.aborted).toBe(false)
+  })
+
+  it('hands the events of a run of the page to the terminal and to the page', async () => {
+    let run = await startLive()
+    let live = createLive()
+    vi.mocked(runMutants).mockImplementation(options => {
+      options.onProgress!({ message: 'note', kind: 'note' })
+      return Promise.resolve(createPassingResult())
+    })
+
+    await run({}, live)
+
+    expect(progress.handle).toHaveBeenCalledExactlyOnceWith({
+      message: 'note',
+      kind: 'note',
+    })
+    expect(live.onProgress).toHaveBeenCalledExactlyOnceWith({
+      message: 'note',
+      kind: 'note',
+    })
+  })
+
+  it.each([
+    {
+      header: / mootant run src {2,}vitest 5\.0\.4$/u,
+      options: {},
+      scope: {},
+    },
+    {
+      header: / mootant run src\/a\.ts {2,}vitest 5\.0\.4$/u,
+      scope: { paths: ['src/a.ts'], mutantIds: [] },
+      options: { mutantIds: ['survived0001'] },
+    },
+    {
+      header: / mootant run src --mutant survived0001 {2,}vitest 5\.0\.4$/u,
+      scope: { mutantIds: ['survived0001'], since: undefined },
+      options: { since: 'main' },
+    },
+  ])(
+    'prints a run of the page as $header and hands its result to the page',
+    async ({ options, header, scope }) => {
+      let run = await startLive(options)
+      let result = createPassingResult()
+      vi.mocked(runMutants).mockResolvedValue(result)
+
+      await expect(run(scope, createLive())).resolves.toStrictEqual({
+        kind: 'done',
+        result,
+      })
+      expect(
+        (consoleInfoSpy.mock.calls[0]![0] as string).split('\n', 1)[0],
+      ).toMatch(header)
+      expect(writeHtmlReport).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+      expect(process.exitCode).toBeUndefined()
+    },
+  )
+
+  it('writes the HTML report of a run of the page alone, with its own command lines', async () => {
+    let run = await startLive({ html: true })
+    let result = createPassingResult()
+    result.html = '/repo/.mootant/report.html'
+    vi.mocked(runMutants).mockResolvedValue(result)
+    vi.mocked(writeHtmlReport).mockResolvedValue()
+
+    await expect(
+      run({ paths: ['src/a.ts'], mutantIds: [] }, createLive()),
+    ).resolves.toStrictEqual({ kind: 'done', result })
+    let [file, page] = vi.mocked(writeHtmlReport).mock.calls[0]!
+
+    expect(file).toBe('/repo/.mootant/report.html')
+    expect(page).toContain('"command":"mootant run src/a.ts --html"')
+    expect(page).toContain('"recheck":"mootant run src/a.ts"')
+    expect(page).not.toContain('live-data')
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      `html report: ${path.relative(process.cwd(), '/repo/.mootant/report.html')}`,
+    )
+  })
+
+  it('aborts a run of the page on a signal of its watch and ends it as stopped without a word', async () => {
+    let run = await startLive()
+    let live = createLive()
+    vi.mocked(runMutants).mockImplementation(options => {
+      interrupts.controller.abort()
+      return Promise.reject(options.signal!.reason as Error)
+    })
+
+    await expect(run({}, live)).resolves.toStrictEqual({ kind: 'stopped' })
+    expect(live.controller.signal.aborted).toBe(true)
+    expect(interrupts.end).toHaveBeenCalledExactlyOnceWith()
+    expect(progress.stop).toHaveBeenCalledExactlyOnceWith()
+    expect(progress.finish).not.toHaveBeenCalled()
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('ends a run of the page that its watch ended after the core returned as stopped', async () => {
+    let run = await startLive({ html: true })
+    let result = createPassingResult()
+    result.html = '/repo/.mootant/report.html'
+    vi.mocked(runMutants).mockImplementation(() => {
+      interrupts.controller.abort()
+      return Promise.resolve(result)
+    })
+
+    await expect(run({}, createLive())).resolves.toStrictEqual({
+      kind: 'stopped',
+    })
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+    expect(writeHtmlReport).not.toHaveBeenCalled()
+  })
+
+  it('prints only that a run the page stopped was stopped and keeps the exit code', async () => {
+    let run = await startLive()
+    let live = createLive()
+    progress.output.mockReturnValue('log\n')
+    vi.mocked(runMutants).mockImplementation(options => {
+      live.controller.abort()
+      return Promise.reject(options.signal!.reason as Error)
+    })
+
+    await expect(run({}, live)).resolves.toStrictEqual({ kind: 'stopped' })
+    expect(interrupts.end).toHaveBeenCalledExactlyOnceWith()
+    expect(progress.stop).toHaveBeenCalledExactlyOnceWith()
+    expect(progress.finish).toHaveBeenCalledExactlyOnceWith()
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'The run was stopped.',
+    )
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('ends a run the page stopped as stopped even when the core returned its result, with no report and no exit code', async () => {
+    let run = await startLive({ threshold: 100, html: true })
+    let live = createLive()
+    let result = createPassingResult()
+    result.html = '/repo/.mootant/report.html'
+    vi.mocked(runMutants).mockImplementation(() => {
+      live.controller.abort()
+      return Promise.resolve(result)
+    })
+
+    await expect(run({}, live)).resolves.toStrictEqual({ kind: 'stopped' })
+    expect(progress.finish).toHaveBeenCalledExactlyOnceWith()
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'The run was stopped.',
+    )
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+    expect(writeHtmlReport).not.toHaveBeenCalled()
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('ends a run of the page that fails with its message and exit code 1', async () => {
+    let run = await startLive()
+    vi.mocked(runMutants).mockRejectedValue(
+      new Error('Tests fail without mutants; fix them first.'),
+    )
+
+    await expect(run({}, createLive())).resolves.toStrictEqual({
+      message: 'Tests fail without mutants; fix them first.',
+      kind: 'failed',
+    })
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'Error: Tests fail without mutants; fix them first.',
+    )
+    expect(consoleInfoSpy).not.toHaveBeenCalled()
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('reports an error other than the stop of the page as a failure, even after a stop', async () => {
+    let run = await startLive()
+    let live = createLive()
+    vi.mocked(runMutants).mockImplementation(() => {
+      live.controller.abort()
+      return Promise.reject(new Error('Vitest could not close its pool.'))
+    })
+
+    await expect(run({}, live)).resolves.toStrictEqual({
+      message: 'Vitest could not close its pool.',
+      kind: 'failed',
+    })
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'Error: Vitest could not close its pool.',
+    )
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('reports a page that cannot be served and sets exit code 1', async () => {
+    vi.mocked(startUi).mockRejectedValue(
+      new Error('listen EPERM: operation not permitted 127.0.0.1'),
+    )
+
+    await expect(runSource({ ui: true })).resolves.toBeUndefined()
+
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'Error: listen EPERM: operation not permitted 127.0.0.1',
+    )
+    expect(runMutants).not.toHaveBeenCalled()
+    expect(process.exitCode).toBe(1)
   })
 })

@@ -79,6 +79,7 @@ export async function inspectMocha(input: {
   })
   let [record] = outcome.records
   rmSync(out, { force: true })
+  context.signal?.throwIfAborted()
   let printed = output.trim()
   if (record === undefined) {
     let how =
