@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { getLineStarts } from '../../../../core/text/get-line-starts'
 import { renderDiff } from '../../../../cli/html/client/render-diff'
 
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
 describe('renderDiff', () => {
   it('shows the touched line before and after, without its indentation', () => {
     let source = 'let a = 1\n  if (a < b) {\n}\n'
@@ -47,7 +52,7 @@ describe('renderDiff', () => {
   })
 
   it('splits rows at every line terminator', () => {
-    let source = 'a(1,\r  2)\u{2028}b\r'
+    let source = `a(1,\r  2)${LINE_SEPARATOR}b\r`
 
     expect(
       renderDiff(source, getLineStarts(source), {

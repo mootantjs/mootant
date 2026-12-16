@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { mapStringUnits } from '../../../core/regex/map-string-units'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Reads the whole text as the inside of a literal.
  *
  * @param text - Source text between the quotes.
@@ -51,12 +61,15 @@ describe('mapStringUnits', () => {
     ])
   })
 
-  it.each(['\\\n', '\\\r\n', '\\\r', '\\\u{2028}', '\\\u{2029}'])(
-    'skips the line continuation %o',
-    continuation => {
-      expect(read(`a${continuation}b`).value).toBe('ab')
-    },
-  )
+  it.each([
+    '\\\n',
+    '\\\r\n',
+    '\\\r',
+    `\\${LINE_SEPARATOR}`,
+    `\\${PARAGRAPH_SEPARATOR}`,
+  ])('skips the line continuation %o', continuation => {
+    expect(read(`a${continuation}b`).value).toBe('ab')
+  })
 
   it('reads a carriage return of a template as a line feed', () => {
     expect(read('a\r\nb\rc', true)).toStrictEqual({

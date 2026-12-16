@@ -7,6 +7,16 @@ import { indexReport } from '../../../../cli/html/client/index-report'
 import { paintRanges } from '../../../../cli/html/client/paint-ranges'
 import { renderCode } from '../../../../cli/html/client/render-code'
 
+/**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = '\u{FEFF}'
+
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
 describe('renderCode', () => {
   let index = indexReport(createHtmlReport())
   let [file] = index.files
@@ -63,7 +73,7 @@ describe('renderCode', () => {
   })
 
   it('splits lines at every terminator and leaves the byte order mark out', () => {
-    let source = '\u{FEFF}a\rb\u{2028}c'
+    let source = `${BYTE_ORDER_MARK}a\rb${LINE_SEPARATOR}c`
     let report = createHtmlReport()
     report.files[0]!.source = source
     report.mutants = []

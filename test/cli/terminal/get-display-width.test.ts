@@ -8,6 +8,43 @@ import {
 import { stripAnsi } from '../../../cli/terminal/strip-ansi'
 
 /**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
+ * The zero width space, U+200B, which takes no column.
+ */
+const ZERO_WIDTH_SPACE = '\u{200B}'
+
+/**
+ * The unit separator, U+001F, the last control before the space.
+ */
+const UNIT_SEPARATOR = '\u{1F}'
+
+/**
+ * The delete control, U+007F, right after the tilde.
+ */
+const DELETE = '\u{7F}'
+
+/**
+ * The combining acute accent, U+0301, which joins the letter before it.
+ */
+const COMBINING_ACUTE_ACCENT = '\u{301}'
+
+/**
+ * The variation selector 16, U+FE0F, which asks for the emoji form of the
+ * character before it.
+ */
+const VARIATION_SELECTOR_16 = '\u{FE0F}'
+
+/**
+ * The combining enclosing key cap, U+20E3, which turns a digit with the
+ * variation selector into a key.
+ */
+const ENCLOSING_KEY_CAP = '\u{20E3}'
+
+/**
  * Every ASCII character, from the controls to DEL.
  */
 let ascii = Array.from({ length: 0x80 }, (_, code) =>
@@ -48,12 +85,12 @@ describe('getDisplayWidth', () => {
     expect(getDisplayWidth('🎉 x')).toBe(4)
     expect(getDisplayWidth('👍🏽')).toBe(2)
     expect(getDisplayWidth('é')).toBe(1)
-    expect(getDisplayWidth('a\u{200B}b')).toBe(2)
+    expect(getDisplayWidth(`a${ZERO_WIDTH_SPACE}b`)).toBe(2)
     expect(getDisplayWidth('→ ● ✔')).toBe(5)
   })
 
   it('ignores color codes', () => {
-    expect(getDisplayWidth('\u{1B}[31m大\u{1B}[39m')).toBe(2)
+    expect(getDisplayWidth(`${ESCAPE}[31m大${ESCAPE}[39m`)).toBe(2)
   })
 
   it('counts every ASCII pair and Latin-1 character as the grapheme path does', () => {
@@ -67,21 +104,21 @@ describe('getDisplayWidth', () => {
 
   it('counts space and tilde as one column and controls and DEL as none', () => {
     expect(
-      ['', '\u{1F}', ' ', '~', '\u{7F}', 'a\tb'].map(getDisplayWidth),
+      ['', UNIT_SEPARATOR, ' ', '~', DELETE, 'a\tb'].map(getDisplayWidth),
     ).toStrictEqual([0, 0, 1, 1, 0, 2])
   })
 
   it('measures colored and mixed text as the grapheme path does', () => {
     let texts = [
-      '\u{1B}[2m12:5\u{1B}[22m',
-      '\u{1B}[2K12:5',
-      'a\u{1B}b',
-      'ab\u{1B}[31',
+      `${ESCAPE}[2m12:5${ESCAPE}[22m`,
+      `${ESCAPE}[2K12:5`,
+      `a${ESCAPE}b`,
+      `ab${ESCAPE}[31`,
       'x -> y',
       'x → y',
-      'e\u{301}',
-      'a\u{FE0F}',
-      '1\u{FE0F}\u{20E3}',
+      `e${COMBINING_ACUTE_ACCENT}`,
+      `a${VARIATION_SELECTOR_16}`,
+      `1${VARIATION_SELECTOR_16}${ENCLOSING_KEY_CAP}`,
       '大 abc',
       'abc 大',
     ]

@@ -2,17 +2,22 @@ import { describe, expect, it } from 'vitest'
 
 import { stripAnsi } from '../../../cli/terminal/strip-ansi'
 
+/**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
 describe('stripAnsi', () => {
   it.each([
     {
       /* Cspell:disable-next-line */
-      input: `\u{1B}[31mred\u{1B}[0m text`,
+      input: `${ESCAPE}[31mred${ESCAPE}[0m text`,
       description: 'a single color code',
       expected: 'red text',
     },
     {
       /* Cspell:disable-next-line */
-      input: `pre \u{1B}[32mgreen\u{1B}[0m mid \u{1B}[1;31mbold-red\u{1B}[0m post`,
+      input: `pre ${ESCAPE}[32mgreen${ESCAPE}[0m mid ${ESCAPE}[1;31mbold-red${ESCAPE}[0m post`,
       description: 'several color codes, one with combined parameters',
       expected: 'pre green mid bold-red post',
     },
@@ -31,7 +36,7 @@ describe('stripAnsi', () => {
   })
 
   it('keeps an escape sequence without parameters that is not a color code', () => {
-    let input = `text \u{1B}[x tail`
+    let input = `text ${ESCAPE}[x tail`
 
     expect(stripAnsi(input)).toBe(input)
   })

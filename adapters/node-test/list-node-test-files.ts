@@ -10,6 +10,11 @@ import { compareCodeUnits } from '../../core/compare-code-units'
 const GLOB = /[*?[{]/u
 
 /**
+ * The `./` segments at the start of a pattern.
+ */
+const LEADING_DOT_SEGMENTS = /^(?:\.\/)+/u
+
+/**
  * Lists the test files of a command, as Node finds them with `--test`: a file
  * as it is, wherever it is; a directory with the default globs inside it; a
  * glob against every file of the project outside `node_modules` and outside
@@ -31,7 +36,7 @@ export async function listNodeTestFiles(
     given.map(async pattern => {
       let relative = toPosix(
         path.isAbsolute(pattern) ? path.relative(root, pattern) : pattern,
-      ).replace(/^(?:\.\/)+/u, '')
+      ).replace(LEADING_DOT_SEGMENTS, '')
       if (GLOB.test(relative)) {
         return { globs: [createGlobPattern(relative)], file: null }
       }

@@ -13,9 +13,24 @@ const SIMPLE_ESCAPES: ReadonlyMap<string, string> = new Map([
 ])
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Line terminators that an escape turns into a line continuation.
  */
-const LINE_TERMINATORS = new Set(['\u{2028}', '\u{2029}', '\n', '\r'])
+const LINE_TERMINATORS = new Set([
+  PARAGRAPH_SEPARATOR,
+  LINE_SEPARATOR,
+  '\n',
+  '\r',
+])
 
 /**
  * Value of the text of a string or template literal, with the offset of every

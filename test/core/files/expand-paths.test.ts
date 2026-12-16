@@ -13,6 +13,12 @@ vi.mock(import('node:fs/promises'), () => ({
 }))
 
 /**
+ * The combining acute accent, U+0301, which turns the `e` before it into `é` in
+ * the decomposed form.
+ */
+const COMBINING_ACUTE_ACCENT = '\u{301}'
+
+/**
  * Builds a skipped-path warning.
  *
  * @param message - Sentence of the warning.
@@ -214,7 +220,7 @@ describe('expandPaths', () => {
   })
 
   it('normalizes display paths to NFC', async () => {
-    let decomposed = 'cafe\u{301}.ts'
+    let decomposed = `cafe${COMBINING_ACUTE_ACCENT}.ts`
     installFakeFileSystem({ [`/repo/src/${decomposed}`]: '' })
 
     await expect(expandPaths(['src'], '/repo')).resolves.toStrictEqual({

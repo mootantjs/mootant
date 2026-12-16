@@ -31,6 +31,11 @@ interface Piece {
 const LINE_TERMINATOR = /\r\n|[\n\r\u{2028}\u{2029}]/u
 
 /**
+ * Spaces and tabs that indent a line.
+ */
+const INDENTATION = /^[\t ]+/u
+
+/**
  * Most characters of unchanged text kept before the change on its line.
  */
 const HEAD_ROOM = 30
@@ -137,7 +142,7 @@ function dedent(text: string, width: number): string {
     .split(LINE_TERMINATOR)
     .map((line, index) =>
       index === 0 ? line : (
-        line.replace(/^[\t ]+/u, found => found.slice(width))
+        line.replace(INDENTATION, found => found.slice(width))
       ),
     )
     .join('\n')

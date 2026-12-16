@@ -1,4 +1,9 @@
 /**
+ * The `!` that negates a character class of a glob.
+ */
+const NEGATION = /^!/u
+
+/**
  * Turns a glob into a regular expression that matches relative paths with `/`
  * separators: `**` as a whole segment matches any number of directories, `*`
  * any characters but `/`, `?` one such character, `{a,b}` either text and
@@ -40,7 +45,7 @@ export function createGlobPattern(glob: string): RegExp {
     } else if (closing === -1) {
       source += character.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
     } else {
-      let body = glob.slice(index + 1, closing).replace(/^!/u, '^')
+      let body = glob.slice(index + 1, closing).replace(NEGATION, '^')
       source += `[${body.replaceAll('\\', '\\\\')}]`
       index = closing
     }

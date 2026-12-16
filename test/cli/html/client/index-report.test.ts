@@ -4,6 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { createHtmlReport } from '../../../helpers/create-html-report'
 import { indexReport } from '../../../../cli/html/client/index-report'
 
+/**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = '\u{FEFF}'
+
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
 describe('indexReport', () => {
   it('reads positions, original texts, counts and scores', () => {
     let index = indexReport(createHtmlReport())
@@ -96,7 +106,7 @@ describe('indexReport', () => {
 
   it('places mutants at every line terminator and after a byte order mark', () => {
     let report = createHtmlReport()
-    report.files[0]!.source = '\u{FEFF}let a = 1\rlet b = 2\u{2028}let c'
+    report.files[0]!.source = `${BYTE_ORDER_MARK}let a = 1\rlet b = 2${LINE_SEPARATOR}let c`
     report.mutants = [
       { ...report.mutants[0]!, start: 19, end: 20 },
       { ...report.mutants[0]!, id: 'first', start: 1, end: 4 },

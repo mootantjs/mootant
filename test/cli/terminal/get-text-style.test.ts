@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { getTextStyle } from '../../../cli/terminal/get-text-style'
 
+/**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
 describe('getTextStyle', () => {
   afterEach(() => {
     /* Cspell:disable-next-line */
@@ -14,7 +19,7 @@ describe('getTextStyle', () => {
     let style = getTextStyle({ columns: 120, isTTY: true })
 
     expect(style.width).toBe(120)
-    expect(style.colors.red('x')).toBe('\u{1B}[31mx\u{1B}[39m')
+    expect(style.colors.red('x')).toBe(`${ESCAPE}[31mx${ESCAPE}[39m`)
     expect(typeof style.unicode).toBe('boolean')
   })
 

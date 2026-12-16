@@ -20,29 +20,35 @@ const UNICODE_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', 
 const ASCII_FRAMES = ['-', '\\', '|', '/']
 
 /**
+ * The escape character, U+001B, which starts every control sequence of the
+ * terminal.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
  * Hides the cursor while the spinner animates.
  */
-const HIDE_CURSOR = '\u{1B}[?25l'
+const HIDE_CURSOR = `${ESCAPE}[?25l`
 
 /**
  * Shows the cursor again once the spinner stops.
  */
-const SHOW_CURSOR = '\u{1B}[?25h'
+const SHOW_CURSOR = `${ESCAPE}[?25h`
 
 /**
  * Moves the cursor to the first column of its row.
  */
-const MOVE_TO_LINE_START = '\u{1B}[1G'
+const MOVE_TO_LINE_START = `${ESCAPE}[1G`
 
 /**
  * Erases the row of the cursor and moves the cursor to its first column.
  */
-const ERASE_LINE = '\u{1B}[2K\u{1B}[1G'
+const ERASE_LINE = `${ESCAPE}[2K${ESCAPE}[1G`
 
 /**
  * Moves the cursor one row up.
  */
-const MOVE_UP = '\u{1B}[1A'
+const MOVE_UP = `${ESCAPE}[1A`
 
 /**
  * Progress line that the CLI shows on standard error while a command works.

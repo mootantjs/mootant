@@ -29,6 +29,16 @@ const RUNNERS = new Set(['npm-run-all', 'run-s', 'run-p'])
 const VARIABLE_WORD = /^(?:\w+=|cross-env$)/u
 
 /**
+ * Whitespace between two words of a command.
+ */
+const WORD_GAP = /\s+/u
+
+/**
+ * A word in a pair of the same quotes, with the text between them.
+ */
+const QUOTED_WORD = /^(?<quote>["'])(?<text>.*)\k<quote>$/u
+
+/**
  * Lists the scripts a project runs its tests with, the `test` script first,
  * then the other scripts named like `test:unit`, each with its chain: the words
  * of its simple commands (`parseCommand`), in order, where a command that runs
@@ -234,10 +244,8 @@ function listReferences(command: string, names: readonly string[]): string[] {
       findReferences(
         segment
           .trim()
-          .split(/\s+/u)
-          .map(word =>
-            word.replace(/^(?<quote>["'])(?<text>.*)\k<quote>$/u, '$<text>'),
-          ),
+          .split(WORD_GAP)
+          .map(word => word.replace(QUOTED_WORD, '$<text>')),
         names,
       ).names,
   )

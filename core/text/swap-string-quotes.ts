@@ -3,11 +3,21 @@ import { parseSync } from 'oxc-parser'
 import { walkTree } from '../tree/walk-tree'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Escapes of the characters that a reprinted string cannot hold as they are.
  */
 let escapes = new Map([
-  ['\u{2028}', `${String.raw`\u`}2028`],
-  ['\u{2029}', `${String.raw`\u`}2029`],
+  [PARAGRAPH_SEPARATOR, `${String.raw`\u`}2029`],
+  [LINE_SEPARATOR, `${String.raw`\u`}2028`],
   ['"', String.raw`\x22`],
   ["'", String.raw`\x27`],
   ['\n', String.raw`\n`],

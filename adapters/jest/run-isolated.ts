@@ -292,8 +292,7 @@ function listEvidence(
  */
 function isCleanPass(facts: IsolatedFacts | null, limits: TryLimits): boolean {
   return (
-    facts !== null &&
-    facts.incomplete === null &&
+    facts?.incomplete === null &&
     facts.loadError === null &&
     facts.hookError === null &&
     !facts.timedOut &&

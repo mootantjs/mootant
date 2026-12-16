@@ -457,13 +457,10 @@ function isSameBound(
   first: ValueBound | null,
   second: ValueBound | null,
 ): boolean {
-  return (
-    first === second ||
-    (first !== null &&
-      second !== null &&
-      first.lower === second.lower &&
-      first.integer === second.integer)
-  )
+  if (first === null || second === null) {
+    return first === second
+  }
+  return first.lower === second.lower && first.integer === second.integer
 }
 
 /**

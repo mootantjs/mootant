@@ -33,7 +33,6 @@ export function resolveMutantIds(
         `Mutant id "${prefix}" is too short: give at least ${MIN_PREFIX_LENGTH} characters.`,
       )
     }
-    // eslint-disable-next-line azat-io/no-repeated-array-search -- `--mutant` names a few ids, and a prefix needs a scan.
     let matches = mutants.filter(mutant => mutant.id.startsWith(prefix))
     if (matches.length === 0) {
       throw new Error(`Unknown mutant id "${prefix}".`)

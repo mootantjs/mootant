@@ -39,6 +39,11 @@ import { walkTree } from '../../../core/tree/walk-tree'
 import { runProgram } from '../../helpers/run-program'
 
 /**
+ * The null character, U+0000, which `\0` in a pattern matches.
+ */
+const NULL_CHARACTER = '\u{0}'
+
+/**
  * Idiom of the differential run whose comparisons have entries that a lower
  * bound rules out (catalog 3.4): a function `f`, the inputs it is called with,
  * and the skips that rest on the bound, which the run executes.
@@ -2281,12 +2286,18 @@ const REGEX_IDIOMS: RegexIdiom[] = [
     skips: [],
   },
   {
+    inputs: combine([
+      ...REGEX_STRINGS,
+      `${NULL_CHARACTER}1`,
+      '1',
+      NULL_CHARACTER,
+      '2',
+    ]),
     lines: [
       'function f(s: string) {',
       String.raw`  return new RegExp('^\0?1').test(s)`,
       '}',
     ],
-    inputs: combine([...REGEX_STRINGS, '\u{0}1', '1', '\u{0}', '2']),
     name: 'a RegExp call with a null escape before a digit',
     skips: [],
   },

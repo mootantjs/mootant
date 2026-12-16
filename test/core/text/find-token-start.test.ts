@@ -4,6 +4,51 @@ import { findTokenStart } from '../../../core/text/find-token-start'
 import { createTestFile } from '../../helpers/create-test-file'
 
 /**
+ * The no-break space, U+00A0, which JavaScript reads as whitespace.
+ */
+const NO_BREAK_SPACE = '\u{A0}'
+
+/**
+ * The Ogham space mark, U+1680, which JavaScript reads as whitespace.
+ */
+const OGHAM_SPACE_MARK = '\u{1680}'
+
+/**
+ * The en quad, U+2000, the first space of the range up to U+200A.
+ */
+const EN_QUAD = '\u{2000}'
+
+/**
+ * The hair space, U+200A, the last space of the range from U+2000.
+ */
+const HAIR_SPACE = '\u{200A}'
+
+/**
+ * The narrow no-break space, U+202F, which JavaScript reads as whitespace.
+ */
+const NARROW_NO_BREAK_SPACE = '\u{202F}'
+
+/**
+ * The medium mathematical space, U+205F, which JavaScript reads as whitespace.
+ */
+const MEDIUM_MATHEMATICAL_SPACE = '\u{205F}'
+
+/**
+ * The ideographic space, U+3000, which JavaScript reads as whitespace.
+ */
+const IDEOGRAPHIC_SPACE = '\u{3000}'
+
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Byte order mark that may start a file.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
@@ -14,18 +59,18 @@ describe('findTokenStart', () => {
     ['a vertical tab', '\v'],
     ['a form feed', '\f'],
     ['a space', ' '],
-    ['a no-break space', '\u{A0}'],
+    ['a no-break space', NO_BREAK_SPACE],
     ['a byte order mark', BYTE_ORDER_MARK],
-    ['an Ogham space mark', '\u{1680}'],
-    ['an en quad', '\u{2000}'],
-    ['a hair space', '\u{200A}'],
-    ['a narrow no-break space', '\u{202F}'],
-    ['a medium mathematical space', '\u{205F}'],
-    ['an ideographic space', '\u{3000}'],
+    ['an Ogham space mark', OGHAM_SPACE_MARK],
+    ['an en quad', EN_QUAD],
+    ['a hair space', HAIR_SPACE],
+    ['a narrow no-break space', NARROW_NO_BREAK_SPACE],
+    ['a medium mathematical space', MEDIUM_MATHEMATICAL_SPACE],
+    ['an ideographic space', IDEOGRAPHIC_SPACE],
     ['a line feed', '\n'],
     ['a carriage return', '\r'],
-    ['a line separator', '\u{2028}'],
-    ['a paragraph separator', '\u{2029}'],
+    ['a line separator', LINE_SEPARATOR],
+    ['a paragraph separator', PARAGRAPH_SEPARATOR],
   ])('skips %s', (_description, space) => {
     let { parsed } = createTestFile(`a${space}+ b`, 'example.js')
 

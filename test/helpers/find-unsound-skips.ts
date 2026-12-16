@@ -108,7 +108,6 @@ export function findUnsoundSkips(
   for (let candidate of skipped) {
     let { category, label, by } = candidate
     let kills = getKillSet(original, candidate.outputs)
-    // eslint-disable-next-line azat-io/no-repeated-array-search -- A differential run checks a few dozen candidates.
     let justifiers = mutants.filter(
       mutant =>
         !by ||

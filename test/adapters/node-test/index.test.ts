@@ -78,6 +78,12 @@ vi.mock(
 )
 
 /**
+ * The `BABEL_CACHE_PATH` entry of a journal of the spare fixture, which points
+ * into the run's own work directory.
+ */
+const BABEL_CACHE_ENTRY = /"BABEL_CACHE_PATH","[^"]*babel\.json"/u
+
+/**
  * Root of the fixture projects.
  */
 let fixtures = path.resolve(import.meta.dirname, '../../fixtures/node-test')
@@ -1303,7 +1309,7 @@ describe('nodeTestAdapter', () => {
           )
             .map(text =>
               text.replace(
-                /"BABEL_CACHE_PATH","[^"]*babel\.json"/u,
+                BABEL_CACHE_ENTRY,
                 '"BABEL_CACHE_PATH","babel.json"',
               ),
             )

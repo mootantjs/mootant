@@ -9,6 +9,11 @@ import type { Mutant } from '../../../types/mutant/mutant'
 import { buildListReport } from '../../../cli/report/build-list-report'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
  * Creates a pending mutant of `example.ts`.
  *
  * @param overrides - Fields that differ from the default mutant.
@@ -184,7 +189,7 @@ describe('buildListReport', () => {
         column: 1,
         line: 1,
       },
-      source: ['first()', 'second()'].join('\u{2028}'),
+      source: ['first()', 'second()'].join(LINE_SEPARATOR),
       given: 'a line separator',
       fragment: 'first()',
     },

@@ -195,9 +195,5 @@ function haveSameMutators(
   start: readonly string[] | null,
   end: readonly string[],
 ): boolean {
-  return (
-    start !== null &&
-    start.length === end.length &&
-    end.every(id => start.includes(id))
-  )
+  return start?.length === end.length && end.every(id => start.includes(id))
 }

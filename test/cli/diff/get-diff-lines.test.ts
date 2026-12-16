@@ -5,6 +5,16 @@ import { getLineStarts } from '../../../core/text/get-line-starts'
 import { getDiffLines } from '../../../cli/diff/get-diff-lines'
 
 /**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = '\u{FEFF}'
+
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
  * Gets the diff lines of replacing the first occurrence of a fragment.
  *
  * @param source - Text of the file.
@@ -53,7 +63,7 @@ describe('getDiffLines', () => {
       cutStart: 0,
       cutEnd: 0,
     })
-    expect(diff('f(a)\u{2028}g()', 'a', 'x,\ny')).toStrictEqual({
+    expect(diff(`f(a)${LINE_SEPARATOR}g()`, 'a', 'x,\ny')).toStrictEqual({
       after: ['f(x,', 'y)'],
       before: ['f(a)'],
       cutStart: 0,
@@ -62,7 +72,7 @@ describe('getDiffLines', () => {
   })
 
   it('leaves out a byte order mark', () => {
-    expect(diff('\u{FEFF}let x = 1', '1', '2')).toStrictEqual({
+    expect(diff(`${BYTE_ORDER_MARK}let x = 1`, '1', '2')).toStrictEqual({
       before: ['let x = 1'],
       after: ['let x = 2'],
       cutStart: 0,

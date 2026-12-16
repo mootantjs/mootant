@@ -11,10 +11,15 @@ import { prepareListing } from '../../../core/testing/prepare-listing'
 import { createMutant } from '../../helpers/create-mutant'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
  * Text of the file: four lines, the second one with a carriage return and a
  * line separator that git does not count as line breaks.
  */
-const SOURCE = 'let a = 1\nlet b = "\r\u{2028}" + 2\nlet c = 3\nlet d = 4\n'
+const SOURCE = `let a = 1\nlet b = "\r${LINE_SEPARATOR}" + 2\nlet c = 3\nlet d = 4\n`
 
 /**
  * Plugin whose mutants stand at their focus while a skip names them by the node

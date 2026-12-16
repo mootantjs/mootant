@@ -5,6 +5,11 @@ import { createTextStyle } from '../../helpers/create-text-style'
 import { formatFields } from '../../../cli/report/format-fields'
 import { showEscapes } from '../../helpers/show-escapes'
 
+/**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
 describe('formatFields', () => {
   it('lines up the values after gray labels', () => {
     expect(
@@ -12,7 +17,7 @@ describe('formatFields', () => {
         formatFields(
           [
             ['dry run', '3 tests in 0.2s'],
-            ['most test time', '\u{1B}[1msrc/a.ts 50%\u{1B}[22m'],
+            ['most test time', `${ESCAPE}[1msrc/a.ts 50%${ESCAPE}[22m`],
           ],
           createTextStyle({ colors: true }),
         ),
@@ -29,7 +34,7 @@ describe('formatFields', () => {
     expect(
       formatFields(
         [
-          ['time', `\u{1B}[1m${'x'.repeat(30)}\u{1B}[22m`],
+          ['time', `${ESCAPE}[1m${'x'.repeat(30)}${ESCAPE}[22m`],
           ['score', '50%'],
         ],
         createTextStyle({ width: 30 }),

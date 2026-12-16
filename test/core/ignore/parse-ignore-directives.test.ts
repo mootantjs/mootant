@@ -6,6 +6,16 @@ import { parseIgnoreDirectives } from '../../../core/ignore/parse-ignore-directi
 import { createTestFile } from '../../helpers/create-test-file'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Directive fields that depend on the comment text only.
  */
 interface DirectiveSummary {
@@ -223,8 +233,8 @@ describe('parseIgnoreDirectives', () => {
     {
       source: [
         '/*\r',
-        ' ** mootant-ignore-start\u{2028}',
-        ' * string-literal\u{2029}',
+        ` ** mootant-ignore-start${LINE_SEPARATOR}`,
+        ` * string-literal${PARAGRAPH_SEPARATOR}`,
         ' */',
       ].join('\n'),
       expected: { mutators: ['string-literal'], kind: 'start', reason: null },

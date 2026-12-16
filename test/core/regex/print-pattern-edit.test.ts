@@ -6,6 +6,11 @@ import { printPatternEdit } from '../../../core/regex/print-pattern-edit'
 import { readTestRegex } from '../../helpers/read-test-regex'
 
 /**
+ * The start of heading control, U+0001, which the octal escape `\1` stands for.
+ */
+const START_OF_HEADING = '\u{1}'
+
+/**
  * Prints an edit and leaves out the focus offsets.
  *
  * @param expression - Text of the literal or the call.
@@ -82,7 +87,7 @@ describe('printPatternEdit', () => {
     [
       String.raw`RegExp('\1?2')`,
       { start: 1, text: '', end: 2 },
-      ["'\u{1}2'", '\u{1}'],
+      [`'${START_OF_HEADING}2'`, START_OF_HEADING],
     ],
     [
       'RegExp(`\\0?1`)',

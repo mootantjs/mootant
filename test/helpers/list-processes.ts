@@ -1,6 +1,11 @@
 import { spawnSync } from 'node:child_process'
 
 /**
+ * Spaces between two columns of a row of `ps`.
+ */
+const COLUMN_GAP = /\s+/u
+
+/**
  * Lists every process of the system with its parent and state, through `ps`,
  * which macOS and Linux both have; the `ps` itself is left out, so that each
  * call does not add a process of its own.
@@ -20,7 +25,7 @@ export function listProcesses(): { stat: string; ppid: number; pid: number }[] {
     .trim()
     .split('\n')
     .map(line => {
-      let [id, ppid, stat] = line.trim().split(/\s+/u, 3)
+      let [id, ppid, stat] = line.trim().split(COLUMN_GAP, 3)
       return { ppid: Number(ppid), pid: Number(id), stat: stat! }
     })
     .filter(row => row.pid !== pid)

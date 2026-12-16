@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { getSourceBlocks } from '../../../core/parser/get-source-blocks'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Byte order mark that may start a file.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
@@ -63,12 +73,12 @@ describe('getSourceBlocks', () => {
   })
 
   it('keeps line terminators, a byte order mark and the length of surrogate pairs', () => {
-    let source = `${BYTE_ORDER_MARK}<p>😀\r\u{2028}\u{2029}</p>\r\n<script>let a = '😀'</script>`
+    let source = `${BYTE_ORDER_MARK}<p>😀\r${LINE_SEPARATOR}${PARAGRAPH_SEPARATOR}</p>\r\n<script>let a = '😀'</script>`
 
     let [block] = getSourceBlocks('src/Card.svelte', source)
 
     expect(block!.text).toBe(
-      `${BYTE_ORDER_MARK}     \r\u{2028}\u{2029}    \r\n        let a = '😀'         `,
+      `${BYTE_ORDER_MARK}     \r${LINE_SEPARATOR}${PARAGRAPH_SEPARATOR}    \r\n        let a = '😀'         `,
     )
     expect(block!.text).toHaveLength(source.length)
   })

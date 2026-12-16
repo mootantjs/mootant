@@ -4,6 +4,16 @@ import { getSourcePosition } from '../../../core/text/get-source-position'
 import { getLineStarts } from '../../../core/text/get-line-starts'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The grinning face, U+1F600, one character of two code units.
+ */
+const GRINNING_FACE = '\u{1F600}'
+
+/**
  * Byte order mark that may start a file.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
@@ -35,7 +45,7 @@ describe('getSourcePosition', () => {
   ])(
     'maps offset %i to line %i, column %i across CRLF and U+2028',
     (offset, line, column) => {
-      let lineStarts = getLineStarts('ab\r\nc\u{2028}de')
+      let lineStarts = getLineStarts(`ab\r\nc${LINE_SEPARATOR}de`)
 
       expect(getSourcePosition(lineStarts, offset)).toStrictEqual({
         column,
@@ -45,7 +55,7 @@ describe('getSourcePosition', () => {
   )
 
   it('counts an astral character as two columns', () => {
-    let lineStarts = getLineStarts('\u{1F600}x\ny')
+    let lineStarts = getLineStarts(`${GRINNING_FACE}x\ny`)
 
     expect(getSourcePosition(lineStarts, 2)).toStrictEqual({
       column: 3,

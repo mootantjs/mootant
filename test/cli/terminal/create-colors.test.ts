@@ -6,6 +6,11 @@ import {
 } from '../../../cli/terminal/create-colors'
 
 /**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
  * A Linux process without color settings whose output is not a terminal, which
  * every case below changes in one or two ways.
  */
@@ -119,13 +124,13 @@ describe('createColors', () => {
   })
 
   it.each([
-    { expected: '\u{1B}[92mx\u{1B}[39m', name: 'greenBright' },
-    { expected: '\u{1B}[1mx\u{1B}[22m', name: 'bold' },
-    { expected: '\u{1B}[2mx\u{1B}[22m', name: 'dim' },
-    { expected: '\u{1B}[33mx\u{1B}[39m', name: 'yellow' },
-    { expected: '\u{1B}[32mx\u{1B}[39m', name: 'green' },
-    { expected: '\u{1B}[90mx\u{1B}[39m', name: 'gray' },
-    { expected: '\u{1B}[31mx\u{1B}[39m', name: 'red' },
+    { expected: `${ESCAPE}[92mx${ESCAPE}[39m`, name: 'greenBright' },
+    { expected: `${ESCAPE}[1mx${ESCAPE}[22m`, name: 'bold' },
+    { expected: `${ESCAPE}[2mx${ESCAPE}[22m`, name: 'dim' },
+    { expected: `${ESCAPE}[33mx${ESCAPE}[39m`, name: 'yellow' },
+    { expected: `${ESCAPE}[32mx${ESCAPE}[39m`, name: 'green' },
+    { expected: `${ESCAPE}[90mx${ESCAPE}[39m`, name: 'gray' },
+    { expected: `${ESCAPE}[31mx${ESCAPE}[39m`, name: 'red' },
   ] as const)('wraps text in the codes of $name', ({ expected, name }) => {
     expect(createColors(true)[name]('x')).toBe(expected)
   })
@@ -134,7 +139,7 @@ describe('createColors', () => {
     let { gray, red } = createColors(true)
 
     expect(gray(`a ${red('b')} c ${red('d')}`)).toBe(
-      '\u{1B}[90ma \u{1B}[31mb\u{1B}[90m c \u{1B}[31md\u{1B}[90m\u{1B}[39m',
+      `${ESCAPE}[90ma ${ESCAPE}[31mb${ESCAPE}[90m c ${ESCAPE}[31md${ESCAPE}[90m${ESCAPE}[39m`,
     )
   })
 
@@ -142,10 +147,10 @@ describe('createColors', () => {
     let { bold, dim } = createColors(true)
 
     expect(bold(`a ${dim('b')} c`)).toBe(
-      '\u{1B}[1ma \u{1B}[2mb\u{1B}[22m\u{1B}[1m c\u{1B}[22m',
+      `${ESCAPE}[1ma ${ESCAPE}[2mb${ESCAPE}[22m${ESCAPE}[1m c${ESCAPE}[22m`,
     )
     expect(dim(`a ${bold('b')}`)).toBe(
-      '\u{1B}[2ma \u{1B}[1mb\u{1B}[22m\u{1B}[2m\u{1B}[22m',
+      `${ESCAPE}[2ma ${ESCAPE}[1mb${ESCAPE}[22m${ESCAPE}[2m${ESCAPE}[22m`,
     )
   })
 
@@ -153,13 +158,13 @@ describe('createColors', () => {
     let { bold, gray } = createColors(true)
 
     expect(bold(`a ${gray('b')}`)).toBe(
-      '\u{1B}[1ma \u{1B}[90mb\u{1B}[39m\u{1B}[22m',
+      `${ESCAPE}[1ma ${ESCAPE}[90mb${ESCAPE}[39m${ESCAPE}[22m`,
     )
   })
 
   it('keeps an ending code within the length of the opening one, as picocolors does', () => {
-    expect(createColors(true).gray('\u{1B}[39mx')).toBe(
-      '\u{1B}[90m\u{1B}[39mx\u{1B}[39m',
+    expect(createColors(true).gray(`${ESCAPE}[39mx`)).toBe(
+      `${ESCAPE}[90m${ESCAPE}[39mx${ESCAPE}[39m`,
     )
   })
 
@@ -168,7 +173,9 @@ describe('createColors', () => {
     { text: 'null', input: null },
     { text: 'undefined', input: undefined },
   ])('prints $input as text', ({ input, text }) => {
-    expect(createColors(true).yellow(input)).toBe(`\u{1B}[33m${text}\u{1B}[39m`)
+    expect(createColors(true).yellow(input)).toBe(
+      `${ESCAPE}[33m${text}${ESCAPE}[39m`,
+    )
     expect(createColors(false).yellow(input)).toBe(text)
   })
 

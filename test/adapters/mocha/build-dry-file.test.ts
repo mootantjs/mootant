@@ -11,6 +11,11 @@ import { createMochaTry } from '../../helpers/create-mocha-try'
 import { createMochaEnd } from '../../helpers/create-mocha-end'
 
 /**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
  * Message of a process the watchdog stopped.
  */
 const HUNG = 'The test process ran past its time limit and was stopped.'
@@ -545,7 +550,7 @@ describe('buildDryFile', () => {
   it.each<[string, string, string]>([
     [
       'the rest of the line of the marker, without colors',
-      "\n\u{1B}[31m✖\u{1B}[39m \u{1B}[31mERROR:\u{1B}[39m Error: Cannot find module './missing'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1)\n{\n  code: 'MODULE_NOT_FOUND'\n}\n",
+      `\n${ESCAPE}[31m✖${ESCAPE}[39m ${ESCAPE}[31mERROR:${ESCAPE}[39m Error: Cannot find module './missing'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1)\n{\n  code: 'MODULE_NOT_FOUND'\n}\n`,
       "Error: Cannot find module './missing'",
     ],
     [

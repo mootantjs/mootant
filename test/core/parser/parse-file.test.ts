@@ -4,6 +4,11 @@ import { parseSync } from 'oxc-parser'
 import { parseFile } from '../../../core/parser/parse-file'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
  * Byte order mark that may start a file.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
@@ -288,7 +293,7 @@ describe('parseFile', () => {
       file: 'a.js',
     },
     {
-      source: '#!/usr/bin/env node\u{2028}let a = 1',
+      source: `#!/usr/bin/env node${LINE_SEPARATOR}let a = 1`,
       description: 'U+2028',
       statementStart: 20,
       file: 'a.ts',

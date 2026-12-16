@@ -19,18 +19,19 @@ let { sep } = path
  * mootant's work directory, when it is a directory that holds the root, as
  * tools look through those on their way up to their configuration while their
  * names change with whatever lies beside the project, or when it lies in the
- * cache tsx keeps in the temporary directory, `tsx-<user id>` and the `tsx` of
- * older versions, which follows the sources and the `tsconfig` files that count
- * while any process that compiles something new changes it, or in the one
- * v8-compile-cache keeps there for ts-node, which loads TypeScript through it,
- * `v8-compile-cache-<user id>` and the `v8-compile-cache` of a process without
- * one, whose compiled code holds only for the text it was made from while any
- * process that compiles something new rewrites it. What the code wrote or made
- * itself is left to `trackFileInputs`. The directories are taken now, before
- * test code runs, as given and by their real paths, and those that hold the
- * root also in the other form of the temporary directory when the root lies in
- * it, so a test that changes `TMPDIR` or replaces a function of `node:path`
- * changes nothing; a call of the filter compares strings only.
+ * cache tsx keeps in the temporary directory, `tsx-cache-<user id>`, and the
+ * `tsx-<user id>` and `tsx` of older versions, which follows the sources and
+ * the `tsconfig` files that count while any process that compiles something new
+ * changes it, or in the one v8-compile-cache keeps there for ts-node, which
+ * loads TypeScript through it, `v8-compile-cache-<user id>` and the
+ * `v8-compile-cache` of a process without one, whose compiled code holds only
+ * for the text it was made from while any process that compiles something new
+ * rewrites it. What the code wrote or made itself is left to `trackFileInputs`.
+ * The directories are taken now, before test code runs, as given and by their
+ * real paths, and those that hold the root also in the other form of the
+ * temporary directory when the root lies in it, so a test that changes `TMPDIR`
+ * or replaces a function of `node:path` changes nothing; a call of the filter
+ * compares strings only.
  *
  * @param places - Where the run is.
  * @param places.directory - Work directory of the run.
@@ -48,6 +49,7 @@ export function createInputFilter(places: {
   let user = geteuid === undefined ? userInfo().username : geteuid()
   let inCaches = createMatcher(
     temporary.flatMap(directory => [
+      path.join(directory, `tsx-cache-${user}`),
       path.join(directory, `tsx-${user}`),
       path.join(directory, 'tsx'),
       path.join(directory, `v8-compile-cache-${user}`),
@@ -81,7 +83,6 @@ export function createInputFilter(places: {
 function listRootForms(root: string, temporary: readonly string[]): string[] {
   let forms = listForms(root)
   let translated = forms.flatMap(form => {
-    // eslint-disable-next-line azat-io/no-repeated-array-search -- Both lists hold at most two forms.
     let holder = temporary.find(directory => createMatcher([directory])(form))
     return holder === undefined ?
         []

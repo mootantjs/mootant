@@ -120,6 +120,11 @@ const CORE_RANK = 4
 const WIDEST_LEFT = '~9m 50s'
 
 /**
+ * The line break that ends the output of a test file.
+ */
+const LAST_LINE_BREAK = /\n$/u
+
+/**
  * Creates the live progress of a run. In an interactive terminal a spinner
  * shows the phase that runs, such as `testing 569 mutants 312/569 test runs ·
  * killed 120 · survived 14 · 41.0s · ~1m 10s left in round`: the runs of one
@@ -404,7 +409,7 @@ export function createRunProgress(
           .toSorted((left, right) => left.localeCompare(right))
       return [...files, null]
         .flatMap(file => {
-          let text = outputs.get(file)?.replace(/\n$/u, '') ?? ''
+          let text = outputs.get(file)?.replace(LAST_LINE_BREAK, '') ?? ''
           if (text.trim() === '') {
             return []
           }

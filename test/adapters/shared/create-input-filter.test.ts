@@ -23,9 +23,15 @@ let made: string[] = []
 
 /**
  * Name of the cache of tsx in the temporary directory for this user, as tsx
- * gives it.
+ * gives it from 4.23.16 on.
  */
-let tsxCache = `tsx-${process.geteuid?.() ?? userInfo().username}`
+let tsxCache = `tsx-cache-${process.geteuid?.() ?? userInfo().username}`
+
+/**
+ * Name of the cache of tsx in the temporary directory for this user, as tsx
+ * gave it before 4.23.16.
+ */
+let oldTsxCache = `tsx-${process.geteuid?.() ?? userInfo().username}`
 
 /**
  * Name of the cache of v8-compile-cache in the temporary directory for this
@@ -249,10 +255,13 @@ describe('createInputFilter', () => {
         path.join(temporary, 'shared/limits.json'),
         path.join(real, 'shared/limits.json'),
         path.join(temporary, tsxCache),
-        path.join(real, tsxCache, '1234-abc'),
+        path.join(real, tsxCache, '20803-abc'),
+        path.join(temporary, oldTsxCache),
+        path.join(real, oldTsxCache, '1234-abc'),
         path.join(temporary, 'tsx'),
         path.join(real, 'tsx/1234-abc'),
         path.join(real, `${tsxCache}-project/limits.json`),
+        path.join(real, `${oldTsxCache}-project/limits.json`),
         path.join(real, 'tsx-project/fixtures/limits.json'),
         path.join(real, 'tsx-notes.json'),
         path.join(real, 'tsx2/limits.json'),
@@ -262,6 +271,7 @@ describe('createInputFilter', () => {
       path.join(temporary, 'shared/limits.json'),
       path.join(real, 'shared/limits.json'),
       path.join(real, `${tsxCache}-project/limits.json`),
+      path.join(real, `${oldTsxCache}-project/limits.json`),
       path.join(real, 'tsx-project/fixtures/limits.json'),
       path.join(real, 'tsx-notes.json'),
       path.join(real, 'tsx2/limits.json'),

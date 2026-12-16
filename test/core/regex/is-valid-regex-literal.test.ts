@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { isValidRegexLiteral } from '../../../core/regex/is-valid-regex-literal'
 
+/**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
 describe('isValidRegexLiteral', () => {
   it.each([
     ['a', ''],
@@ -20,7 +25,7 @@ describe('isValidRegexLiteral', () => {
     ['[a]/', ''],
     ['[[a]/]', 'v'],
     ['a\nb', ''],
-    ['a\u{2028}', ''],
+    [`a${LINE_SEPARATOR}`, ''],
     ['(', ''],
     [String.raw`\p{Foo}`, 'u'],
     ['a', 'gg'],

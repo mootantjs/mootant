@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { countTerminalRows } from '../../../cli/terminal/count-terminal-rows'
 
+/**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
 describe('countTerminalRows', () => {
   it('counts a short line as one row', () => {
     expect(countTerminalRows('⠋ testing mutants  3/12', 80)).toBe(1)
@@ -22,9 +27,9 @@ describe('countTerminalRows', () => {
   })
 
   it('leaves color codes out of the width', () => {
-    expect(countTerminalRows(`\u{1B}[33m${'x'.repeat(20)}\u{1B}[39m`, 20)).toBe(
-      1,
-    )
+    expect(
+      countTerminalRows(`${ESCAPE}[33m${'x'.repeat(20)}${ESCAPE}[39m`, 20),
+    ).toBe(1)
   })
 
   it('assumes 80 columns when the width is unknown', () => {

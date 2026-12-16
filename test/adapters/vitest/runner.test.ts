@@ -477,7 +477,7 @@ async function readRecords(): Promise<Record<string, VitestOutRecord[]>> {
   let names = await readdir(path.join(directory, 'out'))
   return Object.fromEntries(
     names.map(name => [
-      name.replace(/\.jsonl$/u, ''),
+      path.basename(name, '.jsonl'),
       readOutRecords(mainVitest, path.join(directory, 'out', name), new Map()),
     ]),
   )

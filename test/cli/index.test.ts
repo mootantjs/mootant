@@ -31,6 +31,11 @@ vi.mock(import('../../cli/run-list'), async importOriginal => {
 })
 
 /**
+ * Spaces between the location and the mutator of a printed mutant.
+ */
+const FIELD_GAP = /\s+/u
+
+/**
  * The oracle's report of the fixture with the `recommended` preset.
  */
 let expected = expectedReport as ListReport
@@ -251,7 +256,7 @@ describe('run', () => {
     let printed: string[] = []
     for (let line of body.split('\n')) {
       if (line.startsWith('  ')) {
-        let [location, mutator] = line.trim().split(/\s+/u, 2)
+        let [location, mutator] = line.trim().split(FIELD_GAP, 2)
         printed.push(`${file}:${location} ${mutator} ${line}`)
       } else if (line !== '') {
         file = line

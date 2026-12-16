@@ -11,6 +11,11 @@ vi.mock(import('../../../cli/terminal/is-interactive-terminal'))
 vi.mock(import('../../../cli/terminal/is-unicode-supported'))
 
 /**
+ * The escape character, U+001B, which starts the escape codes of a terminal.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
  * Colors turned on, so every test checks the same output everywhere.
  */
 let colors = createColors(true)
@@ -18,27 +23,27 @@ let colors = createColors(true)
 /**
  * Hides the cursor.
  */
-const HIDE_CURSOR = '\u{1B}[?25l'
+const HIDE_CURSOR = `${ESCAPE}[?25l`
 
 /**
  * Shows the cursor.
  */
-const SHOW_CURSOR = '\u{1B}[?25h'
+const SHOW_CURSOR = `${ESCAPE}[?25h`
 
 /**
  * Moves the cursor to the first column.
  */
-const LINE_START = '\u{1B}[1G'
+const LINE_START = `${ESCAPE}[1G`
 
 /**
  * Erases the row and moves the cursor to its first column.
  */
-const ERASE_LINE = '\u{1B}[2K\u{1B}[1G'
+const ERASE_LINE = `${ESCAPE}[2K${ESCAPE}[1G`
 
 /**
  * Moves the cursor one row up.
  */
-const MOVE_UP = '\u{1B}[1A'
+const MOVE_UP = `${ESCAPE}[1A`
 
 /**
  * Real descriptor of the width of standard error, restored after every test.

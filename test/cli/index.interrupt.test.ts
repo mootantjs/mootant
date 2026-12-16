@@ -1,12 +1,13 @@
 import type { ChildProcess } from 'node:child_process'
 
 import { afterEach, beforeAll, afterAll, describe, expect, it } from 'vitest'
-import { execFileSync, spawn } from 'node:child_process'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
 import * as moduleApi from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { listProcesses } from '../helpers/list-processes'
 import { buildPreload } from '../helpers/build-preload'
 import { listMutants } from '../../core/list-mutants'
 
@@ -164,23 +165,6 @@ async function waitForHungUnit(run: Running): Promise<void> {
       interval: 250,
     })
     .toBeGreaterThanOrEqual(HUNG_POLLS)
-}
-
-/**
- * Lists every process of the system with its parent and state.
- *
- * @returns Id, parent id and state of each process.
- */
-function listProcesses(): { stat: string; ppid: number; pid: number }[] {
-  return execFileSync('ps', ['-A', '-o', 'pid=,ppid=,stat='], {
-    encoding: 'utf8',
-  })
-    .trim()
-    .split('\n')
-    .map(line => {
-      let [pid, ppid, stat] = line.trim().split(/\s+/u, 3)
-      return { ppid: Number(ppid), pid: Number(pid), stat: stat! }
-    })
 }
 
 /**

@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { mapPatternOffsets } from '../../../core/regex/map-pattern-offsets'
 
+/**
+ * The low surrogate of 😀, U+DE00, when it stands alone.
+ */
+const LOW_SURROGATE = '\u{DE00}'
+
 describe('mapPatternOffsets', () => {
   it('gives every unit its own offset and the end at the end', () => {
     expect(mapPatternOffsets(String.raw`a\d`, 10)).toStrictEqual([
@@ -14,6 +19,6 @@ describe('mapPatternOffsets', () => {
   })
 
   it('keeps the offset of a lone low surrogate', () => {
-    expect(mapPatternOffsets('\u{DE00}a', 0)).toStrictEqual([0, 1, 2])
+    expect(mapPatternOffsets(`${LOW_SURROGATE}a`, 0)).toStrictEqual([0, 1, 2])
   })
 })

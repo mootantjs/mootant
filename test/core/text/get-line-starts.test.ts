@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { getLineStarts } from '../../../core/text/get-line-starts'
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Byte order mark that may start a file.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
@@ -14,9 +24,9 @@ describe('getLineStarts', () => {
     ['LF', 'a\nb\nc', [0, 2, 4]],
     ['CR', 'a\rb\rc', [0, 2, 4]],
     ['CRLF', 'a\r\nb\r\nc', [0, 3, 6]],
-    ['U+2028', 'a\u{2028}b', [0, 2]],
-    ['U+2029', 'a\u{2029}b', [0, 2]],
-    ['mixed terminators', 'a\r\n\rb\n\u{2028}', [0, 3, 4, 6, 7]],
+    ['U+2028', `a${LINE_SEPARATOR}b`, [0, 2]],
+    ['U+2029', `a${PARAGRAPH_SEPARATOR}b`, [0, 2]],
+    ['mixed terminators', `a\r\n\rb\n${LINE_SEPARATOR}`, [0, 3, 4, 6, 7]],
     ['a trailing terminator', 'a\n', [0, 2]],
     ['LF followed by CR', 'a\n\rb', [0, 2, 3]],
   ])('returns the line starts of %s', (_description, text, expected) => {

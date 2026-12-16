@@ -1,4 +1,9 @@
 /**
+ * The escape character, U+001B, which starts every color code.
+ */
+const ESCAPE = '\u{1B}'
+
+/**
  * Names of the colors the CLI uses.
  */
 export type ColorName =
@@ -63,8 +68,8 @@ export function createColors(
    * @returns The color function.
    */
   function color(open: number, close: number, reopen?: string): Color {
-    let openCode = `\u{1B}[${open}m`
-    let closeCode = `\u{1B}[${close}m`
+    let openCode = `${ESCAPE}[${open}m`
+    let closeCode = `${ESCAPE}[${close}m`
     let replacement = reopen ?? openCode
 
     return input => {
@@ -87,8 +92,8 @@ export function createColors(
   }
 
   return {
-    bold: color(1, 22, '\u{1B}[22m\u{1B}[1m'),
-    dim: color(2, 22, '\u{1B}[22m\u{1B}[2m'),
+    bold: color(1, 22, `${ESCAPE}[22m${ESCAPE}[1m`),
+    dim: color(2, 22, `${ESCAPE}[22m${ESCAPE}[2m`),
     greenBright: color(92, 39),
     yellow: color(33, 39),
     green: color(32, 39),

@@ -199,9 +199,19 @@ let regexKeywords = new Set([
 let regexPunctuators = new Set('!%&(*+,-:;<=>?[^{|~')
 
 /**
+ * The line separator, U+2028, which ends a line of JavaScript.
+ */
+const LINE_SEPARATOR = '\u{2028}'
+
+/**
+ * The paragraph separator, U+2029, which ends a line of JavaScript.
+ */
+const PARAGRAPH_SEPARATOR = '\u{2029}'
+
+/**
  * Characters that end a line of JavaScript.
  */
-let lineTerminators = new Set(['\u{2028}', '\u{2029}', '\n', '\r'])
+let lineTerminators = new Set([PARAGRAPH_SEPARATOR, LINE_SEPARATOR, '\n', '\r'])
 
 /**
  * Characters that separate attributes in a tag.
