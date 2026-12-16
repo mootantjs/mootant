@@ -21,6 +21,7 @@ export default defineConfig({
     'signale',
     'subtest',
     'subtests',
+    'taskkill',
     'windowid',
     'wordmark',
   ],

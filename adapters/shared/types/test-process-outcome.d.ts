@@ -14,9 +14,10 @@ export interface TestProcessOutcome<Entry> {
   code: number | null
 
   /**
-   * Whether a process of its group outlived it, or the watchdog stopped it:
-   * either way what that group held, such as a port, may stay taken for a
-   * moment after the group was stopped.
+   * Whether a process of its group outlived it, always on Windows, which cannot
+   * tell (`isGroupAlive`), or the watchdog stopped it: either way what that
+   * group held, such as a port, may stay taken for a moment after the group was
+   * stopped.
    */
   lingering: boolean
 

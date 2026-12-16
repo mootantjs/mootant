@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { spawnSync } from 'node:child_process'
 
 import { LIVE_PROCESS_GROUPS } from '../../../adapters/shared/live-process-groups'
 import { trackProcessGroup } from '../../../adapters/shared/track-process-group'
+
+vi.mock(import('node:child_process'), () => ({ spawnSync: vi.fn() }))
 
 /**
  * Counts the listeners of this process for the exit and the signals.
@@ -16,6 +19,7 @@ function countListeners(): number[] {
 
 describe('trackProcessGroup', () => {
   afterEach(() => {
+    vi.resetAllMocks()
     vi.restoreAllMocks()
     LIVE_PROCESS_GROUPS.clear()
   })
@@ -39,6 +43,7 @@ describe('trackProcessGroup', () => {
   })
 
   it('stops the processes when this process exits', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     let kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     let untrack = trackProcessGroup(41)
     process.emit('exit', 0)
@@ -74,6 +79,7 @@ describe('trackProcessGroup', () => {
     'stops the processes on %s and raises SIGINT in its place alone on Windows',
     signal => {
       vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+      vi.mocked(spawnSync).mockReturnValue({ status: 0 } as never)
       let before = countListeners()
       let kill = vi.spyOn(process, 'kill').mockReturnValue(true)
       let listeners = process.listeners(signal)
@@ -84,15 +90,16 @@ describe('trackProcessGroup', () => {
         process.on(signal, listener)
       }
 
-      expect(kill.mock.calls).toStrictEqual([
-        [-41, 'SIGKILL'],
-        [process.pid, 'SIGINT'],
-      ])
+      expect(
+        vi.mocked(spawnSync).mock.calls.map(([, words]) => words),
+      ).toStrictEqual([['/T', '/F', '/PID', '41']])
+      expect(kill.mock.calls).toStrictEqual([[process.pid, 'SIGINT']])
       expect(countListeners()).toStrictEqual(before)
     },
   )
 
   it('leaves a signal to other listeners', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     let kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     let other = vi.fn<(signal: string) => void>()
     process.on('SIGTERM', other)

@@ -6,6 +6,7 @@ import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import type { TestProcessOutcome } from './types/test-process-outcome'
 import type { ProcessWatch } from './types/process-watch'
 
+import { stopGroupLeftovers } from './stop-group-leftovers'
 import { startTestProcess } from './start-test-process'
 import { stopProcessGroup } from './stop-process-group'
 import { isGroupAlive } from './is-group-alive'
@@ -93,13 +94,14 @@ interface TestProcessOptions<Entry> {
  * its unit. The out file is read every 50 ms; when the time passes the deadline
  * the options compute from the records so far, the watchdog stops the whole
  * process group (`stopProcessGroup`). Once the process exits, what is left of
- * its group is stopped too, and the outcome tells whether anything was left or
- * the watchdog stopped it (`lingering`); the deadline no longer applies, and
- * the output gets 300 ms to close before it is dropped, so a process the tests
- * detached into a group of its own cannot hold the outcome back. While the
- * process runs, its group is in `groups`, which the session stops when it
- * closes. A line that is not JSON, as the last line of a stopped process, is
- * ignored; the others are the records of the adapter's preload.
+ * its group is stopped too, except on Windows (`stopGroupLeftovers`), and the
+ * outcome tells whether anything was left or the watchdog stopped it
+ * (`lingering`), on Windows always (`isGroupAlive`); the deadline no longer
+ * applies, and the output gets 300 ms to close before it is dropped, so a
+ * process the tests detached into a group of its own cannot hold the outcome
+ * back. While the process runs, its group is in `groups`, which the session
+ * stops when it closes. A line that is not JSON, as the last line of a stopped
+ * process, is ignored; the others are the records of the adapter's preload.
  *
  * @param options - Binary, arguments, environment, out file, deadline, the unit
  *   for file descriptor 3 and a spare process, if any.
@@ -205,7 +207,7 @@ export function runTestProcess<Entry>(
     child.on('exit', (code, signal) => {
       exited = Date.now()
       lingering = hung || isGroupAlive(child.pid!)
-      stopProcessGroup(child.pid!)
+      stopGroupLeftovers(child.pid!)
       setTimeout(() => {
         for (let stream of child.stdio) {
           stream?.destroy()

@@ -125,16 +125,19 @@ function createMatcher(
 }
 
 /**
- * Lists a directory as given and by its real path, which differ for
- * `/var/folders/…` and `/private/var/folders/…` on macOS.
+ * Lists a directory as given and by its real path, as Node's module loader
+ * finds it and as the system gives it, which `realpath` of `node:fs/promises`
+ * returns: the given form and the real ones differ for `/var/folders/…` and
+ * `/private/var/folders/…` on macOS, and the two real ones on Windows for a
+ * short name such as `RUNNER~1`, which only the system expands.
  *
  * @param directory - Absolute path.
- * @returns Both forms, the same path twice when they do not differ, or only the
- *   given one when the directory is missing.
+ * @returns The three forms, the same path more than once where they do not
+ *   differ, or only the given one when the directory is missing.
  */
 function listForms(directory: string): string[] {
   try {
-    return [directory, realpathSync(directory)]
+    return [directory, realpathSync(directory), realpathSync.native(directory)]
   } catch {
     return [directory]
   }

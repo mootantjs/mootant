@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 
+import { stopGroupLeftovers } from '../shared/stop-group-leftovers'
 import { trackProcessGroup } from '../shared/track-process-group'
-import { stopProcessGroup } from '../shared/stop-process-group'
 
 /**
  * Milliseconds to wait for the output of a Jest process to close after it
@@ -13,7 +13,8 @@ const CLOSE_GRACE = 300
 /**
  * Watches a detached Jest process, the leader of a process group: mootant stops
  * the group if it ends first (`trackProcessGroup`), and what is left of the
- * group is stopped when the process exits.
+ * group is stopped when the process exits, except on Windows
+ * (`stopGroupLeftovers`).
  *
  * @param child - The process, just started.
  * @returns How it ended, once its output closed or the grace passed. Never
@@ -29,7 +30,7 @@ export function waitForJestExit(child: ChildProcess): Promise<{
     if (pid !== undefined) {
       let untrack = trackProcessGroup(pid)
       child.once('exit', (code, signal) => {
-        stopProcessGroup(pid)
+        stopGroupLeftovers(pid)
         untrack()
         let how =
           code === null ?

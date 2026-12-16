@@ -108,7 +108,8 @@ export function getJestCacheInputs(input: {
     ...[...input.transforms].filter(file => isTransformInput(file)),
     ...ready.loaded.filter(
       file =>
-        !PACKAGES_PATTERN.test(file) && !file.startsWith(`${input.directory}/`),
+        !PACKAGES_PATTERN.test(file) &&
+        !file.startsWith(`${input.directory}${path.sep}`),
     ),
   ])
   let settings = {

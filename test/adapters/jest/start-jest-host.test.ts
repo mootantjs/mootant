@@ -123,6 +123,7 @@ describe('startJestHost', { timeout: 30_000 }, () => {
 
   afterEach(async () => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
     await Promise.all(hosts.map(host => host.close()))
     hosts = []
     vi.mocked(fork).mockClear()
@@ -257,27 +258,30 @@ describe('startJestHost', { timeout: 30_000 }, () => {
     expect(child.connected).toBe(false)
   })
 
-  it('stops what is left of the group when the host ends', async () => {
-    let host = await start(
-      `let { spawn } = require('node:child_process')
-      let left = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120_000)'], { stdio: 'ignore' })
-      process.send({
-        tests: [{ project: 'kept', path: '/a' }],
-        loaded: [String(left.pid)],
-        type: 'ready',
+  it.skipIf(process.platform === 'win32')(
+    'stops what is left of the group when the host ends',
+    async () => {
+      let host = await start(
+        `let { spawn } = require('node:child_process')
+        let left = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120_000)'], { stdio: 'ignore' })
+        process.send({
+          tests: [{ project: 'kept', path: '/a' }],
+          loaded: [String(left.pid)],
+          type: 'ready',
+        })
+        process.on('message', () => process.exit(0))`,
+      )
+      let left = Number(host.ready.loaded[0])
+
+      expect(isAlive(left)).toBe(true)
+
+      await host.close()
+
+      await vi.waitFor(() => {
+        expect(isAlive(left)).toBe(false)
       })
-      process.on('message', () => process.exit(0))`,
-    )
-    let left = Number(host.ready.loaded[0])
-
-    expect(isAlive(left)).toBe(true)
-
-    await host.close()
-
-    await vi.waitFor(() => {
-      expect(isAlive(left)).toBe(false)
-    })
-  })
+    },
+  )
 
   it('stops the group of a host that does not end in time', async () => {
     let host = await start(
@@ -298,6 +302,30 @@ describe('startJestHost', { timeout: 30_000 }, () => {
 
     await expect(closed).resolves.toMatchObject({ stopped: true, code: null })
     expect(isAlive(pid!)).toBe(false)
+  })
+
+  it('stops nothing past the limit once the host exited, though a process it left holds its output', async () => {
+    let host = await start(
+      `process.send({ type: 'ready', tests: [{ project: 'kept', path: '/a' }] })
+      process.on('message', () => {
+        let { spawn } = require('node:child_process')
+        spawn(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], { detached: true, stdio: 'inherit' }).unref()
+        process.exit(0)
+      })`,
+    )
+    let child = readChild()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let closed = host.close()
+    vi.advanceTimersByTime(59_999)
+    await new Promise(resolve => {
+      child.once('exit', resolve)
+    })
+    let kill = vi.spyOn(process, 'kill')
+    vi.advanceTimersByTime(301)
+    vi.useRealTimers()
+
+    await expect(closed).resolves.toMatchObject({ stopped: false, code: 0 })
+    expect(kill).not.toHaveBeenCalled()
   })
 
   it('tells how a host that failed after close ended, with the tail of what it wrote', async () => {
@@ -410,29 +438,43 @@ describe('startJestHost', { timeout: 30_000 }, () => {
     expect(readChild().stdout!.destroyed).toBe(true)
   })
 
-  it('resolves died with the tail of the output when the host dies', async () => {
-    let host = await start(
-      `console.log('x'.repeat(5000) + 'server is up')
-      ${readyScript}`,
+  it.skipIf(process.platform === 'win32')(
+    'resolves died with the tail of the output when the host dies',
+    async () => {
+      let host = await start(
+        `console.log('x'.repeat(5000) + 'server is up')
+        ${readyScript}`,
+      )
+      await vi.waitFor(() => {
+        expect(output.join('')).toContain('server is up')
+      })
+      process.kill(readChild().pid!, 'SIGKILL')
+
+      let error = await host.died
+
+      expect(error).toBeInstanceOf(Error)
+      expect(error.message).toMatch(
+        /^The Jest process that ran global setup was stopped by SIGKILL, and what global setup started went with it; its last output:\nx+server is up\n$/u,
+      )
+      expect(error.message.length).toBeLessThan(4200)
+
+      await expect(host.close()).resolves.toMatchObject({
+        how: 'was stopped by SIGKILL',
+        stopped: false,
+        early: true,
+      })
+    },
+  )
+
+  it('says nothing of what global setup started when the host dies on Windows, where it may still run', async () => {
+    let host = await start(readyScript)
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+    readChild().kill('SIGKILL')
+
+    await expect(host.died).resolves.toHaveProperty(
+      'message',
+      'The Jest process that ran global setup was stopped by SIGKILL; its last output:\n',
     )
-    await vi.waitFor(() => {
-      expect(output.join('')).toContain('server is up')
-    })
-    process.kill(readChild().pid!, 'SIGKILL')
-
-    let error = await host.died
-
-    expect(error).toBeInstanceOf(Error)
-    expect(error.message).toMatch(
-      /^The Jest process that ran global setup was stopped by SIGKILL, and what global setup started went with it; its last output:\nx+server is up\n$/u,
-    )
-    expect(error.message.length).toBeLessThan(4200)
-
-    await expect(host.close()).resolves.toMatchObject({
-      how: 'was stopped by SIGKILL',
-      stopped: false,
-      early: true,
-    })
   })
 
   it('holds no more than the tail of what a parked host writes', async () => {

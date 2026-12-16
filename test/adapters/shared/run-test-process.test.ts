@@ -155,8 +155,8 @@ describe('runTestProcess', () => {
       appendFileSync(process.env.OUT, JSON.stringify({ kind: readFileSync(3, 'utf8').trim() }) + '\n')`
 
     await expect(run(script, { unit: 'fresh' })).resolves.toMatchObject({
+      lingering: process.platform === 'win32',
       records: [{ kind: 'fresh' }],
-      lingering: false,
     })
 
     let out = path.join(directory, 'spare.jsonl')
@@ -192,16 +192,19 @@ describe('runTestProcess', () => {
     expect(groups.size).toBe(0)
   })
 
-  it('tells when a process of its group outlived it, and stops it', async () => {
-    let started = Date.now()
-    let outcome = await run(
-      `import { spawn } from 'node:child_process'
-      spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }).unref()`,
-    )
+  it.skipIf(process.platform === 'win32')(
+    'tells when a process of its group outlived it, and stops it',
+    async () => {
+      let started = Date.now()
+      let outcome = await run(
+        `import { spawn } from 'node:child_process'
+        spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }).unref()`,
+      )
 
-    expect(outcome).toMatchObject({ lingering: true, hung: false, code: 0 })
-    expect(Date.now() - started).toBeLessThan(5000)
-  })
+      expect(outcome).toMatchObject({ lingering: true, hung: false, code: 0 })
+      expect(Date.now() - started).toBeLessThan(5000)
+    },
+  )
 
   it('takes no harm when a process ends before it read its unit', async () => {
     await expect(

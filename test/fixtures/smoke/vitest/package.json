@@ -1,0 +1,11 @@
+{
+  "name": "smoke-vitest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

@@ -157,6 +157,26 @@ describe('createInputFilter', () => {
     ).toBe(false)
   })
 
+  it('leaves out the work directory by the real path the system gives, which alone expands a short name on Windows', async () => {
+    let directory = await realpath(
+      await mkdtemp(path.join(tmpdir(), 'mootant-filter-')),
+    )
+    made.push(directory)
+    let long = path.resolve('/long/work')
+    let { native } = realpathSync
+    vi.spyOn(realpathSync, 'native').mockImplementation(((file: string) =>
+      file === directory ? long : native(file)) as never)
+    let filter = createInputFilter({ directory, root })
+
+    expect(
+      listCounted(filter, [
+        path.join(long, 'mocha/reporter.cjs'),
+        path.join(directory, 'plan/a.json'),
+        path.resolve('/long/other.js'),
+      ]),
+    ).toStrictEqual([path.resolve('/long/other.js')])
+  })
+
   it('leaves out the directories that hold the root, but not what lies in them', () => {
     let filter = createInputFilter({ directory: work, root })
 

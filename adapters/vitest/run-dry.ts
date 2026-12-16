@@ -19,6 +19,7 @@ import { watchHeartbeats } from './watch-heartbeats'
 import { stopHungWorker } from './stop-hung-worker'
 import { watchUnitEnds } from './watch-unit-ends'
 import { readOutFiles } from './read-out-files'
+import { getVitePath } from './get-vite-path'
 import { getFileKey } from './get-file-key'
 
 /**
@@ -54,7 +55,7 @@ export async function runDry(
   if (state.files !== null) {
     for (let [key, entry] of state.files) {
       if (!next.has(key)) {
-        vitest.invalidateFile(entry.file)
+        vitest.invalidateFile(getVitePath(entry.file))
       }
     }
   }
@@ -286,7 +287,9 @@ function dropUnrelated(
  * that import a related file, and those that call `import()` with a computed
  * specifier (`VitestSessionState.computedImports`), as Vitest cannot tell what
  * they load; with selected files, only those, so that a test file that ran for
- * its computed imports runs again when the core names it.
+ * its computed imports runs again when the core names it. The related files go
+ * to Vitest in the form of its module graphs (`getVitePath`), as Vitest gives
+ * them when it resolves them itself.
  *
  * @param handle - Live Vitest instance of the session.
  * @param request - Related files and selected test files of the dry run.
@@ -299,7 +302,7 @@ async function findSpecifications(
 ): Promise<{ specifications: TestSpecification[]; extra: Set<string> }> {
   let { vitest, state } = handle
   let related: TestSpecification[]
-  vitest.config.related = request.related
+  vitest.config.related = request.related.map(file => getVitePath(file))
   try {
     related = await vitest.getRelevantTestSpecifications()
   } finally {
@@ -353,13 +356,13 @@ function createFailedFile(
 
 /**
  * Drops every switched file from Vitest's module graphs, so the next run
- * transforms it again.
+ * transforms it again; the graphs know it by its form there (`getVitePath`).
  *
  * @param handle - Live Vitest instance of the session.
  */
 function invalidateSwitched(handle: VitestHandle): void {
   for (let entry of handle.context.files) {
-    handle.vitest.invalidateFile(entry.file)
+    handle.vitest.invalidateFile(getVitePath(entry.file))
   }
 }
 

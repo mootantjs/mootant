@@ -15,9 +15,9 @@ import { compareCodeUnits } from '../../core/compare-code-units'
  * the run, by name, once each, though Jest lists one for every project whose
  * files it is among, as snapshots no test checked fail a dry run. A host that
  * had exited before `close` asked, when no run was going on to fail, never ran
- * global teardown, and what global setup started went with it. A teardown that
- * did not end in time was stopped, where a plain run of Jest would wait for
- * it.
+ * global teardown, and what global setup started went with it, except on
+ * Windows (`stopGroupLeftovers`). A teardown that did not end in time was
+ * stopped, where a plain run of Jest would wait for it.
  *
  * @param ended - How the host ended.
  * @param root - Real path of the project root, which display paths are relative
@@ -26,9 +26,13 @@ import { compareCodeUnits } from '../../core/compare-code-units'
  */
 export function readTeardown(ended: JestHostEnd, root: string): Diagnostic[] {
   if (ended.early) {
+    let gone =
+      process.platform === 'win32' ?
+        ''
+      : ', and what global setup started went with it'
     return [
       {
-        message: `The Jest process that ran global setup ${ended.how} before the run ended, so global teardown did not run, and what global setup started went with it; its last output:\n${ended.output}`,
+        message: `The Jest process that ran global setup ${ended.how} before the run ended, so global teardown did not run${gone}; its last output:\n${ended.output}`,
         code: 'teardown-failed',
         severity: 'error',
         column: null,

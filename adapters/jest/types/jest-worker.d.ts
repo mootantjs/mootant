@@ -6,8 +6,9 @@ import type { ChildProcess } from 'node:child_process'
 export interface JestWorker {
   /**
    * Resolves with how the process ended, once its output closed or the grace
-   * passed, and what is left of its group is stopped by then. Never settles for
-   * a process that could not start, so nothing awaits it in that case.
+   * passed, and what is left of its group is stopped by then, except on Windows
+   * (`stopGroupLeftovers`). Never settles for a process that could not start,
+   * so nothing awaits it in that case.
    */
   exited: Promise<{ signal: string | null; code: number | null }>
 

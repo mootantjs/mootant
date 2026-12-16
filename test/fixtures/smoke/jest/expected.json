@@ -1,0 +1,15 @@
+[
+  "src/math.js:2:10 arithmetic-operator Killed",
+  "src/math.js:6:10 comparison-operator Survived",
+  "src/math.js:6:10 comparison-operator Killed",
+  "src/math.js:6:10 comparison-operator Killed",
+  "src/math.js:10:10 arithmetic-operator NoCoverage",
+  "src/math.js:10:18 number-literal NoCoverage",
+  "src/math.js:13:1 statement-removal Killed",
+  "src/math.js:13:20 object-property Killed",
+  "src/math.js:13:32 object-property Survived",
+  "src/math.js:13:38 object-property Killed",
+  "src/pause.js:1:16 boolean-literal Timeout",
+  "src/pause.js:3:1 statement-removal Survived",
+  "src/pause.js:3:19 object-property Survived"
+]

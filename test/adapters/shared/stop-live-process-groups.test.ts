@@ -9,6 +9,7 @@ describe('stopLiveProcessGroups', () => {
   })
 
   it('kills every live process group and forgets them', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     let kill = vi.spyOn(process, 'kill').mockReturnValue(true)
     LIVE_PROCESS_GROUPS.add(41).add(42)
     stopLiveProcessGroups()

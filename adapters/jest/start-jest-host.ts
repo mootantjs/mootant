@@ -33,10 +33,11 @@ const FORCE_EXIT_LINE = /^.*Force exiting Jest.*(?:\n|$)/gmu
  * Starts the host: the project's Jest with mootant's runner, a process group of
  * its own and an IPC channel. Jest reads its configuration, runs global setup
  * and parks in the runner, which sends `ready`. Its output goes to `onOutput`
- * chunk by chunk. When the process ends, what is left of its group is stopped.
- * With `--passWithNoTests` a project without test files ends with code 0 before
- * the runner, whether or not the project asks for it, so that it gets one
- * sentence, as it does with the other runners.
+ * chunk by chunk. When the process ends, what is left of its group is stopped,
+ * except on Windows (`stopGroupLeftovers`). With `--passWithNoTests` a project
+ * without test files ends with code 0 before the runner, whether or not the
+ * project asks for it, so that it gets one sentence, as it does with the other
+ * runners.
  *
  * @param input - How to run Jest.
  * @param input.onOutput - Receives the output of the host.
@@ -104,7 +105,9 @@ export function startJestHost(input: {
   let closing: Promise<JestHostEnd> | null = null
   let early = false
   /**
-   * Asks the host to end and waits for it, stopping its group past the limit.
+   * Asks the host to end and waits for it, stopping its group past the limit
+   * while it runs; once it exited, what is left of its group is left to
+   * `waitForJestExit`.
    *
    * @returns One promise, which never rejects, of how the host ended.
    */
@@ -115,8 +118,10 @@ export function startJestHost(input: {
       }
       let stopped = false
       let timer = setTimeout(() => {
-        stopped = true
-        stopProcessGroup(child.pid!)
+        if (child.exitCode === null && child.signalCode === null) {
+          stopped = true
+          stopProcessGroup(child.pid!)
+        }
       }, CLOSE_LIMIT)
       let { code, how } = await exited
       clearTimeout(timer)
@@ -133,9 +138,13 @@ export function startJestHost(input: {
     void exited.then(({ how }) => {
       if (closing === null) {
         early = true
+        let gone =
+          process.platform === 'win32' ?
+            ''
+          : ', and what global setup started went with it'
         resolve(
           new Error(
-            `The Jest process that ran global setup ${how}, and what global setup started went with it; its last output:\n${output}`,
+            `The Jest process that ran global setup ${how}${gone}; its last output:\n${output}`,
           ),
         )
       }

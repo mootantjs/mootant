@@ -75,23 +75,26 @@ describe('waitForJestExit', { timeout: 30_000 }, () => {
     })
   })
 
-  it('stops what is left of the group when the process exits', async () => {
-    let child = start(
-      `let { spawn } = require('node:child_process')
-      let left = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120_000)'], { stdio: 'ignore' })
-      left.unref()
-      console.log(left.pid)`,
-    )
-    let pid = new Promise<number>(resolve => {
-      child.stdout!.once('data', (text: Buffer) => {
-        resolve(Number(text.toString()))
+  it.skipIf(process.platform === 'win32')(
+    'stops what is left of the group when the process exits',
+    async () => {
+      let child = start(
+        `let { spawn } = require('node:child_process')
+        let left = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 120_000)'], { stdio: 'ignore' })
+        left.unref()
+        console.log(left.pid)`,
+      )
+      let pid = new Promise<number>(resolve => {
+        child.stdout!.once('data', (text: Buffer) => {
+          resolve(Number(text.toString()))
+        })
       })
-    })
-    await waitForJestExit(child)
-    let left = await pid
+      await waitForJestExit(child)
+      let left = await pid
 
-    await expect.poll(() => isAlive(left), { timeout: 10_000 }).toBe(false)
-  })
+      await expect.poll(() => isAlive(left), { timeout: 10_000 }).toBe(false)
+    },
+  )
 
   it('does not wait long for output a detached process holds', async () => {
     let child = start(

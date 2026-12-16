@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import type { JestFileFacts } from '../types/jest-file-facts'
 import type { BootedProject } from '../types/booted-project'
 import type { UnitWorker } from '../types/unit-worker'
@@ -86,7 +88,7 @@ export async function runUnit(
    * @returns Whether it does.
    */
   function isUnder(parents: readonly string[], file: string): boolean {
-    return parents.some(parent => file.startsWith(`${parent}/`))
+    return parents.some(parent => file.startsWith(`${parent}${path.sep}`))
   }
 
   /**
@@ -98,7 +100,7 @@ export async function runUnit(
   function counts(file: string): boolean {
     return (
       !/[/\\]node_modules(?:[/\\]|$)/u.test(file) &&
-      !file.startsWith(`${directory}/`) &&
+      !file.startsWith(`${directory}${path.sep}`) &&
       !file.includes('/node:') &&
       (isUnder(directories, file) || (file !== root && inputs(file)))
     )

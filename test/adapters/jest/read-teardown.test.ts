@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { readTeardown } from '../../../adapters/jest/read-teardown'
 
 describe('readTeardown', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it.each([
     ['that exited with code 0', 0, false],
     [
@@ -86,6 +90,8 @@ describe('readTeardown', () => {
   })
 
   it('fails the run of a host that had exited before close, which never ran global teardown', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+
     expect(
       readTeardown(
         {
@@ -110,6 +116,27 @@ describe('readTeardown', () => {
         line: null,
       },
     ])
+  })
+
+  it('says nothing of what global setup started on Windows, where it may still run', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+
+    expect(
+      readTeardown(
+        {
+          output: 'Error: the server is gone\n',
+          how: 'exited with code 1',
+          finished: false,
+          stopped: false,
+          obsolete: [],
+          early: true,
+          code: 1,
+        },
+        '/p',
+      )[0]!.message,
+    ).toBe(
+      'The Jest process that ran global setup exited with code 1 before the run ended, so global teardown did not run; its last output:\nError: the server is gone\n',
+    )
   })
 
   it('warns of a global teardown that did not end in time, whatever the exit', () => {
