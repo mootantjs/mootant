@@ -8,6 +8,11 @@ import path from 'node:path'
 import { scoreMocha } from '../../../adapters/mocha/score-mocha'
 
 /**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
+/**
  * Temporary project of the current test.
  */
 let root = ''
@@ -15,17 +20,21 @@ let root = ''
 /**
  * Creates a temporary project.
  *
- * @param manifest - Content of its `package.json`, or null for none.
+ * @param manifest - Content of its `package.json`, as text or as an object
+ *   written as JSON, or null for none.
  * @param file - Name of an empty file in its root, if any.
  * @returns Absolute path of the project.
  */
 async function createProject(
-  manifest: object | null,
+  manifest: object | string | null,
   file?: string,
 ): Promise<string> {
   root = await mkdtemp(path.join(tmpdir(), 'mootant-score-mocha-'))
   if (manifest !== null) {
-    await writeFile(path.join(root, 'package.json'), JSON.stringify(manifest))
+    await writeFile(
+      path.join(root, 'package.json'),
+      typeof manifest === 'string' ? manifest : JSON.stringify(manifest),
+    )
   }
   if (file !== undefined) {
     await writeFile(path.join(root, file), '')
@@ -118,6 +127,14 @@ describe('scoreMocha', () => {
       await expect(scoreMocha(project)).resolves.toBe(1)
     },
   )
+
+  it('gives 1 when package.json names Mocha after a byte order mark', async () => {
+    let project = await createProject(
+      `${BYTE_ORDER_MARK}{"devDependencies":{"mocha":"^12.0.0"}}`,
+    )
+
+    await expect(scoreMocha(project)).resolves.toBe(1)
+  })
 
   it.each([
     '.mocharc.js',

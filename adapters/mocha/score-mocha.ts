@@ -5,6 +5,7 @@ import path from 'node:path'
 
 import type { DetectionScore } from '../../types/adapter/built-in-adapters'
 
+import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
 import { readTestChains } from '../shared/read-test-scripts'
 import { readMochaCall } from './read-mocha-call'
 
@@ -42,9 +43,9 @@ export async function scoreMocha(root: string): Promise<DetectionScore> {
 }
 
 /**
- * Checks whether the `package.json` of the root names Mocha: in its
- * dependencies or development dependencies, or as the `mocha` key, which holds
- * Mocha's options.
+ * Checks whether the `package.json` of the root, after the byte order mark that
+ * may start it, names Mocha: in its dependencies or development dependencies,
+ * or as the `mocha` key, which holds Mocha's options.
  *
  * @param root - Project root.
  * @returns True when it does; false otherwise or without a readable
@@ -53,7 +54,9 @@ export async function scoreMocha(root: string): Promise<DetectionScore> {
 async function namesMocha(root: string): Promise<boolean> {
   try {
     let manifest = JSON.parse(
-      await readFile(path.join(root, 'package.json'), 'utf8'),
+      stripByteOrderMark(
+        await readFile(path.join(root, 'package.json'), 'utf8'),
+      ),
     ) as { devDependencies?: object; dependencies?: object }
     return (
       Object.hasOwn(manifest, 'mocha') ||

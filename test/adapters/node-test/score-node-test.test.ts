@@ -6,6 +6,11 @@ import path from 'node:path'
 import { scoreNodeTest } from '../../../adapters/node-test/score-node-test'
 
 /**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
+/**
  * Temporary project of the current test.
  */
 let root = ''
@@ -74,6 +79,14 @@ describe('scoreNodeTest', () => {
       await expect(scoreNodeTest(project)).resolves.toBe(1)
     },
   )
+
+  it('gives 1 when package.json lists a package that runs node:test after a byte order mark', async () => {
+    let project = await createProject(
+      `${BYTE_ORDER_MARK}{"devDependencies":{"better-node-test":"^1.0.0"}}`,
+    )
+
+    await expect(scoreNodeTest(project)).resolves.toBe(1)
+  })
 
   it.each([
     "import { test } from 'node:test'",

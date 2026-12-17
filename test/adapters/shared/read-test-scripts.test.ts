@@ -10,6 +10,11 @@ import {
 import { KEPT } from '../../../adapters/shared/kept'
 
 /**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
+/**
  * Temporary project of the current test.
  */
 let root = ''
@@ -82,6 +87,12 @@ describe('readTestScripts', () => {
       'node --test',
       'escaped dot',
     ])
+  })
+
+  it('reads a package.json that starts with a byte order mark', async () => {
+    await createProject(`${BYTE_ORDER_MARK}{"scripts":{"test":"vitest run"}}`)
+
+    await expect(readTestScripts(root)).resolves.toStrictEqual(['vitest run'])
   })
 
   it('lists nothing without scripts or a readable package.json', async () => {

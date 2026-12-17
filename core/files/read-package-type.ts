@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 
+import { stripByteOrderMark } from '../text/strip-byte-order-mark'
+
 /**
- * Reads the `type` field of a `package.json`.
+ * Reads the `type` field of a `package.json`, after the byte order mark that
+ * may start it, as Node does.
  *
  * @param file - Absolute path of the `package.json`, which may be missing.
  * @param cache - Fields read before, by path; filled here.
@@ -14,9 +17,9 @@ export function readPackageType(
   if (!cache.has(file)) {
     let type: unknown = null
     try {
-      let manifest = JSON.parse(readFileSync(file, 'utf8')) as {
-        type?: unknown
-      }
+      let manifest = JSON.parse(
+        stripByteOrderMark(readFileSync(file, 'utf8')),
+      ) as { type?: unknown }
       type = manifest.type ?? null
     } catch {}
     cache.set(file, type)

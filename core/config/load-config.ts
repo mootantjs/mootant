@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import type { Config } from '../../types/config/config'
 
+import { stripByteOrderMark } from '../text/strip-byte-order-mark'
 import { loadTypescriptConfig } from './load-typescript-config'
 import { validateConfig } from './validate-config'
 import { importConfig } from './import-config'
@@ -136,12 +137,13 @@ export async function loadConfig(
 }
 
 /**
- * Reads a configuration file as JSON.
+ * Reads a configuration file as JSON, after the byte order mark that may start
+ * it, as the JSON loader of lilconfig does.
  *
  * @param _file - Absolute path of the file, which the text does not need.
  * @param text - Text of the file.
  * @returns The parsed value.
  */
 function parseJson(_file: string, text: string): unknown {
-  return JSON.parse(text)
+  return JSON.parse(stripByteOrderMark(text))
 }

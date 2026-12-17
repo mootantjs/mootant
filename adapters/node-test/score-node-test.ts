@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import type { DetectionScore } from '../../types/adapter/built-in-adapters'
 
+import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
 import { findScriptCommand } from '../shared/find-script-command'
 import { readTestScripts } from '../shared/read-test-scripts'
 import { getDefaultPatterns } from './get-default-patterns'
@@ -45,8 +46,9 @@ export async function scoreNodeTest(root: string): Promise<DetectionScore> {
 }
 
 /**
- * Checks whether the `package.json` of the root lists a package that runs
- * node:test in its dependencies or development dependencies.
+ * Checks whether the `package.json` of the root, after the byte order mark that
+ * may start it, lists a package that runs node:test in its dependencies or
+ * development dependencies.
  *
  * @param root - Project root.
  * @returns True when one is listed; false otherwise or without a readable
@@ -55,7 +57,9 @@ export async function scoreNodeTest(root: string): Promise<DetectionScore> {
 async function dependsOnRunnerPackage(root: string): Promise<boolean> {
   try {
     let manifest = JSON.parse(
-      await readFile(path.join(root, 'package.json'), 'utf8'),
+      stripByteOrderMark(
+        await readFile(path.join(root, 'package.json'), 'utf8'),
+      ),
     ) as Record<string, unknown>
     return ['dependencies', 'devDependencies'].some(field => {
       let list = manifest[field]

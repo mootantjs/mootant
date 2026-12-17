@@ -6,6 +6,11 @@ import path from 'node:path'
 import { readPackageType } from '../../../core/files/read-package-type'
 
 /**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
+/**
  * Directory of the current test.
  */
 let directory = ''
@@ -27,6 +32,14 @@ describe('readPackageType', () => {
 
     expect(readPackageType(file, cache)).toBe('module')
     expect(readPackageType(file, new Map())).toBe('commonjs')
+  })
+
+  it('reads the type field after a byte order mark', async () => {
+    directory = await mkdtemp(path.join(tmpdir(), 'mootant-package-type-'))
+    let file = path.join(directory, 'package.json')
+    await writeFile(file, `${BYTE_ORDER_MARK}{"type":"module"}`)
+
+    expect(readPackageType(file, new Map())).toBe('module')
   })
 
   it('gives null for a missing field or an unreadable file', async () => {

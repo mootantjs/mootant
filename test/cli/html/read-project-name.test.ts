@@ -5,6 +5,11 @@ import path from 'node:path'
 
 import { readProjectName } from '../../../cli/html/read-project-name'
 
+/**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
 describe('readProjectName', () => {
   let root = ''
 
@@ -18,6 +23,15 @@ describe('readProjectName', () => {
 
   it('reads the name of package.json', async () => {
     await writeFile(path.join(root, 'package.json'), '{"name":"@acme/cart"}')
+
+    expect(readProjectName(root)).toBe('@acme/cart')
+  })
+
+  it('reads the name after a byte order mark', async () => {
+    await writeFile(
+      path.join(root, 'package.json'),
+      `${BYTE_ORDER_MARK}{"name":"@acme/cart"}`,
+    )
 
     expect(readProjectName(root)).toBe('@acme/cart')
   })

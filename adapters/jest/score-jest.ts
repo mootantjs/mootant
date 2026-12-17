@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import type { DetectionScore } from '../../types/adapter/built-in-adapters'
 
+import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
 import { readTestScripts } from '../shared/read-test-scripts'
 
 /**
@@ -43,9 +44,9 @@ export async function scoreJest(root: string): Promise<DetectionScore> {
 }
 
 /**
- * Checks whether the `package.json` of the root names Jest: in its dependencies
- * or development dependencies, or as the `jest` key, which holds Jest's
- * configuration.
+ * Checks whether the `package.json` of the root, after the byte order mark that
+ * may start it, names Jest: in its dependencies or development dependencies, or
+ * as the `jest` key, which holds Jest's configuration.
  *
  * @param root - Project root.
  * @returns True when it does; false otherwise or without a readable
@@ -54,7 +55,9 @@ export async function scoreJest(root: string): Promise<DetectionScore> {
 async function namesJest(root: string): Promise<boolean> {
   try {
     let manifest = JSON.parse(
-      await readFile(path.join(root, 'package.json'), 'utf8'),
+      stripByteOrderMark(
+        await readFile(path.join(root, 'package.json'), 'utf8'),
+      ),
     ) as { devDependencies?: object; dependencies?: object }
     return (
       Object.hasOwn(manifest, 'jest') ||

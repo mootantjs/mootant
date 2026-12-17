@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
 import { removeRedirects } from './remove-redirects'
 import { parseCommand } from './parse-command'
 import { ASSIGNMENT } from './assignment'
@@ -207,7 +208,8 @@ function findReferences(
 }
 
 /**
- * Reads the scripts of a project's `package.json`.
+ * Reads the scripts of a project's `package.json`, after the byte order mark
+ * that may start it.
  *
  * @param root - Directory of the file.
  * @returns Command of each script by its name; none when the file is missing,
@@ -217,7 +219,9 @@ async function readScripts(root: string): Promise<Record<string, string>> {
   let scripts: Record<string, string> = {}
   try {
     let manifest = JSON.parse(
-      await readFile(path.join(root, 'package.json'), 'utf8'),
+      stripByteOrderMark(
+        await readFile(path.join(root, 'package.json'), 'utf8'),
+      ),
     ) as { scripts?: Record<string, unknown> }
     let entries = Object.entries(manifest.scripts ?? {})
     for (let [name, command] of entries) {

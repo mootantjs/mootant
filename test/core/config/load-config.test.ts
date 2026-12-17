@@ -5,6 +5,11 @@ import path from 'node:path'
 
 import { loadConfig } from '../../../core/config/load-config'
 
+/**
+ * Byte order mark that may start a file.
+ */
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
+
 let directory = ''
 
 /**
@@ -55,6 +60,22 @@ describe('loadConfig', () => {
     await expect(
       loadConfig(undefined, path.join(directory, 'src/deep')),
     ).resolves.toStrictEqual({
+      config: { extends: ['strict'] },
+      directory,
+      file,
+    })
+  })
+
+  it.each([
+    ['.mootantrc', '{ "extends": ["strict"] }\n'],
+    [
+      'package.json',
+      '{ "name": "app", "mootant": { "extends": ["strict"] } }\n',
+    ],
+  ])('reads %s that starts with a byte order mark', async (name, text) => {
+    let file = await write(name, `${BYTE_ORDER_MARK}${text}`)
+
+    await expect(loadConfig(undefined, directory)).resolves.toStrictEqual({
       config: { extends: ['strict'] },
       directory,
       file,
