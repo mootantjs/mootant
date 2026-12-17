@@ -1,4 +1,13 @@
 import {
+  writeFile,
+  realpath,
+  mkdtemp,
+  readdir,
+  symlink,
+  mkdir,
+  rm,
+} from 'node:fs/promises'
+import {
   afterEach,
   beforeAll,
   afterAll,
@@ -7,14 +16,7 @@ import {
   it,
   vi,
 } from 'vitest'
-import {
-  writeFile,
-  realpath,
-  mkdtemp,
-  symlink,
-  mkdir,
-  rm,
-} from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -23,9 +25,19 @@ import { loadTypescriptConfig } from '../../../core/config/load-typescript-confi
 let directory = ''
 
 /**
+ * Stand-in for `createJiti` of `jiti` version 2: its `import` gives a module
+ * with the imported path as its default export.
+ */
+let createJiti = vi.fn(() => ({
+  import: vi.fn((id: string) =>
+    Promise.resolve({ __esModule: true, default: id }),
+  ),
+}))
+
+/**
  * Imports `loadTypescriptConfig` again with a stand-in for `jiti`: version 2,
- * whose `import` gives a module with the imported path as its default export,
- * version 1, which has no `createJiti`, or a package that cannot be imported.
+ * with the `createJiti` above, version 1, which has no `createJiti`, or a
+ * package that cannot be imported.
  *
  * @param jiti - The stand-in to use.
  * @returns The function that uses the stand-in.
@@ -42,13 +54,7 @@ async function importWithJiti(
       if (jiti === 'version 1') {
         return Promise.resolve({})
       }
-      return Promise.resolve({
-        createJiti: (() => ({
-          import: vi.fn((id: string) =>
-            Promise.resolve({ __esModule: true, default: id }),
-          ),
-        })) as never,
-      })
+      return Promise.resolve({ createJiti: createJiti as never })
     }),
   }))
   let { loadTypescriptConfig: load } =
@@ -89,6 +95,9 @@ describe('loadTypescriptConfig', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    createJiti.mockClear()
+    /* Cspell:disable-next-line */
+    vi.unstubAllEnvs()
     vi.doUnmock('../../../core/config/import-jiti')
     vi.doUnmock('../../../core/config/import-config')
     vi.resetModules()
@@ -123,6 +132,163 @@ describe('loadTypescriptConfig', () => {
       let load = await importWithJiti('version 2')
 
       await expect(load(file)).resolves.toStrictEqual({ extends: ['strict'] })
+    },
+  )
+
+  it.each([
+    {
+      code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+      name: 'config.ts',
+      type: 'module',
+    },
+    {
+      code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+      name: 'config.cts',
+      type: 'module',
+    },
+    {
+      code: 'ERR_MODULE_NOT_FOUND',
+      url: 'file:///helper',
+      name: 'config.mts',
+      type: 'commonjs',
+    },
+  ])(
+    'loads $name of a "type": "$type" package with jiti when Node.js rejects it with $code',
+    async ({ name, type, code, url }) => {
+      let file = await writePackageFile(name, 'export default {}\n', type)
+      vi.doMock('../../../core/config/import-config', () => ({
+        importConfig: vi
+          .fn()
+          .mockRejectedValue(
+            Object.assign(new Error('Rejected'), { code, url }),
+          ),
+      }))
+      vi.spyOn(process.features, 'typescript', 'get').mockReturnValue('strip')
+      let load = await importWithJiti('version 2')
+
+      await expect(load(file)).resolves.toBe(await realpath(file))
+    },
+  )
+
+  it.each([
+    ['syntax it cannot strip', 'missing', 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'],
+    ['a file it does not find', 'version 1', 'ERR_MODULE_NOT_FOUND'],
+    ['a package it does not find', 'version 2', 'ERR_MODULE_NOT_FOUND'],
+    ['a module require does not find', 'version 2', 'MODULE_NOT_FOUND'],
+    ['invalid syntax', 'version 2', 'ERR_INVALID_TYPESCRIPT_SYNTAX'],
+  ] as const)(
+    'keeps the error of Node.js for %s when jiti is %s',
+    async (problem, jiti, code) => {
+      let file = await writePackageFile(
+        'mootant.config.mts',
+        'export default {}\n',
+        'module',
+      )
+      let error = Object.assign(new SyntaxError('Rejected'), {
+        url:
+          problem === 'a file it does not find' ? 'file:///helper' : undefined,
+        code,
+      })
+      vi.doMock('../../../core/config/import-config', () => ({
+        importConfig: vi.fn().mockRejectedValue(error),
+      }))
+      vi.spyOn(process.features, 'typescript', 'get').mockReturnValue('strip')
+      let load = await importWithJiti(jiti)
+
+      await expect(load(file)).rejects.toBe(error)
+    },
+  )
+
+  it('gives the error of jiti when it cannot load the file either', async () => {
+    let file = await writePackageFile(
+      'mootant.config.mts',
+      'export default {}\n',
+      'module',
+    )
+    let error = new Error('Missing variable')
+    vi.doMock('../../../core/config/import-config', () => ({
+      importConfig: vi.fn().mockRejectedValue(
+        Object.assign(new SyntaxError('Rejected'), {
+          code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+        }),
+      ),
+    }))
+    vi.spyOn(process.features, 'typescript', 'get').mockReturnValue('strip')
+    createJiti.mockReturnValueOnce({
+      import: vi.fn().mockRejectedValue(error),
+    })
+    let load = await importWithJiti('version 2')
+
+    await expect(load(file)).rejects.toBe(error)
+  })
+
+  it.each([
+    { expected: 'anew', action: 'drops', loaded: false },
+    { expected: 'cached', action: 'keeps', loaded: true },
+  ])(
+    '$action the entry of a .cts file in the module cache with loaded: $loaded',
+    async ({ expected, loaded }) => {
+      let file = await writePackageFile(
+        'mootant.config.cts',
+        'module.exports = {}\n',
+        'commonjs',
+      )
+      let real = await realpath(file)
+      let { cache } = createRequire(import.meta.url)
+      cache[real] = { exports: { extends: ['cached'] }, loaded } as never
+      vi.doMock('../../../core/config/import-config', () => ({
+        importConfig: vi.fn().mockRejectedValue(
+          Object.assign(new SyntaxError('Rejected'), {
+            code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+          }),
+        ),
+      }))
+      vi.spyOn(process.features, 'typescript', 'get').mockReturnValue('strip')
+      createJiti.mockReturnValueOnce({
+        import: vi.fn((id: string) =>
+          Promise.resolve(cache[id]?.exports ?? { extends: ['anew'] }),
+        ),
+      })
+      let load = await importWithJiti('version 2')
+
+      await expect(load(file)).resolves.toStrictEqual({ extends: [expected] })
+      Reflect.deleteProperty(cache, real)
+    },
+  )
+
+  it.each([
+    { name: 'config.mts', typescript: false, type: 'commonjs', esModule: true },
+    { name: 'config.ts', typescript: false, type: 'module', esModule: true },
+    { name: 'config.ts', typescript: false, type: 'commonjs', esModule: false },
+    { typescript: 'strip', name: 'config.mts', type: 'module', esModule: true },
+    {
+      typescript: 'strip',
+      name: 'config.cts',
+      esModule: false,
+      type: 'module',
+    },
+  ] as const)(
+    'reads $name of a "type": "$type" package as an ES module: $esModule, when types are $typescript and jiti gives no __esModule',
+    async ({ typescript, esModule, name, type }) => {
+      let file = await writePackageFile(name, 'export {}\n', type)
+      vi.doMock('../../../core/config/import-config', () => ({
+        importConfig: vi.fn().mockRejectedValue(
+          Object.assign(new SyntaxError('Rejected'), {
+            code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+          }),
+        ),
+      }))
+      vi.spyOn(process.features, 'typescript', 'get').mockReturnValue(
+        typescript,
+      )
+      createJiti.mockReturnValueOnce({
+        import: vi.fn().mockResolvedValue({ extends: ['strict'] }),
+      })
+      let load = await importWithJiti('version 2')
+
+      await expect(load(file)).resolves.toStrictEqual(
+        esModule ? undefined : { extends: ['strict'] },
+      )
     },
   )
 
@@ -271,6 +437,46 @@ describe('loadTypescriptConfig', () => {
     await expect(loadTypescriptConfig(file)).resolves.toStrictEqual({
       extends: ['strict'],
     })
+  })
+
+  it('gives jiti a cache in the project root', async () => {
+    let file = await writePackageFile(
+      'mootant.config.ts',
+      'export default {}\n',
+      'commonjs',
+    )
+    vi.spyOn(process.features, 'typescript', 'get').mockReturnValue(false)
+    let load = await importWithJiti('version 2')
+
+    await expect(load(file)).resolves.toBe(await realpath(file))
+    expect(createJiti).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+      fsCache: path.join(
+        path.dirname(file),
+        'node_modules/.cache/mootant/jiti',
+      ),
+      interopDefault: false,
+    })
+  })
+
+  it('keeps what jiti compiles in the cache of the project root', async () => {
+    let temporary = await mkdtemp(path.join(directory, 'tmp-'))
+    vi.stubEnv('TMPDIR', temporary)
+    let file = await writePackageFile(
+      'mootant.config.ts',
+      "let preset: string = 'strict'\nexport default { extends: [preset] }\n",
+      'commonjs',
+    )
+    vi.spyOn(process.features, 'typescript', 'get').mockReturnValue(false)
+
+    await expect(loadTypescriptConfig(file)).resolves.toStrictEqual({
+      extends: ['strict'],
+    })
+    await expect(
+      readdir(
+        path.join(path.dirname(file), 'node_modules/.cache/mootant/jiti'),
+      ),
+    ).resolves.toHaveLength(1)
+    await expect(readdir(temporary)).resolves.toStrictEqual([])
   })
 
   it.each([
