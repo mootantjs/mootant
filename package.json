@@ -108,6 +108,8 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/compiler-dom": "^3.5.47",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "changelogen": "^0.6.2",
     "changelogithub": "^15.0.5",
     "clean-publish": "^7.1.0",

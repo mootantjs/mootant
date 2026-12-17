@@ -11,6 +11,7 @@ import type { RunTextOptions } from './format-run-text-report'
 import type { AgentRow } from './format-agent-groups'
 
 import { formatAgentDiagnostic } from './format-agent-diagnostic'
+import { formatCoveringTest } from './format-covering-test'
 import { collapseLineBreaks } from './collapse-line-breaks'
 import { formatAgentChange } from './format-agent-change'
 import { formatAgentGroups } from './format-agent-groups'
@@ -176,22 +177,6 @@ function keepDetail(
 }
 
 /**
- * Names the first covering test: its file, its line when known and its name.
- *
- * @param slim - Slim mutant to act on.
- * @returns Such as `test/a.test.ts:12 "a > works"`, or an empty string without
- *   a covering test.
- */
-function getNear(slim: SlimRunReportMutant): string {
-  let { test } = slim
-  if (test === undefined) {
-    return ''
-  }
-  let line = test.line === undefined ? '' : `:${test.line}`
-  return `${test.file}${line} ${JSON.stringify(collapseLineBreaks(test.name))}`
-}
-
-/**
  * Formats the score with the score of covered mutants.
  *
  * @param summary - Counts of the run.
@@ -216,6 +201,17 @@ function isKill(
   slim: SlimRunReportMutant | SlimRunReportKill,
 ): slim is SlimRunReportKill {
   return slim.status === 'Killed' || slim.status === 'Timeout'
+}
+
+/**
+ * Names the first covering test (`formatCoveringTest`).
+ *
+ * @param slim - Slim mutant to act on.
+ * @returns Such as `test/a.test.ts:12 "a > works"`, or an empty string without
+ *   a covering test.
+ */
+function getNear(slim: SlimRunReportMutant): string {
+  return slim.test === undefined ? '' : formatCoveringTest(slim.test)
 }
 
 /**

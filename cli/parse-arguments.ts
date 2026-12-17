@@ -29,11 +29,12 @@ Options:
                        <ref> and HEAD, uncommitted changes and untracked files
                        included, and the mutants their skipped changes are
                        left to
-  --format <name>      Report format: text (default), json (for scripts) or
-                       agent (compact lines for AI agents); for run, json and
-                       agent list only the mutants to act on (survived, no
-                       coverage, error), each with its likeliest test files
-                       and one covering test
+  --format <name>      Report format: text (default), json (for scripts),
+                       agent (compact lines for AI agents) or github (run:
+                       text with annotations and a job summary in GitHub
+                       Actions); for run, json and agent list only the
+                       mutants to act on (survived, no coverage, error), each
+                       with its likeliest test files and one covering test
   --json               Same as --format json
   --all                run: with --format json or agent, list every mutant
   --no-color           Print without colors (also NO_COLOR=1); --color forces
@@ -64,6 +65,8 @@ Options:
                        for more
   --html               run: also write an HTML report to .mootant/report.html,
                        or to the path of run.html in the configuration
+  --sarif <file>       run: also write a SARIF report to the file, for GitHub
+                       code scanning
   --ui                 run: show the files in the browser and run from there
                        everything, a folder, a file or a mutant, with live
                        progress; keeps running until Ctrl+C
@@ -96,6 +99,7 @@ let parserOptions = {
   format: { type: 'string' },
   html: { type: 'boolean' },
   since: { type: 'string' },
+  sarif: { type: 'string' },
   fast: { type: 'boolean' },
   json: { type: 'boolean' },
   all: { type: 'boolean' },
@@ -103,9 +107,9 @@ let parserOptions = {
 } as const
 
 /**
- * Formats `--format` takes.
+ * Formats `--format` takes; `github` only for `run`.
  */
-let reportFormats: ReportFormat[] = ['text', 'json', 'agent']
+let reportFormats: RunOptions['format'][] = ['text', 'json', 'agent', 'github']
 
 /**
  * Options that only the `run` command reads.
@@ -120,6 +124,7 @@ let runOnlyOptions = [
   'parallel-units',
   'mutant',
   'html',
+  'sarif',
   'all',
   'ui',
 ] as const
@@ -128,6 +133,13 @@ let runOnlyOptions = [
  * Options of the `run` command. Settings left out come from the configuration.
  */
 export interface RunOptions {
+  /**
+   * Format of the report, from `--format`, or `json` with `--json`; text by
+   * default. `github` prints the text report with GitHub annotations and adds a
+   * job summary.
+   */
+  format: ReportFormat | 'github'
+
   /**
    * True when `--parallel-units` is given, false with `--no-parallel-units`.
    */
@@ -142,12 +154,6 @@ export interface RunOptions {
    * Most test files at once, when `--concurrency` is given.
    */
   concurrency?: number
-
-  /**
-   * Format of the report, from `--format`, or `json` with `--json`; text by
-   * default.
-   */
-  format: ReportFormat
 
   /**
    * Ids of the only mutants to run, from `--mutant`; empty for every mutant.
@@ -206,6 +212,12 @@ export interface RunOptions {
    * True when `--html` is given, false with `--no-html`.
    */
   html?: boolean
+
+  /**
+   * Path of the SARIF report, relative to the working directory, when `--sarif`
+   * is given.
+   */
+  sarif?: string
 
   /**
    * Whether the JSON or agent report lists every mutant, not only the ones to
@@ -332,7 +344,7 @@ export function parseArguments(
     let format = reportFormats.find(name => name === requested)
     if (format === undefined) {
       return {
-        message: '--format expects text, json or agent.',
+        message: '--format expects text, json, agent or github.',
         kind: 'error',
       }
     }
@@ -373,7 +385,7 @@ export function parseArguments(
 function parseRunOptions(
   values: ParsedValues,
   paths: string[],
-  format: ReportFormat,
+  format: RunOptions['format'],
 ): ParseArgumentsResult {
   if (values.skipped !== undefined) {
     return {
@@ -403,6 +415,15 @@ function parseRunOptions(
       kind: 'error',
     }
   }
+  if (
+    values.sarif !== undefined &&
+    (values.sarif === '' || values.sarif.startsWith('-'))
+  ) {
+    return {
+      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
+      kind: 'error',
+    }
+  }
   if (format !== 'text' && values.ui === true) {
     return {
       message: `--ui shows the report in the browser; drop ${values.json === true ? '--json' : `--format ${format}`}.`,
@@ -415,7 +436,13 @@ function parseRunOptions(
       kind: 'error',
     }
   }
-  if (format === 'text' && values.all === true) {
+  if (values.sarif !== undefined && values.ui === true) {
+    return {
+      message: '--ui shows the report in the browser; drop --sarif.',
+      kind: 'error',
+    }
+  }
+  if ((format === 'text' || format === 'github') && values.all === true) {
     return {
       message:
         '--all applies to the agent and JSON reports only; use --format agent or --format json.',
@@ -442,6 +469,7 @@ function parseRunOptions(
       }),
       ...(values.fast !== undefined && { fast: values.fast }),
       ...(values.html !== undefined && { html: values.html }),
+      ...(values.sarif !== undefined && { sarif: values.sarif }),
       ...(values.ui !== undefined && { ui: values.ui }),
       ...(values.cache !== undefined && { cache: values.cache }),
       ...(values.typecheck !== undefined && { typecheck: values.typecheck }),
@@ -464,18 +492,26 @@ function parseRunOptions(
  * @param values - Parsed option values.
  * @param paths - Paths after the command.
  * @param format - Format of the report.
- * @returns List options, or an error for an option that only `run` reads, for
- *   `--verbose` with a format other than JSON, or for a missing path.
+ * @returns List options, or an error for an option or a format that only `run`
+ *   reads, for `--verbose` with a format other than JSON, or for a missing
+ *   path.
  */
 function parseListOptions(
   values: ParsedValues,
   paths: string[],
-  format: ReportFormat,
+  format: RunOptions['format'],
 ): ParseArgumentsResult {
   let runOnly = runOnlyOptions.find(name => values[name] !== undefined)
   if (runOnly !== undefined) {
     return {
       message: `--${runOnly} applies to the run command only.`,
+      kind: 'error',
+    }
+  }
+
+  if (format === 'github') {
+    return {
+      message: '--format github applies to the run command only.',
       kind: 'error',
     }
   }

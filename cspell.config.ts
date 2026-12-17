@@ -16,6 +16,7 @@ export default defineConfig({
     'oldpwd',
     'prefork',
     'quasis',
+    'sarif',
     'scrollers',
     'shlvl',
     'signale',

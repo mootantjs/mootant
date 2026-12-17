@@ -920,6 +920,23 @@ describe('runMutants', () => {
     ).rejects.toThrow('Unknown mutant id "zzzzzzzzzzzz".')
   })
 
+  it('stops before the test runner starts when another output of the command is the HTML report', async () => {
+    let fake = createFakeAdapter({ tests: [] })
+    useRunConfig({ html: 'out/report.html' })
+
+    await expect(
+      runMutants({
+        builtIns: createBuiltIns('fake', fake.adapter),
+        outputs: [path.join(root, 'out/report.html')],
+        paths: ['src'],
+        cwd: root,
+      }),
+    ).rejects.toThrow(
+      `The HTML report and another report of the run would both be written to ${path.join(root, 'out/report.html')}; give them different paths.`,
+    )
+    expect(fake.context).toBeNull()
+  })
+
   it('runs only the mutants on lines changed since a revision', async () => {
     let [add] = ids['src/math.ts']!
     let [ratio] = ids['src/flag.ts']!
@@ -1697,6 +1714,20 @@ describe('runMutants', () => {
           kind: 'note',
         },
       ])
+    })
+
+    it('replays the dry run once the command wrote its other outputs into the project, such as the SARIF report', async () => {
+      let sarif = path.join(root, 'mootant.sarif')
+      try {
+        await run(createWorld(), { outputs: [sarif] })
+        await writeFile(sarif, '{}')
+        let replayed = await run(createWorld(), { outputs: [sarif] })
+
+        expect(replayed.fake.context).toBeNull()
+        expect(replayed.result.runs).toStrictEqual({})
+      } finally {
+        await rm(sarif, { force: true })
+      }
     })
 
     it('starts the test runner, with a note why, once anything the saved dry run depended on changed', async () => {

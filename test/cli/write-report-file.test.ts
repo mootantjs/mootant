@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { writeHtmlReport } from '../../../cli/html/write-html-report'
+import { writeReportFile } from '../../cli/write-report-file'
 
-describe('writeHtmlReport', () => {
+describe('writeReportFile', () => {
   it('writes the report, creating its directory', async () => {
-    let root = await mkdtemp(path.join(tmpdir(), 'mootant-html-'))
+    let root = await mkdtemp(path.join(tmpdir(), 'mootant-report-'))
     try {
       let file = path.join(root, '.mootant', 'nested', 'report.html')
-      await writeHtmlReport(file, '<!doctype html>')
+      await writeReportFile(file, '<!doctype html>')
 
       await expect(readFile(file, 'utf8')).resolves.toBe('<!doctype html>')
     } finally {

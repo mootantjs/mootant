@@ -128,6 +128,11 @@ This requires a score of at least 80%. Replace `origin/main` with your target
 branch and fetch it with enough history to find the merge base. See the
 [CLI reference](https://mootant.org/guide/cli#shared-options) for details.
 
+On GitHub Actions, add `--format github` to mark the mutants to act on in the
+changed lines of the pull request and list them in the job summary. For code
+scanning, write them with `--sarif mootant.sarif` from a run without `--since`.
+The [GitHub report](https://mootant.org/reports/github) has complete workflows.
+
 ## Explore the HTML report
 
 Find the files with the weakest scores, inspect each mutant in its code and see

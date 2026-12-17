@@ -4,23 +4,13 @@ import type {
   RunReport,
 } from '../../types/report/run-report'
 import type { RunResult } from '../../types/run/run-result'
-import type { RunStatus } from '../../types/run/run-status'
 import type { DryTest } from '../../types/adapter/dry-test'
 
 import { getDisplayPath } from '../../core/run/get-display-path'
 import { countStatuses } from '../../core/run/count-statuses'
 import { computeScore } from '../../core/run/compute-score'
+import { ACTIONABLE_STATUSES } from './actionable-statuses'
 import { buildListReport } from './build-list-report'
-
-/**
- * Statuses of the mutants to act on, the only ones a report lists unless it
- * lists every mutant.
- */
-const ACTIONABLE_STATUSES = new Set<RunStatus>([
-  'NoCoverage',
-  'Survived',
-  'Error',
-])
 
 /**
  * Most test files a mutant of the report names in `testFiles`, besides the file
@@ -86,7 +76,7 @@ export function buildRunReport(
   )
   let mutants = list.mutants.flatMap((entry): RunReportMutant[] => {
     let verdict = verdicts.get(entry.id)!
-    if (!options.all && !ACTIONABLE_STATUSES.has(verdict.status)) {
+    if (!options.all && !ACTIONABLE_STATUSES.includes(verdict.status)) {
       return []
     }
     let decided = verdict.status === 'Killed' || verdict.status === 'Timeout'

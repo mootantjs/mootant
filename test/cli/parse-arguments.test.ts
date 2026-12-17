@@ -25,11 +25,12 @@ const HELP_TEXT = [
   '                       <ref> and HEAD, uncommitted changes and untracked files',
   '                       included, and the mutants their skipped changes are',
   '                       left to',
-  '  --format <name>      Report format: text (default), json (for scripts) or',
-  '                       agent (compact lines for AI agents); for run, json and',
-  '                       agent list only the mutants to act on (survived, no',
-  '                       coverage, error), each with its likeliest test files',
-  '                       and one covering test',
+  '  --format <name>      Report format: text (default), json (for scripts),',
+  '                       agent (compact lines for AI agents) or github (run:',
+  '                       text with annotations and a job summary in GitHub',
+  '                       Actions); for run, json and agent list only the',
+  '                       mutants to act on (survived, no coverage, error), each',
+  '                       with its likeliest test files and one covering test',
   '  --json               Same as --format json',
   '  --all                run: with --format json or agent, list every mutant',
   '  --no-color           Print without colors (also NO_COLOR=1); --color forces',
@@ -60,6 +61,8 @@ const HELP_TEXT = [
   '                       for more',
   '  --html               run: also write an HTML report to .mootant/report.html,',
   '                       or to the path of run.html in the configuration',
+  '  --sarif <file>       run: also write a SARIF report to the file, for GitHub',
+  '                       code scanning',
   '  --ui                 run: show the files in the browser and run from there',
   '                       everything, a folder, a file or a mutant, with live',
   '                       progress; keeps running until Ctrl+C',
@@ -281,6 +284,13 @@ describe('parseArguments', () => {
     [['--no-parallel-units'], { parallelUnits: false }],
     [['--typecheck'], { typecheck: true }],
     [['--no-typecheck'], { typecheck: false }],
+    [['--sarif', 'mootant.sarif'], { sarif: 'mootant.sarif' }],
+    [['--sarif=reports/a b.sarif'], { sarif: 'reports/a b.sarif' }],
+    [['--format', 'github'], { format: 'github' }],
+    [
+      ['--format', 'github', '--sarif', 'mootant.sarif', '--verbose'],
+      { sarif: 'mootant.sarif', format: 'github', verbose: true },
+    ],
     [['--ui'], { ui: true }],
     [['--no-ui'], { ui: false }],
     [
@@ -429,6 +439,30 @@ describe('parseArguments', () => {
       argv: ['list', 'src', '--ui'],
     },
     {
+      message: '--sarif applies to the run command only.',
+      argv: ['list', 'src', '--sarif', 'mootant.sarif'],
+    },
+    {
+      message: '--format github applies to the run command only.',
+      argv: ['list', 'src', '--format', 'github'],
+    },
+    {
+      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
+      argv: ['run', 'src', '--sarif='],
+    },
+    {
+      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
+      argv: ['run', 'src', '--sarif=-p'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --sarif.',
+      argv: ['run', 'src', '--ui', '--sarif', 'mootant.sarif'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --format github.',
+      argv: ['run', 'src', '--ui', '--format', 'github'],
+    },
+    {
       message: '--ui shows the report in the browser; drop --json.',
       argv: ['run', 'src', '--ui', '--json'],
     },
@@ -481,11 +515,16 @@ describe('parseArguments', () => {
       argv: ['run', 'src', '--format', 'text', '--all'],
     },
     {
-      message: '--format expects text, json or agent.',
+      message:
+        '--all applies to the agent and JSON reports only; use --format agent or --format json.',
+      argv: ['run', 'src', '--format', 'github', '--all'],
+    },
+    {
+      message: '--format expects text, json, agent or github.',
       argv: ['run', 'src', '--format', 'yaml'],
     },
     {
-      message: '--format expects text, json or agent.',
+      message: '--format expects text, json, agent or github.',
       argv: ['list', 'src', '--format='],
     },
     {

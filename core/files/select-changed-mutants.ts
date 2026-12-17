@@ -4,6 +4,7 @@ import type { ChangedLines } from '../../types/git/changed-lines'
 import type { Mutant } from '../../types/mutant/mutant'
 
 import { getSourcePosition } from '../text/get-source-position'
+import { getGitLineStarts } from '../text/get-git-line-starts'
 import { getMutantSite } from '../generate/get-mutant-site'
 
 /**
@@ -38,14 +39,7 @@ export function selectChangedMutants(
       return [skipped ? file : { ...file, skipped: [] }]
     }
     let changedLines = lines
-    let lineStarts = [0]
-    for (
-      let index = source.indexOf('\n');
-      index !== -1;
-      index = source.indexOf('\n', index + 1)
-    ) {
-      lineStarts.push(index + 1)
-    }
+    let lineStarts = getGitLineStarts(source)
     /**
      * Tells whether a range spans a changed line.
      *

@@ -1,6 +1,8 @@
 import type { MockInstance, Mock } from 'vitest'
 
+import { writeFile, readFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { RunProgress } from '../../cli/create-run-progress'
@@ -8,23 +10,32 @@ import type { RunReport } from '../../types/report/run-report'
 import type { RunOptions } from '../../cli/parse-arguments'
 import type { LiveRun } from '../../types/cli/live-run'
 
+import { formatGithubAnnotations } from '../../cli/report/format-github-annotations'
 import { formatRunAgentReport } from '../../cli/report/format-run-agent-report'
 import { formatRunTextReport } from '../../cli/report/format-run-text-report'
+import { formatGithubSummary } from '../../cli/report/format-github-summary'
+import { formatSarifReport } from '../../cli/report/format-sarif-report'
+import { createGitLocator } from '../../cli/report/create-git-locator'
 import { getBuiltInAdapters } from '../../cli/get-built-in-adapters'
 import { buildRunReport } from '../../cli/report/build-run-report'
-import { writeHtmlReport } from '../../cli/html/write-html-report'
+import { getRepositoryPath } from '../../cli/get-repository-path'
 import { createRunProgress } from '../../cli/create-run-progress'
 import { slimRunReport } from '../../cli/report/slim-run-report'
 import { getFileScores } from '../../cli/report/get-file-scores'
 import { createTextStyle } from '../helpers/create-text-style'
 import { createRunResult } from '../helpers/create-run-result'
+import { writeReportFile } from '../../cli/write-report-file'
 import { watchInterrupts } from '../../cli/watch-interrupts'
 import { runMutation } from '../../cli/run-mutation'
 import { runMutants } from '../../core/run-mutants'
 import { startUi } from '../../cli/ui/start-ui'
 
 vi.mock(import('../../core/run-mutants'))
-vi.mock(import('../../cli/html/write-html-report'))
+vi.mock(import('../../cli/report/format-github-summary'), { spy: true })
+vi.mock(import('../../cli/report/create-git-locator'), { spy: true })
+vi.mock(import('../../cli/report/format-sarif-report'), { spy: true })
+vi.mock(import('../../cli/get-repository-path'))
+vi.mock(import('../../cli/write-report-file'))
 vi.mock(import('../../cli/create-run-progress'))
 vi.mock(import('../../cli/watch-interrupts'))
 vi.mock(import('../../cli/ui/start-ui'), () => ({
@@ -155,7 +166,9 @@ describe('runMutation', () => {
       signal: controller.signal,
       end: interrupts.end,
     })
+    vi.stubEnv('TERM', 'xterm-256color')
     vi.stubEnv('NO_COLOR', '1')
+    vi.stubEnv('GITHUB_STEP_SUMMARY', '')
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     consoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(() => {})
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -332,7 +345,7 @@ describe('runMutation', () => {
     expect(interrupts.end).toHaveBeenCalledExactlyOnceWith()
     expect(consoleErrorSpy).not.toHaveBeenCalled()
     expect(consoleInfoSpy).not.toHaveBeenCalled()
-    expect(writeHtmlReport).not.toHaveBeenCalled()
+    expect(writeReportFile).not.toHaveBeenCalled()
   })
 
   it('prints the diagnostics, then the text report, and leaves the exit code alone', async () => {
@@ -364,6 +377,8 @@ describe('runMutation', () => {
       consoleInfoSpy.mock.invocationCallOrder[0]!,
     )
     expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(getRepositoryPath).not.toHaveBeenCalled()
+    expect(createGitLocator).not.toHaveBeenCalled()
     expect(process.exitCode).toBeUndefined()
   })
 
@@ -458,6 +473,67 @@ describe('runMutation', () => {
       expect(process.exitCode).toBe(1)
     },
   )
+
+  it('prints what the project writes to stdout with --format github to stderr, before the report and the annotations', async () => {
+    let stdoutWrite = vi
+      .spyOn(process.stdout, 'write')
+      .mockImplementation(() => true)
+    let stderrWrite = vi
+      .spyOn(process.stderr, 'write')
+      .mockImplementation(() => true)
+    let writeAtReport: unknown = null
+    consoleInfoSpy.mockImplementation(() => {
+      writeAtReport = process.stdout.write
+    })
+    vi.mocked(getRepositoryPath).mockResolvedValue('')
+    vi.mocked(runMutants).mockImplementation(() => {
+      process.stdout.write('::warning::from a plugin\n')
+      return Promise.resolve(createRunResult())
+    })
+
+    await runSource({ format: 'github' })
+
+    expect(stdoutWrite).not.toHaveBeenCalled()
+    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+      '::warning::from a plugin\n',
+    )
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('\n::warning file=src/cart.ts,'),
+    )
+    expect(writeAtReport).toBe(stdoutWrite)
+    expect(process.stdout.write).toBe(stdoutWrite)
+  })
+
+  it('puts stdout back once a run with --format github fails, before the annotation of its error', async () => {
+    let stdoutWrite = vi
+      .spyOn(process.stdout, 'write')
+      .mockImplementation(() => true)
+    let stderrWrite = vi
+      .spyOn(process.stderr, 'write')
+      .mockImplementation(() => true)
+    let writeAtAnnotation: unknown = null
+    consoleInfoSpy.mockImplementation(() => {
+      writeAtAnnotation = process.stdout.write
+    })
+    vi.mocked(runMutants).mockImplementation(async () => {
+      await Promise.resolve()
+      process.stdout.write('[from globalSetup teardown] console.log\n')
+      throw new Error('Tests fail without mutants; fix them first.')
+    })
+
+    await runSource({ format: 'github' })
+
+    expect(stdoutWrite).not.toHaveBeenCalled()
+    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+      '[from globalSetup teardown] console.log\n',
+    )
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      '::error title=Mootant::Tests fail without mutants; fix them first.',
+    )
+    expect(writeAtAnnotation).toBe(stdoutWrite)
+    expect(process.stdout.write).toBe(stdoutWrite)
+    expect(process.exitCode).toBe(1)
+  })
 
   it('leaves what the project writes to stdout there in text mode', async () => {
     let stdoutWrite = vi
@@ -565,18 +641,18 @@ describe('runMutation', () => {
     let result = createPassingResult()
     result.html = '/repo/.mootant/report.html'
     vi.mocked(runMutants).mockResolvedValue(result)
-    vi.mocked(writeHtmlReport).mockResolvedValue()
+    vi.mocked(writeReportFile).mockResolvedValue()
 
     await runSource({ format: 'json', html: true })
 
     expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
       html: true,
     })
-    expect(writeHtmlReport).toHaveBeenCalledExactlyOnceWith(
+    expect(writeReportFile).toHaveBeenCalledExactlyOnceWith(
       '/repo/.mootant/report.html',
       expect.stringMatching(/^<!doctype html>/u),
     )
-    let [, html] = vi.mocked(writeHtmlReport).mock.calls[0]!
+    let [, html] = vi.mocked(writeReportFile).mock.calls[0]!
 
     expect(html).toContain('"project":"repo"')
     expect(html).toContain('"command":"mootant run src --html"')
@@ -590,12 +666,252 @@ describe('runMutation', () => {
     let result = createPassingResult()
     result.html = '/repo/.mootant/report.html'
     vi.mocked(runMutants).mockResolvedValue(result)
-    vi.mocked(writeHtmlReport).mockRejectedValue(new Error('EACCES'))
+    vi.mocked(writeReportFile).mockRejectedValue(new Error('EACCES'))
 
     await runSource()
 
     expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
       'Error: The HTML report could not be written to /repo/.mootant/report.html: EACCES',
+    )
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('prints the text report, then the annotations, and adds the job summary with --format github', async () => {
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-summary-'))
+    let summary = path.join(directory, 'summary.md')
+    try {
+      await writeFile(summary, '# Tests\n')
+      vi.stubEnv('GITHUB_STEP_SUMMARY', summary)
+      vi.mocked(getRepositoryPath).mockResolvedValue('packages/app')
+      let result = createRunResult()
+      vi.mocked(runMutants).mockResolvedValue(result)
+
+      await runSource({ since: 'origin/main', format: 'github' })
+
+      expect(createGitLocator).toHaveBeenNthCalledWith(1, result.files)
+
+      let report = buildRunReport(createRunResult(), {
+        recheck: 'mootant run src',
+        all: false,
+      })
+      let text = formatRunTextReport(report, {
+        command: 'mootant run src --since origin/main',
+        recheck: 'mootant run src',
+        style: createTextStyle(),
+        verbose: false,
+        idLength: 4,
+      })
+
+      expect(getRepositoryPath).toHaveBeenCalledExactlyOnceWith('/repo')
+      expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+        `${text}\n\n${formatGithubAnnotations(report, 'packages/app', createGitLocator(result.files)).join('\n')}`,
+      )
+      expect(consoleInfoSpy.mock.calls[0]![0]).toContain(
+        '::warning file=packages/app/src/cart.ts,line=4,col=10,',
+      )
+      expect(consoleWarnSpy.mock.calls).toStrictEqual([
+        ['▲ pool "threads" changed to "forks". [config-overridden]'],
+        [''],
+      ])
+      await expect(readFile(summary, 'utf8')).resolves.toBe(
+        `# Tests\n${formatGithubSummary(report, 'mootant run src --since origin/main')}`,
+      )
+      expect(process.exitCode).toBe(1)
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it.each([undefined, ''])(
+    'prints the text report alone with --format github when there is nothing to annotate, and adds no job summary when GITHUB_STEP_SUMMARY is %j',
+    async variable => {
+      vi.stubEnv('GITHUB_STEP_SUMMARY', variable)
+      vi.mocked(getRepositoryPath).mockResolvedValue('')
+      let result = createPassingResult()
+      result.results[2]!.status = 'Killed'
+      result.results[4]!.status = 'Killed'
+      vi.mocked(runMutants).mockResolvedValue(result)
+
+      await runSource({ format: 'github' })
+
+      let report = buildRunReport(result, {
+        recheck: 'mootant run src',
+        all: false,
+      })
+
+      expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+        formatRunTextReport(report, {
+          command: 'mootant run src',
+          recheck: 'mootant run src',
+          style: createTextStyle(),
+          verbose: false,
+          idLength: 4,
+        }),
+      )
+      expect(formatGithubSummary).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+      expect(process.exitCode).toBeUndefined()
+    },
+  )
+
+  it('warns when the job summary cannot be written and keeps the exit code of the text report', async () => {
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-summary-'))
+    let file = path.join(directory, 'missing', 'summary.md')
+    try {
+      vi.stubEnv('GITHUB_STEP_SUMMARY', file)
+      vi.mocked(getRepositoryPath).mockResolvedValue('')
+      vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+
+      await runSource({ format: 'github' })
+
+      expect(consoleWarnSpy).toHaveBeenLastCalledWith(
+        expect.stringMatching(
+          new RegExp(
+            `^▲ The job summary could not be written to ${RegExp.escape(file)}: ENOENT`,
+            'u',
+          ),
+        ),
+      )
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+      expect(process.exitCode).toBeUndefined()
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('prints the error of a run that fails with --format github as an annotation as well', async () => {
+    vi.mocked(runMutants).mockRejectedValue(
+      new Error('Unknown mutant id "nope".\nRun mootant list.'),
+    )
+
+    await runSource({ mutantIds: ['nope'], format: 'github' })
+
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'Error: Unknown mutant id "nope".\nRun mootant list.',
+    )
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      '::error title=Mootant::Unknown mutant id "nope".%0ARun mootant list.',
+    )
+    expect(getRepositoryPath).not.toHaveBeenCalled()
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('prints a failure that is not an error object by its text', async () => {
+    vi.mocked(runMutants).mockRejectedValue('The adapter stopped.')
+
+    await runSource({ format: 'github' })
+
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      'Error: The adapter stopped.',
+    )
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      '::error title=Mootant::The adapter stopped.',
+    )
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('writes the SARIF report, left out of what the cache hashes, and prints its path', async () => {
+    let file = path.resolve('reports/mootant.sarif')
+    vi.mocked(getRepositoryPath).mockResolvedValue('packages/app')
+    let result = createRunResult()
+    vi.mocked(runMutants).mockResolvedValue(result)
+    vi.mocked(writeReportFile).mockResolvedValue()
+
+    await runSource({ sarif: 'reports/mootant.sarif', format: 'json' })
+
+    let report = buildRunReport(createRunResult(), {
+      recheck: 'mootant run src',
+      all: false,
+    })
+
+    expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
+      outputs: [file],
+    })
+    expect(getRepositoryPath).toHaveBeenCalledExactlyOnceWith('/repo')
+    expect(writeReportFile).toHaveBeenCalledExactlyOnceWith(
+      file,
+      formatSarifReport(report, 'packages/app', createGitLocator(result.files))
+        .text,
+    )
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      `sarif report: ${path.relative(process.cwd(), file)}`,
+    )
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      JSON.stringify(slimRunReport(report)),
+    )
+    expect(process.exitCode).toBe(1)
+  })
+
+  it('writes the reports where their paths pointed as the run started, and prints their paths from there, though the project changes the working directory', async () => {
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-paths-'))
+    let folder = path.basename(directory)
+    let summary = path.join(directory, folder, 'mootant.md')
+    let cwd = vi.spyOn(process, 'cwd').mockReturnValue(directory)
+    try {
+      await mkdir(path.dirname(summary))
+      vi.stubEnv('GITHUB_STEP_SUMMARY', path.join(folder, 'mootant.md'))
+      vi.mocked(getRepositoryPath).mockResolvedValue('')
+      vi.mocked(writeReportFile).mockResolvedValue()
+      vi.mocked(runMutants).mockImplementation(() => {
+        cwd.mockReturnValue(path.join(directory, 'packages/app'))
+        return Promise.resolve({
+          ...createPassingResult(),
+          html: path.join(directory, '.mootant/report.html'),
+        })
+      })
+
+      await runSource({ sarif: 'mootant.sarif', format: 'github' })
+
+      expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
+        outputs: [path.join(directory, 'mootant.sarif')],
+        cwd: directory,
+      })
+      expect(writeReportFile).toHaveBeenCalledWith(
+        path.join(directory, 'mootant.sarif'),
+        expect.any(String),
+      )
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'sarif report: mootant.sarif',
+      )
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `html report: ${path.join('.mootant', 'report.html')}`,
+      )
+      await expect(readFile(summary, 'utf8')).resolves.toMatch(
+        /^\n### Mootant: passed/u,
+      )
+    } finally {
+      cwd.mockRestore()
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('tells how many results the SARIF report leaves out', async () => {
+    vi.mocked(getRepositoryPath).mockResolvedValue('')
+    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+    vi.mocked(writeReportFile).mockResolvedValue()
+    vi.mocked(formatSarifReport).mockReturnValueOnce({ text: '{}', omitted: 2 })
+
+    await runSource({ sarif: 'mootant.sarif' })
+
+    expect(consoleErrorSpy.mock.calls).toStrictEqual([
+      [`sarif report: mootant.sarif`],
+      [
+        'The SARIF report leaves out 2 more results, past the most GitHub shows.',
+      ],
+    ])
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('fails when the SARIF report cannot be written, and counts no results it left out', async () => {
+    vi.mocked(getRepositoryPath).mockResolvedValue('')
+    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+    vi.mocked(writeReportFile).mockRejectedValue(new Error('EACCES'))
+    vi.mocked(formatSarifReport).mockReturnValueOnce({ text: '{}', omitted: 2 })
+
+    await runSource({ sarif: 'mootant.sarif' })
+
+    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+      `Error: The SARIF report could not be written to ${path.resolve('mootant.sarif')}: EACCES`,
     )
     expect(process.exitCode).toBe(1)
   })
@@ -777,7 +1093,7 @@ describe('runMutation', () => {
       expect(
         (consoleInfoSpy.mock.calls[0]![0] as string).split('\n', 1)[0],
       ).toMatch(header)
-      expect(writeHtmlReport).not.toHaveBeenCalled()
+      expect(writeReportFile).not.toHaveBeenCalled()
       expect(consoleErrorSpy).not.toHaveBeenCalled()
       expect(process.exitCode).toBeUndefined()
     },
@@ -788,12 +1104,12 @@ describe('runMutation', () => {
     let result = createPassingResult()
     result.html = '/repo/.mootant/report.html'
     vi.mocked(runMutants).mockResolvedValue(result)
-    vi.mocked(writeHtmlReport).mockResolvedValue()
+    vi.mocked(writeReportFile).mockResolvedValue()
 
     await expect(
       run({ paths: ['src/a.ts'], mutantIds: [] }, createLive()),
     ).resolves.toStrictEqual({ kind: 'done', result })
-    let [file, page] = vi.mocked(writeHtmlReport).mock.calls[0]!
+    let [file, page] = vi.mocked(writeReportFile).mock.calls[0]!
 
     expect(file).toBe('/repo/.mootant/report.html')
     expect(page).toContain('"command":"mootant run src/a.ts --html"')
@@ -836,7 +1152,7 @@ describe('runMutation', () => {
     })
     expect(consoleErrorSpy).not.toHaveBeenCalled()
     expect(consoleInfoSpy).not.toHaveBeenCalled()
-    expect(writeHtmlReport).not.toHaveBeenCalled()
+    expect(writeReportFile).not.toHaveBeenCalled()
   })
 
   it('prints only that a run the page stopped was stopped and keeps the exit code', async () => {
@@ -875,7 +1191,7 @@ describe('runMutation', () => {
       'The run was stopped.',
     )
     expect(consoleInfoSpy).not.toHaveBeenCalled()
-    expect(writeHtmlReport).not.toHaveBeenCalled()
+    expect(writeReportFile).not.toHaveBeenCalled()
     expect(process.exitCode).toBeUndefined()
   })
 

@@ -131,6 +131,17 @@ interface RunMutantsOptions {
   threshold?: number
 
   /**
+   * Absolute paths of other files the command writes after the run, such as the
+   * SARIF report, which the hash of the project tree leaves out as it does the
+   * HTML report, so rewriting them does not stop the next run from reusing the
+   * dry run; one that is the path of the HTML report stops the run before it
+   * starts. The run after one first appears may still run the dry run again: a
+   * folder the write creates, or a new name in a folder the tests list, changes
+   * the hash.
+   */
+  outputs?: string[]
+
+  /**
    * Whether to list the skipped candidates of the files as a run with an HTML
    * report does, without writing one: the page of `mootant run --ui` shows
    * them. They never change the mutants or their verdicts.
@@ -285,10 +296,11 @@ interface Executed {
  * @param options - Paths, configuration, adapters and run settings.
  * @returns Verdicts, diagnostics and timings, before they are formatted.
  * @throws Error - When the configuration, the paths, a `--mutant` id or the
- *   adapter is invalid, when the changed lines cannot be read from git, when
- *   the test runner cannot start, or when tests fail without mutants; the
- *   reason of the signal of the options once it aborted before the last run of
- *   the test runner or the type check of survivors ended.
+ *   adapter is invalid, when another output of the command is the HTML report,
+ *   when the changed lines cannot be read from git, when the test runner cannot
+ *   start, or when tests fail without mutants; the reason of the signal of the
+ *   options once it aborted before the last run of the test runner or the type
+ *   check of survivors ended.
  */
 export async function runMutants(
   options: RunMutantsOptions,
@@ -308,6 +320,11 @@ export async function runMutants(
   let { threshold } = runSettings
   let picked = (options.mutantIds?.length ?? 0) > 0
   let html = getHtmlPath(options.html, run.html, { picked, root })
+  if (html !== null && (options.outputs ?? []).includes(html)) {
+    throw new Error(
+      `The HTML report and another report of the run would both be written to ${html}; give them different paths.`,
+    )
+  }
   let fromConfig = options.paths.length === 0
   let paths = fromConfig ? (run.paths ?? []) : options.paths
   if (paths.length === 0) {
@@ -411,7 +428,7 @@ export async function runMutants(
       root,
     }
   }
-  let outputs = html === null ? [] : [html]
+  let outputs = [...(html === null ? [] : [html]), ...(options.outputs ?? [])]
   let tree: Promise<ProjectTree | null> | null = null
   /**
    * Hashes everything under the project root once per run, for the saved dry
