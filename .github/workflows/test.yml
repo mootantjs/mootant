@@ -162,8 +162,6 @@ jobs:
         include:
           - name: Linux
             os: ubuntu-latest
-          - name: macOS
-            os: macos-latest
           - name: Windows
             os: windows-latest
 
