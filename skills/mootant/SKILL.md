@@ -45,7 +45,7 @@ say.
 | The user gives                                  | First step                                                                                                           |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | A report to explain                             | Read it and the code it points to; run nothing.                                                                      |
-| Mutant ids to fix                               | Run with `--mutant <id>` for each id; they are the whole scope.                                                      |
+| Mutant ids to fix                               | Run with `--mutant <id>` for each id and `--all`; they are the whole scope.                                          |
 | A file or a function                            | Run on that file only.                                                                                               |
 | A request about their changes or a pull request | Run with `--since <base>`: the base they named, else what `git rev-parse --abbrev-ref origin/HEAD` prints, else ask. |
 | A request about changed tests only              | Run on the source files those tests import, without `--since`.                                                       |
@@ -61,108 +61,155 @@ report everywhere. The last run has the same scope as the first.
 `pnpm exec mootant` with pnpm, `yarn mootant` with Yarn 2 or later, or the
 command the user gave. A bare `npx mootant` may download an unrelated package.
 
+`node -p "require('mootant/package.json').version"` prints its version; with
+Yarn 2 or later, run it as `yarn node -p …`. From 0.5.0 on, `<format>` is
+`--format agent` and `<ext>` is `txt`: read the report as it is. Before 0.5.0,
+or when no version prints, `<format>` is `--json` and `<ext>` is `json`: read
+the report with the `node -e` lines below. Compare the numbers one by one:
+0.10.0 comes after 0.5.0. The last run prints JSON on every version.
+
 The project root is the folder of the Mootant config, searched from the current
 folder up (a `mootant` key in package.json, `.mootantrc`, `mootant.config.*`),
-else the current folder. `file`, `testFiles` and `run.paths` are relative to the
-root, paths on the command line to the current folder. Run every command from
-one folder, keep the first run's `--config` and `--preset`, and give no paths to
-use `run.paths`. The commands assume a POSIX shell; in Windows PowerShell 5.1,
-wrap redirects in `cmd /c "..."`, since its `>` writes UTF-16.
+else the current folder. Files in reports and `run.paths` are relative to the
+root; paths on the command line and in recheck commands, to the current folder.
+Run every command from one folder, keep the first run's `--config` and
+`--preset`, and give no paths to use `run.paths`. The commands assume a POSIX
+shell. In PowerShell, wrap each command that redirects output (`>` or `2>`) in
+`cmd /c "..."` and read the reports as UTF-8: Windows PowerShell 5.1 writes
+UTF-16, and other versions may re-encode characters such as `→`.
 
 ```sh
 # A folder for the output, hidden from git
 node -e "const fs=require('fs');fs.mkdirSync('.mootant',{recursive:true});fs.existsSync('.mootant/.gitignore')||fs.writeFileSync('.mootant/.gitignore','*')"
 
 # The first run
-<mootant> run [<paths>] [--since <base>] --no-fast --no-incremental --no-parallel-units [--mutant <id>] --json > .mootant/before.json 2> .mootant/before.log
+<mootant> run [<paths>] [--since <base>] --no-fast --no-incremental --no-parallel-units [--mutant <id> --all] <format> > .mootant/before.<ext> 2> .mootant/before.log
 
-# Problems of a run, then one line per mutant
+# With --json: problems of the run, then one line per mutant
 node -e "const r=require('./.mootant/before.json');console.log(JSON.stringify({schemaVersion:r.schemaVersion,diagnostics:r.diagnostics,summary:r.summary}))"
 node -e "for(const m of require('./.mootant/before.json').mutants)console.log(m.id,m.status,m.file+':'+(m.focus||m).line,m.scope||'-',m.mutator,m.tests)"
 
-# A recheck: the mutant's recheck with <mootant> in place of mootant, always with --no-fast --no-incremental --no-parallel-units
-<mootant> run [<paths>] --no-fast --no-incremental --no-parallel-units --mutant <id> [--mutant <id>] --json --all > .mootant/recheck.json 2> .mootant/recheck.log
+# A recheck: the report's recheck with <mootant> in place of mootant and a --mutant for each id, always with --no-fast --no-incremental --no-parallel-units
+<mootant> run [<paths>] --no-fast --no-incremental --no-parallel-units --mutant <id> [--mutant <id>] <format> --all > .mootant/recheck.<ext> 2> .mootant/recheck.log
 
-# The last run: the first run's command with --all, then the final status of full ids and any new problem ids
+# The last run: the first run's command with --json --all in place of <format>, then its check with every id of the ledger: the problems, the status of each id and, as new, any other Survived, NoCoverage or Error id
 <mootant> run [<paths>] [--since <base>] --no-fast --no-incremental --no-parallel-units [--mutant <id>] --json --all > .mootant/after.json 2> .mootant/after.log
-node -e "const b=require('./.mootant/before.json').mutants.map(m=>m.id),a=require('./.mootant/after.json').mutants;for(const id of process.argv.slice(1))console.log(id,(a.find(m=>m.id===id)||{status:'missing'}).status);for(const m of a)if(!b.includes(m.id)&&['Survived','NoCoverage','Error'].includes(m.status))console.log('new',m.id,m.status)" <id> <id>
+node -e "const r=require('./.mootant/after.json'),ids=process.argv.slice(1);console.log(JSON.stringify({schemaVersion:r.schemaVersion,diagnostics:r.diagnostics,summary:r.summary}));for(const id of ids)console.log(id,(r.mutants.find(m=>m.id===id)||{status:'missing'}).status);for(const m of r.mutants)if(!ids.includes(m.id)&&['Survived','NoCoverage','Error'].includes(m.status))console.log('new',m.id,m.status)" <id> <id>
 ```
 
-A mutant in the report has these fields:
+An agent report starts with a line of settings and counts that ends with
+`passed`, then, when it lists mutants, a `recheck:` line and a `legend:` line
+that names the parts of a row, then the problems. Each file follows after an
+empty line: its path, then rows two spaces in with their details four spaces in.
+Above the rows, `@` names the function or constant around them, and
+`<line>|<source>` their source line:
 
-| Field               | Meaning                                                                                                                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | Mutant id                                                                                                                   |
-| `file`, `line`      | Source file and line                                                                                                        |
-| `mutator`, `status` | Mutator name and run verdict                                                                                                |
-| `before`, `after`   | Source lines before and after the change; `…` marks a cut                                                                   |
-| `scope`             | The function or constant containing the mutant                                                                              |
-| `focus`             | The part that changes, when smaller than the line                                                                           |
-| `test`              | The first covering test: file, name and line                                                                                |
-| `testFiles`         | An object of test files to extend, best first, each with its number of covering tests                                       |
-| `tests`             | Number of covering tests. On a survivor, 0 means only module loading, a setup file or a hook such as `beforeAll` reached it |
-| `recheck`           | Command to run the mutant again                                                                                             |
+```text
+src/price.ts
+@ applyDiscount
+25|  if (percent <= 0) {
+  8yjn206d0brh 25:7 comparison-operator Survived tests=1  percent <= 0 → percent < 0
+    extend: test/price.test.ts
+    near: test/price.test.ts:30 "applyDiscount > applies a percent"
+  qra1k6m55pdq 25:7 comparison-operator Survived tests=1  percent <= 0 → percent == 0
+  m37n1smr0ja9 25:7 comparison-operator Survived tests=1  percent <= 0 → percent <= 1
+```
 
-With `--all`, killed and timed-out mutants keep only `id`, `file`, `line`,
-`column`, `mutator`, `status` and `killedIn`.
+A mutant in the report:
 
-| Recheck status      | Meaning                                                                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Killed`, `Timeout` | Done.                                                                                                                                                                |
-| `Survived`          | The tests did not detect it: the input misses the change, no assertion checks what changed, a mock hides it, or nothing differs.                                     |
-| `NoCoverage`        | No test reached the code: check the test's import and the runner's test pattern.                                                                                     |
-| `Error`             | Mootant could not test it: report its `message`; do not retry.                                                                                                       |
-| `Ignored`           | An ignore comment covers it.                                                                                                                                         |
-| `CompileError`      | The tests did not detect it, but its file does not type-check with it, so no test needs to kill it; `message` holds the first type error. It stays out of the score. |
+| Meaning                                     | Agent report                                                                                                                 | JSON                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Mutant id                                   | The first word of a row                                                                                                      | `id`                                                       |
+| Source file                                 | The path above the rows                                                                                                      | `file`                                                     |
+| Where the change starts                     | `<line>:<column>` after the id                                                                                               | `focus` when it has one, else `line` and `column`          |
+| Mutator and run verdict                     | The next two words                                                                                                           | `mutator`, `status`                                        |
+| Source line                                 | `<line>\|<source>` above the row                                                                                             | `before`                                                   |
+| The change                                  | `original → replacement` at the end of the row, with `⏎` for a line break, `␣` for a space at either end and `∅` for no text | `before` and `after`: the source lines without and with it |
+| The function or constant containing it      | `@ <name>` above the row, `@ top level` for none                                                                             | `scope`                                                    |
+| Number of covering tests                    | `tests=N`                                                                                                                    | `tests`                                                    |
+| The first covering test                     | `near:` file, line and name                                                                                                  | `test`                                                     |
+| Test files to extend, best first            | `extend:`                                                                                                                    | `testFiles`, each with its number of covering tests        |
+| The message of an `Error` or `CompileError` | The `!` line under the row                                                                                                   | `message`                                                  |
+| Why an ignore comment covers it             | After `·` at the end of the row                                                                                              | `reason`                                                   |
+| Command to run it again                     | The `recheck:` line, with the id in place of `<id>`                                                                          | `recheck`                                                  |
 
-Read the problems of every run before its mutants: `diagnostics`,
-`summary.totalErrors`, `summary.totalErrorMutants` and `summary.passed`. An
-error diagnostic, such as `read-error` or `parse-error`, means some code was not
-tested: report it. `passed: false` with exit code 1 comes from such errors, from
-`Error` mutants or from a score below `summary.threshold`; tell them apart. An
-empty report needs the exit code or signal and the whole log: an `Error:` line
-means Mootant stopped; otherwise the process crashed, ran out of memory, was
-killed or is still running. Rerun only after it has ended. If you rerun on a
-smaller path, list the rest as not reached.
+`extend:` holds for the `Survived` and `NoCoverage` rows below it in the file,
+and `near:` for the `Survived` rows, until another one replaces it; `none` means
+those rows have none. `…` marks a cut in both reports. On a survivor, 0 covering
+tests means only module loading, a setup file or a hook such as `beforeAll`
+reached it. With `--all`, a killed or timed-out mutant is one row without a
+source line, such as `<id> <line>:<column> <mutator> Killed in <test file>`; in
+JSON it keeps only `id`, `file`, `line`, `column`, `mutator`, `status` and
+`killedIn`, its `line` and `column` where the whole mutant starts, which can be
+before the change.
+
+| Recheck status      | Meaning                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Killed`, `Timeout` | Done.                                                                                                                                                               |
+| `Survived`          | The tests did not detect it: the input misses the change, no assertion checks what changed, a mock hides it, or nothing differs.                                    |
+| `NoCoverage`        | No test reached the code: check the test's import and the runner's test pattern.                                                                                    |
+| `Error`             | Mootant could not test it: report its message; do not retry.                                                                                                        |
+| `Ignored`           | An ignore comment covers it.                                                                                                                                        |
+| `CompileError`      | The tests did not detect it, but its file does not type-check with it, so no test needs to kill it; its message is the first type error. It stays out of the score. |
+
+Read the problems of every run before its mutants. In an agent report, they are
+on the first line, which names the threshold when there is one, counts `Error`
+mutants and ends with `passed`, and in the `error:` and `warning:` lines before
+the first file, each with its code in brackets at the end. In JSON, they are
+`diagnostics`, `summary.totalErrors`, `summary.totalErrorMutants`,
+`summary.threshold` and `summary.passed`. An error such as `read-error` or
+`parse-error` means some code was not tested: report it. `passed false` with
+exit code 1 comes from such errors, from `Error` mutants or from a score below
+the threshold; tell them apart. An empty report needs the exit code or signal
+and the whole log: an `Error:` line means Mootant stopped; otherwise the process
+crashed, ran out of memory, was killed or is still running. Rerun only after it
+has ended. If you rerun on a smaller path, list the rest as not reached.
 
 ## Loop
 
 1. **Prepare.** Unless the user gave a command, check that package.json lists
-   `mootant` and `node -p "require('mootant/package.json').version"` prints a
-   version; if not, stop and give the user the install command. Make the folder
-   and start the ledger with the request, the root, the scope and the output of
-   `git status --porcelain`. Before you edit a test file that already has
-   changes, save its `git diff HEAD` in the ledger, or a copy in `.mootant/`
-   when git does not track it.
+   `mootant` and the version command of Quick reference prints a version; if
+   not, stop and give the user the install command. That version picks
+   `<format>`. Make the folder and start the ledger with the request, the root,
+   the scope and the output of `git status --porcelain`. Before you edit a test
+   file that already has changes, save its `git diff HEAD` in the ledger, or a
+   copy in `.mootant/` when git does not track it.
 2. **Run once**, as Start says, in the background or with the longest timeout,
-   and wait for the exit. Read its problems. An `Error:` line in the log: report
-   it with the lines under it and stop. `schemaVersion` other than 3, 4 or 5:
-   stop, this skill does not fit this Mootant. No mutants to act on and no
+   and wait for the exit. Read its problems. An `Error:` line in the log, not an
+   `error:` line of the report: report it with the lines under it and stop; if
+   it says `Unknown option '--format'`, take `--json` as `<format>` and `json`
+   as `<ext>`, and run again instead. A JSON `schemaVersion` other than 3, 4 or
+   5: stop, this skill does not fit this Mootant. No mutants to act on and no
    errors: say so and stop.
-3. **Ledger.** One row per id with verdict `pending`; the report keeps the rest.
-   Over 20 rows: tell the user the counts per file and work file by file in the
-   report's order.
-4. **Witness, then test.** In a file, take one function's mutants (`scope`) with
-   those in the constants it reads (`tests: 0`); log and message text last.
-   Write the witness: input, original behavior, mutant behavior, source. If the
-   covering test already feeds that input, add an assertion to it and keep its
-   inputs. Otherwise add the smallest behavior test to the first `testFiles`
-   file, in its style. Before the first test for a mutator, read its row in
+3. **Ledger.** One row per full id; the report keeps the rest. A `Survived` or
+   `NoCoverage` mutant starts as `pending`. Any other status already settles the
+   mutant, so write no test for it: record `Killed` and `Timeout` as `killed`,
+   `Error` as `not testable`, and `Ignored` and `CompileError` as they are. Over
+   20 `pending` rows: tell the user the counts per file and work file by file in
+   the report's order.
+4. **Witness, then test.** In a file, take one function's `pending` mutants (its
+   `@` line, or `scope`) with those in the constants it reads (0 covering
+   tests); log and message text last. Write the witness: input, original
+   behavior, mutant behavior, source. If the covering test already feeds that
+   input, add an assertion to it and keep its inputs. Otherwise add the smallest
+   behavior test to the first file to extend, in its style. Before the first
+   test for a mutator, read its row in
    [references/mutators.md](references/mutators.md). Run the file with the
    project's runner. If your assertion fails and its value has a source other
    than the code, the code may be wrong: remove only the assertion or the test
    you added, keep the existing tests and the user's changes, and record a
    suspected bug with the input and both values. Otherwise fix your test until
    it passes.
-5. **Recheck** a function's ids together. "Tests fail without mutants" on a test
-   you did not write: stop and report. Still `Survived` or `NoCoverage` after
-   two rechecks: `could not kill`, with what you tried.
+5. **Recheck** a function's ids together and read the status of each. "Tests
+   fail without mutants" on a test you did not write: stop and report. Still
+   `Survived` or `NoCoverage` after two rechecks: `could not kill`, with what
+   you tried.
 6. **Close.** Run the project's tests for the changed files, and its typecheck
-   and lint scripts when it has them. Do the last run and read its problems.
-   Take each id's final status from `after.json`. Compare
-   `git status --porcelain` and the saved diffs and copies with the ones in the
-   ledger: your changes are in test files only, and the user's are intact. Write
-   the report.
+   and lint scripts when it has them. Do the last run and its check with every
+   id of the ledger, and read the problems it prints first. Take each id's final
+   status from the check. Compare `git status --porcelain` and the saved diffs
+   and copies with the ones in the ledger: your changes are in test files only,
+   and the user's are intact. Write the report.
 
 ## Verdicts
 
@@ -175,13 +222,13 @@ global setup) · `not reached`. A guessed verdict is worse than `not reached`.
 ## No coverage
 
 No test reached the code, so it needs a test that calls the code and checks its
-result. Read `diagnostics` first: `never-served` means no test loaded the file
+result. Read the problems first: `never-served` means no test loaded the file
 through the test runner's transform. If tests import it through a built copy, an
 external or a pre-bundled dependency, report that rather than writing a second
-set of tests. If no test imports it, there is no `testFiles`: create a test file
-named and placed like the project's others. Write one test per behavior of each
-uncovered function, not one per mutant. Their expected values usually come only
-from the code: `pinned`.
+set of tests. If no test imports it, there is no file to extend: create a test
+file named and placed like the project's others. Write one test per behavior of
+each uncovered function, not one per mutant. Their expected values usually come
+only from the code: `pinned`.
 
 ## Equivalent mutants
 
@@ -196,18 +243,18 @@ outputs in a throwaway test and recheck: `Killed` or `Timeout` means you found a
 real test, so keep it; otherwise delete the throwaway test.
 
 An ignore comment hides every mutant of the named mutators on the next line, not
-one id; a mutant is on the line of its `focus` when it has one, and on its
-`line` otherwise. When the line before it is inside a string or template that
-spans lines, no next-line comment reaches the mutant: propose
-`// mootant-ignore-start <mutator>: <reason>` and `// mootant-ignore-end` around
-the statement instead, with the same checks. Before you propose
-`// mootant-ignore-next-line <mutator>: <reason>`, with mutator names separated
-by commas and never without one, list what it would hide with
-`<mootant> list <file> --json`. Propose it only when each of those mutants is
-equivalent, and show the user each one with its reason. When the user approves,
-add the comment and list the file again: the new `Ignored` mutants must be
-exactly the ones you showed, with no new warning in `diagnostics`. A coarse
-mutant that comes back gets its own row.
+one id; a mutant is on the line of its agent row, which is the line of its
+`focus` in JSON when it has one, and its `line` otherwise. When the line before
+it is inside a string or template that spans lines, no next-line comment reaches
+the mutant: propose `// mootant-ignore-start <mutator>: <reason>` and
+`// mootant-ignore-end` around the statement instead, with the same checks.
+Before you propose `// mootant-ignore-next-line <mutator>: <reason>`, with
+mutator names separated by commas and never without one, list what it would hide
+with `<mootant> list <file> --json`. Propose it only when each of those mutants
+is equivalent, and show the user each one with its reason. When the user
+approves, add the comment and list the file again: the new `Ignored` mutants
+must be exactly the ones you showed, with no new warning in `diagnostics`. A
+coarse mutant that comes back gets its own row.
 
 ## Report
 
@@ -245,10 +292,9 @@ Commit, push or open a pull request only when the user asks.
 
 - Every id in the scope has one verdict in the ledger.
 - Every `killed` and `pinned` id is `Killed` or `Timeout` in `after.json`; the
-  report explains any id that is missing or has another status.
+  report explains any id that is `missing` or has another status.
 - The report names every error in the last run's `diagnostics`.
-- No `Survived`, `NoCoverage` or `Error` id in `after.json` is new, except
-  coarse mutants that approved ignore comments brought back, each with its own
-  row.
+- The check prints no `new` id: a coarse mutant that an approved ignore comment
+  brought back has its own row.
 - Your changes are in test files only, plus approved ignore comments, and the
   user's changes are intact.

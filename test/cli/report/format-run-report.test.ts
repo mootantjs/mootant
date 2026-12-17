@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { formatRunAgentReport } from '../../../cli/report/format-run-agent-report'
 import { formatRunTextReport } from '../../../cli/report/format-run-text-report'
 import { formatRunReport } from '../../../cli/report/format-run-report'
 import { slimRunReport } from '../../../cli/report/slim-run-report'
@@ -32,6 +33,17 @@ describe('formatRunReport', () => {
     let text = formatRunReport(report, 'json', options)
 
     expect(text).toBe(JSON.stringify(slimRunReport(report)))
+  })
+
+  it('formats the report for agents, the same when verbose', () => {
+    let report = createRunReport()
+
+    expect(formatRunReport(report, 'agent', options)).toBe(
+      formatRunAgentReport(report, options),
+    )
+    expect(
+      formatRunReport(report, 'agent', { ...options, verbose: true }),
+    ).toBe(formatRunAgentReport(report, options))
   })
 
   it('prints the full report as compact JSON when verbose', () => {

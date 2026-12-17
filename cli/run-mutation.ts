@@ -31,19 +31,22 @@ import { runMutants } from '../core/run-mutants'
  * fails, so piped output is never cut. Re-check commands leave `--since` out:
  * `--mutant` already pins the mutant, which the changed lines may no longer
  * hold after a commit or a rebase. `--json` prints the slim report, `--json
- * --verbose` the full one. A terminal also gets the files with the lowest
- * scores. When the run asks for an HTML report, it is written after the report
- * is printed and its path goes to stderr; a report that cannot be written is an
- * error. SIGHUP, SIGINT or SIGTERM during the run (`watchInterrupts`) ends the
- * progress at once, without the line of the running phase, and interrupts the
- * run, which stops its test processes and removes its files; then nothing is
- * printed and the process ends by that signal, after 5 seconds even when the
- * cleanup did not end. With `--json`, what the project's code writes to stdout
- * during the run, such as a configuration's `console.log`, goes to stderr
- * (`redirectStdout`). With `--ui`, nothing runs at first: the browser shows the
- * files of the paths, listed as `mootant list` lists them, and the command runs
- * what the page asks for, each run printed as above, until Ctrl+C (`startUi`);
- * a list or a page that fails is an error.
+ * --verbose` the full one; `--format agent` prints the report for AI agents,
+ * which holds the diagnostics, so they are not printed to stderr as for the
+ * text report. A terminal also gets the files with the lowest scores in the
+ * text report. When the run asks for an HTML report, it is written after the
+ * report is printed and its path goes to stderr; a report that cannot be
+ * written is an error. SIGHUP, SIGINT or SIGTERM during the run
+ * (`watchInterrupts`) ends the progress at once, without the line of the
+ * running phase, and interrupts the run, which stops its test processes and
+ * removes its files; then nothing is printed and the process ends by that
+ * signal, after 5 seconds even when the cleanup did not end. With `--json` or
+ * `--format agent`, what the project's code writes to stdout during the run,
+ * such as a configuration's `console.log`, goes to stderr (`redirectStdout`).
+ * With `--ui`, nothing runs at first: the browser shows the files of the paths,
+ * listed as `mootant list` lists them, and the command runs what the page asks
+ * for, each run printed as above, until Ctrl+C (`startUi`); a list or a page
+ * that fails is an error.
  *
  * @param options - Options of the run command.
  */
@@ -83,7 +86,8 @@ async function runOnce(
   options: RunOptions,
   live: LiveRun | null,
 ): Promise<RunOutcome> {
-  let { verbose, json, all, ui, ...settings } = options
+  let { verbose, format, all, ui, ...settings } = options
+  let text = format === 'text'
   let errorStyle = getTextStyle(process.stderr)
   let interrupts = watchInterrupts()
   let progress = createRunProgress(errorStyle, verbose)
@@ -97,7 +101,7 @@ async function runOnce(
     progress.stop()
   })
   try {
-    let restore = json ? redirectStdout() : () => {}
+    let restore = text ? () => {} : redirectStdout()
     let result: RunResult
     try {
       result = await runMutants({
@@ -124,12 +128,12 @@ async function runOnce(
     }
     let recheck = formatRecheckCommand(options)
     let report = buildRunReport(result, { recheck, all })
-    if (!json) {
+    if (text) {
       printDiagnostics(report.diagnostics, errorStyle)
     }
     console.info(
-      formatRunReport(report, json ? 'json' : 'text', {
-        ...(!json && process.stdout.isTTY && { files: getFileScores(result) }),
+      formatRunReport(report, format, {
+        ...(text && process.stdout.isTTY && { files: getFileScores(result) }),
         idLength: getShortIdLength(result.listedIds),
         command: formatCommand('run', options),
         style: getTextStyle(process.stdout),
@@ -219,7 +223,7 @@ async function saveHtmlReport(
  * @returns Files of the paths with their mutants, and no verdicts.
  */
 function listForPage(options: RunOptions): Promise<RunResult> {
-  let { verbose, json, all, ui, ...settings } = options
+  let { verbose, format, all, ui, ...settings } = options
   return runMutants({
     builtIns: getBuiltInAdapters(),
     ...settings,

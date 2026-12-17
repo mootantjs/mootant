@@ -10,8 +10,8 @@ import { formatRecheckCommand } from '../../cli/format-recheck-command'
 const OPTIONS: RunOptions = {
   paths: ['src'],
   verbose: false,
+  format: 'text',
   mutantIds: [],
-  json: false,
   all: false,
 }
 
@@ -21,12 +21,12 @@ describe('formatRecheckCommand', () => {
     {
       options: {
         mutantIds: ['survived0001'],
+        format: 'agent',
         threshold: 80,
         since: 'main',
         verbose: true,
         cache: false,
         html: true,
-        json: true,
         all: true,
         ui: true,
       },

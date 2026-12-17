@@ -68,8 +68,8 @@ const SIGNALS = ['SIGHUP', 'SIGINT', 'SIGTERM']
 const OPTIONS: RunOptions = {
   paths: ['src'],
   verbose: false,
+  format: 'text',
   mutantIds: [],
-  json: false,
   all: false,
   ui: true,
 }

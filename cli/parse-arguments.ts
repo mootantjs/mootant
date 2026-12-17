@@ -1,5 +1,7 @@
 import { parseArgs } from 'node:util'
 
+import type { ReportFormat } from './report/format-report'
+
 /**
  * Decimal integer from 1 up, without a sign or leading zeros.
  */
@@ -27,10 +29,13 @@ Options:
                        <ref> and HEAD, uncommitted changes and untracked files
                        included, and the mutants their skipped changes are
                        left to
-  --json               Print the report as JSON; for run, only the mutants to
-                       act on (survived, no coverage, error), each with its
-                       likeliest test files and one covering test
-  --all                run: with --json, list every mutant
+  --format <name>      Report format: text (default), json (for scripts) or
+                       agent (compact lines for AI agents); for run, json and
+                       agent list only the mutants to act on (survived, no
+                       coverage, error), each with its likeliest test files
+                       and one covering test
+  --json               Same as --format json
+  --all                run: with --format json or agent, list every mutant
   --no-color           Print without colors (also NO_COLOR=1); --color forces
                        them
   --skipped            list: also list the mutants that were considered and
@@ -64,8 +69,9 @@ Options:
                        progress; keeps running until Ctrl+C
   --verbose            With --json, print the full report (offsets, original
                        and replacement texts, every covering test, timings);
-                       run: show what the tests print, the covering test of
-                       each survivor and the runs of the test runner
+                       run: show what the tests print and, in the text report,
+                       the covering test of each survivor and the runs of the
+                       test runner
   -h, --help           Display this message
   -v, --version        Display version number`
 
@@ -87,6 +93,7 @@ let parserOptions = {
   config: { type: 'string' },
   preset: { type: 'string' },
   cache: { type: 'boolean' },
+  format: { type: 'string' },
   html: { type: 'boolean' },
   since: { type: 'string' },
   fast: { type: 'boolean' },
@@ -94,6 +101,11 @@ let parserOptions = {
   all: { type: 'boolean' },
   ui: { type: 'boolean' },
 } as const
+
+/**
+ * Formats `--format` takes.
+ */
+let reportFormats: ReportFormat[] = ['text', 'json', 'agent']
 
 /**
  * Options that only the `run` command reads.
@@ -132,6 +144,12 @@ export interface RunOptions {
   concurrency?: number
 
   /**
+   * Format of the report, from `--format`, or `json` with `--json`; text by
+   * default.
+   */
+  format: ReportFormat
+
+  /**
    * Ids of the only mutants to run, from `--mutant`; empty for every mutant.
    */
   mutantIds: string[]
@@ -147,8 +165,9 @@ export interface RunOptions {
   threshold?: number
 
   /**
-   * Whether to show what the tests print, covering tests and runs, and to print
-   * the full JSON report.
+   * Whether to show what the tests print and, in the text report, covering
+   * tests and runs, and to print the full JSON report; the agent report stays
+   * the same.
    */
   verbose: boolean
 
@@ -189,12 +208,8 @@ export interface RunOptions {
   html?: boolean
 
   /**
-   * Whether to print the report as JSON.
-   */
-  json: boolean
-
-  /**
-   * Whether the JSON report lists every mutant, not only the ones to act on.
+   * Whether the JSON or agent report lists every mutant, not only the ones to
+   * act on.
    */
   all: boolean
 
@@ -208,6 +223,12 @@ export interface RunOptions {
  * Options of the `list` command.
  */
 export interface ListOptions {
+  /**
+   * Format of the report, from `--format`, or `json` with `--json`; text by
+   * default.
+   */
+  format: ReportFormat
+
   /**
    * Whether to list skipped candidates too.
    */
@@ -237,11 +258,6 @@ export interface ListOptions {
    * Git revision, when `--since` is given.
    */
   since?: string
-
-  /**
-   * Whether to print the report as JSON.
-   */
-  json: boolean
 }
 
 /**
@@ -312,12 +328,28 @@ export function parseArguments(
       }
     }
 
+    let requested = values.format ?? (values.json === true ? 'json' : 'text')
+    let format = reportFormats.find(name => name === requested)
+    if (format === undefined) {
+      return {
+        message: '--format expects text, json or agent.',
+        kind: 'error',
+      }
+    }
+
+    if (format !== 'json' && values.json === true) {
+      return {
+        message: '--json is the same as --format json; drop one of them.',
+        kind: 'error',
+      }
+    }
+
     if (command === 'run') {
-      return parseRunOptions(values, paths)
+      return parseRunOptions(values, paths, format)
     }
 
     if (command === 'list') {
-      return parseListOptions(values, paths)
+      return parseListOptions(values, paths, format)
     }
 
     return {
@@ -334,12 +366,14 @@ export function parseArguments(
  *
  * @param values - Parsed option values.
  * @param paths - Paths after the command.
- * @returns Run options, or an error for an option out of range or one that only
- *   `list` reads.
+ * @param format - Format of the report.
+ * @returns Run options, or an error for an option out of range, one that only
+ *   `list` reads or one the format does not take.
  */
 function parseRunOptions(
   values: ParsedValues,
   paths: string[],
+  format: ReportFormat,
 ): ParseArgumentsResult {
   if (values.skipped !== undefined) {
     return {
@@ -369,22 +403,28 @@ function parseRunOptions(
       kind: 'error',
     }
   }
-  if (values.all === true && values.json !== true) {
+  if (format !== 'text' && values.ui === true) {
     return {
-      message: '--all applies to the JSON report only; add --json.',
+      message: `--ui shows the report in the browser; drop ${values.json === true ? '--json' : `--format ${format}`}.`,
+      kind: 'error',
+    }
+  }
+  if (values.all === true && values.ui === true) {
+    return {
+      message: '--ui shows the report in the browser; drop --all.',
+      kind: 'error',
+    }
+  }
+  if (format === 'text' && values.all === true) {
+    return {
+      message:
+        '--all applies to the agent and JSON reports only; use --format agent or --format json.',
       kind: 'error',
     }
   }
   if (values.incremental === true && values.cache === false) {
     return {
       message: '--incremental reuses cached verdicts; drop --no-cache.',
-      kind: 'error',
-    }
-  }
-  if (values.ui === true && values.json === true) {
-    return {
-      message:
-        '--ui shows the report in the browser, not as JSON; drop --json.',
       kind: 'error',
     }
   }
@@ -410,8 +450,8 @@ function parseRunOptions(
       ...(values.since !== undefined && { since: values.since }),
       verbose: values.verbose ?? false,
       mutantIds: values.mutant ?? [],
-      json: values.json ?? false,
       all: values.all ?? false,
+      format,
       paths,
     },
     kind: 'run',
@@ -423,12 +463,14 @@ function parseRunOptions(
  *
  * @param values - Parsed option values.
  * @param paths - Paths after the command.
+ * @param format - Format of the report.
  * @returns List options, or an error for an option that only `run` reads, for
- *   `--verbose` without `--json`, or for a missing path.
+ *   `--verbose` with a format other than JSON, or for a missing path.
  */
 function parseListOptions(
   values: ParsedValues,
   paths: string[],
+  format: ReportFormat,
 ): ParseArgumentsResult {
   let runOnly = runOnlyOptions.find(name => values[name] !== undefined)
   if (runOnly !== undefined) {
@@ -438,9 +480,10 @@ function parseListOptions(
     }
   }
 
-  if (values.verbose === true && values.json !== true) {
+  if (format !== 'json' && values.verbose === true) {
     return {
-      message: '--verbose applies to the JSON report of list only; add --json.',
+      message:
+        '--verbose applies to the JSON report of list only; use --format json.',
       kind: 'error',
     }
   }
@@ -460,7 +503,7 @@ function parseListOptions(
       ...(values.since !== undefined && { since: values.since }),
       verbose: values.verbose ?? false,
       skipped: values.skipped ?? false,
-      json: values.json ?? false,
+      format,
       paths,
     },
     kind: 'list',

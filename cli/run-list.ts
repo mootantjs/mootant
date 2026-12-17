@@ -11,16 +11,19 @@ import { listMutants } from '../core/list-mutants'
 
 /**
  * Runs the list command and prints its report: `--json` prints the slim report,
- * `--json --verbose` the full one. Never rejects: failures set the exit code,
- * so piped output is never cut. With `--json`, what the project's code writes
- * to stdout while it lists the mutants, such as a configuration's
+ * `--json --verbose` the full one, and `--format agent` the report for AI
+ * agents, which holds the diagnostics, so they are not printed to stderr as for
+ * the text report. Never rejects: failures set the exit code, so piped output
+ * is never cut. With `--json` or `--format agent`, what the project's code
+ * writes to stdout while it lists the mutants, such as a configuration's
  * `console.log`, goes to stderr (`redirectStdout`).
  *
  * @param options - Options of the list command.
  */
 export async function runList(options: ListOptions): Promise<void> {
   try {
-    let restore = options.json ? redirectStdout() : () => {}
+    let text = options.format === 'text'
+    let restore = text ? () => {} : redirectStdout()
     let result: ListResult
     try {
       result = await listMutants({
@@ -35,11 +38,11 @@ export async function runList(options: ListOptions): Promise<void> {
       restore()
     }
     let report = buildListReport(result)
-    if (!options.json) {
+    if (text) {
       printDiagnostics(report.diagnostics, getTextStyle(process.stderr))
     }
     console.info(
-      formatReport(report, options.json ? 'json' : 'text', {
+      formatReport(report, options.format, {
         command: formatCommand('list', options),
         style: getTextStyle(process.stdout),
         verbose: options.verbose,

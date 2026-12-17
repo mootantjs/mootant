@@ -46,7 +46,7 @@ const MIN_REMOVAL_CONTEXT = 3
 const MAX_LEAD_WIDTH = 20
 
 /**
- * Name of a side without text.
+ * Name of a side without text, unless the options give another.
  */
 const EMPTY = '(empty)'
 
@@ -54,6 +54,12 @@ const EMPTY = '(empty)'
  * How a change is printed.
  */
 interface ChangeOptions {
+  /**
+   * Whether texts already on one line keep their whitespace as it is; by
+   * default runs of whitespace become one space and both ends are trimmed.
+   */
+  keepWhitespace?: boolean
+
   /**
    * Most columns of the whole change; unlimited by default.
    */
@@ -65,6 +71,11 @@ interface ChangeOptions {
   ellipsis?: string
 
   /**
+   * Name of a side without text; `(empty)` by default.
+   */
+  empty?: string
+
+  /**
    * Mark between the sides; `->` by default.
    */
   arrow?: string
@@ -72,40 +83,50 @@ interface ChangeOptions {
 
 /**
  * Formats the change of a mutant or skipped candidate as `original ->
- * replacement` on one line, runs of whitespace as one space. A side keeps at
- * most 60 columns and the whole change the room it has. When a change does not
- * fit, the text both sides share at their start and end is cut first, so what
- * changed, widened to whole words and operators, stays in view with as many
- * whole words of shared text around it as fit, up to 20 characters on each
- * side, such as `…(token)?.value -> …(token).value`, or as many characters as
- * fit when not even two whole fit; when even the changed text does not fit,
- * both sides start at most a few characters before it and are cut at their end,
- * each keeping at least a few columns. An empty side is named `(empty)`.
+ * replacement` on one line, runs of whitespace as one space unless the options
+ * keep them. A side keeps at most 60 columns and the whole change the room it
+ * has. When a change does not fit, the text both sides share at their start and
+ * end is cut first, so what changed, widened to whole words and operators,
+ * stays in view with as many whole words of shared text around it as fit, up to
+ * 20 characters on each side, such as `…(token)?.value -> …(token).value`, or
+ * as many characters as fit when not even two whole fit; when even the changed
+ * text does not fit, both sides start at most a few characters before it and
+ * are cut at their end, each keeping at least a few columns, or before the
+ * first character that differs when the cut would hide it. An empty side is
+ * named `(empty)`, or as the options say.
  *
  * @param entry - Original and replacement texts.
- * @param options - Arrow, ellipsis and room of the change.
+ * @param options - Arrow, ellipsis, name of an empty side, room of the change
+ *   and whether whitespace stays as it is.
  * @returns The change on one line.
  */
 export function formatChange(
   entry: { replacement: string; original: string },
   options: ChangeOptions = {},
 ): string {
-  let { maxLength = Infinity, ellipsis = '...', arrow = '->' } = options
-  let original = collapse(entry.original)
-  let replacement = collapse(entry.replacement)
+  let {
+    keepWhitespace = false,
+    maxLength = Infinity,
+    ellipsis = '...',
+    empty = EMPTY,
+    arrow = '->',
+  } = options
+  let original = keepWhitespace ? entry.original : collapse(entry.original)
+  let replacement =
+    keepWhitespace ? entry.replacement : collapse(entry.replacement)
   let separator = ` ${arrow} `
   let room = maxLength - getDisplayWidth(separator)
   let sides: [string, string]
   if (original === '' || replacement === '') {
     let other = original === '' ? replacement : original
-    let cut = cutToWidth(other === '' ? EMPTY : other, {
+    let cut = cutToWidth(other === '' ? empty : other, {
       width: Math.min(
         MAX_SIDE_WIDTH,
-        Math.max(MIN_SIDE_WIDTH, room - getDisplayWidth(EMPTY)),
+        Math.max(MIN_SIDE_WIDTH, room - getDisplayWidth(empty)),
       ),
       ellipsis,
     })
-    sides = original === '' ? [EMPTY, cut] : [cut, EMPTY]
+    sides = original === '' ? [empty, cut] : [cut, empty]
   } else {
     sides = windowChange(
       splitGraphemes(original),
@@ -114,6 +135,111 @@ export function formatChange(
     )
   }
   return sides.join(separator)
+}
+
+/**
+ * Shows the two sides of a change cut at their end, for a changed text too wide
+ * to show whole or a removal that would show too few word characters around it:
+ * both sides start at most a few characters before the changed text, a removal
+ * keeping a word, and each keeps at least `MIN_SIDE_WIDTH` columns. When both
+ * sides have changed text and the cut hides the first character that differs,
+ * as in a long number with only its last digit changed, both sides start at
+ * most a few characters before that character instead.
+ *
+ * @param change - Both sides and where they differ.
+ * @param change.replacement - Graphemes of the replacement.
+ * @param change.original - Graphemes of the original.
+ * @param change.part - Changed part of the two sides.
+ * @param change.removal - Whether one side has no changed text.
+ * @param limits - Room of both sides together and the mark of a cut.
+ * @param limits.ellipsis - Mark of a cut.
+ * @param limits.room - Most columns of both sides together.
+ * @returns Original and replacement as printed.
+ */
+function cutChange(
+  change: {
+    replacement: string[]
+    original: string[]
+    part: ChangedPart
+    removal: boolean
+  },
+  limits: { ellipsis: string; room: number },
+): [string, string] {
+  let { replacement, original, removal, part } = change
+  let { ellipsis, room } = limits
+  let prefix = part.start
+  let sharedBefore = original.slice(0, prefix)
+  let total = Math.min(room, MAX_SIDE_WIDTH * 2)
+  let half = Math.max(MIN_SIDE_WIDTH, Math.floor(total / 2))
+  let leadWidth = Math.min(MAX_LEAD_WIDTH, Math.floor(half / 2))
+  let keep = prefix
+  if (getDisplayWidth(sharedBefore.join('')) > leadWidth) {
+    keep = keepLead(sharedBefore.toReversed(), {
+      width: removal ? leadWidth : Math.floor(leadWidth / 2),
+      removal,
+    })
+  }
+  let lead = `${keep < prefix ? ellipsis : ''}${sharedBefore.slice(prefix - keep).join('')}`
+  let short = removal && part.originalEnd === part.start ? 0 : 1
+
+  /**
+   * Cuts both sides at their end, the long one first.
+   *
+   * @param sides - Original and replacement before the cut.
+   * @returns Original and replacement as printed.
+   */
+  function cutSides(sides: string[]): [string, string] {
+    let longCut = cutToWidth(sides[1 - short]!, {
+      width: Math.min(
+        MAX_SIDE_WIDTH,
+        Math.max(
+          half,
+          total -
+            Math.min(
+              getDisplayWidth(sides[short]!),
+              removal ? Math.max(MIN_SIDE_WIDTH, Math.floor(total / 3)) : half,
+            ),
+        ),
+      ),
+      ellipsis,
+    })
+    let shortCut = cutToWidth(sides[short]!, {
+      width: Math.min(
+        MAX_SIDE_WIDTH,
+        Math.max(MIN_SIDE_WIDTH, total - getDisplayWidth(longCut)),
+      ),
+      ellipsis,
+    })
+    return short === 1 ? [longCut, shortCut] : [shortCut, longCut]
+  }
+
+  let sides = [original, replacement].map(
+    side => `${lead}${side.slice(prefix).join('')}`,
+  )
+  let cuts = cutSides(sides)
+  if (removal) {
+    return cuts
+  }
+  let first = prefix
+  while (first < original.length && original[first] === replacement[first]) {
+    first++
+  }
+  let shared = `${lead}${original.slice(prefix, first).join('')}`
+  let hidden = cuts.some(
+    (cut, index) =>
+      cut !== sides[index] && cut.length - ellipsis.length <= shared.length,
+  )
+  if (!hidden) {
+    return cuts
+  }
+  lead = cutToWidth(original.slice(0, first).join(''), {
+    width: leadWidth,
+    side: 'start',
+    ellipsis,
+  })
+  return cutSides(
+    [original, replacement].map(side => `${lead}${side.slice(first).join('')}`),
+  )
 }
 
 /**
@@ -197,74 +323,6 @@ function windowChange(
     }
   }
   return cutChange({ replacement, original, removal, part }, limits)
-}
-
-/**
- * Shows the two sides of a change cut at their end, for a changed text too wide
- * to show whole or a removal that would show too few word characters around it:
- * both sides start at most a few characters before the changed text, a removal
- * keeping a word, and each keeps at least `MIN_SIDE_WIDTH` columns.
- *
- * @param change - Both sides and where they differ.
- * @param change.replacement - Graphemes of the replacement.
- * @param change.original - Graphemes of the original.
- * @param change.part - Changed part of the two sides.
- * @param change.removal - Whether one side has no changed text.
- * @param limits - Room of both sides together and the mark of a cut.
- * @param limits.ellipsis - Mark of a cut.
- * @param limits.room - Most columns of both sides together.
- * @returns Original and replacement as printed.
- */
-function cutChange(
-  change: {
-    replacement: string[]
-    original: string[]
-    part: ChangedPart
-    removal: boolean
-  },
-  limits: { ellipsis: string; room: number },
-): [string, string] {
-  let { replacement, original, removal, part } = change
-  let { ellipsis, room } = limits
-  let prefix = part.start
-  let sharedBefore = original.slice(0, prefix)
-  let total = Math.min(room, MAX_SIDE_WIDTH * 2)
-  let half = Math.max(MIN_SIDE_WIDTH, Math.floor(total / 2))
-  let leadWidth = Math.min(MAX_LEAD_WIDTH, Math.floor(half / 2))
-  let keep = prefix
-  if (getDisplayWidth(sharedBefore.join('')) > leadWidth) {
-    keep = keepLead(sharedBefore.toReversed(), {
-      width: removal ? leadWidth : Math.floor(leadWidth / 2),
-      removal,
-    })
-  }
-  let lead = keep < prefix ? ellipsis : ''
-  let sides = [original, replacement].map(
-    side => `${lead}${side.slice(prefix - keep).join('')}`,
-  )
-  let short = removal && part.originalEnd === part.start ? 0 : 1
-  let longCut = cutToWidth(sides[1 - short]!, {
-    width: Math.min(
-      MAX_SIDE_WIDTH,
-      Math.max(
-        half,
-        total -
-          Math.min(
-            getDisplayWidth(sides[short]!),
-            removal ? Math.max(MIN_SIDE_WIDTH, Math.floor(total / 3)) : half,
-          ),
-      ),
-    ),
-    ellipsis,
-  })
-  let shortCut = cutToWidth(sides[short]!, {
-    width: Math.min(
-      MAX_SIDE_WIDTH,
-      Math.max(MIN_SIDE_WIDTH, total - getDisplayWidth(longCut)),
-    ),
-    ellipsis,
-  })
-  return short === 1 ? [longCut, shortCut] : [shortCut, longCut]
 }
 
 /**

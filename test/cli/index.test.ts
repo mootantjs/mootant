@@ -134,8 +134,8 @@ describe('run', () => {
     expect(runList).toHaveBeenCalledExactlyOnceWith({
       paths: ['src'],
       verbose: false,
+      format: 'json',
       skipped: true,
-      json: true,
     })
     expect(consoleInfoSpy).not.toHaveBeenCalled()
     expect(consoleErrorSpy).not.toHaveBeenCalled()
@@ -151,7 +151,7 @@ describe('run', () => {
       mutantIds: ['k3m9x2p7q4w8'],
       verbose: false,
       paths: ['src'],
-      json: true,
+      format: 'json',
       all: false,
     })
     expect(runList).not.toHaveBeenCalled()
@@ -278,6 +278,33 @@ describe('run', () => {
       `${'mutants'.padEnd(16)}${totalMutants} in ${totalFiles} files, ${totalIgnored} ignored`,
       `${'warnings'.padEnd(16)}${expected.summary.totalWarnings}`,
     ])
+    expect(process.exitCode).toBeUndefined()
+  })
+
+  it('prints the same mutants, by full id and in the same order, in the agent format', async () => {
+    await runCli('list', 'test/fixtures/list/source', '--format', 'agent')
+
+    let lines = (consoleInfoSpy.mock.calls[0]![0] as string).split('\n')
+    let file = ''
+    let printed: string[] = []
+    for (let [index, line] of lines.entries()) {
+      if (lines[index - 1] === '') {
+        file = line
+      } else if (line.startsWith('  ') && line[2] !== ' ') {
+        let [id, location, mutator] = line.trim().split(' ', 3)
+        printed.push(`${id} ${file}:${location} ${mutator}`)
+      }
+    }
+    expect(printed).toStrictEqual(
+      expected.mutants.map(mutant => {
+        let { column, line } = mutant.focus ?? mutant
+        return `${mutant.id} ${mutant.file}:${line}:${column} ${mutant.mutator}`
+      }),
+    )
+    let { totalIgnored, totalMutants, totalFiles } = expected.summary
+    expect(lines[0]).toBe(
+      `mootant list · preset recommended · ${totalMutants} mutants in ${totalFiles} files, ${totalIgnored} ignored`,
+    )
     expect(process.exitCode).toBeUndefined()
   })
 

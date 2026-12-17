@@ -17,6 +17,27 @@ describe('formatChange', () => {
     )
   })
 
+  it('takes the name of an empty side', () => {
+    expect(
+      formatChange({ replacement: '', original: 'a' }, { empty: '∅' }),
+    ).toBe('a -> ∅')
+  })
+
+  it('keeps the whitespace of the sides when asked to', () => {
+    expect(
+      formatChange(
+        { replacement: "'a b '", original: "'a  b'" },
+        { keepWhitespace: true },
+      ),
+    ).toBe("'a  b' -> 'a b '")
+    expect(
+      formatChange(
+        { replacement: '', original: ' ' },
+        { keepWhitespace: true },
+      ),
+    ).toBe('  -> (empty)')
+  })
+
   it('takes the arrow and keeps a change that fits', () => {
     expect(
       formatChange(
@@ -96,6 +117,30 @@ describe('formatChange', () => {
         { ellipsis: '…', maxLength: 30 },
       ),
     ).toBe(`….${'x'.repeat(10)}… -> ….${'y'.repeat(10)}…`)
+  })
+
+  it('starts both sides near the first character that differs when the cut hides it', () => {
+    let digits = '1234567890'.repeat(7)
+    let change = {
+      replacement: `${digits.slice(0, -1)}1n`,
+      original: `${digits}n`,
+    }
+
+    expect(formatChange(change, { ellipsis: '…', arrow: '→' })).toBe(
+      '…12345678901234567890n → …12345678901234567891n',
+    )
+    expect(
+      formatChange(change, { ellipsis: '…', maxLength: 40, arrow: '→' }),
+    ).toBe('…234567890n → …234567891n')
+    expect(
+      formatChange(
+        {
+          replacement: 'showConfirmationDialogOnce',
+          original: 'showConfirmationDialog',
+        },
+        { ellipsis: '…', maxLength: 40, arrow: '→' },
+      ),
+    ).toBe('…onDialog → …onDialogOnce')
   })
 
   it('gives a short side its room and cuts the long one', () => {

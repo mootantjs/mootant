@@ -2,6 +2,7 @@ import type { RunTextOptions } from './format-run-text-report'
 import type { RunReport } from '../../types/report/run-report'
 import type { ReportFormat } from './format-report'
 
+import { formatRunAgentReport } from './format-run-agent-report'
 import { formatRunTextReport } from './format-run-text-report'
 import { slimRunReport } from './slim-run-report'
 
@@ -14,6 +15,7 @@ let formatters: Record<
 > = {
   json: (report, options) =>
     JSON.stringify(options.verbose ? report : slimRunReport(report)),
+  agent: formatRunAgentReport,
   text: formatRunTextReport,
 }
 
@@ -23,7 +25,8 @@ let formatters: Record<
  * @param report - Report of a run.
  * @param format - Requested output format.
  * @param options - Command, style and verbosity of the text format; whether
- *   JSON prints the full report or the slim one (`slimRunReport`).
+ *   JSON prints the full report or the slim one (`slimRunReport`); the command
+ *   line to run mutants again of the agent format.
  * @returns Text printed to stdout.
  */
 export function formatRunReport(

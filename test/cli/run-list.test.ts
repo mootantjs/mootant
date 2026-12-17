@@ -6,6 +6,8 @@ import type { ListResult } from '../../types/report/list-result'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
 import type { ListOptions } from '../../cli/parse-arguments'
 
+import { formatAgentReport } from '../../cli/report/format-agent-report'
+import { buildListReport } from '../../cli/report/build-list-report'
 import { listMutants } from '../../core/list-mutants'
 import { runList } from '../../cli/run-list'
 
@@ -112,7 +114,7 @@ function listSource(options: Partial<ListOptions> = {}): Promise<void> {
     paths: ['src'],
     skipped: false,
     verbose: false,
-    json: false,
+    format: 'text',
     ...options,
   })
 }
@@ -143,9 +145,9 @@ describe('runList', () => {
       paths: ['src', 'lib'],
       preset: 'strict',
       verbose: false,
+      format: 'text',
       skipped: true,
       since: 'main',
-      json: false,
     })
 
     expect(listMutants).toHaveBeenCalledExactlyOnceWith({
@@ -208,7 +210,7 @@ describe('runList', () => {
       createResult([readError, skippedPath]),
     )
 
-    await listSource({ json: true })
+    await listSource({ format: 'json' })
 
     let [[output]] = consoleInfoSpy.mock.calls as [[string]]
 
@@ -226,63 +228,91 @@ describe('runList', () => {
     expect(process.exitCode).toBe(1)
   })
 
-  it('prints what the project writes to stdout in JSON mode to stderr', async () => {
-    let stdoutWrite = vi
-      .spyOn(process.stdout, 'write')
-      .mockImplementation(() => true)
-    let stderrWrite = vi
-      .spyOn(process.stderr, 'write')
-      .mockImplementation(() => true)
-    let writeAtReport: unknown = null
-    consoleInfoSpy.mockImplementation(() => {
-      writeAtReport = process.stdout.write
-    })
-    vi.mocked(listMutants).mockImplementation(() => {
-      process.stdout.write('[from mootant.config] console.log at load\n')
-      return Promise.resolve(createResult([]))
-    })
-
-    await listSource({ json: true })
-
-    expect(stdoutWrite).not.toHaveBeenCalled()
-    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
-      '[from mootant.config] console.log at load\n',
+  it('prints only the agent report, diagnostics included, in agent mode', async () => {
+    vi.mocked(listMutants).mockResolvedValue(
+      createResult([readError, skippedPath]),
     )
-    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
-      expect.stringMatching(/^\{"[^\n]+\}$/u),
-    )
+
+    await listSource({ format: 'agent' })
+
     let [[output]] = consoleInfoSpy.mock.calls as [[string]]
 
-    expect(JSON.parse(output)).toMatchObject({ command: 'list' })
-    expect(writeAtReport).toBe(stdoutWrite)
-    expect(process.stdout.write).toBe(stdoutWrite)
-  })
-
-  it('puts stdout back once a listing in JSON mode fails', async () => {
-    let stdoutWrite = vi
-      .spyOn(process.stdout, 'write')
-      .mockImplementation(() => true)
-    let stderrWrite = vi
-      .spyOn(process.stderr, 'write')
-      .mockImplementation(() => true)
-    vi.mocked(listMutants).mockImplementation(async () => {
-      await Promise.resolve()
-      process.stdout.write('[from mootant.config] console.log at load\n')
-      throw new Error('Paths not found: src/missing.ts, lib.')
-    })
-
-    await listSource({ verbose: true, json: true })
-
-    expect(stdoutWrite).not.toHaveBeenCalled()
-    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
-      '[from mootant.config] console.log at load\n',
+    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+      formatAgentReport(
+        buildListReport(createResult([readError, skippedPath])),
+      ),
     )
-    expect(process.stdout.write).toBe(stdoutWrite)
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      'Error: Paths not found: src/missing.ts, lib.',
+    expect(output).toContain(
+      'error: locked.ts: Cannot read the file (EACCES). [read-error]',
     )
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    expect(consoleWarnSpy).not.toHaveBeenCalled()
     expect(process.exitCode).toBe(1)
   })
+
+  it.each([
+    { pattern: /^\{"[^\n]+\}$/u, format: 'json' as const },
+    { pattern: /^mootant list · /u, format: 'agent' as const },
+  ])(
+    'prints what the project writes to stdout in $format mode to stderr',
+    async ({ pattern, format }) => {
+      let stdoutWrite = vi
+        .spyOn(process.stdout, 'write')
+        .mockImplementation(() => true)
+      let stderrWrite = vi
+        .spyOn(process.stderr, 'write')
+        .mockImplementation(() => true)
+      let writeAtReport: unknown = null
+      consoleInfoSpy.mockImplementation(() => {
+        writeAtReport = process.stdout.write
+      })
+      vi.mocked(listMutants).mockImplementation(() => {
+        process.stdout.write('[from mootant.config] console.log at load\n')
+        return Promise.resolve(createResult([]))
+      })
+
+      await listSource({ format })
+
+      expect(stdoutWrite).not.toHaveBeenCalled()
+      expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+        '[from mootant.config] console.log at load\n',
+      )
+      expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(pattern),
+      )
+      expect(writeAtReport).toBe(stdoutWrite)
+      expect(process.stdout.write).toBe(stdoutWrite)
+    },
+  )
+
+  it.each(['json' as const, 'agent' as const])(
+    'puts stdout back once a listing in %s mode fails',
+    async format => {
+      let stdoutWrite = vi
+        .spyOn(process.stdout, 'write')
+        .mockImplementation(() => true)
+      let stderrWrite = vi
+        .spyOn(process.stderr, 'write')
+        .mockImplementation(() => true)
+      vi.mocked(listMutants).mockImplementation(async () => {
+        await Promise.resolve()
+        process.stdout.write('[from mootant.config] console.log at load\n')
+        throw new Error('Paths not found: src/missing.ts, lib.')
+      })
+
+      await listSource({ format })
+
+      expect(stdoutWrite).not.toHaveBeenCalled()
+      expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+        '[from mootant.config] console.log at load\n',
+      )
+      expect(process.stdout.write).toBe(stdoutWrite)
+      expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+        'Error: Paths not found: src/missing.ts, lib.',
+      )
+      expect(process.exitCode).toBe(1)
+    },
+  )
 
   it('leaves what the project writes to stdout there in text mode', async () => {
     let stdoutWrite = vi
@@ -303,7 +333,7 @@ describe('runList', () => {
   it('prints the full JSON report with --verbose', async () => {
     vi.mocked(listMutants).mockResolvedValue(createResult([]))
 
-    await listSource({ verbose: true, json: true })
+    await listSource({ format: 'json', verbose: true })
 
     let [[output]] = consoleInfoSpy.mock.calls as [[string]]
 

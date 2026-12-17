@@ -8,6 +8,7 @@ import type { RunReport } from '../../types/report/run-report'
 import type { RunOptions } from '../../cli/parse-arguments'
 import type { LiveRun } from '../../types/cli/live-run'
 
+import { formatRunAgentReport } from '../../cli/report/format-run-agent-report'
 import { formatRunTextReport } from '../../cli/report/format-run-text-report'
 import { getBuiltInAdapters } from '../../cli/get-built-in-adapters'
 import { buildRunReport } from '../../cli/report/build-run-report'
@@ -59,8 +60,8 @@ function runSource(options: Partial<RunOptions> = {}): Promise<void> {
   return runMutation({
     paths: ['src'],
     verbose: false,
+    format: 'text',
     mutantIds: [],
-    json: false,
     all: false,
     ...options,
   })
@@ -106,6 +107,35 @@ function createPassingResult(): ReturnType<typeof createRunResult> {
   let result = createRunResult()
   result.results[3]!.status = 'Killed'
   return result
+}
+
+/**
+ * Formats of reports for programs, which keep stdout for the report alone, each
+ * with how it prints a report of `mootant run src`.
+ */
+const DOCUMENT_FORMATS = [
+  {
+    print: (report: RunReport) => JSON.stringify(slimRunReport(report)),
+    format: 'json' as const,
+  },
+  {
+    print: (report: RunReport) =>
+      formatRunAgentReport(report, { recheck: 'mootant run src' }),
+    format: 'agent' as const,
+  },
+]
+
+/**
+ * Builds the report of `mootant run src` of a passing run, as its document
+ * formats print it.
+ *
+ * @returns Report without killed mutants.
+ */
+function createPassingReport(): RunReport {
+  return buildRunReport(createPassingResult(), {
+    recheck: 'mootant run src',
+    all: false,
+  })
 }
 
 describe('runMutation', () => {
@@ -157,11 +187,11 @@ describe('runMutation', () => {
       typecheck: false,
       paths: ['src'],
       concurrency: 2,
+      format: 'text',
       verbose: true,
       since: 'main',
       threshold: 40,
       cache: false,
-      json: false,
       all: false,
       fast: true,
     })
@@ -212,8 +242,8 @@ describe('runMutation', () => {
       since: 'HEAD~1',
       paths: ['src'],
       verbose: false,
+      format: 'text',
       threshold: 40,
-      json: false,
       all: false,
       fast: true,
     })
@@ -234,8 +264,8 @@ describe('runMutation', () => {
 
     await runMutation({
       verbose: false,
+      format: 'text',
       mutantIds: [],
-      json: false,
       all: false,
       paths: [],
     })
@@ -256,7 +286,7 @@ describe('runMutation', () => {
       return Promise.resolve(createPassingResult())
     })
 
-    await runSource({ json: true })
+    await runSource({ format: 'json' })
 
     expect(progress.handle).toHaveBeenCalledExactlyOnceWith({
       message: 'note',
@@ -337,85 +367,97 @@ describe('runMutation', () => {
     expect(process.exitCode).toBeUndefined()
   })
 
-  it('prints only the JSON document in JSON mode', async () => {
+  it.each(DOCUMENT_FORMATS)(
+    'prints only the $format report, diagnostics included, in $format mode',
+    async ({ format, print }) => {
+      vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+
+      await runSource({ format })
+
+      expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+        print(createPassingReport()),
+      )
+      expect(consoleInfoSpy.mock.calls[0]![0]).toContain('config-overridden')
+      expect(consoleWarnSpy).not.toHaveBeenCalled()
+    },
+  )
+
+  it('prints the same agent report with --verbose, which shows what the tests print', async () => {
     vi.mocked(runMutants).mockResolvedValue(createPassingResult())
 
-    await runSource({ json: true })
+    await runSource({ format: 'agent', verbose: true })
 
-    expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
-      JSON.stringify(
-        slimRunReport(
-          buildRunReport(createPassingResult(), {
-            recheck: 'mootant run src',
-            all: false,
-          }),
-        ),
-      ),
-    )
-    expect(consoleWarnSpy).not.toHaveBeenCalled()
-  })
-
-  it('prints what the project writes to stdout in JSON mode to stderr', async () => {
-    let stdoutWrite = vi
-      .spyOn(process.stdout, 'write')
-      .mockImplementation(() => true)
-    let stderrWrite = vi
-      .spyOn(process.stderr, 'write')
-      .mockImplementation(() => true)
-    let writeAtReport: unknown = null
-    consoleInfoSpy.mockImplementation(() => {
-      writeAtReport = process.stdout.write
-    })
-    vi.mocked(runMutants).mockImplementation(() => {
-      process.stdout.write('[dotenv@17.2.3] injecting env (1) from .env\n')
-      return Promise.resolve(createPassingResult())
-    })
-
-    await runSource({ json: true })
-
-    expect(stdoutWrite).not.toHaveBeenCalled()
-    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
-      '[dotenv@17.2.3] injecting env (1) from .env\n',
+    expect(createRunProgress).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ width: Infinity }),
+      true,
     )
     expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
-      JSON.stringify(
-        slimRunReport(
-          buildRunReport(createPassingResult(), {
-            recheck: 'mootant run src',
-            all: false,
-          }),
-        ),
-      ),
+      formatRunAgentReport(createPassingReport(), {
+        recheck: 'mootant run src',
+      }),
     )
-    expect(writeAtReport).toBe(stdoutWrite)
-    expect(process.stdout.write).toBe(stdoutWrite)
   })
 
-  it('puts stdout back once a run in JSON mode fails', async () => {
-    let stdoutWrite = vi
-      .spyOn(process.stdout, 'write')
-      .mockImplementation(() => true)
-    let stderrWrite = vi
-      .spyOn(process.stderr, 'write')
-      .mockImplementation(() => true)
-    vi.mocked(runMutants).mockImplementation(async () => {
-      await Promise.resolve()
-      process.stdout.write('[from globalSetup teardown] console.log\n')
-      throw new Error('Tests fail without mutants; fix them first.')
-    })
+  it.each(DOCUMENT_FORMATS)(
+    'prints what the project writes to stdout in $format mode to stderr',
+    async ({ format, print }) => {
+      let stdoutWrite = vi
+        .spyOn(process.stdout, 'write')
+        .mockImplementation(() => true)
+      let stderrWrite = vi
+        .spyOn(process.stderr, 'write')
+        .mockImplementation(() => true)
+      let writeAtReport: unknown = null
+      consoleInfoSpy.mockImplementation(() => {
+        writeAtReport = process.stdout.write
+      })
+      vi.mocked(runMutants).mockImplementation(() => {
+        process.stdout.write('[dotenv@17.2.3] injecting env (1) from .env\n')
+        return Promise.resolve(createPassingResult())
+      })
 
-    await runSource({ verbose: true, json: true })
+      await runSource({ format })
 
-    expect(stdoutWrite).not.toHaveBeenCalled()
-    expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
-      '[from globalSetup teardown] console.log\n',
-    )
-    expect(process.stdout.write).toBe(stdoutWrite)
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      'Error: Tests fail without mutants; fix them first.',
-    )
-    expect(process.exitCode).toBe(1)
-  })
+      expect(stdoutWrite).not.toHaveBeenCalled()
+      expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+        '[dotenv@17.2.3] injecting env (1) from .env\n',
+      )
+      expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
+        print(createPassingReport()),
+      )
+      expect(writeAtReport).toBe(stdoutWrite)
+      expect(process.stdout.write).toBe(stdoutWrite)
+    },
+  )
+
+  it.each(DOCUMENT_FORMATS)(
+    'puts stdout back once a run in $format mode fails',
+    async ({ format }) => {
+      let stdoutWrite = vi
+        .spyOn(process.stdout, 'write')
+        .mockImplementation(() => true)
+      let stderrWrite = vi
+        .spyOn(process.stderr, 'write')
+        .mockImplementation(() => true)
+      vi.mocked(runMutants).mockImplementation(async () => {
+        await Promise.resolve()
+        process.stdout.write('[from globalSetup teardown] console.log\n')
+        throw new Error('Tests fail without mutants; fix them first.')
+      })
+
+      await runSource({ verbose: true, format })
+
+      expect(stdoutWrite).not.toHaveBeenCalled()
+      expect(stderrWrite).toHaveBeenCalledExactlyOnceWith(
+        '[from globalSetup teardown] console.log\n',
+      )
+      expect(process.stdout.write).toBe(stdoutWrite)
+      expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
+        'Error: Tests fail without mutants; fix them first.',
+      )
+      expect(process.exitCode).toBe(1)
+    },
+  )
 
   it('leaves what the project writes to stdout there in text mode', async () => {
     let stdoutWrite = vi
@@ -436,7 +478,7 @@ describe('runMutation', () => {
   it('sets exit code 1 when the run does not pass', async () => {
     vi.mocked(runMutants).mockResolvedValue(createRunResult())
 
-    await runSource({ json: true })
+    await runSource({ format: 'json' })
 
     expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
       JSON.stringify(
@@ -454,7 +496,12 @@ describe('runMutation', () => {
   it('lists every mutant in the JSON report with --all', async () => {
     vi.mocked(runMutants).mockResolvedValue(createRunResult())
 
-    await runSource({ preset: 'strict', fast: false, json: true, all: true })
+    await runSource({
+      preset: 'strict',
+      format: 'json',
+      fast: false,
+      all: true,
+    })
 
     let report = JSON.parse(
       consoleInfoSpy.mock.calls[0]![0] as string,
@@ -470,7 +517,7 @@ describe('runMutation', () => {
   it('prints the full JSON report with --verbose', async () => {
     vi.mocked(runMutants).mockResolvedValue(createRunResult())
 
-    await runSource({ verbose: true, json: true })
+    await runSource({ format: 'json', verbose: true })
 
     let report = JSON.parse(
       consoleInfoSpy.mock.calls[0]![0] as string,
@@ -520,7 +567,7 @@ describe('runMutation', () => {
     vi.mocked(runMutants).mockResolvedValue(result)
     vi.mocked(writeHtmlReport).mockResolvedValue()
 
-    await runSource({ json: true, html: true })
+    await runSource({ format: 'json', html: true })
 
     expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
       html: true,
@@ -588,9 +635,9 @@ describe('runMutation', () => {
       {
         paths: ['src'],
         verbose: false,
+        format: 'text',
         mutantIds: [],
         since: 'main',
-        json: false,
         all: false,
         ui: true,
       },

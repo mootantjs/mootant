@@ -25,10 +25,13 @@ const HELP_TEXT = [
   '                       <ref> and HEAD, uncommitted changes and untracked files',
   '                       included, and the mutants their skipped changes are',
   '                       left to',
-  '  --json               Print the report as JSON; for run, only the mutants to',
-  '                       act on (survived, no coverage, error), each with its',
-  '                       likeliest test files and one covering test',
-  '  --all                run: with --json, list every mutant',
+  '  --format <name>      Report format: text (default), json (for scripts) or',
+  '                       agent (compact lines for AI agents); for run, json and',
+  '                       agent list only the mutants to act on (survived, no',
+  '                       coverage, error), each with its likeliest test files',
+  '                       and one covering test',
+  '  --json               Same as --format json',
+  '  --all                run: with --format json or agent, list every mutant',
   '  --no-color           Print without colors (also NO_COLOR=1); --color forces',
   '                       them',
   '  --skipped            list: also list the mutants that were considered and',
@@ -62,8 +65,9 @@ const HELP_TEXT = [
   '                       progress; keeps running until Ctrl+C',
   '  --verbose            With --json, print the full report (offsets, original',
   '                       and replacement texts, every covering test, timings);',
-  '                       run: show what the tests print, the covering test of',
-  '                       each survivor and the runs of the test runner',
+  '                       run: show what the tests print and, in the text report,',
+  '                       the covering test of each survivor and the runs of the',
+  '                       test runner',
   '  -h, --help           Display this message',
   '  -v, --version        Display version number',
 ].join('\n')
@@ -132,7 +136,7 @@ describe('parseArguments', () => {
         paths: ['src', 'lib/a.ts'],
         verbose: false,
         skipped: false,
-        json: false,
+        format: 'text',
       },
       kind: 'list',
     })
@@ -159,9 +163,9 @@ describe('parseArguments', () => {
         config: 'mootant.config.ts',
         preset: 'strict',
         paths: ['src'],
+        format: 'json',
         verbose: true,
         skipped: true,
-        json: true,
       },
       kind: 'list',
     })
@@ -175,7 +179,7 @@ describe('parseArguments', () => {
         paths: ['--json', 'src'],
         verbose: false,
         skipped: false,
-        json: false,
+        format: 'text',
       },
       kind: 'list',
     })
@@ -207,8 +211,8 @@ describe('parseArguments', () => {
     expect(result).toStrictEqual({
       options: {
         verbose: false,
+        format: 'text',
         mutantIds: [],
-        json: false,
         all: false,
         paths: [],
       },
@@ -257,11 +261,11 @@ describe('parseArguments', () => {
         threshold: 72.5,
         concurrency: 3,
         paths: ['src'],
+        format: 'json',
         verbose: true,
         since: 'main',
         cache: false,
         fast: true,
-        json: true,
         all: true,
       },
       kind: 'run',
@@ -288,8 +292,8 @@ describe('parseArguments', () => {
       options: {
         paths: ['src'],
         verbose: false,
+        format: 'text',
         mutantIds: [],
-        json: false,
         all: false,
         ...option,
       },
@@ -306,7 +310,7 @@ describe('parseArguments', () => {
         paths: ['src'],
         verbose: false,
         skipped: false,
-        json: false,
+        format: 'text',
       },
       kind: 'list',
     })
@@ -316,6 +320,41 @@ describe('parseArguments', () => {
     expect(parseArguments(['run', '--cache'], '1.0.0')).toMatchObject({
       options: { cache: true },
       kind: 'run',
+    })
+  })
+
+  it.each([
+    { argv: ['run', '--format', 'agent'], format: 'agent' },
+    { argv: ['run', '--format=json'], format: 'json' },
+    { argv: ['list', 'src', '--format', 'text'], format: 'text' },
+    { argv: ['list', 'src', '--json', '--format', 'json'], format: 'json' },
+    { argv: ['run', '--no-json', '--format', 'agent'], format: 'agent' },
+    { argv: ['run', '--json', '--no-json'], format: 'text' },
+    { argv: ['run', '--format', 'json', '--format', 'agent'], format: 'agent' },
+  ])('reads the format $format from $argv', ({ format, argv }) => {
+    expect(parseArguments(argv, '1.0.0')).toMatchObject({
+      options: { format },
+    })
+  })
+
+  it('takes --all and --verbose with the agent format of run, and --skipped with that of list', () => {
+    expect(
+      parseArguments(
+        ['run', 'src', '--format', 'agent', '--all', '--verbose'],
+        '1.0.0',
+      ),
+    ).toMatchObject({
+      options: { format: 'agent', verbose: true, all: true },
+      kind: 'run',
+    })
+    expect(
+      parseArguments(
+        ['list', 'src', '--format', 'agent', '--skipped'],
+        '1.0.0',
+      ),
+    ).toMatchObject({
+      options: { format: 'agent', skipped: true },
+      kind: 'list',
     })
   })
 
@@ -390,17 +429,38 @@ describe('parseArguments', () => {
       argv: ['list', 'src', '--ui'],
     },
     {
-      message:
-        '--ui shows the report in the browser, not as JSON; drop --json.',
+      message: '--ui shows the report in the browser; drop --json.',
       argv: ['run', 'src', '--ui', '--json'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --format agent.',
+      argv: ['run', 'src', '--ui', '--format', 'agent'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --format json.',
+      argv: ['run', 'src', '--ui', '--format=json'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --all.',
+      argv: ['run', 'src', '--ui', '--all'],
+    },
+    {
+      message: '--ui shows the report in the browser; drop --format agent.',
+      argv: ['run', 'src', '--ui', '--all', '--format', 'agent'],
     },
     {
       message: '--incremental reuses cached verdicts; drop --no-cache.',
       argv: ['run', 'src', '--incremental', '--no-cache'],
     },
     {
-      message: '--verbose applies to the JSON report of list only; add --json.',
+      message:
+        '--verbose applies to the JSON report of list only; use --format json.',
       argv: ['list', 'src', '--verbose'],
+    },
+    {
+      message:
+        '--verbose applies to the JSON report of list only; use --format json.',
+      argv: ['list', 'src', '--format', 'agent', '--verbose'],
     },
     {
       message: '--mutant applies to the run command only.',
@@ -411,8 +471,30 @@ describe('parseArguments', () => {
       argv: ['list', 'src', '--json', '--all'],
     },
     {
-      message: '--all applies to the JSON report only; add --json.',
+      message:
+        '--all applies to the agent and JSON reports only; use --format agent or --format json.',
       argv: ['run', 'src', '--all'],
+    },
+    {
+      message:
+        '--all applies to the agent and JSON reports only; use --format agent or --format json.',
+      argv: ['run', 'src', '--format', 'text', '--all'],
+    },
+    {
+      message: '--format expects text, json or agent.',
+      argv: ['run', 'src', '--format', 'yaml'],
+    },
+    {
+      message: '--format expects text, json or agent.',
+      argv: ['list', 'src', '--format='],
+    },
+    {
+      message: '--json is the same as --format json; drop one of them.',
+      argv: ['run', 'src', '--json', '--format', 'agent'],
+    },
+    {
+      message: '--json is the same as --format json; drop one of them.',
+      argv: ['list', 'src', '--format', 'text', '--json'],
     },
     {
       message: '--since expects a git revision, such as --since main.',

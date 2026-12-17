@@ -1,13 +1,15 @@
 import type { ListReport } from '../../types/report/list-report'
 import type { ListTextOptions } from './format-text-report'
 
+import { formatAgentReport } from './format-agent-report'
 import { formatTextReport } from './format-text-report'
 import { slimListReport } from './slim-list-report'
 
 /**
- * Output format of a report. A Markdown format joins this union later.
+ * Output format of a report: text for people, JSON for scripts, or compact
+ * lines for AI agents. A Markdown format joins this union later.
  */
-export type ReportFormat = 'json' | 'text'
+export type ReportFormat = 'agent' | 'json' | 'text'
 
 /**
  * Formatter of every report format; the compiler rejects a missing format.
@@ -18,6 +20,7 @@ let formatters: Record<
 > = {
   json: (report, options) =>
     JSON.stringify(options.verbose ? report : slimListReport(report)),
+  agent: formatAgentReport,
   text: formatTextReport,
 }
 
@@ -27,7 +30,8 @@ let formatters: Record<
  * @param report - Report of a list run.
  * @param format - Requested output format.
  * @param options - Command and style of the text format; whether JSON prints
- *   the full report or the slim one (`slimListReport`).
+ *   the full report or the slim one (`slimListReport`). The agent format reads
+ *   none of them.
  * @returns Text printed to stdout.
  */
 export function formatReport(

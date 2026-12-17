@@ -1,41 +1,14 @@
 // spell-checker:ignore tymh jkpx gfkw acyn vzjm patt
 import { describe, expect, it } from 'vitest'
 
-import type { ListReportSkipped } from '../../../types/report/list-report-skipped'
 import type { ListReport } from '../../../types/report/list-report'
 
+import { createListReportSkipped } from '../../helpers/create-list-report-skipped'
 import { createListReportMutant } from '../../helpers/create-list-report-mutant'
 import { formatTextReport } from '../../../cli/report/format-text-report'
 import { createListReport } from '../../helpers/create-list-report'
 import { createTextStyle } from '../../helpers/create-text-style'
 import { showEscapes } from '../../helpers/show-escapes'
-
-/**
- * Creates a skipped candidate at the start of `example.ts`.
- *
- * @param overrides - Fields that differ from the default candidate.
- * @returns Skipped candidate as the report holds it.
- */
-function createSkipped(
-  overrides: Partial<ListReportSkipped>,
-): ListReportSkipped {
-  return {
-    reason: 'the type hints prove the comparison is always false',
-    mutator: 'comparison-operator',
-    rule: 'proven-comparison',
-    category: 'equivalent',
-    original: 'a === null',
-    replacement: 'false',
-    file: 'example.ts',
-    heuristic: true,
-    column: 5,
-    start: 4,
-    by: null,
-    line: 1,
-    end: 14,
-    ...overrides,
-  }
-}
 
 /**
  * Formats a list report as `mootant list src` without colors or width limit.
@@ -309,8 +282,8 @@ describe('formatTextReport', () => {
       totalSkipped: 2,
     })
     report.skipped = [
-      createSkipped({}),
-      createSkipped({
+      createListReportSkipped({}),
+      createListReportSkipped({
         reason:
           'the truth value of an operand of && or || is left to logical-operator',
         file: 'src/example.ts',
@@ -398,7 +371,7 @@ describe('formatTextReport', () => {
         },
       ),
       skipped: [
-        createSkipped({
+        createListReportSkipped({
           mutator: 'regex-pattern',
           replacement: '/a$/',
           original: '/^a$/',

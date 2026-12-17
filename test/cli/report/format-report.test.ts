@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ListReport } from '../../../types/report/list-report'
 
 import { createListReportMutant } from '../../helpers/create-list-report-mutant'
+import { formatAgentReport } from '../../../cli/report/format-agent-report'
 import { formatTextReport } from '../../../cli/report/format-text-report'
 import { slimListReport } from '../../../cli/report/slim-list-report'
 import { createListReport } from '../../helpers/create-list-report'
@@ -48,6 +49,12 @@ describe('formatReport', () => {
     let json = formatReport(report, 'json', options)
 
     expect(json).toBe(JSON.stringify(slimListReport(report)))
+  })
+
+  it('formats the report for agents', () => {
+    expect(formatReport(report, 'agent', options)).toBe(
+      formatAgentReport(report),
+    )
   })
 
   it('formats the full report as compact JSON when verbose', () => {
