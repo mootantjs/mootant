@@ -677,7 +677,7 @@ function buildReport(expectations, sources, preset) {
     .toSorted(compareDiagnostics)
 
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     command: 'list',
     preset,
     since: null,

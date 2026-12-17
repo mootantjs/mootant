@@ -39,7 +39,7 @@ describe('renderTestsView', () => {
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<td class="left dim path-cell">test/cart.test.ts:12</td><td class="dim">8 ms</td><td>2</td><td><span class="zero">–</span></td><td><span class="verdict hot">1</span></td>',
+        '<td class="left dim path-cell">test/cart.test.ts:12</td><td class="dim">8 ms</td><td>3</td><td><span class="zero">–</span></td><td><span class="verdict hot">1</span></td>',
       ),
     )
     expect(squashHtml(html)).toContain(

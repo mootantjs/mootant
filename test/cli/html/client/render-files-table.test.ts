@@ -18,7 +18,7 @@ describe('renderFilesTable', () => {
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<td class="name">50.00%</td><td>6</td><td>1</td><td><span class="hot">1</span></td><td><span class="warn">1</span></td><td>1 timeout, <span class="bad">1 error</span>, 1 ignored</td><td class="dim">600 ms</td></tr>',
+        '<td class="name">50.00%</td><td>7</td><td>1</td><td><span class="hot">1</span></td><td><span class="warn">1</span></td><td>1 timeout, <span class="bad">1 error</span>, 1 ignored, 1 compile error</td><td class="dim">600 ms</td></tr>',
       ),
     )
     expect(squashHtml(html)).toContain(

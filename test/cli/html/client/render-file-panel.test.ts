@@ -15,7 +15,7 @@ describe('renderFilePanel', () => {
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<dl class="fields mutator-fields"><dt><code title="comparison-operator">comparison-operator</code></dt><dd>1<span class="tally status-survived" title="1 survived">1</span></dd><dt><code title="arithmetic-operator">arithmetic-operator</code></dt><dd>2</dd>',
+        '<dl class="fields mutator-fields"><dt><code title="comparison-operator">comparison-operator</code></dt><dd>1<span class="tally status-survived" title="1 survived">1</span></dd><dt><code title="conditional">conditional</code></dt><dd>2</dd><dt><code title="arithmetic-operator">arithmetic-operator</code></dt><dd>2</dd>',
       ),
     )
     expect(squashHtml(html)).toContain(

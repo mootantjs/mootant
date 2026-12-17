@@ -23,6 +23,7 @@ const FILTERS: RunStatus[] = [
   'Killed',
   'Timeout',
   'Ignored',
+  'CompileError',
 ]
 
 /**
@@ -140,8 +141,8 @@ export function renderFilesView(index: ReportIndex, view: FileView): string {
           ><span><span class="range range-error">error</span></span
           ><span><span class="range range-skipped">skipped</span></span
           ><span
-            >Gray badges count killed and timed-out mutants. Select Killed or
-            Timeout to highlight them.</span
+            >Gray badges count killed, timed-out and ignored mutants and compile
+            errors. Select a status to highlight them.</span
           >
         </div>
       </section>

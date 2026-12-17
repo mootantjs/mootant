@@ -3,6 +3,12 @@
  */
 export interface RunDurations {
   /**
+   * Type check of the survivors in TypeScript files, loading TypeScript
+   * included, or null when it had nothing to check or was turned off.
+   */
+  typecheck: number | null
+
+  /**
    * Batch phases with their recovery and confirmation runs, or null outside
    * fast mode.
    */

@@ -38,6 +38,17 @@ describe('formatCommand', () => {
     expect(formatCommand('run', { parallelUnits: false, paths: [] })).toBe(
       'mootant run --no-parallel-units',
     )
+    expect(
+      formatCommand('run', {
+        incremental: true,
+        typecheck: false,
+        concurrency: 2,
+        paths: ['src'],
+      }),
+    ).toBe('mootant run src --incremental --no-typecheck --concurrency 2')
+    expect(formatCommand('run', { typecheck: true, paths: [] })).toBe(
+      'mootant run --typecheck',
+    )
     expect(formatCommand('list', { paths: ['src'], skipped: true })).toBe(
       'mootant list src --skipped',
     )

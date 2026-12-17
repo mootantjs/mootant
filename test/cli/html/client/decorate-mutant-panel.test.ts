@@ -79,6 +79,15 @@ describe('decorateMutantPanel', () => {
     },
   )
 
+  it('offers Re-check for a compile error, which runs like a survivor', () => {
+    let ids = show('compile00001', '#/mutant/compile00001')
+    decorateMutantPanel(document, ids, false)
+
+    expect(
+      findButtons().map(button => button.dataset['liveMutant']),
+    ).toStrictEqual(['compile00001'])
+  })
+
   it('takes the mutant whose whole id the location names before one whose id it starts', () => {
     let report = createHtmlReport()
     report.mutants.push({ ...report.mutants[2]!, id: 'surv' })

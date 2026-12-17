@@ -154,6 +154,7 @@ describe('runMutation', () => {
       parallelUnits: true,
       incremental: false,
       preset: 'strict',
+      typecheck: false,
       paths: ['src'],
       concurrency: 2,
       verbose: true,
@@ -177,6 +178,7 @@ describe('runMutation', () => {
       cwd: process.cwd(),
       incremental: false,
       preset: 'strict',
+      typecheck: false,
       paths: ['src'],
       concurrency: 2,
       since: 'main',
@@ -458,7 +460,7 @@ describe('runMutation', () => {
       consoleInfoSpy.mock.calls[0]![0] as string,
     ) as RunReport
 
-    expect(report.mutants).toHaveLength(6)
+    expect(report.mutants).toHaveLength(7)
     expect(report.mutants[2]!.recheck).toBe(
       'mootant run src --preset strict --no-fast --mutant survived0001',
     )

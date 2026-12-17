@@ -31,6 +31,24 @@ describe('renderStatusFilter', () => {
     )
   })
 
+  it('offers compile errors with their dot and label', () => {
+    expect(
+      squashHtml(
+        renderStatusFilter({
+          counts: countStatuses([{ status: 'CompileError' }]),
+          statuses: ['Ignored', 'CompileError'],
+          attribute: 'data-filter',
+          filter: 'CompileError',
+          total: 1,
+        }),
+      ),
+    ).toContain(
+      squashHtml(
+        '<button class="segment-button" type="button" data-filter="CompileError" aria-pressed="true"><span class="dot status-compile-error"></span>Compile error <span class="count">1</span></button>',
+      ),
+    )
+  })
+
   it('presses the button of the shown status and names the attribute as given', () => {
     let html = renderStatusFilter({
       attribute: 'data-mutants-filter',

@@ -24,6 +24,25 @@ describe('renderStatusBar', () => {
     )
   })
 
+  it('puts ignored mutants and compile errors last', () => {
+    expect(
+      squashHtml(
+        renderStatusBar(
+          countStatuses([
+            { status: 'CompileError' },
+            { status: 'Ignored' },
+            { status: 'Survived' },
+            { status: 'Killed' },
+          ]),
+        ),
+      ),
+    ).toBe(
+      squashHtml(
+        '<div class="status-bar" role="img" aria-label="1 killed, 1 survived, 1 ignored, 1 compile error"><span class="segment status-killed" style="flex-basis: 25%"></span><span class="segment status-survived" style="flex-basis: 25%"></span><span class="segment status-ignored" style="flex-basis: 25%"></span><span class="segment status-compile-error" style="flex-basis: 25%"></span></div>',
+      ),
+    )
+  })
+
   it('draws an empty small bar without mutants', () => {
     expect(squashHtml(renderStatusBar(countStatuses([]), true))).toBe(
       squashHtml(

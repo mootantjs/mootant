@@ -291,7 +291,7 @@ describe('startReport', () => {
       document,
       'mootant-report.json',
       expect.objectContaining({
-        schemaVersion: 4,
+        schemaVersion: 5,
         command: 'run',
         listed: 'all',
       }),
@@ -427,6 +427,22 @@ describe('startReport', () => {
     )
   })
 
+  it('opens a compile error from its own line badge and returns to it', async () => {
+    start()
+    await open('/file/src/cart.ts')
+    get('[data-line="9"][data-status="CompileError"]').click()
+    await settle()
+
+    expect(location.hash).toBe('#/mutant/compile00001')
+    expect(text('#panel')).toContain('Does not type-check')
+    get('[data-close-panel]').click()
+    await settle()
+
+    expect(document.activeElement).toBe(
+      get('[data-line="9"][data-status="CompileError"]'),
+    )
+  })
+
   it('cycles only through the mutants the filter shows', async () => {
     let report = createHtmlReport()
     report.mutants.push({
@@ -496,7 +512,7 @@ describe('startReport', () => {
     start()
     await open('/mutants')
 
-    expect(document.querySelectorAll('#mutants-table tbody tr')).toHaveLength(6)
+    expect(document.querySelectorAll('#mutants-table tbody tr')).toHaveLength(7)
     get('[data-mutants-filter="Killed"]').click()
 
     expect(document.querySelectorAll('#mutants-table tbody tr')).toHaveLength(1)
@@ -596,7 +612,7 @@ describe('startReport', () => {
     get('[data-clear-mutator]').click()
 
     expect(document.querySelector('.mutator-filter')).toBeNull()
-    expect(document.querySelectorAll('#mutants-table tbody tr')).toHaveLength(6)
+    expect(document.querySelectorAll('#mutants-table tbody tr')).toHaveLength(7)
     expect(document.activeElement).toBe(get('[data-mutants-query]'))
     await open('/mutators')
     get('a[data-mutator="string-literal"]').click()

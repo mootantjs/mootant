@@ -232,6 +232,29 @@ describe('createRunProgress', () => {
     )
   })
 
+  it('shows the type check of survivors by its name and time alone', () => {
+    let progress = createRunProgress(createTextStyle(), false)
+    feed(progress, [
+      [0, { kind: 'verdicts', survived: 3, timeout: 0, killed: 9, error: 0 }],
+      [0, startRun({ units: 1 })],
+      [1000, endUnit(0)],
+      [0, { kind: 'typecheck-start', mutants: 3 }],
+      [
+        1200,
+        { kind: 'verdicts', survived: 2, timeout: 0, killed: 9, error: 0 },
+      ],
+    ])
+    let text = getText()
+    vi.mocked(createSpinner).mockClear()
+    let narrow = createRunProgress(createTextStyle({ width: 30 }), false)
+    narrow.handle({ kind: 'typecheck-start', mutants: 1 })
+
+    expect([text, getText()]).toStrictEqual([
+      'checking types of 3 survivors  1.2s',
+      'checking types  0.0s',
+    ])
+  })
+
   it('leaves parts out of the line instead of wrapping it', () => {
     let texts = [80, 60, 50, 40, 30, 20].map(width => {
       now = 1000
@@ -385,6 +408,8 @@ describe('createRunProgress', () => {
       [200, endUnit()],
       [0, startRun({ mutants: 1, units: 1 })],
       [100, endUnit()],
+      [0, { kind: 'typecheck-start', mutants: 1 }],
+      [300, { kind: 'verdicts', survived: 0, timeout: 0, killed: 2, error: 0 }],
     ])
     progress.finish()
 

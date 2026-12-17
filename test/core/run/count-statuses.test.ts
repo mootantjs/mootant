@@ -8,9 +8,11 @@ describe('countStatuses', () => {
       countStatuses([
         { status: 'Killed' },
         { status: 'Survived' },
+        { status: 'CompileError' },
         { status: 'Killed' },
       ]),
     ).toStrictEqual({
+      CompileError: 1,
       NoCoverage: 0,
       Survived: 1,
       Ignored: 0,

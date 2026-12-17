@@ -3,6 +3,7 @@ import {
   readFile,
   realpath,
   mkdtemp,
+  symlink,
   utimes,
   mkdir,
   stat,
@@ -41,6 +42,7 @@ import { saveDrySnapshot } from '../../core/cache/save-dry-snapshot'
 import { hashProjectTree } from '../../core/cache/hash-project-tree'
 import { readChangedLines } from '../../core/git/read-changed-lines'
 import { createFakeAdapter } from '../helpers/create-fake-adapter'
+import { locatePackage } from '../../core/files/locate-package'
 import { getCachePath } from '../../core/cache/get-cache-path'
 import { createBuiltIns } from '../helpers/create-built-ins'
 import { loadConfig } from '../../core/config/load-config'
@@ -1059,7 +1061,12 @@ describe('runMutants', () => {
 
       expect(fake.context).toBeNull()
       expect(result).toMatchObject({
-        timing: { batch: fast ? 0 : null, isolated: 0, dryRun: 0 },
+        timing: {
+          batch: fast ? 0 : null,
+          typecheck: null,
+          isolated: 0,
+          dryRun: 0,
+        },
         since: { base: 'abc123', ref: 'main' },
         unrepeatable: fast ? [] : null,
         runnerVersion: null,
@@ -1094,7 +1101,7 @@ describe('runMutants', () => {
 
     expect(fake.context).toBeNull()
     expect(result).toMatchObject({
-      timing: { batch: null, isolated: 0, dryRun: 0 },
+      timing: { typecheck: null, batch: null, isolated: 0, dryRun: 0 },
       runnerVersion: null,
       unrepeatable: null,
       runner: 'fake',
@@ -2374,7 +2381,10 @@ describe('runMutants', () => {
 
       expect(timing.isolated).toBeGreaterThanOrEqual(49)
       expect(timing.total).toBeCloseTo(
-        timing.startup + timing.dryRun + timing.isolated,
+        timing.startup +
+          timing.dryRun +
+          timing.isolated +
+          (timing.typecheck ?? 0),
         2,
       )
       await expect(stat(snapshotFile())).resolves.toBeDefined()
@@ -2692,6 +2702,192 @@ describe('runMutants', () => {
       expect(
         result.results.find(entry => entry.mutant.id === add),
       ).toMatchObject({ killedBy: 'math', path: 'batch', cached: true })
+    })
+  })
+
+  describe('with the type check', () => {
+    /**
+     * Ids of the mutants of `typed/label.ts`, a file of the program of the
+     * `tsconfig.json` of the project.
+     */
+    let labelIds: string[] = []
+
+    /**
+     * Builds a project whose test covers every mutant of `typed/label.ts` and
+     * kills none, with an adapter that supports the cache.
+     *
+     * @returns Simulated project.
+     */
+    function createWorld(): FakeWorld {
+      return {
+        tests: [
+          {
+            file: path.join(root, 'test/label.test.ts'),
+            covers: labelIds,
+            id: 'label',
+          },
+        ],
+        cacheInputs: { settings: null, files: [] },
+      }
+    }
+
+    /**
+     * Summarizes the verdicts of a run.
+     *
+     * @param result - Result of the run.
+     * @returns Replacement, status and message of each mutant, and whether its
+     *   verdict was cached.
+     */
+    function summarize(
+      result: Awaited<ReturnType<typeof runMutants>>,
+    ): string[] {
+      return result.results.map(entry =>
+        [
+          entry.mutant.replacement,
+          entry.status,
+          entry.message,
+          entry.cached && 'cached',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      )
+    }
+
+    /**
+     * Declaration of the type of the name `typed/label.ts` takes, in
+     * `typed/name.d.ts`: a name that may be undefined.
+     */
+    let nameType = 'type Name = string | undefined\n'
+
+    /**
+     * Verdicts of the mutants of `typed/label.ts` once its types are checked:
+     * dropping `?? ''` returns `string | undefined`, and `name.trim()` reads a
+     * method of a name that may be undefined.
+     */
+    let checkedVerdicts = [
+      "'' Survived",
+      "name?.trim() CompileError TS2322: Type 'string | undefined' is not assignable to type 'string'.",
+      'name Survived',
+      "name.trim() CompileError TS18048: 'name' is possibly 'undefined'.",
+      "'mootant' Survived",
+    ]
+
+    beforeAll(async () => {
+      await mkdir(path.join(root, 'typed'))
+      await writeFile(
+        path.join(root, 'typed/label.ts'),
+        "export function label(name: Name): string {\n  return name?.trim() ?? ''\n}\n",
+      )
+      await writeFile(
+        path.join(root, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: {
+            module: 'preserve',
+            target: 'es2022',
+            lib: ['es2022'],
+            noEmit: true,
+            strict: true,
+            types: [],
+          },
+          include: ['typed'],
+        }),
+      )
+      vi.mocked(loadConfig).mockResolvedValue(null)
+      let listed = await listMutants({ paths: ['typed'], cwd: root })
+      labelIds = listed.files[0]!.mutants.map(mutant => mutant.id)
+    })
+
+    beforeEach(async () => {
+      await writeFile(path.join(root, 'typed/name.d.ts'), nameType)
+      await mkdir(path.join(root, 'node_modules'), { recursive: true })
+      await symlink(
+        locatePackage('typescript', process.cwd())!,
+        path.join(root, 'node_modules/typescript'),
+      )
+    })
+
+    afterEach(async () => {
+      await rm(path.join(root, 'node_modules'), {
+        recursive: true,
+        force: true,
+      })
+    })
+
+    afterAll(async () => {
+      await rm(path.join(root, 'tsconfig.json'))
+      await rm(path.join(root, 'typed'), { recursive: true })
+    })
+
+    it('marks the survivors whose mutant does not type-check after the run', async () => {
+      let events: RunEvent[] = []
+      let { result } = await run(createWorld(), {
+        onProgress: event => {
+          events.push(event)
+        },
+        paths: ['typed'],
+      })
+      let { timing } = result
+
+      expect(summarize(result)).toStrictEqual(checkedVerdicts)
+      expect(events.slice(-2)).toStrictEqual([
+        { kind: 'typecheck-start', mutants: 5 },
+        { kind: 'verdicts', survived: 3, timeout: 0, killed: 0, error: 0 },
+      ])
+      expect(timing.typecheck).toBeGreaterThan(0)
+      expect(timing.total).toBeCloseTo(
+        timing.startup + timing.dryRun + timing.isolated + timing.typecheck!,
+        2,
+      )
+    })
+
+    it('checks the types of cached verdicts again, also when the run replays its saved dry run', async () => {
+      await run(createWorld(), { paths: ['typed'] })
+      let { result, fake } = await run(createWorld(), { paths: ['typed'] })
+
+      expect(fake.context).toBeNull()
+      expect(summarize(result)).toStrictEqual(
+        checkedVerdicts.map(verdict => `${verdict} cached`),
+      )
+    })
+
+    it('checks the types again once only a declaration changed, though the verdicts come from the cache', async () => {
+      let first = await run(createWorld(), { paths: ['typed'] })
+      await writeFile(
+        path.join(root, 'typed/name.d.ts'),
+        'type Name = string\n',
+      )
+      let { result } = await run(createWorld(), { paths: ['typed'] })
+
+      expect(first.result.results.map(entry => entry.status)).toContain(
+        'CompileError',
+      )
+      expect(summarize(result)).toStrictEqual([
+        "'' Survived cached",
+        'name?.trim() Survived cached',
+        'name Survived cached',
+        'name.trim() Survived cached',
+        "'mootant' Survived cached",
+      ])
+    })
+
+    it('leaves the survivors as they are when the type check is off', async () => {
+      useRunConfig({ typecheck: false })
+      let off = await run(createWorld(), { paths: ['typed'], cache: false })
+      let on = await run(createWorld(), {
+        paths: ['typed'],
+        typecheck: true,
+        cache: false,
+      })
+
+      expect(summarize(off.result)).toStrictEqual([
+        "'' Survived",
+        'name?.trim() Survived',
+        'name Survived',
+        'name.trim() Survived',
+        "'mootant' Survived",
+      ])
+      expect(off.result.timing.typecheck).toBeNull()
+      expect(summarize(on.result)).toStrictEqual(checkedVerdicts)
     })
   })
 })

@@ -30,6 +30,7 @@ describe('buildRunReport', () => {
       ['errored00001', 'Error'],
       ['uncovered001', 'NoCoverage'],
       ['ignored00001', 'Ignored'],
+      ['compile00001', 'CompileError'],
     ])
     expect(report.mutants[1]!.coveredBy).toBeNull()
     expect(report.mutants[5]!.coveredBy).toStrictEqual([])
@@ -116,8 +117,27 @@ describe('buildRunReport', () => {
       tests: 0,
     })
     expect(report).toMatchObject({
-      summary: { totalMutants: 6, totalKilled: 1 },
+      summary: { totalCompileError: 1, totalMutants: 7, totalKilled: 1 },
       listed: 'actionable',
+    })
+  })
+
+  it('keeps the tests, test files and recheck of a compile error as of a survivor', () => {
+    let report = build(createRunResult())
+
+    expect(report.mutants[6]).toMatchObject({
+      test: {
+        name: 'fits > small sizes',
+        file: 'test/cart.test.ts',
+        line: 12,
+      },
+      testFiles: { 'test/other.test.ts': 0, 'test/cart.test.ts': 2 },
+      message: "TS18048: 'size' is possibly 'undefined'.",
+      recheck: 'mootant run src --mutant compile00001',
+      isolatedBecause: 'batch-survivor',
+      status: 'CompileError',
+      path: 'isolated',
+      tests: 2,
     })
   })
 
@@ -173,20 +193,21 @@ describe('buildRunReport', () => {
         { id: 'string-literal', mutants: 1 },
         { id: 'number-literal', mutants: 1 },
         { id: 'comparison-operator', mutants: 1 },
-        { id: 'conditional', mutants: 1 },
+        { id: 'conditional', mutants: 2 },
         { id: 'arithmetic-operator', mutants: 2 },
       ],
-      files: [{ file: 'src/cart.ts', parsed: true, mutants: 6 }],
+      files: [{ file: 'src/cart.ts', parsed: true, mutants: 7 }],
       diagnostics: [{ code: 'config-overridden' }],
       runnerVersion: '5.0.4',
       preset: 'recommended',
       runner: 'vitest',
-      schemaVersion: 4,
+      schemaVersion: 5,
       command: 'run',
       mode: 'fast',
     })
     expect(report.summary).toStrictEqual({
       duration: {
+        typecheck: null,
         isolated: 700,
         startup: 210,
         dryRun: 190,
@@ -198,16 +219,17 @@ describe('buildRunReport', () => {
       ],
       runs: { isolated: 2, batch: 2, dry: 1 },
       totalUnrepeatableTests: 1,
+      totalCompileError: 1,
       totalErrorMutants: 1,
       coveredScore: 66.67,
       totalNoCoverage: 1,
       totalCached: null,
       totalSurvived: 1,
-      totalIsolated: 3,
+      totalIsolated: 4,
       totalWarnings: 1,
       totalIgnored: 1,
       totalTimeout: 1,
-      totalMutants: 6,
+      totalMutants: 7,
       threshold: null,
       totalKilled: 1,
       totalStatic: 1,
@@ -218,6 +240,13 @@ describe('buildRunReport', () => {
       passed: false,
       score: 50,
     })
+  })
+
+  it('rounds the time of the type check when it ran', () => {
+    let result = createRunResult()
+    result.timing.typecheck = 412.6
+
+    expect(build(result).summary.duration.typecheck).toBe(413)
   })
 
   it('counts the verdicts that came from the cache when it was on', () => {
@@ -233,6 +262,7 @@ describe('buildRunReport', () => {
       true,
       false,
       true,
+      false,
       false,
       false,
       false,

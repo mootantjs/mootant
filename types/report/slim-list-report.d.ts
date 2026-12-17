@@ -41,7 +41,7 @@ export interface SlimListReport {
   /**
    * Version of the report shape, the same as of the full report.
    */
-  schemaVersion: 4
+  schemaVersion: 5
 
   /**
    * Command that produced the report.

@@ -341,6 +341,16 @@ export function createRunProgress(
         return
       }
       switch (event.kind) {
+        case 'typecheck-start':
+          startPhase(
+            {
+              label: `checking types of ${pluralize(event.mutants, 'survivor')}`,
+              short: 'checking types',
+              rounded: false,
+            },
+            null,
+          )
+          break
         case 'dry-failed':
           failedFiles = event.files
           break

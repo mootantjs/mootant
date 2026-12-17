@@ -27,8 +27,8 @@ describe('renderMutantRow', () => {
   it.each([
     [3, 'Tries of test/cart.test.ts went missing twice.'],
     [4, 'no test reaches line 6'],
-    [6, ''],
     [7, ''],
+    [8, ''],
   ])('hints for mutant %i', (position, hint) => {
     expect(
       squashHtml(renderMutantRow(index, index.mutants[position]!)),

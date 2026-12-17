@@ -28,10 +28,15 @@ describe('renderMutantsTable', () => {
       query: '',
     })
 
-    expect(ids(html)).toHaveLength(6)
+    expect(ids(html)).toHaveLength(7)
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<table class="table fixed" style="min-inline-size: calc(88ch + 12 * var(--space-s) + 2 * var(--space-m))"><colgroup><col style="inline-size: calc(16ch + var(--space-s) + var(--space-m))"><col style="inline-size: calc(14ch + 2 * var(--space-s))"><col style="inline-size: calc(19ch + 2 * var(--space-s))"><col><col style="inline-size: calc(5ch + 2 * var(--space-s))"><col style="inline-size: calc(6ch + 2 * var(--space-s))"><col style="inline-size: calc(4ch + var(--space-s) + var(--space-m))"></colgroup>',
+        '<table class="table fixed" style="min-inline-size: calc(90ch + 12 * var(--space-s) + 2 * var(--space-m))"><colgroup><col style="inline-size: calc(16ch + var(--space-s) + var(--space-m))"><col style="inline-size: calc(16ch + 2 * var(--space-s))"><col style="inline-size: calc(19ch + 2 * var(--space-s))"><col><col style="inline-size: calc(5ch + 2 * var(--space-s))"><col style="inline-size: calc(6ch + 2 * var(--space-s))"><col style="inline-size: calc(4ch + var(--space-s) + var(--space-m))"></colgroup>',
+      ),
+    )
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        '<td class="left"><span class="dot status-compile-error"></span> compile error</td><td class="left dim">conditional</td>',
       ),
     )
     expect(squashHtml(html)).toContain(
@@ -53,6 +58,7 @@ describe('renderMutantsTable', () => {
     [{ query: 'cart.ts:6', filter: 'all' }, ['uncovered001']],
     [{ filter: 'all', query: "'cm'" }, ['killed000001']],
     [{ query: '2 / 3', filter: 'all' }, ['uncovered001']],
+    [{ filter: 'CompileError', query: '' }, ['compile00001']],
     [
       { mutator: 'arithmetic-operator', filter: 'all', query: '' },
       ['uncovered001', 'ignored00001'],
@@ -75,7 +81,7 @@ describe('renderMutantsTable', () => {
     expect(ids(html)).toHaveLength(4)
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<button class="text-button" type="button" data-more>Show more · 2 left</button>',
+        '<button class="text-button" type="button" data-more>Show more · 3 left</button>',
       ),
     )
     expect(

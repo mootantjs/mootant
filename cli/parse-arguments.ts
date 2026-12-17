@@ -51,6 +51,9 @@ Options:
   --incremental        run: reuse a verdict while the code of its mutant and
                        its tests stay the same, even after changes elsewhere;
                        faster after an edit, but a verdict may be stale
+  --no-typecheck       run: keep survivors whose mutant does not compile in a
+                       TypeScript project, instead of marking them compile
+                       errors outside the score
   --mutant <id>        run: run only this mutant, by its id or a unique prefix
                        of 4 characters or more, as reports print it; repeat
                        for more
@@ -76,6 +79,7 @@ let parserOptions = {
   help: { type: 'boolean', short: 'h' },
   incremental: { type: 'boolean' },
   concurrency: { type: 'string' },
+  typecheck: { type: 'boolean' },
   threshold: { type: 'string' },
   verbose: { type: 'boolean' },
   skipped: { type: 'boolean' },
@@ -99,6 +103,7 @@ let runOnlyOptions = [
   'concurrency',
   'incremental',
   'cache',
+  'typecheck',
   'fast',
   'parallel-units',
   'mutant',
@@ -130,6 +135,11 @@ export interface RunOptions {
    * Ids of the only mutants to run, from `--mutant`; empty for every mutant.
    */
   mutantIds: string[]
+
+  /**
+   * False when `--no-typecheck` is given, true with `--typecheck`.
+   */
+  typecheck?: boolean
 
   /**
    * Lowest total score that passes, when `--threshold` is given.
@@ -394,6 +404,7 @@ function parseRunOptions(
       ...(values.html !== undefined && { html: values.html }),
       ...(values.ui !== undefined && { ui: values.ui }),
       ...(values.cache !== undefined && { cache: values.cache }),
+      ...(values.typecheck !== undefined && { typecheck: values.typecheck }),
       ...(values.config !== undefined && { config: values.config }),
       ...(values.preset !== undefined && { preset: values.preset }),
       ...(values.since !== undefined && { since: values.since }),

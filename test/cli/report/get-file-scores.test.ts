@@ -27,6 +27,7 @@ describe('getFileScores', () => {
     let [verdict] = result.results
     result.results.push(
       copy(verdict!, 'src/clean.ts', 'Killed'),
+      copy(verdict!, 'src/mistyped.ts', 'CompileError'),
       copy(verdict!, 'src/ignored.ts', 'Ignored'),
       copy(verdict!, 'src/b.ts', 'Survived'),
       copy(verdict!, 'src/b.ts', 'Killed'),

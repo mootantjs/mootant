@@ -30,7 +30,7 @@ describe('renderFrame', () => {
       ),
     )
     expect(squashHtml(html)).toContain(
-      squashHtml('Mutants <span class="count">6</span>'),
+      squashHtml('Mutants <span class="count">7</span>'),
     )
     expect(squashHtml(html)).toContain(
       squashHtml('Mutators <span class="count">5</span>'),

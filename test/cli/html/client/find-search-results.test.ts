@@ -25,6 +25,7 @@ describe('findSearchResults', () => {
       '#/mutant/survived0001',
       '#/mutant/uncovered001',
       '#/mutant/errored00001',
+      '#/mutant/compile00001',
       '#/mutant/timeout00001',
       '#/mutant/killed000001',
       '#/mutant/ignored00001',
@@ -42,6 +43,14 @@ describe('findSearchResults', () => {
         href: '#/mutant/ignored00001',
         mutant: index.mutants[5],
         kind: 'ignored',
+      },
+    ])
+    expect(findSearchResults(index, '!== undefined')).toStrictEqual([
+      {
+        text: 'src/cart.ts:9  conditional',
+        href: '#/mutant/compile00001',
+        mutant: index.mutants[6],
+        kind: 'compile error',
       },
     ])
   })

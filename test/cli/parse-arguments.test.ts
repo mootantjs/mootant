@@ -49,6 +49,9 @@ const HELP_TEXT = [
   '  --incremental        run: reuse a verdict while the code of its mutant and',
   '                       its tests stay the same, even after changes elsewhere;',
   '                       faster after an edit, but a verdict may be stale',
+  '  --no-typecheck       run: keep survivors whose mutant does not compile in a',
+  '                       TypeScript project, instead of marking them compile',
+  '                       errors outside the score',
   '  --mutant <id>        run: run only this mutant, by its id or a unique prefix',
   '                       of 4 characters or more, as reports print it; repeat',
   '                       for more',
@@ -225,6 +228,7 @@ describe('parseArguments', () => {
         '--fast',
         '--parallel-units',
         '--no-cache',
+        '--no-typecheck',
         '--since',
         'main',
         '--mutant',
@@ -249,6 +253,7 @@ describe('parseArguments', () => {
         config: 'mootant.config.ts',
         parallelUnits: true,
         preset: 'strict',
+        typecheck: false,
         threshold: 72.5,
         concurrency: 3,
         paths: ['src'],
@@ -270,6 +275,8 @@ describe('parseArguments', () => {
     [['--no-incremental'], { incremental: false }],
     [['--parallel-units'], { parallelUnits: true }],
     [['--no-parallel-units'], { parallelUnits: false }],
+    [['--typecheck'], { typecheck: true }],
+    [['--no-typecheck'], { typecheck: false }],
     [['--ui'], { ui: true }],
     [['--no-ui'], { ui: false }],
     [
@@ -369,6 +376,10 @@ describe('parseArguments', () => {
     {
       message: '--parallel-units applies to the run command only.',
       argv: ['list', 'src', '--no-parallel-units'],
+    },
+    {
+      message: '--typecheck applies to the run command only.',
+      argv: ['list', 'src', '--no-typecheck'],
     },
     {
       message: '--html applies to the run command only.',

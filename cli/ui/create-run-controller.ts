@@ -9,7 +9,12 @@ import type { LiveRun } from '../../types/cli/live-run'
  * Kinds of events that start a phase of a run: the units and phases before one
  * no longer show.
  */
-const PHASES = new Set<RunEvent['kind']>(['dry-start', 'run-start', 'dry-end'])
+const PHASES = new Set<RunEvent['kind']>([
+  'typecheck-start',
+  'dry-start',
+  'run-start',
+  'dry-end',
+])
 
 /**
  * Kinds of events whose last one alone shows: notes and the reasons of repeated

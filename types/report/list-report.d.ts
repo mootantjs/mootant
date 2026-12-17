@@ -53,7 +53,7 @@ export interface ListReport {
    * Version of this schema. It changes when a field changes meaning or is
    * removed; new fields do not change it.
    */
-  schemaVersion: 4
+  schemaVersion: 5
 
   /**
    * Command that produced the report.

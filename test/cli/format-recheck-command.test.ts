@@ -44,6 +44,10 @@ describe('formatRecheckCommand', () => {
       command:
         'mootant run src lib --config mootant.config.ts --preset strict --fast --parallel-units --incremental',
     },
+    {
+      options: { typecheck: false, paths: ['src'] },
+      command: 'mootant run src --no-typecheck',
+    },
   ])('formats $command', ({ options, command }) => {
     expect(formatRecheckCommand({ ...OPTIONS, ...options })).toBe(command)
   })

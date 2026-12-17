@@ -12,7 +12,7 @@ describe('renderAttention', () => {
 
     expect(squashHtml(html)).toContain(
       squashHtml(
-        `<div class="group-head"><span class="path">src/cart.ts</span><span class="aside">1 of 6 survived, 1 without coverage, 1 error · score 50.00%</span><a class="open" href="#/file/src/cart.ts"><span>Open file</span>${getIcon('chevron-right')}</a></div>`,
+        `<div class="group-head"><span class="path">src/cart.ts</span><span class="aside">1 of 7 survived, 1 without coverage, 1 error · score 50.00%</span><a class="open" href="#/file/src/cart.ts"><span>Open file</span>${getIcon('chevron-right')}</a></div>`,
       ),
     )
     expect(html.match(/class="row"/gu)).toHaveLength(3)

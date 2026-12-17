@@ -64,6 +64,7 @@ const BADGES: [status: RunStatus, statuses: RunStatus[]][] = [
   ['Error', ['Error']],
   ['Killed', ['Killed', 'Timeout']],
   ['Ignored', ['Ignored']],
+  ['CompileError', ['CompileError']],
 ]
 
 /**

@@ -597,7 +597,8 @@ kbd {
     background: var(--report-error);
   }
 
-  &.status-ignored {
+  &.status-ignored,
+  &.status-compile-error {
     background: none;
     box-shadow: inset 0 0 0 1px var(--color-content-secondary);
     opacity: 50%;
@@ -634,7 +635,8 @@ kbd {
   }
 
   &.status-ignored,
-  &.status-skipped {
+  &.status-skipped,
+  &.status-compile-error {
     border: 1px dashed var(--color-content-secondary);
   }
 }
@@ -684,7 +686,8 @@ kbd {
   }
 
   &.status-ignored,
-  &.status-skipped {
+  &.status-skipped,
+  &.status-compile-error {
     color: var(--color-content-secondary);
     box-shadow: inset 0 0 0 1px var(--color-border-primary);
   }
@@ -2042,7 +2045,8 @@ kbd {
 }
 
 .range-ignored,
-.range-skipped {
+.range-skipped,
+.range-compile-error {
   text-decoration: underline dotted 1px var(--color-content-secondary);
 }
 
@@ -2081,7 +2085,8 @@ kbd {
 
   &.selected-killed,
   &.selected-timeout,
-  &.selected-ignored {
+  &.selected-ignored,
+  &.selected-compile-error {
     color: var(--color-background-primary);
     background: var(--color-content-secondary);
     box-shadow: 0 0 0 2px var(--color-content-secondary);

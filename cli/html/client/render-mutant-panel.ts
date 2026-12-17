@@ -29,6 +29,7 @@ const DETAILS: Record<
   RunStatus,
   (index: ReportIndex, mutant: IndexedMutant) => string
 > = {
+  CompileError: renderCompileError,
   NoCoverage: renderAdvice,
   Survived: renderAdvice,
   Ignored: renderIgnore,
@@ -43,9 +44,10 @@ const DETAILS: Record<
  * when it has one, scope, tests and time; the change as a diff; for a kill the
  * test that failed and its message; for a survivor or a mutant without coverage
  * the test files to extend, the covering test to start from and every covering
- * test; the reason of an error or of an ignore comment; the other mutants and
- * the skipped candidates at the same place; and the command that runs it again
- * with a button that copies an ignore comment.
+ * test; the reason of an error or of an ignore comment; the type error of a
+ * mutant that does not type-check; the other mutants and the skipped candidates
+ * at the same place; and the command that runs it again with a button that
+ * copies an ignore comment.
  *
  * @param index - Index of the report.
  * @param mutant - Mutant to show.
@@ -68,17 +70,19 @@ export function renderMutantPanel(
     reach === 0 && mutant.isolatedBecause === 'static' ?
       'reached while a test file loaded'
     : `${pluralize(reach, 'test')} reached it`
+  let passed = reach > 0 ? `${reached}, all passed` : reached
   let testsText =
     {
-      Survived: reach > 0 ? `${reached}, all passed` : reached,
       NoCoverage: 'no test reaches it',
+      CompileError: passed,
       Ignored: 'not run',
+      Survived: passed,
     }[mutant.status as string] ?? reached
   let flags = [
     reach > 0 && mutant.isolatedBecause === 'static' ?
       'static: reached while a test file loads'
     : '',
-    mutant.cached ? 'cached verdict' : '',
+    mutant.cached ? 'cached test result' : '',
     mutant.path === 'batch' ? 'batch verdict, may be false' : '',
   ].filter(Boolean)
   let sections = [
@@ -328,6 +332,25 @@ function renderIgnore(index: ReportIndex, mutant: IndexedMutant): string {
   return html`<div class="panel-section">
     <span class="label">Ignored by</span>
     <p class="advice"><code>${escapeHtml(comment)}</code>${reason}</p>
+  </div>`
+}
+
+/**
+ * Renders why a mutant that the tests let through stays out of the score: the
+ * first type error of its file with the change.
+ *
+ * @param index - Index of the report.
+ * @param mutant - Mutant with status `CompileError`.
+ * @returns HTML of the section.
+ */
+function renderCompileError(index: ReportIndex, mutant: IndexedMutant): string {
+  return html`<div class="panel-section">
+    <span class="label">Does not type-check</span
+    >${renderMessage(index, mutant)}
+    <p class="advice">
+      The tests did not kill it, but TypeScript rejects its file with the
+      change, so it stays out of the score.
+    </p>
   </div>`
 }
 

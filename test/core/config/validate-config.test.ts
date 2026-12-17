@@ -25,6 +25,7 @@ describe('validateConfig', () => {
         paths: ['src', 'lib'],
         parallelUnits: true,
         incremental: true,
+        typecheck: false,
         concurrency: 4,
         threshold: 0,
         html: true,
@@ -117,6 +118,10 @@ describe('validateConfig', () => {
     [
       { run: { parallelUnits: 1 } },
       '"run" is invalid: "parallelUnits" must be true or false',
+    ],
+    [
+      { run: { typecheck: 'off' } },
+      '"run" is invalid: "typecheck" must be true or false',
     ],
     [
       { run: { cache: 'no' } },

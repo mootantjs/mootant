@@ -5,7 +5,8 @@ import { describeStatus } from './describe-status'
 import { html } from './html'
 
 /**
- * Statuses in the order of the bar: detected, then to act on, then ignored.
+ * Statuses in the order of the bar: detected, then to act on, then ignored and
+ * compile errors.
  */
 const ORDER: RunStatus[] = [
   'Killed',
@@ -14,6 +15,7 @@ const ORDER: RunStatus[] = [
   'NoCoverage',
   'Error',
   'Ignored',
+  'CompileError',
 ]
 
 /**

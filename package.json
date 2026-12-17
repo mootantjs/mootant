@@ -142,6 +142,7 @@
     "jiti": "^2.0.0",
     "mocha": ">=10.0.0 <13.0.0",
     "svelte": "^5.0.0",
+    "typescript": "*",
     "vitest": "^5.0.0"
   },
   "peerDependenciesMeta": {
@@ -158,6 +159,9 @@
       "optional": true
     },
     "svelte": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     },
     "vitest": {

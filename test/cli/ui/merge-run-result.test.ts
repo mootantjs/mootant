@@ -348,7 +348,14 @@ describe('mergeRunResult', () => {
       listedIds: ['a1', 'b1'],
     })
     let run = createResult([a], [], {
-      timing: { isolated: 2, batch: null, startup: 1, dryRun: 3, total: 6 },
+      timing: {
+        typecheck: null,
+        isolated: 2,
+        batch: null,
+        startup: 1,
+        dryRun: 3,
+        total: 6,
+      },
       listedIds: ['a1', 'a2'],
       runnerVersion: '5.1.2',
       since: null,

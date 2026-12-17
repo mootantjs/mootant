@@ -5,8 +5,8 @@ import { html } from './html'
 
 /**
  * Renders the cells of a table row with the counts of a file or a mutator:
- * killed, survived, without coverage, and the rest (timeouts, errors and
- * ignored mutants), with zero as a muted dash.
+ * killed, survived, without coverage, and the rest (timeouts, errors, ignored
+ * mutants and compile errors), with zero as a muted dash.
  *
  * @param counts - Mutants by status.
  * @returns HTML of four cells.
@@ -18,6 +18,9 @@ export function renderCountCells(counts: StatusCounts): string {
       html`<span class="bad">${pluralize(counts.Error, 'error')}</span>`
     : '',
     counts.Ignored > 0 ? `${counts.Ignored} ignored` : '',
+    counts.CompileError > 0 ?
+      pluralize(counts.CompileError, 'compile error')
+    : '',
   ].filter(Boolean)
   return [
     renderNumber(counts.Killed),

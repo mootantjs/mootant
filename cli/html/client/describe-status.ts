@@ -8,6 +8,7 @@ const STATUSES: Record<
   RunStatus,
   { label: string; rank: number; key: string }
 > = {
+  CompileError: { label: 'compile error', key: 'compile-error', rank: 4 },
   NoCoverage: { label: 'no coverage', key: 'no-coverage', rank: 6 },
   Survived: { label: 'survived', key: 'survived', rank: 7 },
   Ignored: { label: 'ignored', key: 'ignored', rank: 1 },

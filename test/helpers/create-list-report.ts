@@ -34,7 +34,7 @@ export function createListReport(
     ],
     files: [{ file: 'example.ts', parsed: true, mutants: 1 }],
     preset: 'recommended',
-    schemaVersion: 4,
+    schemaVersion: 5,
     command: 'list',
     diagnostics: [],
     since: null,

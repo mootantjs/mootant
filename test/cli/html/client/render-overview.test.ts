@@ -25,7 +25,7 @@ describe('renderOverview', () => {
         '<span class="pill fail">✕ run failed · 1 mutant without a verdict</span>',
       ),
     )
-    expect(squashHtml(html)).toContain(squashHtml('6 mutants in 1 file'))
+    expect(squashHtml(html)).toContain(squashHtml('7 mutants in 1 file'))
     expect(squashHtml(html)).toContain(
       squashHtml(
         '<a class="aside" href="#skipped" data-jump>1 more left out on purpose</a>',
@@ -37,6 +37,11 @@ describe('renderOverview', () => {
       ),
     )
     expect(squashHtml(html)).toContain(
+      squashHtml(
+        '<strong class="legend-count">1</strong></li><li class="legend-item legend-compile-error"><span class="swatch segment status-compile-error"></span>compile error <strong class="legend-count">1</strong></li></ul>',
+      ),
+    )
+    expect(squashHtml(html)).toContain(
       squashHtml('<div><dt>runner</dt><dd>vitest 5.0.4</dd></div>'),
     )
     expect(squashHtml(html)).toContain(
@@ -44,7 +49,7 @@ describe('renderOverview', () => {
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        'start 210 ms · dry run 190 ms · batch 200 ms · isolated 700 ms',
+        'start 210 ms · dry run 190 ms · batch 200 ms · isolated 700 ms</p>',
       ),
     )
     expect(squashHtml(html)).toContain(
@@ -59,6 +64,11 @@ describe('renderOverview', () => {
       squashHtml('$ </span>mootant run src --html</code>'),
     )
     expect(squashHtml(html)).toContain(squashHtml('id="files-title"'))
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        'Timeouts count as detected; errors, ignored mutants and compile errors stay out of the score.',
+      ),
+    )
     expect(squashHtml(html)).toContain(squashHtml('id="skipped-title"'))
     expect(squashHtml(html)).toContain(
       squashHtml(
@@ -67,11 +77,11 @@ describe('renderOverview', () => {
     )
   })
 
-  it('shows a threshold, a reused cache and a run without a score, mutants to act on or warnings', () => {
+  it('shows a threshold, a reused cache, a type check and a run without a score, mutants to act on or warnings', () => {
     let report = createHtmlReport()
     report.summary = {
       ...report.summary,
-      duration: { ...report.summary.duration, batch: null },
+      duration: { ...report.summary.duration, typecheck: 150, batch: null },
       totalErrorMutants: 0,
       coveredScore: null,
       totalCached: 3,
@@ -120,7 +130,14 @@ describe('renderOverview', () => {
       squashHtml('<div><dt>cache</dt><dd>on, 3 reused</dd></div>'),
     )
     expect(squashHtml(html)).toContain(
-      squashHtml('start 210 ms · dry run 190 ms · isolated 700 ms</p>'),
+      squashHtml(
+        'start 210 ms · dry run 190 ms · isolated 700 ms · type check 150 ms</p>',
+      ),
+    )
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        '<span style="flex-basis: 11.538461538461538%" title="type check 150 ms"></span>',
+      ),
     )
     expect(squashHtml(html)).not.toContain(squashHtml('attention-title'))
     expect(squashHtml(html)).not.toContain(squashHtml('skipped-title'))

@@ -68,6 +68,18 @@ export interface RunConfig {
   concurrency?: number
 
   /**
+   * Type check: after the tests, check each survivor in a TypeScript file with
+   * its mutant applied, through the project's `typescript` and the
+   * `tsconfig.json` of the project root, and give one that adds a type error
+   * the status `CompileError`, outside the score. Checked on every run, never
+   * cached. Survivors are not checked without that `tsconfig.json`, in files it
+   * leaves out or that have type errors as they are, and in Vue, Svelte and
+   * Astro files; when `typescript` is missing or has no JavaScript API, as in
+   * TypeScript 7, a warning says so. True when omitted.
+   */
+  typecheck?: boolean
+
+  /**
    * Lowest total score that passes, 0 to 100; none when omitted.
    */
   threshold?: number

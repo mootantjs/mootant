@@ -601,7 +601,7 @@ describe('startLive', () => {
     expect(text('.live-note')).toBe('')
   })
 
-  it('runs the meter until the phase has a total, then fills it with the share of ended units, and hides it between runs', () => {
+  it('runs the meter until the phase has a total, then fills it with the share of ended units, runs it again while types are checked, and hides it between runs', () => {
     start(0)
     let meter = get('.live-meter')
 
@@ -646,6 +646,11 @@ describe('startLive', () => {
     expect(text('.live-progress')).toBe(
       'testing 3 mutants · 1/4 test runs · killed 1 · survived 0 · 0.0s',
     )
+    sendRun(1, 0, { kind: 'typecheck-start', mutants: 2 })
+    vi.advanceTimersToNextFrame()
+
+    expect(meter.hasAttribute('data-indeterminate')).toBe(true)
+    expect(text('.live-progress')).toBe('checking types of 2 survivors · 0.0s')
     sendState({ outcome: 'done', status: 'idle', elapsed: null })
 
     expect(meter.hidden).toBe(true)

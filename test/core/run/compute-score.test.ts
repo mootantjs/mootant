@@ -6,6 +6,7 @@ describe('computeScore', () => {
   it('scores detected mutants over covered ones and over all', () => {
     expect(
       computeScore({
+        CompileError: 3,
         NoCoverage: 2,
         Survived: 1,
         Ignored: 1,
@@ -19,6 +20,7 @@ describe('computeScore', () => {
   it('counts mutants without coverage as undetected in the total only', () => {
     expect(
       computeScore({
+        CompileError: 0,
         NoCoverage: 1,
         Survived: 0,
         Ignored: 0,
@@ -32,6 +34,7 @@ describe('computeScore', () => {
   it('has no score without mutants to score', () => {
     expect(
       computeScore({
+        CompileError: 1,
         NoCoverage: 0,
         Survived: 0,
         Ignored: 1,
@@ -42,6 +45,7 @@ describe('computeScore', () => {
     ).toStrictEqual({ covered: null, total: null })
     expect(
       computeScore({
+        CompileError: 0,
         NoCoverage: 1,
         Survived: 0,
         Ignored: 0,

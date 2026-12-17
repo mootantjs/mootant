@@ -31,7 +31,8 @@ export interface MutantResult {
   killedIn: string | null
 
   /**
-   * First line of the failure, or of the reason of `Error`, or null.
+   * First line of the failure, of the reason of `Error` or of the first type
+   * error of `CompileError`, or null.
    */
   message: string | null
 
@@ -67,7 +68,8 @@ export interface MutantResult {
 
   /**
    * Whether the verdict came from an earlier run whose code, tests and settings
-   * are unchanged; nothing ran it in this run.
+   * are unchanged; nothing ran it in this run. The type check that turns a
+   * survivor into `CompileError` runs in every run.
    */
   cached: boolean
 

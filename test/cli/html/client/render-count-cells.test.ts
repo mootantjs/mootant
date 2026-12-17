@@ -17,14 +17,19 @@ describe('renderCountCells', () => {
             { status: 'Error' },
             { status: 'Error' },
             { status: 'Ignored' },
+            { status: 'CompileError' },
+            { status: 'CompileError' },
           ]),
         ),
       ),
     ).toBe(
       squashHtml(
-        '<td>1</td><td><span class="hot">1</span></td><td><span class="warn">1</span></td><td>1 timeout, <span class="bad">2 errors</span>, 1 ignored</td>',
+        '<td>1</td><td><span class="hot">1</span></td><td><span class="warn">1</span></td><td>1 timeout, <span class="bad">2 errors</span>, 1 ignored, 2 compile errors</td>',
       ),
     )
+    expect(
+      squashHtml(renderCountCells(countStatuses([{ status: 'CompileError' }]))),
+    ).toContain(squashHtml('<td>1 compile error</td>'))
   })
 
   it('shows zero as a muted dash', () => {

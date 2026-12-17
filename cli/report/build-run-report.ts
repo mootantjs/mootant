@@ -141,6 +141,10 @@ export function buildRunReport(
   return {
     summary: {
       duration: {
+        typecheck:
+          result.timing.typecheck === null ?
+            null
+          : Math.round(result.timing.typecheck),
         batch:
           result.timing.batch === null ? null : Math.round(result.timing.batch),
         isolated: Math.round(result.timing.isolated),
@@ -163,6 +167,7 @@ export function buildRunReport(
           result.results.filter(verdict => verdict.cached).length
         : null,
       totalUnrepeatableTests: unrepeatable === null ? null : unrepeatable.size,
+      totalCompileError: counts.CompileError,
       totalBatch: fast ? totalBatch : null,
       totalNoCoverage: counts.NoCoverage,
       totalMutants: list.mutants.length,
@@ -193,7 +198,7 @@ export function buildRunReport(
     ...(result.parallelUnits && { parallelUnits: true }),
     files: list.files,
     ...(list.skipped && { skipped: list.skipped }),
-    schemaVersion: 4,
+    schemaVersion: 5,
     command: 'run',
     mutants,
   }

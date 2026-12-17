@@ -76,7 +76,8 @@ export interface RunReportMutant extends Omit<ListReportMutant, 'status'> {
   recheck: string | null
 
   /**
-   * First line of the failure or of the reason of `Error`, or null.
+   * First line of the failure, of the reason of `Error` or of the first type
+   * error of `CompileError`, or null.
    */
   message: string | null
 
@@ -102,7 +103,8 @@ export interface RunReportMutant extends Omit<ListReportMutant, 'status'> {
 
   /**
    * Whether the verdict came from an earlier run whose code, tests and settings
-   * are unchanged; nothing ran it in this run.
+   * are unchanged; nothing ran it in this run. The type check that turns a
+   * survivor into `CompileError` runs in every run.
    */
   cached: boolean
 }
@@ -137,6 +139,12 @@ export interface RunReportSummary {
    * Mutants with status `Error`; not diagnostics.
    */
   totalErrorMutants: number
+
+  /**
+   * Mutants with status `CompileError`: survivors whose mutant does not
+   * type-check, not scored.
+   */
+  totalCompileError: number
 
   /**
    * Mutants killed or timed out in a batch try of fast mode, whose verdicts may
@@ -196,7 +204,7 @@ export interface RunReportSummary {
   totalTimeout: number
 
   /**
-   * Mutants of every status, `Ignored` included.
+   * Mutants of every status, `Ignored` and `CompileError` included.
    */
   totalMutants: number
 
@@ -299,7 +307,7 @@ export interface RunReport {
    * Version of the report shape. It changes when a field changes meaning or is
    * removed; new fields do not change it.
    */
-  schemaVersion: 4
+  schemaVersion: 5
 
   /**
    * Command that produced the report.

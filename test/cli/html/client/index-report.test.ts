@@ -20,8 +20,14 @@ describe('indexReport', () => {
     let [file] = index.files
 
     expect(file).toMatchObject({
+      counts: {
+        CompileError: 1,
+        NoCoverage: 1,
+        Survived: 1,
+        Timeout: 1,
+        Killed: 1,
+      },
       cost: { file: 'src/cart.ts', duration: 600, mutants: 1, units: 2 },
-      counts: { NoCoverage: 1, Survived: 1, Timeout: 1, Killed: 1 },
       directory: 'src',
       name: 'cart.ts',
       score: 50,
@@ -35,6 +41,7 @@ describe('indexReport', () => {
       ['errored00001', 4, 10],
       ['uncovered001', 6, 20],
       ['ignored00001', 8, 20],
+      ['compile00001', 9, 39],
     ])
     expect(index.mutants[2]).toMatchObject({
       original: 'size < limit',

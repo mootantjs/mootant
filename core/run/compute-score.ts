@@ -3,8 +3,8 @@ import type { RunScore } from '../../types/run/run-score'
 
 /**
  * Computes the mutation scores: detected (`Killed` and `Timeout`) over detected
- * plus `Survived`, and over those plus `NoCoverage` for the total. `Ignored`
- * and `Error` are never scored.
+ * plus `Survived`, and over those plus `NoCoverage` for the total.
+ * `CompileError`, `Ignored` and `Error` are never scored.
  *
  * @param counts - Mutants by final status, as `countStatuses` returns them.
  * @returns Scores in percent with two decimals, null without a denominator.

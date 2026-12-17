@@ -295,7 +295,9 @@ async function writeLimitsPackage(
 }
 
 /**
- * Runs the mutants of the copy with Vitest and counts the isolated units.
+ * Runs the mutants of the copy with Vitest and counts the isolated units. The
+ * type check of survivors is off: it runs after the verdicts are cached, and
+ * the copies have no `typescript`, so it would only warn.
  *
  * @param root - Root of the copy.
  * @param options - Fast mode, the cache setting, the paths to mutate and
@@ -329,6 +331,7 @@ async function run(
       }
     },
     builtIns: createBuiltIns('vitest', vitestAdapter()),
+    typecheck: false,
     paths: ['src'],
     concurrency: 2,
     cwd: root,

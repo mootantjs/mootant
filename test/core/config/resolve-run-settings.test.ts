@@ -14,6 +14,7 @@ describe('resolveRunSettings', () => {
       parallelUnits: false,
       incremental: false,
       concurrency: null,
+      typecheck: true,
       threshold: null,
       cache: true,
       fast: false,
@@ -31,6 +32,7 @@ describe('resolveRunSettings', () => {
         timeout: { factor: 1 },
         parallelUnits: true,
         incremental: true,
+        typecheck: false,
         concurrency: 3,
         threshold: 50,
         cache: false,
@@ -45,6 +47,7 @@ describe('resolveRunSettings', () => {
       },
       parallelUnits: true,
       incremental: true,
+      typecheck: false,
       concurrency: 3,
       threshold: 50,
       cache: false,
@@ -61,6 +64,7 @@ describe('resolveRunSettings', () => {
         {
           parallelUnits: false,
           incremental: false,
+          typecheck: true,
           concurrency: 2,
           threshold: 80,
           cache: true,
@@ -69,6 +73,7 @@ describe('resolveRunSettings', () => {
         {
           parallelUnits: true,
           incremental: true,
+          typecheck: false,
           concurrency: 5,
           threshold: 10,
           cache: false,
@@ -78,6 +83,7 @@ describe('resolveRunSettings', () => {
     ).toMatchObject({
       parallelUnits: false,
       incremental: false,
+      typecheck: true,
       concurrency: 2,
       threshold: 80,
       cache: true,

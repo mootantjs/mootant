@@ -19,6 +19,7 @@ import type { RunEvent } from '../types/run/run-event'
 import { createSwitchedFiles } from './instrument/create-switched-files'
 import { getComponentFramework } from './parser/get-component-framework'
 import { createSnapshotSession } from './cache/create-snapshot-session'
+import { checkSurvivorTypes } from './typecheck/check-survivor-types'
 import { selectChangedMutants } from './files/select-changed-mutants'
 import { createDryReuseMiss } from './cache/create-dry-reuse-miss'
 import { getDrySnapshotPath } from './cache/get-dry-snapshot-path'
@@ -106,7 +107,9 @@ interface RunMutantsOptions {
    * (`AdapterContext.signal`), what that run gave is dropped, the session
    * closes, the work directory is removed and the run rejects with the signal's
    * reason. A signal that comes after the last run of the test runner ended
-   * lets the run end as without it, saving its cache.
+   * lets the run end as without it, saving its cache, unless the types of its
+   * survivors are still to be checked: the check stops and the run rejects with
+   * the signal's reason (`checkSurvivorTypes`).
    */
   signal?: AbortSignal
 
@@ -114,6 +117,13 @@ interface RunMutantsOptions {
    * Most test files at once; over `run.concurrency`.
    */
   concurrency?: number
+
+  /**
+   * Type check of the survivors in TypeScript files after the tests (false with
+   * `--no-typecheck`): one whose mutant adds a type error ends with
+   * `CompileError`; over `run.typecheck`.
+   */
+  typecheck?: boolean
 
   /**
    * Lowest total score that passes; over `run.threshold`.
@@ -251,13 +261,17 @@ interface Executed {
  * the candidates its mutators skipped. The adapter is closed and the work
  * directory removed whatever happens; what the adapter tells of its close, such
  * as a global teardown that failed, joins the diagnostics of a run that went
- * through, after its cache was saved. Unless the cache is off, in fast mode, or
- * with `--since` or `--mutant`, a run first tries to decide its mutants from
- * the dry run an earlier run saved and cached verdicts, without starting the
- * test runner (`replayDrySnapshot`); a run that starts it hashes everything
- * under the project root first, and once its session closed with nothing to
- * tell, saves its own dry run, leaving out its work directory, which may lie in
- * the project, or removes the saved one when it cannot be replayed
+ * through, after its cache was saved. Last, unless the run turns it off, the
+ * survivors in TypeScript files of a project with `tsconfig.json` are checked
+ * with the project's TypeScript, and those whose mutant adds a type error end
+ * with `CompileError` (`checkSurvivorTypes`), never cached, in replayed runs
+ * too; its time joins the total. Unless the cache is off, in fast mode, or with
+ * `--since` or `--mutant`, a run first tries to decide its mutants from the dry
+ * run an earlier run saved and cached verdicts, without starting the test
+ * runner (`replayDrySnapshot`); a run that starts it hashes everything under
+ * the project root first, and once its session closed with nothing to tell,
+ * saves its own dry run, leaving out its work directory, which may lie in the
+ * project, or removes the saved one when it cannot be replayed
  * (`saveDrySnapshot`), with a note that names a path that changed during the
  * run; the time it takes counts in the isolated phase. With parallel units, an
  * adapter that runs them may run the isolated units of one test file at the
@@ -274,7 +288,7 @@ interface Executed {
  *   adapter is invalid, when the changed lines cannot be read from git, when
  *   the test runner cannot start, or when tests fail without mutants; the
  *   reason of the signal of the options once it aborted before the last run of
- *   the test runner ended.
+ *   the test runner or the type check of survivors ended.
  */
 export async function runMutants(
   options: RunMutantsOptions,
@@ -367,6 +381,7 @@ export async function runMutants(
     return {
       timing: {
         batch: fast ? 0 : null,
+        typecheck: null,
         startup: total,
         isolated: 0,
         dryRun: 0,
@@ -430,12 +445,24 @@ export async function runMutants(
     html,
     fast,
   }
+  /**
+   * Checks the types of the survivors of a finished run, unless the run turned
+   * the check off (`checkSurvivorTypes`).
+   *
+   * @param result - Result of the run.
+   * @returns The result with its survivors checked.
+   */
+  async function checkTypes(result: RunResult): Promise<RunResult> {
+    return runSettings.typecheck ?
+        await checkSurvivorTypes(result, { report, signal, root })
+      : result
+  }
   signal.throwIfAborted()
   if (snapshots !== null) {
     let replayed = await replayDrySnapshot({ ...shared, snapshots })
     signal.throwIfAborted()
     if (replayed !== null) {
-      return replayed
+      return await checkTypes(replayed)
     }
     await hashTree()
   }
@@ -508,9 +535,11 @@ export async function runMutants(
         },
       }
     }
-    return closing === null ? result : (
+    return await checkTypes(
+      closing === null ? result : (
         { ...result, diagnostics: [...result.diagnostics, ...closing] }
-      )
+      ),
+    )
   } finally {
     await work.remove()
   }
@@ -800,6 +829,7 @@ async function execute(context: {
       isolated: finished - isolatedStarted,
       dryRun: batchStarted - dryStarted,
       total: finished - context.started,
+      typecheck: null,
     },
     unrepeatable:
       fast ? [...analysis.unrepeatable].toSorted(compareCodeUnits) : null,

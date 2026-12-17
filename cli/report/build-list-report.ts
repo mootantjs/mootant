@@ -118,7 +118,7 @@ export function buildListReport(result: ListResult): ListReport {
     diagnostics: sortedDiagnostics,
     preset: result.preset,
     since: result.since,
-    schemaVersion: 4,
+    schemaVersion: 5,
     command: 'list',
     mutants,
   }

@@ -407,7 +407,7 @@ describe('buildListReport', () => {
         totalFiles: 4,
       },
       diagnostics: [skippedPath, parseError, readError],
-      schemaVersion: 4,
+      schemaVersion: 5,
       preset: 'strict',
       command: 'list',
       since: null,

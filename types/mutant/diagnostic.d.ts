@@ -22,6 +22,7 @@ export interface Diagnostic {
     | 'incremental-reuse'
     | 'unrepeatable-test'
     | 'self-runtime-file'
+    | 'typecheck-skipped'
     | 'template-skipped'
     | 'instrument-error'
     | 'unsupported-file'

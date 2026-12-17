@@ -18,6 +18,7 @@ const FILTERS: RunStatus[] = [
   'Timeout',
   'Killed',
   'Ignored',
+  'CompileError',
 ]
 
 /**

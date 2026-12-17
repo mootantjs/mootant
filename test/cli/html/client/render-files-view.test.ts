@@ -30,12 +30,17 @@ describe('renderFilesView', () => {
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<span class="stats">6 mutants · 2 detected · <span class="hot">1 survived</span> · 1 no coverage · score 50.00% · test time 600 ms</span>',
+        '<span class="stats">7 mutants · 2 detected · <span class="hot">1 survived</span> · 1 no coverage · score 50.00% · test time 600 ms</span>',
       ),
     )
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<button class="segment-button" type="button" data-filter="all" aria-pressed="false">All <span class="count">6</span></button>',
+        '<button class="segment-button" type="button" data-filter="all" aria-pressed="false">All <span class="count">7</span></button>',
+      ),
+    )
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        'data-filter="Ignored" aria-pressed="false"><span class="dot status-ignored"></span>Ignored <span class="count">1</span></button><button class="segment-button" type="button" data-filter="CompileError" aria-pressed="false"><span class="dot status-compile-error"></span>Compile error <span class="count">1</span></button>',
       ),
     )
     expect(squashHtml(html)).toContain(

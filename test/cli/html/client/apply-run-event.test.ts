@@ -112,6 +112,10 @@ describe('applyRunEvent', () => {
       event: { kind: 'dry-end', duration: 2000, tests: 12 },
       label: 'planning',
     },
+    {
+      event: { kind: 'typecheck-start', mutants: 2 },
+      label: 'checking types of 2 survivors',
+    },
   ])(
     'starts the phase $label afresh on $event.kind, keeping the counts and the note',
     ({ event, label }) => {

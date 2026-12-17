@@ -30,6 +30,11 @@ interface CommandOptions {
   concurrency?: number
 
   /**
+   * Whether survivors are type-checked, from `--typecheck` or `--no-typecheck`.
+   */
+  typecheck?: boolean
+
+  /**
    * Lowest score that passes, from `--threshold`.
    */
   threshold?: number
@@ -103,6 +108,9 @@ export function formatCommand(
   }
   if (options.incremental !== undefined) {
     parts.push(options.incremental ? '--incremental' : '--no-incremental')
+  }
+  if (options.typecheck !== undefined) {
+    parts.push(options.typecheck ? '--typecheck' : '--no-typecheck')
   }
   if (options.threshold !== undefined) {
     parts.push('--threshold', String(options.threshold))

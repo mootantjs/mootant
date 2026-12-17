@@ -6,9 +6,9 @@ import type { Diagnostic } from '../mutant/diagnostic'
 import type { TryCause } from '../run/try-cause'
 
 /**
- * Mutant to act on (`Survived`, `NoCoverage`, `Error`) or ignored, as the slim
- * run report lists it: where it is, what it changes and how to write a test
- * that kills it.
+ * Mutant to act on (`Survived`, `NoCoverage`, `Error`), ignored or a compile
+ * error, as the slim run report lists it: where it is, what it changes and how
+ * to write a test that kills it.
  */
 export interface SlimRunReportMutant extends Omit<
   SlimListReportMutant,
@@ -34,7 +34,8 @@ export interface SlimRunReportMutant extends Omit<
   test?: SlimRunReportTest
 
   /**
-   * First line of the reason of `Error`; left out when there is none.
+   * First line of the reason of `Error` or the first type error of
+   * `CompileError`; left out when there is none.
    */
   message?: string
 
@@ -68,6 +69,7 @@ export interface SlimRunReportMutant extends Omit<
 export interface SlimRunReportSummary extends Pick<
   RunReportSummary,
   | 'totalErrorMutants'
+  | 'totalCompileError'
   | 'totalNoCoverage'
   | 'totalSurvived'
   | 'totalWarnings'
@@ -142,7 +144,7 @@ export interface SlimRunReport extends Pick<
   /**
    * Version of the report shape, the same as of the full report.
    */
-  schemaVersion: 4
+  schemaVersion: 5
 
   /**
    * Command that produced the report.

@@ -84,8 +84,8 @@ export interface HtmlReportMutant {
   status: RunStatus
 
   /**
-   * Index of the text of the first line of the failure or of the reason of
-   * `Error`.
+   * Index of the text of the first line of the failure, of the reason of
+   * `Error` or of the first type error of `CompileError`.
    */
   message?: number
 
@@ -120,7 +120,7 @@ export interface HtmlReportMutant {
   scope?: number
 
   /**
-   * Whether the verdict came from the cache.
+   * Whether the test result came from the cache.
    */
   cached?: true
 

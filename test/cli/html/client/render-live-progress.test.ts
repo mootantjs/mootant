@@ -94,6 +94,18 @@ describe('renderLiveProgress', () => {
     )
   })
 
+  it('shows only the phase and its time while the types of survivors are checked', () => {
+    let progress = createProgress({
+      verdicts: { survived: 2, killed: 120, timeout: 0, error: 0 },
+      label: 'checking types of 2 survivors',
+      total: null,
+    })
+
+    expect(renderLiveProgress(progress, 2200)).toBe(
+      'checking types of 2 survivors · 1.2s',
+    )
+  })
+
   it('escapes the name of the phase', () => {
     let progress = createProgress({ label: '<b>"a" & b</b>', total: null })
 

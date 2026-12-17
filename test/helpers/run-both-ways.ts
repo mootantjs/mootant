@@ -17,6 +17,8 @@ type Reference = Awaited<ReturnType<typeof runReference>>
  * Runs the mutants of a project with mootant, then gets their verdicts by hand,
  * from plain runs of the test runner on copies with each mutant applied, and
  * pairs the two. The callers say how the plain runs go for their test runner.
+ * Mootant's run checks no types of survivors, so its verdicts are those of the
+ * tests alone, as the plain runs give them.
  *
  * @param root - Root of the project.
  * @param options - How both runs go.
@@ -58,6 +60,7 @@ export async function runBothWays(
     paths: options.paths ?? ['src'],
     onProgress: options.onProgress,
     fast: options.fast,
+    typecheck: false,
     cache: false,
     cwd: root,
   })

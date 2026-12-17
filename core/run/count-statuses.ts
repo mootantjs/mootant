@@ -11,6 +11,7 @@ export function countStatuses(
   mutants: readonly { status: RunStatus }[],
 ): StatusCounts {
   let counts: StatusCounts = {
+    CompileError: 0,
     NoCoverage: 0,
     Survived: 0,
     Ignored: 0,

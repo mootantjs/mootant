@@ -39,7 +39,7 @@ describe('renderMutatorsView', () => {
         '<p class="table-note">No mutants in this run: <b>idle</b>.</p>',
       ),
     )
-    expect(squashHtml(html)).toContain(squashHtml('5 mutators · 6 mutants'))
+    expect(squashHtml(html)).toContain(squashHtml('5 mutators · 7 mutants'))
   })
 
   it('puts mutators without a score last', () => {

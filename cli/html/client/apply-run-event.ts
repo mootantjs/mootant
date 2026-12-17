@@ -22,6 +22,15 @@ export function applyRunEvent(
   time: number,
 ): void {
   switch (event.kind) {
+    case 'typecheck-start':
+      Object.assign(progress, {
+        label: `checking types of ${pluralize(event.mutants, 'survivor')}`,
+        estimator: null,
+        started: time,
+        total: null,
+        done: 0,
+      })
+      break
     case 'dry-failed':
     case 'output':
       break

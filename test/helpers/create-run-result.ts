@@ -23,6 +23,7 @@ const SOURCE = [
   'export let ratio = 2 * 3',
   '// mootant-ignore-next-line: shown elsewhere',
   'export let scale = 4 - 1',
+  'export let half = (size?: number) => (size !== undefined ? size / 2 : 0)',
   '',
 ].join('\n')
 
@@ -30,7 +31,8 @@ const SOURCE = [
  * Builds the result of a fast-mode run on one file, `src/cart.ts`, with a
  * mutant of every status: a batch kill, a static timeout, a survivor covered by
  * two tests of one file with a second file that reached it while loading, a
- * mutant without coverage, one without a verdict, and an ignored one.
+ * mutant without coverage, one without a verdict, an ignored one, and, last,
+ * one that the tests of the survivor let through but that does not type-check.
  *
  * @returns Result of the run; a fresh object on every call.
  */
@@ -64,7 +66,19 @@ export function createRunResult(): RunResult {
     replacement: '4 + 1',
     status: 'Ignored',
   })
-  let mutants = [killed, timeout, survived, errored, uncovered, ignored]
+  let mistyped = createCartMutant('compile00001', 'size !== undefined', {
+    mutator: 'conditional',
+    replacement: 'true',
+  })
+  let mutants = [
+    killed,
+    timeout,
+    survived,
+    errored,
+    uncovered,
+    ignored,
+    mistyped,
+  ]
   return {
     results: [
       createVerdict(killed, {
@@ -101,6 +115,14 @@ export function createRunResult(): RunResult {
       }),
       createVerdict(uncovered, { status: 'NoCoverage', path: null }),
       createVerdict(ignored, { status: 'Ignored', duration: 0, path: null }),
+      createVerdict(mistyped, {
+        testFiles: [`${ROOT}/test/cart.test.ts`, `${ROOT}/test/other.test.ts`],
+        message: "TS18048: 'size' is possibly 'undefined'.",
+        coveredBy: ['fits-small', 'cart-unit'],
+        isolatedBecause: 'batch-survivor',
+        status: 'CompileError',
+        path: 'isolated',
+      }),
     ],
     mutators: [
       ['string-literal', 'Empties a string literal.'],
@@ -148,6 +170,7 @@ export function createRunResult(): RunResult {
       },
     ],
     timing: {
+      typecheck: null,
       startup: 210.2,
       isolated: 700,
       dryRun: 190,

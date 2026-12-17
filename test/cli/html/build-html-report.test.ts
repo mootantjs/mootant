@@ -40,7 +40,7 @@ describe('buildHtmlReport', () => {
         duration: 7.6,
         survivors: 1,
         kills: 0,
-        reach: 2,
+        reach: 3,
         line: 12,
         file: 0,
       },
@@ -49,7 +49,7 @@ describe('buildHtmlReport', () => {
         duration: 4.4,
         survivors: 1,
         kills: 1,
-        reach: 2,
+        reach: 3,
         file: 0,
         line: 4,
       },
@@ -95,6 +95,24 @@ describe('buildHtmlReport', () => {
       ignoredBy: { directive: 'mootant-ignore-next-line', column: 4, line: 7 },
       reason: 2,
     })
+    expect(report.mutants[6]).toStrictEqual({
+      testFiles: [
+        [0, 2],
+        [1, 0],
+      ],
+      isolatedBecause: 'batch-survivor',
+      status: 'CompileError',
+      replacement: 'true',
+      id: 'compile00001',
+      coveredBy: [0, 1],
+      path: 'isolated',
+      duration: 2,
+      message: 3,
+      mutator: 3,
+      start: 231,
+      end: 249,
+      file: 0,
+    })
     expect(report.skipped).toStrictEqual([
       {
         by: {
@@ -108,7 +126,7 @@ describe('buildHtmlReport', () => {
         rule: 'lower-bound',
         heuristic: true,
         mutator: 2,
-        reason: 3,
+        reason: 4,
         start: 83,
         file: 0,
         end: 95,
@@ -118,9 +136,11 @@ describe('buildHtmlReport', () => {
       "expected '' to be 'cm'",
       'Tries of test/cart.test.ts went missing twice.',
       'shown elsewhere',
+      "TS18048: 'size' is possibly 'undefined'.",
       'a lower bound of an operand makes the inputs where it differs impossible',
     ])
-    expect(report.summary.totalMutants).toBe(6)
+    expect(report.summary.totalMutants).toBe(7)
+    expect(report.summary.totalCompileError).toBe(1)
     expect(report.mutators.map(mutator => mutator.id)).toContain('conditional')
     expect(report.diagnostics).toHaveLength(1)
   })

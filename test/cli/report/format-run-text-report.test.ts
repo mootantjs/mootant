@@ -72,7 +72,7 @@ describe('formatRunTextReport', () => {
       "● mootant run src                                                            vitest 5.0.4
 
       dry run         3 tests in 0.2s
-      mutants         6 in 1 file, 1 ignored
+      mutants         7 in 1 file, 1 ignored, 1 compile error
       time            1.3s in fast mode (start 0.2s, dry run 0.2s, batch 0.2s, isolated 0.7s)
 
       killed          1
@@ -119,7 +119,7 @@ describe('formatRunTextReport', () => {
         "<92>●<39> <1>mootant run src<22>                                                            <90>vitest 5.0.4<39>
 
         <90>dry run         <39>3 tests in 0.2s
-        <90>mutants         <39>6 in 1 file, 1 ignored
+        <90>mutants         <39>7 in 1 file, 1 ignored, 1 compile error
         <90>time            <39>1.3s in fast mode (start 0.2s, dry run 0.2s, batch 0.2s, isolated 0.7s)
 
         <90>killed          <39>1
@@ -172,7 +172,7 @@ describe('formatRunTextReport', () => {
         "* mootant run src                                                            vitest 5.0.4
 
         dry run         3 tests in 0.2s
-        mutants         6 in 1 file, 1 ignored
+        mutants         7 in 1 file, 1 ignored, 1 compile error
         time            1.3s in fast mode (start 0.2s, dry run 0.2s, batch 0.2s, isolated 0.7s)
         runs            1 dry, 2 batch, 1 recovery, 1 confirmation, 2 isolated
 
@@ -497,27 +497,40 @@ describe('formatRunTextReport', () => {
     expect(getField(format(report), 'score')).toBe('0% (covered none)')
   })
 
-  it('leaves out errors and ignored mutants when there are none', () => {
+  it('leaves out errors, ignored mutants and compile errors when there are none', () => {
     let report = createRunReport()
+    report.summary.totalCompileError = 0
     report.summary.totalErrorMutants = 0
     report.summary.totalIgnored = 0
     let text = format(report)
 
     expect(getField(text, 'error')).toBeUndefined()
-    expect(getField(text, 'mutants')).toBe('6 in 1 file')
+    expect(getField(text, 'mutants')).toBe('7 in 1 file')
   })
 
-  it('counts the verdicts that came from the cache after the ignored ones', () => {
+  it('counts compile errors after the ignored mutants', () => {
+    let report = createRunReport()
+    report.summary.totalCompileError = 2
+    report.summary.totalIgnored = 0
+
+    expect(getField(format(report), 'mutants')).toBe(
+      '7 in 1 file, 2 compile errors',
+    )
+  })
+
+  it('counts the verdicts that came from the cache after the ignored mutants and compile errors', () => {
     let report = createRunReport()
     report.summary.totalCached = 4
 
     expect(getField(format(report), 'mutants')).toBe(
-      '6 in 1 file, 1 ignored, 4 cached',
+      '7 in 1 file, 1 ignored, 1 compile error, 4 cached',
     )
 
     report.summary.totalCached = 0
 
-    expect(getField(format(report), 'mutants')).toBe('6 in 1 file, 1 ignored')
+    expect(getField(format(report), 'mutants')).toBe(
+      '7 in 1 file, 1 ignored, 1 compile error',
+    )
   })
 
   it('prints no runs when nothing ran', () => {
@@ -612,6 +625,15 @@ describe('formatRunTextReport', () => {
   it('wraps the note about batch verdicts to a narrow terminal', () => {
     expect(format(createRunReport(), { width: 40 })).toContain(
       '\n1 kill or timeout comes from batch tries\nand may be false; run without --fast to\nconfirm.\n',
+    )
+  })
+
+  it('names the type check after the isolated runs when it ran', () => {
+    let report = createRunReport()
+    report.summary.duration.typecheck = 400
+
+    expect(getField(format(report), 'time')).toBe(
+      '1.3s in fast mode (start 0.2s, dry run 0.2s, batch 0.2s, isolated 0.7s, type check 0.4s)',
     )
   })
 

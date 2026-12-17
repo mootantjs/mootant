@@ -6,8 +6,8 @@ import type { RunConfig } from '../../types/config/run-config'
  * configuration, which wins over the default. The defaults are those
  * `RunConfig` documents: the runner's own concurrency, no threshold, a timeout
  * factor of 3 with a constant of 250, a hit limit factor of 100 with a floor of
- * 100000, the cache on, and incremental mode, fast mode and parallel units
- * off.
+ * 100000, the cache and the type check on, and incremental mode, fast mode and
+ * parallel units off.
  *
  * @param options - Settings given on the command line, undefined when not
  *   given.
@@ -21,6 +21,7 @@ export function resolveRunSettings(
     | 'concurrency'
     | 'incremental'
     | 'threshold'
+    | 'typecheck'
     | 'cache'
     | 'fast'
   >,
@@ -41,6 +42,7 @@ export function resolveRunSettings(
     incremental: options.incremental ?? run.incremental ?? false,
     concurrency: options.concurrency ?? run.concurrency ?? null,
     threshold: options.threshold ?? run.threshold ?? null,
+    typecheck: options.typecheck ?? run.typecheck ?? true,
     cache: options.cache ?? run.cache ?? true,
     fast: options.fast ?? run.fast ?? false,
   }

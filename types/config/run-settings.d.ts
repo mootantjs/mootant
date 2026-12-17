@@ -33,6 +33,11 @@ export interface RunSettings {
   incremental: boolean
 
   /**
+   * Whether the types of survivors in TypeScript files are checked.
+   */
+  typecheck: boolean
+
+  /**
    * Whether verdicts of earlier runs are reused and new ones saved.
    */
   cache: boolean

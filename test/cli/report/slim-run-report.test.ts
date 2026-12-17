@@ -92,6 +92,27 @@ describe('slimRunReport', () => {
         column: 20,
         line: 8,
       },
+      {
+        test: {
+          name: 'fits > small sizes',
+          file: 'test/cart.test.ts',
+          line: 12,
+        },
+        before: [
+          'export let half = (size?: number) => (size !== undefined ? size / 2 : 0)',
+        ],
+        after: ['export let half = (size?: number) => (true ? size / 2 : 0)'],
+        testFiles: { 'test/other.test.ts': 0, 'test/cart.test.ts': 2 },
+        message: "TS18048: 'size' is possibly 'undefined'.",
+        recheck: 'mootant run src --mutant compile00001',
+        status: 'CompileError',
+        mutator: 'conditional',
+        file: 'src/cart.ts',
+        id: 'compile00001',
+        column: 39,
+        tests: 2,
+        line: 9,
+      },
     ])
   })
 
@@ -101,6 +122,7 @@ describe('slimRunReport', () => {
     expect(slimRunReport(report)).toMatchObject({
       summary: {
         duration: { total: 1300 },
+        totalCompileError: 1,
         totalErrorMutants: 1,
         coveredScore: 66.67,
         totalNoCoverage: 1,
@@ -108,7 +130,7 @@ describe('slimRunReport', () => {
         totalWarnings: 1,
         totalIgnored: 1,
         totalTimeout: 1,
-        totalMutants: 6,
+        totalMutants: 7,
         totalKilled: 1,
         totalErrors: 0,
         totalTests: 3,
@@ -120,7 +142,7 @@ describe('slimRunReport', () => {
       diagnostics: report.diagnostics,
       preset: 'recommended',
       runner: 'vitest',
-      schemaVersion: 4,
+      schemaVersion: 5,
       command: 'run',
       listed: 'all',
       mode: 'fast',

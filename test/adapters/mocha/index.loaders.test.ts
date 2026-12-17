@@ -27,6 +27,7 @@ import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { DryRunRequest } from '../../../types/adapter/dry-run-request'
 import type { MutantResult } from '../../../types/run/mutant-result'
 import type { Diagnostic } from '../../../types/mutant/diagnostic'
+import type { RunStatus } from '../../../types/run/run-status'
 
 import { readNodeRuntime } from '../../../adapters/shared/read-node-runtime'
 import { createDryRunRequest } from '../../helpers/create-dry-run-request'
@@ -466,12 +467,17 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
   it.each<{
     env: Record<string, string>
     description: string
+    status: RunStatus
+    message: string
     loader: string
     error: string
   }>([
     {
+      message:
+        "TS2741: Property 'currency' is missing in type '{ amount: number; notes: undefined[]; }' but required in type 'Price'.",
       description: 'src/price.ts | object-property | ',
       loader: 'with its type check',
+      status: 'CompileError',
       error: 'error TS2741:',
       env: {},
     },
@@ -479,11 +485,13 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
       description: 'src/price.ts | array-element | [undefined]',
       env: { TS_NODE_PROJECT: 'tsconfig.strict.json' },
       error: 'error TS2322:',
+      status: 'Survived',
       loader: 'strict',
+      message: '',
     },
   ])(
-    'runs an ill-typed mutant under ts-node $loader, which survives, where plain Mocha fails to compile it',
-    async ({ description, error, env }) => {
+    'runs an ill-typed mutant under ts-node $loader, which survives the tests and ends with $status by the type check of tsconfig.json, where plain Mocha fails to compile it',
+    async ({ description, message, status, error, env }) => {
       let root = await createProject('ts-node')
       let file = path.join(root, 'src/price.ts')
 
@@ -498,7 +506,10 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
         diagnostics: [],
         mismatched: [],
       })
-      expect(run.verdict.status).toBe('Survived')
+      expect([run.verdict.status, run.verdict.message ?? '']).toStrictEqual([
+        status,
+        message,
+      ])
       expect(run.units.map(facts => facts?.reached)).toStrictEqual([true])
       expect(() =>
         execFileSync(

@@ -11,15 +11,15 @@ describe('renderSkippedSummary', () => {
     let [skip] = report.skipped
     report.texts.push('the same constant', 'another reason')
     report.skipped.push(
-      { ...skip!, category: 'owned', rule: 'O1', reason: 4 },
-      { ...skip!, category: 'owned', rule: 'O1', reason: 4 },
-      { ...skip!, category: 'owned', rule: 'O3', reason: 5 },
-      { ...skip!, category: 'owned', rule: 'O4', reason: 5 },
+      { ...skip!, category: 'owned', rule: 'O1', reason: 5 },
+      { ...skip!, category: 'owned', rule: 'O1', reason: 5 },
+      { ...skip!, category: 'owned', rule: 'O3', reason: 6 },
+      { ...skip!, category: 'owned', rule: 'O4', reason: 6 },
     )
     let html = renderSkippedSummary(indexReport(report))
 
     expect(squashHtml(html)).toContain(
-      squashHtml('Mootant considered 11 changes and ran 6. The other 5'),
+      squashHtml('Mootant considered 12 changes and ran 7. The other 5'),
     )
     expect(html.indexOf('<h3>owned</h3>')).toBeLessThan(
       html.indexOf('<h3>equivalent</h3>'),

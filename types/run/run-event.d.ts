@@ -7,10 +7,12 @@ import type { RunKind } from './run-kind'
  * every later run of the test runner a `run-start` and its units; a run that
  * reuses the dry run of an earlier run has neither `dry-start` nor `dry-end`,
  * and the events of its phases come all at once as it ends. When tests fail
- * without mutants, `dry-failed` comes before the run throws. `verdicts` comes
- * whenever the counts of decided mutants change, from right before the first
- * `run-start` on; the last one counts the final results. `note` and `output`
- * may come at any point.
+ * without mutants, `dry-failed` comes before the run throws. `typecheck-start`
+ * comes after the last run of the test runner when the types of survivors are
+ * checked. `verdicts` comes whenever the counts of decided mutants change, from
+ * right before the first `run-start` on; the last one counts the final results,
+ * so one comes after the type check when it found survivors that do not
+ * type-check. `note` and `output` may come at any point.
  */
 export type RunEvent =
   | {
@@ -81,7 +83,8 @@ export type RunEvent =
     }
   | {
       /**
-       * Mutants that survived every test file they have.
+       * Mutants that survived every test file they have, without those the type
+       * check found not to type-check.
        */
       survived: number
 
@@ -197,6 +200,18 @@ export type RunEvent =
        * Tests the dry run ran in the files that load a mutated file.
        */
       tests: number
+    }
+  | {
+      /**
+       * Kind of the event: the types of survivors in TypeScript files are
+       * checked, each with its mutant applied.
+       */
+      kind: 'typecheck-start'
+
+      /**
+       * Survivors to check.
+       */
+      mutants: number
     }
   | {
       /**

@@ -43,7 +43,7 @@ describe('renderMutantPanel', () => {
     expect(squashHtml(html)).not.toContain(squashHtml('disabled'))
     expect(squashHtml(html)).toContain(
       squashHtml(
-        '<dt>mutator</dt><dd><code>comparison-operator</code><br><span class="muted">Changes a comparison operator.</span></dd><dt>in</dt><dd><code>fits</code></dd><dt>tests</dt><dd>2 tests reached it, all passed</dd><dt>time</dt><dd>2 ms · cached verdict</dd>',
+        '<dt>mutator</dt><dd><code>comparison-operator</code><br><span class="muted">Changes a comparison operator.</span></dd><dt>in</dt><dd><code>fits</code></dd><dt>tests</dt><dd>2 tests reached it, all passed</dd><dt>time</dt><dd>2 ms · cached test result</dd>',
       ),
     )
     expect(squashHtml(html)).toContain(
@@ -172,6 +172,32 @@ describe('renderMutantPanel', () => {
       ),
     )
     expect(squashHtml(ignored)).not.toContain(squashHtml('Run it again'))
+  })
+
+  it('shows a compile error with its type error, the tests that let it through and how to run it again', () => {
+    let html = squashHtml(renderMutantPanel(index, mutants[6]!, mutants))
+
+    expect(html).toContain(
+      squashHtml(
+        '<span class="status status-compile-error">compile error</span>',
+      ),
+    )
+    expect(html).toContain(squashHtml('aria-label="Next mutant" disabled'))
+    expect(html).toContain(
+      squashHtml('<dt>tests</dt><dd>2 tests reached it, all passed</dd>'),
+    )
+    expect(html).toContain(
+      squashHtml(
+        `<span class="label">Does not type-check</span><p class="message">TS18048: 'size' is possibly 'undefined'.</p><p class="advice">The tests did not kill it, but TypeScript rejects its file with the change, so it stays out of the score.</p>`,
+      ),
+    )
+    expect(html).not.toContain(squashHtml('Where to add a test'))
+    expect(html).toContain(
+      squashHtml('$ </span>mootant run src --mutant comp</code>'),
+    )
+    expect(html).toContain(
+      squashHtml('data-copy="// mootant-ignore-next-line conditional: "'),
+    )
   })
 
   it('shows verdicts without a test, message, comment or reason', () => {

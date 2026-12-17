@@ -25,6 +25,7 @@ const LEGEND: RunStatus[] = [
   'NoCoverage',
   'Error',
   'Ignored',
+  'CompileError',
 ]
 
 /**
@@ -32,9 +33,10 @@ const LEGEND: RunStatus[] = [
  * the threshold check of the score, what else failed the run, the covered score
  * when it differs, the weakest mutators and the files with the most test time;
  * the card of the run with the bar and legend of the statuses and the facts of
- * the run, its mode with parallel units when they were on, with its phases; the
- * mutants to act on with a filter and the command to run again; the table of
- * files; the summary of the skipped candidates; and the warnings.
+ * the run, its mode with parallel units when they were on, with its phases, the
+ * type check among them when it ran; the mutants to act on with a filter and
+ * the command to run again; the table of files; the summary of the skipped
+ * candidates; and the warnings.
  *
  * @param index - Index of the report.
  * @returns HTML of the page.
@@ -52,6 +54,9 @@ export function renderOverview(index: ReportIndex): string {
       []
     : [['batch', duration.batch] as [string, number]]),
     ['isolated', duration.isolated],
+    ...(duration.typecheck === null ?
+      []
+    : [['type check', duration.typecheck] as [string, number]]),
   ]
   let phaseText = escapeHtml(
     phases.map(([name, time]) => `${name} ${formatTime(time)}`).join(' · '),
@@ -245,9 +250,9 @@ export function renderOverview(index: ReportIndex): string {
             Files
           </h2>
           <p class="lead">
-            Lowest score first. Timeouts count as detected; errors and ignored
-            mutants stay out of the score. Test time is what the isolated runs
-            of a file's mutants took.
+            Lowest score first. Timeouts count as detected; errors, ignored
+            mutants and compile errors stay out of the score. Test time is what
+            the isolated runs of a file's mutants took.
           </p>
         </div>
         <span class="aside"

@@ -114,6 +114,17 @@ let computedRoot = path.resolve(
 )
 
 /**
+ * Root of a fixture TypeScript project with `tsconfig.json`, whose test reads
+ * the code of a coupon that is defined, so the mutants that drop the optional
+ * chain or the default of a missing coupon survive the tests but do not
+ * type-check.
+ */
+let typecheckRoot = path.resolve(
+  import.meta.dirname,
+  '../../fixtures/typecheck',
+)
+
+/**
  * Root of a fixture project whose test files stop before their tests reach the
  * mutant the second time they load, in the first unit of its mutant: one runs a
  * test into its own timeout before the test that kills the mutant, another
@@ -448,6 +459,42 @@ describe('vitestAdapter', () => {
       'src/product.ts | arithmetic-operator | left / right | Survived | isolated | batch-survivor | -',
       'src/sum.ts | arithmetic-operator | left - right | Killed | batch | - | assertion',
     ])
+  }, 30_000)
+
+  it('marks the survivors whose mutant does not type-check as compile errors, unless the type check is off', async () => {
+    let options = {
+      builtIns: createBuiltIns('vitest', vitestAdapter()),
+      cwd: typecheckRoot,
+      paths: ['src'],
+      concurrency: 2,
+      cache: false,
+    }
+    let checked = await runMutants(options)
+    let unchecked = await runMutants({ ...options, typecheck: false })
+
+    expect([checked.diagnostics, unchecked.diagnostics]).toStrictEqual([[], []])
+    expect(checked.results.map(summarizeVerdict)).toStrictEqual([
+      'src/coupon.ts | logical-operator | coupon?.code | CompileError | isolated | - | -',
+      "src/coupon.ts | logical-operator | coupon?.code || 'none' | Survived | isolated | - | -",
+      'src/coupon.ts | optional-chaining | coupon.code | CompileError | isolated | - | -',
+      "src/coupon.ts | string-literal | '' | NoCoverage | - | - | -",
+    ])
+    expect(
+      checked.results.flatMap(result =>
+        result.status === 'CompileError' ? [result.message] : [],
+      ),
+    ).toStrictEqual([
+      "TS2322: Type 'string | undefined' is not assignable to type 'string'.",
+      "TS18048: 'coupon' is possibly 'undefined'.",
+    ])
+    expect(checked.timing.typecheck).toBeGreaterThan(0)
+    expect(unchecked.results.map(summarizeVerdict)).toStrictEqual([
+      'src/coupon.ts | logical-operator | coupon?.code | Survived | isolated | - | -',
+      "src/coupon.ts | logical-operator | coupon?.code || 'none' | Survived | isolated | - | -",
+      'src/coupon.ts | optional-chaining | coupon.code | Survived | isolated | - | -',
+      "src/coupon.ts | string-literal | '' | NoCoverage | - | - | -",
+    ])
+    expect(unchecked.timing.typecheck).toBeNull()
   }, 30_000)
 
   it('drops a mutated file whose text with mutants a plugin rejects as a computed import loads it', async () => {

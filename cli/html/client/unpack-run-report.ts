@@ -139,7 +139,7 @@ export function unpackRunReport(report: HtmlReport): RunReport {
     preset: meta.preset,
     since: meta.since,
     ...(meta.parallelUnits && { parallelUnits: true }),
-    schemaVersion: 4,
+    schemaVersion: 5,
     mode: meta.mode,
     command: 'run',
     listed: 'all',

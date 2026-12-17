@@ -365,6 +365,35 @@ describe('createRunController', () => {
     ])
   })
 
+  it('gives a page that connects during the type check no units of the run before it', () => {
+    let runs = createRunController(hub)
+    let run = startRun(runs)
+    let events: RunEvent[] = [
+      { kind: 'mutants', ignored: 0, total: 6, files: 1 },
+      createRunStart(1),
+      { kind: 'unit-end', duration: 2, unit: 0 },
+      { kind: 'verdicts', survived: 2, timeout: 0, killed: 4, error: 0 },
+      { kind: 'typecheck-start', mutants: 2 },
+      { kind: 'verdicts', survived: 1, timeout: 0, killed: 4, error: 0 },
+    ]
+    for (let [index, event] of events.entries()) {
+      clock.mockReturnValue(1000 + index * 10)
+      run.live.onProgress(event)
+    }
+
+    expect(runs.first()).toStrictEqual([
+      createState({
+        status: 'running',
+        command: COMMAND,
+        elapsed: 50,
+        run: 1,
+      }),
+      createRunEvent(events[0]!, 0),
+      createRunEvent(events[4]!, 40),
+      createRunEvent(events[5]!, 50),
+    ])
+  })
+
   it('counts a task that rejects or throws as a failed run with its message', async () => {
     let runs = createRunController(hub)
 

@@ -106,13 +106,14 @@ A mutant in the report has these fields:
 With `--all`, killed and timed-out mutants keep only `id`, `file`, `line`,
 `column`, `mutator`, `status` and `killedIn`.
 
-| Recheck status      | Meaning                                                                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `Killed`, `Timeout` | Done.                                                                                                                            |
-| `Survived`          | The tests did not detect it: the input misses the change, no assertion checks what changed, a mock hides it, or nothing differs. |
-| `NoCoverage`        | No test reached the code: check the test's import and the runner's test pattern.                                                 |
-| `Error`             | Mootant could not test it: report its `message`; do not retry.                                                                   |
-| `Ignored`           | An ignore comment covers it.                                                                                                     |
+| Recheck status      | Meaning                                                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Killed`, `Timeout` | Done.                                                                                                                                                                |
+| `Survived`          | The tests did not detect it: the input misses the change, no assertion checks what changed, a mock hides it, or nothing differs.                                     |
+| `NoCoverage`        | No test reached the code: check the test's import and the runner's test pattern.                                                                                     |
+| `Error`             | Mootant could not test it: report its `message`; do not retry.                                                                                                       |
+| `Ignored`           | An ignore comment covers it.                                                                                                                                         |
+| `CompileError`      | The tests did not detect it, but its file does not type-check with it, so no test needs to kill it; `message` holds the first type error. It stays out of the score. |
 
 Read the problems of every run before its mutants: `diagnostics`,
 `summary.totalErrors`, `summary.totalErrorMutants` and `summary.passed`. An
@@ -135,9 +136,9 @@ smaller path, list the rest as not reached.
    when git does not track it.
 2. **Run once**, as Start says, in the background or with the longest timeout,
    and wait for the exit. Read its problems. An `Error:` line in the log: report
-   it with the lines under it and stop. `schemaVersion` other than 3 or 4: stop,
-   this skill does not fit this Mootant. No mutants to act on and no errors: say
-   so and stop.
+   it with the lines under it and stop. `schemaVersion` other than 3, 4 or 5:
+   stop, this skill does not fit this Mootant. No mutants to act on and no
+   errors: say so and stop.
 3. **Ledger.** One row per id with verdict `pending`; the report keeps the rest.
    Over 20 rows: tell the user the counts per file and work file by file in the
    report's order.
@@ -235,7 +236,7 @@ Commit, push or open a pull request only when the user asks.
 | "The rest are probably equivalent", or `pending` rows at the end           | One verdict per id. Out of time: `not reached`, and say so.                                  |
 | "Equivalent" after failed attempts, or because a recheck said `Survived`   | That is `could not kill` until you can say why no input shows the change.                    |
 | `statement-removal` added to an ignore comment to hide the coarse mutant   | Give that mutant its own row. List it only when removing the statement is invisible too.     |
-| The score went up, so the tests improved                                   | Compare statuses by id: errors and `Error` mutants leave the score.                          |
+| The score went up, so the tests improved                                   | Compare statuses by id: errors, `Error` and `CompileError` mutants leave the score.          |
 | A run on the whole project for a request about one mutant or one file      | Keep to the scope from Start.                                                                |
 | A snapshot or log text assertion added only for a mutant                   | Only when the text is a contract.                                                            |
 | A new test reads the real clock, randomness, the network or timers         | Use the project's fakes. A kill from a flaky test is not a kill.                             |

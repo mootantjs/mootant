@@ -16,7 +16,12 @@ describe('renderMutantsView', () => {
 
     expect(squashHtml(html)).toContain(
       squashHtml(
-        'data-mutants-filter="all" aria-pressed="false">All <span class="count">6</span>',
+        'data-mutants-filter="all" aria-pressed="false">All <span class="count">7</span>',
+      ),
+    )
+    expect(squashHtml(html)).toContain(
+      squashHtml(
+        'data-mutants-filter="Ignored" aria-pressed="false"><span class="dot status-ignored"></span>Ignored <span class="count">1</span></button><button class="segment-button" type="button" data-mutants-filter="CompileError" aria-pressed="false"><span class="dot status-compile-error"></span>Compile error <span class="count">1</span></button>',
       ),
     )
     expect(squashHtml(html)).toContain(

@@ -46,7 +46,29 @@ describe('renderCode', () => {
     )
     expect(html).toContain('data-status="Ignored"')
     expect(html).toContain(
-      '<div class="line" id="L9"><span class="line-number">9</span><span class="line-badges"></span><span class="line-code"> </span></div>',
+      '<span class="line-badges"><button class="tally status-compile-error" type="button" data-line="9" data-status="CompileError" aria-label="1 compile error on line 9">1</button></span>',
+    )
+    expect(html).toContain(
+      '<div class="line" id="L10"><span class="line-number">10</span><span class="line-badges"></span><span class="line-code"> </span></div>',
+    )
+  })
+
+  it('marks the range and the selection of a compile error in its look', () => {
+    let mistyped = index.mutants[6]!
+    let html = renderCode({
+      painted: paintRanges(file!.source.length, [
+        { start: mistyped.start, end: mistyped.end, value: 6, rank: 4 },
+      ]),
+      tokens: tokenizeSource(file!.source),
+      mutants: index.mutants,
+      visible: [mistyped],
+      selected: mistyped,
+      skipped: null,
+      file: file!,
+    })
+
+    expect(html).toContain(
+      '<span class="range range-compile-error is-selected selected-compile-error" data-mutant="6">size !== </span><span class="token-keyword range range-compile-error is-selected selected-compile-error" data-mutant="6">undefined</span>',
     )
   })
 
