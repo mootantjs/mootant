@@ -1,8 +1,9 @@
+import type { ResolvedConfig, PluginOption, BuildOptions } from 'vite'
 import type { StringLiteral } from 'oxc-parser'
 import type { Plugin } from 'vitest/config'
-import type { BuildOptions } from 'vite'
 
 import { parseSync, Visitor } from 'oxc-parser'
+import { readFile, rm } from 'node:fs/promises'
 import { defineConfig, build } from 'vite'
 import { createHash } from 'node:crypto'
 import dts from 'vite-plugin-dts'
@@ -11,47 +12,87 @@ import path from 'node:path'
 import { BUILD_HASH } from './core/cache/build-hash.ts'
 
 /**
+ * Triple-slash directive that makes TypeScript load another file of the
+ * package: a `path` reference, or a `types` reference to a relative or rooted
+ * name. TypeScript reads the tag in any letter case and attribute order.
+ */
+const FILE_REFERENCE =
+  /^\/\s*<reference(?=\s).*?\s(?:path\s*=|types\s*=\s*["'][./])/iu
+
+/**
+ * Find the relative module specifiers of a declaration file: of imports,
+ * exports, `import()` types, `import = require()` and module augmentations.
+ * Parsing finds them, so text in comments does not count.
+ *
+ * @param filePath - Path of the declaration file.
+ * @param content - Content of the declaration file.
+ * @returns String literals of the relative specifiers.
+ * @throws {Error} When the declaration file does not parse, or loads a file
+ *   through a `/// <reference>` directive or a `#` subpath import, which the
+ *   pruning of declaration files would not follow.
+ */
+function findRelativeSpecifiers(
+  filePath: string,
+  content: string,
+): StringLiteral[] {
+  let { comments, program, errors } = parseSync(filePath, content, {
+    lang: 'dts',
+  })
+  if (errors.length > 0) {
+    throw new Error(`Cannot parse ${filePath}: ${errors[0]!.message}`)
+  }
+  if (comments.some(comment => FILE_REFERENCE.test(comment.value))) {
+    throw new Error(`Cannot follow the /// <reference> in ${filePath}.`)
+  }
+  let sources: StringLiteral[] = []
+
+  /**
+   * Collect a module specifier if it is relative.
+   *
+   * @param source - Module specifier, or null.
+   * @throws {Error} When the specifier is a `#` subpath import.
+   */
+  function collect(source: StringLiteral | null): void {
+    if (source?.value.startsWith('#')) {
+      throw new Error(`Cannot follow ${source.value} in ${filePath}.`)
+    }
+    if (source?.value.startsWith('.')) {
+      sources.push(source)
+    }
+  }
+
+  let visitor = new Visitor({
+    TSModuleDeclaration: node =>
+      collect(node.id.type === 'Literal' ? node.id : null),
+    TSExternalModuleReference: node => collect(node.expression),
+    ExportNamedDeclaration: node => collect(node.source),
+    ExportAllDeclaration: node => collect(node.source),
+    ImportDeclaration: node => collect(node.source),
+    TSImportType: node => collect(node.source),
+  })
+  visitor.visit(program)
+  return sources
+}
+
+/**
  * Add `.js` to the relative module specifiers of an emitted declaration file,
  * so that consumers with `"moduleResolution": "NodeNext"` can resolve them;
- * TypeScript maps `.js` to the sibling `.d.ts` file. Specifiers are found by
- * parsing the file, so text in comments stays as it is.
+ * TypeScript maps `.js` to the sibling `.d.ts` file.
  *
  * @param filePath - Output path of the declaration file.
  * @param content - Content of the declaration file.
  * @returns Declaration file with explicit extensions on relative specifiers.
- * @throws {Error} When the declaration file does not parse.
+ * @throws {Error} When the declaration file does not parse, or loads a file in
+ *   a way that the pruning of declaration files would not follow.
  */
 function beforeWriteFile(
   filePath: string,
   content: string,
 ): { content: string } {
-  let { program, errors } = parseSync(filePath, content, { lang: 'dts' })
-  if (errors.length > 0) {
-    throw new Error(`Cannot parse ${filePath}: ${errors[0]!.message}`)
-  }
-  let sources: StringLiteral[] = []
-
-  /**
-   * Collect the specifier of a module declaration or `import()` type.
-   *
-   * @param node - Node that may have a module specifier.
-   * @param node.source - Module specifier of the node, or null.
-   */
-  function collect(node: { source: StringLiteral | null }): void {
-    if (node.source?.value.startsWith('.')) {
-      sources.push(node.source)
-    }
-  }
-
-  let visitor = new Visitor({
-    ExportNamedDeclaration: collect,
-    ExportAllDeclaration: collect,
-    ImportDeclaration: collect,
-    TSImportType: collect,
-  })
-  visitor.visit(program)
   let output = content
-  let lastFirst = sources.toSorted((a, b) => b.start - a.start)
+  let lastFirst = findRelativeSpecifiers(filePath, content).toSorted(
+    (a, b) => b.start - a.start,
+  )
   for (let source of lastFirst) {
     if (!source.value.endsWith('.js')) {
       output = `${output.slice(0, source.end - 1)}.js${output.slice(source.end - 1)}`
@@ -86,11 +127,15 @@ const DESIGN_FILES = /^node_modules\/(?:.+\/)?@mootant\/design\//u
 /**
  * Build options of each query that turns an import of a module into its bundled
  * code; the imported module becomes the entry of `lib`. `?inline-cjs` keeps
- * `node:` modules external, because the build otherwise stubs them silently.
+ * `node:` modules external, because the build otherwise stubs them silently. It
+ * also drops JSDoc comments, which are about half of its code.
  */
 const INLINE_BUNDLES: Record<string, BuildOptions> = {
   '?inline-cjs': {
-    rolldownOptions: { external: /^node:/u },
+    rolldownOptions: {
+      output: { comments: { jsdoc: false } },
+      external: /^node:/u,
+    },
     lib: { formats: ['cjs'] },
     minify: false,
   },
@@ -188,6 +233,131 @@ function buildHash(): Plugin {
 }
 
 /**
+ * Path of a script or declaration file of the build in `exports` of
+ * package.json; `name` is its path in the build without the extension. A
+ * pattern does not match.
+ */
+const BUILT_MODULE = /^\.\/dist\/(?<name>[^*]+)\.(?:d\.ts|js)$/u
+
+/**
+ * Extension of a relative specifier in a written declaration file. TypeScript
+ * takes the types of the script from the declaration file beside it.
+ */
+const SCRIPT_EXTENSION = /\.js$/u
+
+/**
+ * Delete the declaration files that no typed export of the package reaches. The
+ * walk starts from the files that `exports` of package.json leads to and
+ * follows relative specifiers, so a consumer that imports the package through
+ * `exports` never needs a deleted file.
+ *
+ * @param files - Content of each written declaration file, by its path.
+ * @param config - Resolved configuration of the build.
+ * @throws {Error} When `exports` names no declaration file, or `exports` or a
+ *   reached file leads to a file that the build did not write or that the walk
+ *   cannot follow.
+ */
+async function pruneDeclarations(
+  files: Map<string, string>,
+  config: ResolvedConfig,
+): Promise<void> {
+  let manifest = JSON.parse(
+    await readFile(path.join(config.root, 'package.json'), 'utf8'),
+  ) as { exports: unknown }
+  let written = new Map(
+    [...files].map(([file, content]) => [path.resolve(file), content]),
+  )
+  let queue = findExportedTypes(
+    manifest.exports,
+    path.resolve(config.root, config.build.outDir),
+  )
+  if (queue.length === 0) {
+    throw new Error('Cannot find typed exports in package.json.')
+  }
+  let reached = new Set<string>()
+  while (queue.length > 0) {
+    let file = queue.pop()!
+    let content = written.get(file)
+    if (content === undefined) {
+      throw new Error(`Cannot find ${file} from exports in the build.`)
+    }
+    if (!reached.has(file)) {
+      reached.add(file)
+      for (let source of findRelativeSpecifiers(file, content)) {
+        let target = path.resolve(
+          path.dirname(file),
+          source.value.replace(SCRIPT_EXTENSION, '.d.ts'),
+        )
+        if (!written.has(target)) {
+          throw new Error(
+            `Cannot find ${target}, which ${file} imports, in the build.`,
+          )
+        }
+        queue.push(target)
+      }
+    }
+  }
+  await Promise.all(
+    [...written.keys()]
+      .filter(file => !reached.has(file))
+      .map(file => rm(file)),
+  )
+}
+
+/**
+ * Find the declaration files that `exports` of package.json leads TypeScript
+ * to, through all conditions and fallbacks. The types of a script come from the
+ * declaration file beside it.
+ *
+ * @param target - Value of `exports`, or a part of it.
+ * @param outDirectory - Output directory of the build.
+ * @returns Paths of the declaration files.
+ * @throws {Error} When a target other than package.json is not a script or
+ *   declaration file of the build.
+ */
+function findExportedTypes(target: unknown, outDirectory: string): string[] {
+  if (typeof target === 'object' && target !== null) {
+    return Object.values(target).flatMap(value =>
+      findExportedTypes(value, outDirectory),
+    )
+  }
+  if (typeof target !== 'string' || target === './package.json') {
+    return []
+  }
+  let name = BUILT_MODULE.exec(target)?.groups?.['name']
+  if (name === undefined) {
+    throw new Error(`Cannot find the declaration file of ${target} in exports.`)
+  }
+  return [path.join(outDirectory, `${name}.d.ts`)]
+}
+
+/**
+ * Writes the declaration files of the build, then deletes those that no typed
+ * export of the package reaches, since they would only add to its size.
+ *
+ * @returns Vite plugins.
+ */
+function declarations(): PluginOption[] {
+  let resolved: ResolvedConfig | undefined
+  return [
+    {
+      configResolved(config) {
+        resolved = config
+      },
+      name: 'mootant:declarations',
+      apply: 'build',
+    },
+    dts({
+      afterBuild: files => pruneDeclarations(files, resolved!),
+      include: ['adapters', 'cli', 'core', 'types'],
+      copyDtsFiles: true,
+      strictOutput: true,
+      beforeWriteFile,
+    }),
+  ]
+}
+
+/**
  * Vite configuration.
  */
 export default defineConfig({
@@ -226,14 +396,5 @@ export default defineConfig({
     },
     minify: true,
   },
-  plugins: [
-    inlineBundle(),
-    buildHash(),
-    dts({
-      include: ['adapters', 'cli', 'core', 'types'],
-      copyDtsFiles: true,
-      strictOutput: true,
-      beforeWriteFile,
-    }),
-  ],
+  plugins: [inlineBundle(), buildHash(), declarations()],
 })
