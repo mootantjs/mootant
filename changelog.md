@@ -1,5 +1,55 @@
 # Changelog
 
+## v0.5.0
+
+[compare changes](https://github.com/mootantjs/mootant/compare/v0.4.0...v0.5.0)
+
+### 🚀 Features
+
+- Let plugins resolve imports and test their mutators
+  ([3b8e4ea](https://github.com/mootantjs/mootant/commit/3b8e4ea))
+- Improve plugin api
+  ([c21834b](https://github.com/mootantjs/mootant/commit/c21834b))
+- Add browser ui to run command
+  ([6c93292](https://github.com/mootantjs/mootant/commit/6c93292))
+- ⚠️ Check the types of surviving mutants
+  ([18bdaf9](https://github.com/mootantjs/mootant/commit/18bdaf9))
+- Add compact report format for ai agents
+  ([896bf0d](https://github.com/mootantjs/mootant/commit/896bf0d))
+- Add github report format and sarif output
+  ([04320b6](https://github.com/mootantjs/mootant/commit/04320b6))
+
+### 🏎 Performance Improvements
+
+- Shrink the npm package
+  ([2de1082](https://github.com/mootantjs/mootant/commit/2de1082))
+
+### 🐞 Bug Fixes
+
+- Load peer packages from the project
+  ([6f482cb](https://github.com/mootantjs/mootant/commit/6f482cb))
+- Check options of built-in mutators
+  ([a2aa21b](https://github.com/mootantjs/mootant/commit/a2aa21b))
+- Run vitest tests with computed imports
+  ([cd01085](https://github.com/mootantjs/mootant/commit/cd01085))
+- Check replacement texts of plugin mutators
+  ([f9f958b](https://github.com/mootantjs/mootant/commit/f9f958b))
+- Stop hung tests on windows
+  ([1fd0684](https://github.com/mootantjs/mootant/commit/1fd0684))
+- Strip bom from json configs and manifests
+  ([7045cd2](https://github.com/mootantjs/mootant/commit/7045cd2))
+- Fall back to jiti with a cache in the project
+  ([9f572c5](https://github.com/mootantjs/mootant/commit/9f572c5))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️ Check the types of surviving mutants
+  ([18bdaf9](https://github.com/mootantjs/mootant/commit/18bdaf9))
+
+### ❤️ Contributors
+
+- Azat S. ([@azat-io](https://github.com/azat-io))
+
 ## v0.4.0
 
 [compare changes](https://github.com/mootantjs/mootant/compare/v0.3.0...v0.4.0)
