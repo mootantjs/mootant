@@ -5,7 +5,7 @@ set -euo pipefail
 root=$PWD
 bench=$(cd "${1:?pass the benchmark root}" && pwd)
 lanes=$(cd "${2:?pass the checkout with PERF-23}" && pwd)
-both=$(cd "${3:?pass the checkout with PERF-23 + 24 + 28}" && pwd)
+both=$(cd "${3:?pass the checkout with PERF-23 + late circus location + 28}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 export BENCH_HOME="$bench/harness" BENCH_PROJECTS="$bench/projects"
 . "$BENCH_HOME/lib/env.sh"

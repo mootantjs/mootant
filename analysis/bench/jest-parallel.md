@@ -25,7 +25,7 @@
 
 - **B** экономит 41,73% полного времени по медианам, 1,72×. В четырёх парах экономия 40,39–44,49%. Почти весь выигрыш пришёлся на `isolated`. На проектах с большим числом одинаково загруженных файлов этот резерв может отсутствовать.
 - **C** добавляет [кэш компиляции Node](runner-prototypes.md) во время одного запуска. Дополнительная экономия 3,07% по медианам, по парам от −0,49% до 4,68%. В одном из четырёх случаев хуже, диапазоны CLI пересекаются, хотя диапазоны `isolated` разошлись. Эффект требует подтверждения. Оставить за рамками PERF-23.
-- **D** — дополнительный [опыт](../experiments/bench/PERF-24.diff) с выдачей строк. В [jest-circus 30.0.5](https://unpkg.com/jest-circus@30.0.5/build/jestAdapterInit.js) после `run_finish` в строках 759–761 строится результат, а в строке 1621 проверяется `includeTestLocationInResult`. Для активного мутанта в стандартном обработчике и при отсутствии пользовательского обработчика окружения меняю это поле после завершения события (`adapters/jest/worker/create-test-runner.ts:174`, `adapters/jest/worker/create-test-runner.ts:209`, `adapters/jest/worker/create-test-runner.ts:260`). Это попытка сохранить событие, пропавшее в PERF-20. Ускорения нет, полное время на 6,04% хуже C. Не установлено, как часто этот путь сработал. Отклонить также из-за зависимости от внутреннего состояния Jest.
+- **D** — дополнительный [опыт](../experiments/bench/jest-circus-location.diff) с выдачей строк. В [jest-circus 30.0.5](https://unpkg.com/jest-circus@30.0.5/build/jestAdapterInit.js) после `run_finish` в строках 759–761 строится результат, а в строке 1621 проверяется `includeTestLocationInResult`. Для активного мутанта в стандартном обработчике и при отсутствии пользовательского обработчика окружения меняю это поле после завершения события (`adapters/jest/worker/create-test-runner.ts:174`, `adapters/jest/worker/create-test-runner.ts:209`, `adapters/jest/worker/create-test-runner.ts:260`). Это попытка сохранить событие, пропавшее в PERF-20. Ускорения нет, полное время на 6,04% хуже C. Не установлено, как часто этот путь сработал. Отклонить также из-за зависимости от внутреннего состояния Jest.
 
 Медиана C всё ещё на 0,80 с выше ориентира Stryker из другого окна. Этот опыт сам по себе не доказывает превосходство даже на одном проекте. [Состав мутаций инструментов](../03-competitors.md) различается.
 
@@ -51,6 +51,8 @@
 
 [PERF-28](../prompts/PERF-28.md) проверяет только второй вариант, без записи в состояние circus.
 
+В [отдельной проверке на двух слотах](jest-typecheck.md) прототип повторил обе ошибки BUG-907. Ни одно изменение форматирования сообщений и распределения работ не заменяет проверку с чистыми процессами.
+
 ## Повтор
 
 После [подготовки стенда](README.md) и `bash window.sh ms:m-cold` выполни команды из каталога с `projects/`, `runs/` и `harness/`. Нужны свободное окно и одноразовые рабочие деревья. Для физической проверки нужен доступ к `oxc-parser` из проекта или рабочего каталога, иначе оракул использует исходный текст замены без скобок.
@@ -75,7 +77,7 @@ function prepare_jest_trial() {
 }
 prepare_jest_trial lanes PERF-23
 prepare_jest_trial cache PERF-23 PERF-21
-prepare_jest_trial late PERF-23 PERF-21 PERF-24
+prepare_jest_trial late PERF-23 PERF-21 jest-circus-location
 prepare_jest_trial physical ms-physical
 (cd "$work/lanes" && flock "$bench/../heavy.lock" bash "$harness/perf-jest-lanes.sh" "$bench" "$work/cache" "$work/late")
 (cd "$work/physical" && flock "$bench/../heavy.lock" bash scripts/audit/ms-physical.sh "$bench" "$work/analysis/tools/adapter-oracle/oracle.mjs")
@@ -87,7 +89,7 @@ node "$harness/lib/summarize-ms-physical.ts" "$work/physical/physical.jsonl" "$w
 
 ```bash
 prepare_jest_trial compact PERF-23 PERF-28
-prepare_jest_trial both PERF-23 PERF-24 PERF-28
+prepare_jest_trial both PERF-23 jest-circus-location PERF-28
 (cd "$work/compact" && flock "$bench/../heavy.lock" bash "$harness/perf-jest-format.sh" "$bench" "$work/lanes" "$work/both")
 node "$harness/lib/summarize-prototypes.ts" "$work/data" "$work/compact/format-results"
 ```

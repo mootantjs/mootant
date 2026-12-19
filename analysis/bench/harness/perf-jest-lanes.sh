@@ -5,7 +5,7 @@ set -euo pipefail
 root=$PWD
 bench=$(cd "${1:?pass the benchmark directory}" && pwd)
 cache=$(cd "${2:?pass the checkout with PERF-23 + 21}" && pwd)
-late=$(cd "${3:?pass the checkout with PERF-23 + 21 + 24}" && pwd)
+late=$(cd "${3:?pass the checkout with PERF-23 + 21 + late circus location}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 export BENCH_HOME="$bench/harness" BENCH_PROJECTS="$bench/projects"
 . "$BENCH_HOME/lib/env.sh"

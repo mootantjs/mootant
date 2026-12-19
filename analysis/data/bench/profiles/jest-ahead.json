@@ -1,0 +1,1559 @@
+{
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "src/index.ts",
+    "--concurrency",
+    "3",
+    "--json",
+    "--all",
+    "--verbose",
+    "--parallel-units"
+  ],
+  "runner": "jest",
+  "version": "30.0.5",
+  "comparison": "against base-1 by id, status, file, test, cause",
+  "metrics": [
+    {
+      "variant": "base",
+      "distribution": {
+        "wallMs": {
+          "median": 22588.833902000002,
+          "min": 22290.253782,
+          "max": 23153.194787
+        },
+        "startupMs": {
+          "median": 1035,
+          "min": 946,
+          "max": 1370
+        },
+        "dryRunMs": {
+          "median": 1717,
+          "min": 1712,
+          "max": 1829
+        },
+        "isolatedMs": {
+          "median": 15325,
+          "min": 15277,
+          "max": 16081
+        },
+        "totalMs": {
+          "median": 22089,
+          "min": 21865,
+          "max": 22549
+        }
+      },
+      "pairedWallSavingsPct": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "variant": "ahead",
+      "distribution": {
+        "wallMs": {
+          "median": 22440.484757000002,
+          "min": 22182.76029,
+          "max": 23633.444358
+        },
+        "startupMs": {
+          "median": 986,
+          "min": 928,
+          "max": 1329
+        },
+        "dryRunMs": {
+          "median": 1881,
+          "min": 1760,
+          "max": 2213
+        },
+        "isolatedMs": {
+          "median": 15586,
+          "min": 15107,
+          "max": 16760
+        },
+        "totalMs": {
+          "median": 21983,
+          "min": 21721,
+          "max": 23167
+        }
+      },
+      "pairedWallSavingsPct": [
+        -4.624,
+        4.191,
+        -0.674
+      ]
+    }
+  ],
+  "control": [
+    {
+      "variant": "base",
+      "same": 4,
+      "differences": [],
+      "score": 50,
+      "statuses": {
+        "Killed": 2,
+        "Survived": 2
+      }
+    },
+    {
+      "variant": "ahead",
+      "same": 4,
+      "differences": [],
+      "score": 50,
+      "statuses": {
+        "Killed": 2,
+        "Survived": 2
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "variant": "base",
+      "adapter": "node-test",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "base",
+      "adapter": "jest",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "base",
+      "adapter": "mocha",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "base",
+      "adapter": "vitest",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "ahead",
+      "adapter": "node-test",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "ahead",
+      "adapter": "jest",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "ahead",
+      "adapter": "mocha",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    },
+    {
+      "variant": "ahead",
+      "adapter": "vitest",
+      "same": 3,
+      "differences": [],
+      "score": 33.33
+    }
+  ],
+  "trials": [
+    {
+      "changedFieldsByPosition": {},
+      "parallel": true,
+      "isolated": 143,
+      "variant": "base",
+      "extra": [],
+      "round": 1,
+      "start": "2026-12-19T15:14:59.762Z",
+      "end": "2026-12-19T15:15:22.352Z",
+      "wallMs": 22588.833902000002,
+      "startupMs": 1370,
+      "dryRunMs": 1829,
+      "isolatedMs": 15325,
+      "typecheckMs": 3565,
+      "totalMs": 22089,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "changedFieldsByPosition": {
+        "duration": 142
+      },
+      "parallel": true,
+      "isolated": 143,
+      "variant": "ahead",
+      "extra": [],
+      "round": 1,
+      "start": "2026-12-19T15:15:22.525Z",
+      "end": "2026-12-19T15:15:46.160Z",
+      "wallMs": 23633.444358,
+      "startupMs": 986,
+      "dryRunMs": 2213,
+      "isolatedMs": 16760,
+      "typecheckMs": 3208,
+      "totalMs": 23167,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "changedFieldsByPosition": {
+        "duration": 143
+      },
+      "parallel": true,
+      "isolated": 143,
+      "variant": "ahead",
+      "extra": [],
+      "round": 2,
+      "start": "2026-12-19T15:16:06.476Z",
+      "end": "2026-12-19T15:16:28.659Z",
+      "wallMs": 22182.76029,
+      "startupMs": 928,
+      "dryRunMs": 1881,
+      "isolatedMs": 15107,
+      "typecheckMs": 3805,
+      "totalMs": 21721,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "changedFieldsByPosition": {
+        "duration": 142
+      },
+      "parallel": true,
+      "isolated": 143,
+      "variant": "base",
+      "extra": [],
+      "round": 2,
+      "start": "2026-12-19T15:16:50.055Z",
+      "end": "2026-12-19T15:17:13.211Z",
+      "wallMs": 23153.194787,
+      "startupMs": 1035,
+      "dryRunMs": 1712,
+      "isolatedMs": 16081,
+      "typecheckMs": 3721,
+      "totalMs": 22549,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "changedFieldsByPosition": {
+        "duration": 140
+      },
+      "parallel": true,
+      "isolated": 143,
+      "variant": "base",
+      "extra": [],
+      "round": 3,
+      "start": "2026-12-19T15:17:34.643Z",
+      "end": "2026-12-19T15:17:56.935Z",
+      "wallMs": 22290.253782,
+      "startupMs": 946,
+      "dryRunMs": 1717,
+      "isolatedMs": 15277,
+      "typecheckMs": 3924,
+      "totalMs": 21865,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "changedFieldsByPosition": {
+        "duration": 141
+      },
+      "parallel": true,
+      "isolated": 143,
+      "variant": "ahead",
+      "extra": [],
+      "round": 3,
+      "start": "2026-12-19T15:17:57.104Z",
+      "end": "2026-12-19T15:18:19.546Z",
+      "wallMs": 22440.484757000002,
+      "startupMs": 1329,
+      "dryRunMs": 1760,
+      "isolatedMs": 15586,
+      "typecheckMs": 3308,
+      "totalMs": 21983,
+      "units": 295,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "cached": 0,
+      "tests": 167,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "score": 90.97,
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "errors": 0,
+      "warnings": 1,
+      "same": 144,
+      "differences": []
+    }
+  ],
+  "columns": [
+    "id",
+    "status",
+    "file",
+    "test",
+    "line",
+    "cause"
+  ],
+  "baselineVerdicts": [
+    [
+      "cw5m7jw9s02k",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "xe1g0ex3qx6w",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "xkchh0asytyg",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "5bxrk0yzq7b7",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from h to ms",
+      19,
+      "assertion"
+    ],
+    [
+      "2wtr85gckmqf",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from h to ms",
+      19,
+      "assertion"
+    ],
+    [
+      "330pqj37zw44",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert d to ms",
+      23,
+      "assertion"
+    ],
+    [
+      "kn5jhwza3df3",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert d to ms",
+      23,
+      "assertion"
+    ],
+    [
+      "kwsyde0bj8f0",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert w to ms",
+      27,
+      "assertion"
+    ],
+    [
+      "xbarf6mbsyjv",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert w to ms",
+      27,
+      "assertion"
+    ],
+    [
+      "vjhhbnhfe5n2",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert y to ms",
+      39,
+      "assertion"
+    ],
+    [
+      "0n11bpjsv3rc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert y to ms",
+      39,
+      "assertion"
+    ],
+    [
+      "dcrpwycsa3m7",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support months",
+      207,
+      "assertion"
+    ],
+    [
+      "bdftr981zxay",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support months",
+      207,
+      "assertion"
+    ],
+    [
+      "gtj5q297ehgs",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should not throw an error",
+      143,
+      "assertion"
+    ],
+    [
+      "fsymgbjcd8ba",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should not throw an error",
+      5,
+      "assertion"
+    ],
+    [
+      "yykvet6z8zyr",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "nt0krh3np4ps",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "9ekzv1eb1g34",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should not throw an error",
+      143,
+      "assertion"
+    ],
+    [
+      "6mhca5jbkytf",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "5etj4eyc2fxj",
+      "Killed",
+      "src/index.test.ts",
+      "ms(invalid inputs) > should throw an error, when ms(undefined)",
+      342,
+      "assertion"
+    ],
+    [
+      "s31cr71axev3",
+      "Killed",
+      "src/index.test.ts",
+      "ms(invalid inputs) > should throw an error, when ms(\"\")",
+      335,
+      "assertion"
+    ],
+    [
+      "xhgqq1g2zs13",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should not throw an error",
+      5,
+      "assertion"
+    ],
+    [
+      "bqts7hrxd3sy",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gp1hxf4fypgy",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should not throw an error",
+      5,
+      "assertion"
+    ],
+    [
+      "0eew5rsyz191",
+      "Killed",
+      "src/parse-strict.test.ts",
+      "parseStrict(invalid inputs) > should throw an error, when parseStrict(\"...>100 length string...\")",
+      166,
+      "assertion"
+    ],
+    [
+      "8wkrk2tdszz5",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should be case-insensitive",
+      60,
+      "assertion"
+    ],
+    [
+      "7v0w7016x46v",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "s16bs6srmy39",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "mxap4dkpwbg9",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "en8skchyxdf1",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "dbep8my7f9hk",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "9pyx1rs8ca8d",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "x782tqwyef7w",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "2ee20kbjfpsd",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ndg41aa12csq",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "heewkbww30ws",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "sektcngmn9xn",
+      "Killed",
+      "src/index.test.ts",
+      "ms(long string) > should convert sec to ms",
+      99,
+      "assertion"
+    ],
+    [
+      "bjrht81ceaas",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "twjkfbj7pxg5",
+      "Killed",
+      "src/index.test.ts",
+      "ms(long string) > should convert from min to ms",
+      103,
+      "assertion"
+    ],
+    [
+      "1crrh0xtcq9e",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "jx9yxqrebc4a",
+      "Killed",
+      "src/index.test.ts",
+      "ms(long string) > should convert from hr to ms",
+      107,
+      "assertion"
+    ],
+    [
+      "kyh3b6nm1gp3",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "4jq5dsxg8pd3",
+      "Killed",
+      "src/index.test.ts",
+      "ms(long string) > should convert weeks to ms",
+      115,
+      "assertion"
+    ],
+    [
+      "r8rc790vdb81",
+      "Killed",
+      "src/parse-strict.test.ts",
+      "parseStrict(long string) > should convert months to ms",
+      131,
+      "assertion"
+    ],
+    [
+      "v9xyb4sf7dj9",
+      "Killed",
+      "src/index.test.ts",
+      "ms(long string) > should convert years to ms",
+      119,
+      "assertion"
+    ],
+    [
+      "7tb7d2vtwhj9",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "qj7xkvxgxgn5",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "sqqarmq64f2v",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "qb6gnkt370vr",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "3ge2aan8rpek",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "5qpajszn0r4n",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "af1006m23t18",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should return NaN if invalid",
+      51,
+      "assertion"
+    ],
+    [
+      "e58yfg12jdee",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "0jzc3n002fpc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should not throw an error",
+      5,
+      "assertion"
+    ],
+    [
+      "5mvvkqgeedgs",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert y to ms",
+      39,
+      "assertion"
+    ],
+    [
+      "r5bvjnx2pgmf",
+      "Killed",
+      "src/parse-strict.test.ts",
+      "parseStrict(string) > should convert mo to ms",
+      39,
+      "assertion"
+    ],
+    [
+      "3mssap34h4rp",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert w to ms",
+      27,
+      "assertion"
+    ],
+    [
+      "1fk2z6y4ezka",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert d to ms",
+      23,
+      "assertion"
+    ],
+    [
+      "zgh2060cmzdv",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from h to ms",
+      19,
+      "assertion"
+    ],
+    [
+      "phy9zcn58jda",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert from m to ms",
+      15,
+      "assertion"
+    ],
+    [
+      "yzvq24xc70s5",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should convert s to ms",
+      31,
+      "assertion"
+    ],
+    [
+      "33yrhr5tan6r",
+      "Killed",
+      "src/index.test.ts",
+      "ms(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "gcjqcsykpbvz",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "wfkyt7bt3p84",
+      "Killed",
+      "src/parse-strict.test.ts",
+      "parseStrict(string) > should preserve ms",
+      11,
+      "assertion"
+    ],
+    [
+      "e7ytz8vfqcwy",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "dbq9j5byprqx",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support years",
+      315,
+      "assertion"
+    ],
+    [
+      "gebahd5v3ejg",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "h3snb6ffmtkb",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support years",
+      315,
+      "assertion"
+    ],
+    [
+      "t8kkjnd73egf",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support years",
+      315,
+      "assertion"
+    ],
+    [
+      "t288v9ppzz8n",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support months",
+      305,
+      "assertion"
+    ],
+    [
+      "6xr5cv38px82",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support months",
+      305,
+      "assertion"
+    ],
+    [
+      "mc1sb8ap4dpn",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "19cj0kvqs0gx",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support months",
+      305,
+      "assertion"
+    ],
+    [
+      "jw143f4wb3s7",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support months",
+      305,
+      "assertion"
+    ],
+    [
+      "v2jtnzxftz2x",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support weeks",
+      297,
+      "assertion"
+    ],
+    [
+      "rzy2jbs9wv6w",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support weeks",
+      297,
+      "assertion"
+    ],
+    [
+      "1hvp1zqx83gc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "atas0yk9xk2z",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support weeks",
+      297,
+      "assertion"
+    ],
+    [
+      "84ss8ax45det",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support weeks",
+      297,
+      "assertion"
+    ],
+    [
+      "jc3w0yyqbs4d",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support days",
+      289,
+      "assertion"
+    ],
+    [
+      "35kqxzhj44fs",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support days",
+      289,
+      "assertion"
+    ],
+    [
+      "1gcm03v25g81",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "7a5gfsws3q18",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support days",
+      289,
+      "assertion"
+    ],
+    [
+      "0t84kxv2dc8a",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support days",
+      289,
+      "assertion"
+    ],
+    [
+      "wq3yzmzvy7bv",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support hours",
+      281,
+      "assertion"
+    ],
+    [
+      "yep20hbkw7dw",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support hours",
+      281,
+      "assertion"
+    ],
+    [
+      "xfzc76rgwh4n",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "ysze9gsp2v5c",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support hours",
+      281,
+      "assertion"
+    ],
+    [
+      "b6bksmnrvw7m",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support hours",
+      281,
+      "assertion"
+    ],
+    [
+      "ydskp8t4a50r",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support minutes",
+      273,
+      "assertion"
+    ],
+    [
+      "wd9qgj6rx64b",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support minutes",
+      273,
+      "assertion"
+    ],
+    [
+      "75sw9zwj1qtg",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "03w78s8and0p",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support minutes",
+      273,
+      "assertion"
+    ],
+    [
+      "hamavhtk7wbe",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support minutes",
+      273,
+      "assertion"
+    ],
+    [
+      "fd6xxzxh8yny",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support seconds",
+      265,
+      "assertion"
+    ],
+    [
+      "e1yh11dwz5fd",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support seconds",
+      265,
+      "assertion"
+    ],
+    [
+      "3qs26m0ar4jb",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "h93p69p8xv7v",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support seconds",
+      265,
+      "assertion"
+    ],
+    [
+      "pccw7qdcc74d",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support seconds",
+      265,
+      "assertion"
+    ],
+    [
+      "a95twvb9hyzw",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "t4rmft3vt6kp",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ypd08asnv5ab",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support years",
+      225,
+      "assertion"
+    ],
+    [
+      "j0kp6khgsb5r",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "rk65b59vmr17",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support years",
+      225,
+      "assertion"
+    ],
+    [
+      "sfvvbb59dtrr",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support months",
+      207,
+      "assertion"
+    ],
+    [
+      "mfypgt1zyvhc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support months",
+      207,
+      "assertion"
+    ],
+    [
+      "7mapw3wrayhd",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "z3g80h9p57y1",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support months",
+      207,
+      "assertion"
+    ],
+    [
+      "kd6rka9vzegj",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support weeks",
+      195,
+      "assertion"
+    ],
+    [
+      "j790mebaswjc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support weeks",
+      195,
+      "assertion"
+    ],
+    [
+      "m245969qks3p",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "f9mmwvmj60yp",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support weeks",
+      195,
+      "assertion"
+    ],
+    [
+      "6tbdcf9t3wb4",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support days",
+      185,
+      "assertion"
+    ],
+    [
+      "4kkdpbwb07q8",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support days",
+      185,
+      "assertion"
+    ],
+    [
+      "msxe5bmxmdwm",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "26frdhcnq6qd",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support days",
+      185,
+      "assertion"
+    ],
+    [
+      "91r8xctm86df",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support hours",
+      175,
+      "assertion"
+    ],
+    [
+      "2snxps0j7fmq",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support hours",
+      175,
+      "assertion"
+    ],
+    [
+      "0avhntqygxfy",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "5fnw1q7x9f15",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support hours",
+      175,
+      "assertion"
+    ],
+    [
+      "35008vft24eb",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support minutes",
+      165,
+      "assertion"
+    ],
+    [
+      "0hytt0jk0sdq",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support minutes",
+      165,
+      "assertion"
+    ],
+    [
+      "d9z9jck3863p",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "mdgs9xf7g3h7",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support minutes",
+      165,
+      "assertion"
+    ],
+    [
+      "p790j1dj6w2n",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "y66xd4a7nsrs",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "1yx91b7wvkj4",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "75j4we9pns0w",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "qg4kk85d8qdm",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "14tngnxbd5tc",
+      "Killed",
+      "src/index.test.ts",
+      "ms(invalid inputs) > should throw an error, when ms(NaN)",
+      370,
+      "assertion"
+    ],
+    [
+      "gcw059bktq5v",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should not throw an error",
+      143,
+      "assertion"
+    ],
+    [
+      "7e4pw1fjbhxh",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should support milliseconds",
+      259,
+      "assertion"
+    ],
+    [
+      "bt996k8ydgv8",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support milliseconds",
+      149,
+      "assertion"
+    ],
+    [
+      "yk7h7psqsvqm",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number) > should not throw an error",
+      253,
+      "assertion"
+    ],
+    [
+      "0ad351rsmzxe",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "e162gkyqex16",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "y4j7fam80a50",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "ebmb7209vy86",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "7frr9a6qaf9b",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support weeks",
+      195,
+      "assertion"
+    ],
+    [
+      "9kcxk4agzy33",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "qaf9d5hd1ef1",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "ppk6ysxfmbfx",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "aan3apphq44p",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ],
+    [
+      "rjwczqtvty8g",
+      "Killed",
+      "src/index.test.ts",
+      "ms(number, { long: true }) > should support seconds",
+      155,
+      "assertion"
+    ]
+  ]
+}

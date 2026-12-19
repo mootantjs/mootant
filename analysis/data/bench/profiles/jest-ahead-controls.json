@@ -1,0 +1,132 @@
+{
+  "trials": [
+    {
+      "variant": "base",
+      "round": 1,
+      "marker": null
+    },
+    {
+      "variant": "base",
+      "round": 2,
+      "marker": null
+    },
+    {
+      "variant": "base",
+      "round": 3,
+      "marker": null
+    },
+    {
+      "variant": "ahead",
+      "round": 1,
+      "marker": null
+    },
+    {
+      "variant": "ahead",
+      "round": 2,
+      "marker": null
+    },
+    {
+      "variant": "ahead",
+      "round": 3,
+      "marker": null
+    }
+  ],
+  "flags": [
+    {
+      "variant": "base",
+      "type": "boolean",
+      "preparationCompletedBeforeEdit": null,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null
+        }
+      ]
+    },
+    {
+      "variant": "base",
+      "type": "true",
+      "preparationCompletedBeforeEdit": null,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "base",
+      "type": "changed",
+      "preparationCompletedBeforeEdit": null,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "boolean",
+      "preparationCompletedBeforeEdit": null,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "true",
+      "preparationCompletedBeforeEdit": null,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "changed",
+      "preparationCompletedBeforeEdit": true,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    }
+  ]
+}

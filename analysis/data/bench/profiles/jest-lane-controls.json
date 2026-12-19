@@ -1,0 +1,378 @@
+[
+  {
+    "kind": "kill",
+    "mode": "warm",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 100,
+    "cached": 0,
+    "observations": [
+      {
+        "id": "dchtnhbvca6r",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "133k3bg66bfg",
+        "replacement": "true",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "1w5r7cgt6bja",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": false
+      }
+    ]
+  },
+  {
+    "kind": "kill",
+    "mode": "cached",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 100,
+    "cached": 1,
+    "observations": [
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Killed",
+        "cached": true,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": false
+      }
+    ]
+  },
+  {
+    "kind": "kill",
+    "mode": "alone",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 0,
+    "cached": null,
+    "observations": [
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Survived",
+        "cached": false,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": true
+      }
+    ]
+  },
+  {
+    "kind": "kill",
+    "mode": "fresh",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 75,
+    "cached": 0,
+    "observations": [
+      {
+        "id": "dchtnhbvca6r",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "133k3bg66bfg",
+        "replacement": "true",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "1w5r7cgt6bja",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Survived",
+        "cached": false,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": true
+      }
+    ]
+  },
+  {
+    "kind": "mask",
+    "mode": "warm",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 50,
+    "cached": 0,
+    "observations": [
+      {
+        "id": "dchtnhbvca6r",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "133k3bg66bfg",
+        "replacement": "true",
+        "status": "Survived",
+        "cached": false,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": true
+      },
+      {
+        "id": "1w5r7cgt6bja",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Survived",
+        "cached": false,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": false
+      }
+    ]
+  },
+  {
+    "kind": "mask",
+    "mode": "cached",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 0,
+    "cached": 1,
+    "observations": [
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Survived",
+        "cached": true,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": false
+      }
+    ]
+  },
+  {
+    "kind": "mask",
+    "mode": "alone",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 100,
+    "cached": null,
+    "observations": [
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      }
+    ]
+  },
+  {
+    "kind": "mask",
+    "mode": "fresh",
+    "parallel": true,
+    "version": "30.5.2",
+    "score": 75,
+    "cached": 0,
+    "observations": [
+      {
+        "id": "dchtnhbvca6r",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "133k3bg66bfg",
+        "replacement": "true",
+        "status": "Survived",
+        "cached": false,
+        "killedIn": null,
+        "killedBy": null,
+        "witness": [],
+        "code": 0,
+        "physical": "survived",
+        "same": true
+      },
+      {
+        "id": "1w5r7cgt6bja",
+        "replacement": ";",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      },
+      {
+        "id": "zj8tndyv86qs",
+        "replacement": "false",
+        "status": "Killed",
+        "cached": false,
+        "killedIn": "test/settings.test.js",
+        "killedBy": {
+          "file": "test/settings.test.js",
+          "name": "uses a permitted connection limit",
+          "line": 4
+        },
+        "witness": [],
+        "code": 1,
+        "physical": "killed",
+        "same": true
+      }
+    ]
+  }
+]

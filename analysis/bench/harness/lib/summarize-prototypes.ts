@@ -17,7 +17,7 @@ function summarize(directory: string, variants: string[], rounds: number) {
   let control = []
   let matrix = []
   let lanes = path.basename(directory) === 'lane-results'
-  let complete = ['lane-results', 'format-results', 'ahead-results'].includes(
+  let complete = ['lane-results', 'format-results', 'ahead-results', 'mocha-results', 'transfer-results'].includes(
     path.basename(directory),
   )
   let reference: Record<string, unknown>[] = []
@@ -28,7 +28,7 @@ function summarize(directory: string, variants: string[], rounds: number) {
   let version
   for (let variant of variants) {
     let extra = lanes && variant !== 'base' ? ['--parallel-units'] : []
-    if (path.basename(directory).endsWith('-results')) {
+    if (path.basename(directory).endsWith('-results') && path.basename(directory) !== 'mocha-results') {
       let prefix = path.join(directory, 'control-' + variant)
       let strict = JSON.parse(readFileSync(prefix + '.strict', 'utf8'))
       let report = JSON.parse(readFileSync(prefix + '.json', 'utf8'))
@@ -183,6 +183,8 @@ function summarize(directory: string, variants: string[], rounds: number) {
 let [, , destination, ...directories] = process.argv
 assert.ok(destination && directories.length > 0, 'Pass output and trial directories.')
 let known: Record<string, [string, string[], number]> = {
+  'transfer-results': ['jest-transfer', ['base', 'ahead', 'combined'], 4],
+  'mocha-results': ['mocha-esm', ['base', 'esm'], 3],
   'ahead-results': ['jest-ahead', ['base', 'ahead'], 3],
   'format-results': ['jest-format', ['base', 'compact', 'both'], 3],
   'lane-results': ['jest-lanes', ['base', 'lanes', 'cache', 'late'], 4],

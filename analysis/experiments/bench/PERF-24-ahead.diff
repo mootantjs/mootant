@@ -1,0 +1,247 @@
+diff --git a/core/run-mutants.ts b/core/run-mutants.ts
+index dfc5a3c..f886460 100644
+--- a/core/run-mutants.ts
++++ b/core/run-mutants.ts
+@@ -19,6 +19,7 @@ import type { RunEvent } from '../types/run/run-event'
+ import { createSwitchedFiles } from './instrument/create-switched-files'
+ import { getComponentFramework } from './parser/get-component-framework'
+ import { createSnapshotSession } from './cache/create-snapshot-session'
++import { probeAhead } from './typecheck/probe-ahead'
+ import { checkSurvivorTypes } from './typecheck/check-survivor-types'
+ import { selectChangedMutants } from './files/select-changed-mutants'
+ import { createDryReuseMiss } from './cache/create-dry-reuse-miss'
+@@ -469,7 +470,12 @@ export async function runMutants(
+    * @param result - Result of the run.
+    * @returns The result with its survivors checked.
+    */
++  let probe: ReturnType<typeof probeAhead> | undefined
+   async function checkTypes(result: RunResult): Promise<RunResult> {
++    if (probe && result.results.some(v => v.status === 'Survived')) {
++      let checked = await probe.check(result, report)
++      if (checked !== null) return checked
++    }
+     return runSettings.typecheck ?
+         await checkSurvivorTypes(result, { report, signal, root })
+       : result
+@@ -517,6 +523,13 @@ export async function runMutants(
+       root,
+     })
+     let session = guardSession(opened, signal)
++    if (
++      runSettings.typecheck && parallelUnits && adapter.name === 'jest' &&
++      files.length === 1 && files[0]!.file.endsWith('.ts') &&
++      process.env['MOOTANT_AUDIT_AHEAD'] === '1'
++    ) {
++      probe = probeAhead(root, files[0]!, signal)
++    }
+     let executed: Executed
+     try {
+       executed = await execute({ ...shared, switched, session, live })
+@@ -558,6 +571,7 @@ export async function runMutants(
+       ),
+     )
+   } finally {
++    await probe?.close()
+     await work.remove()
+   }
+ }
+diff --git a/core/typecheck/check-survivor-types.ts b/core/typecheck/check-survivor-types.ts
+index ddc9c98..585ee1b 100644
+--- a/core/typecheck/check-survivor-types.ts
++++ b/core/typecheck/check-survivor-types.ts
+@@ -32,6 +32,7 @@ const CONSTANTS = new Set(['false', 'true'])
+  * What the run gives the type check.
+  */
+ interface CheckContext {
++  checker?: TypeChecker
+   /**
+    * Passes an event of the run on.
+    *
+@@ -258,7 +259,7 @@ async function checkProgram(
+ ): Promise<Failure | null> {
+   let checker: TypeChecker
+   try {
+-    checker = createTypeChecker(typescript, work.config)
++    checker = context.checker ?? createTypeChecker(typescript, work.config)
+   } catch (error) {
+     return { message: readMessage(error), count: work.total }
+   }
+diff --git a/core/typecheck/create-type-checker.ts b/core/typecheck/create-type-checker.ts
+index e0fc1a4..8ecf03d 100644
+--- a/core/typecheck/create-type-checker.ts
++++ b/core/typecheck/create-type-checker.ts
+@@ -208,6 +208,7 @@ export function createTypeChecker(
+       }
+       let found = names.get(absolute)
+       if (found === undefined) {
++        Reflect.get(sys, 'probeBypass')?.()
+         reals ??= new Map(
+           sources.map(name => [realpathSync.native(path.resolve(name)), name]),
+         )
+diff --git a/core/typecheck/probe-ahead.ts b/core/typecheck/probe-ahead.ts
+new file mode 100644
+index 0000000..a0c8a6a
+--- /dev/null
++++ b/core/typecheck/probe-ahead.ts
+@@ -0,0 +1,161 @@
++import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
++import { createRequire } from 'node:module'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { isDeepStrictEqual } from 'node:util'
++import path from 'node:path'
++
++import type { FileMutants } from '../../types/mutant/file-mutants'
++import type { RunResult } from '../../types/run/run-result'
++import type { RunEvent } from '../../types/run/run-event'
++
++import { checkSurvivorTypes } from './check-survivor-types'
++import { createTypeChecker } from './create-type-checker'
++import { loadTypescript } from './load-typescript'
++
++interface Observation {
++  check(): boolean
++}
++
++interface Reply {
++  events: RunEvent[]
++  result: RunResult
++  reads: number
++  preparation: number
++  spent: number
++}
++
++/**
++ * Laboratory probe for one immutable source and a fixed Typescript build.
++ * There is never a shared disk cache. The compiler reads the project's files
++ * and computes its initial diagnostics early. No mutants are passed in until
++ * all verdicts and all cache writes are final.
++ */
++export function probeAhead(root: string, file: FileMutants, signal: AbortSignal) {
++  let worker = new Worker(new URL(import.meta.url), {
++    workerData: { probe: 'ahead', root, file },
++  })
++  let ended = false
++  let answer = new Promise<Reply | null>(resolve => {
++    worker.once('message', resolve)
++    worker.once('error', () => resolve(null))
++    worker.once('exit', () => resolve(null))
++    signal.addEventListener('abort', () => resolve(null), { once: true })
++  })
++  return {
++    async check(result: RunResult, report: (event: RunEvent) => void) {
++      let started = performance.now()
++      try {
++        worker.postMessage(result)
++      } catch {
++        return null
++      }
++      let reply = await answer
++      signal.throwIfAborted()
++      if (reply === null) return null
++      let spent = performance.now() - started
++      process.stderr.write(JSON.stringify({
++        mark: 'ahead',
++        reads: reply.reads,
++        events: reply.events,
++        preparation: reply.preparation,
++        foreground: spent,
++        final: reply.spent,
++      }) + '\n')
++      for (let event of reply.events) report(event)
++      return {
++        ...result,
++        results: reply.result.results,
++        diagnostics: reply.result.diagnostics,
++        timing: { ...result.timing, total: result.timing.total + spent, typecheck: spent },
++      }
++    },
++    async close() {
++      if (!ended) await worker.terminate()
++      ended = true
++    },
++  }
++}
++
++if (!isMainThread && workerData?.probe === 'ahead' && parentPort !== null) {
++  let port = parentPort
++  prime(workerData.root, workerData.file).then(check => {
++    port.once('message', (result: RunResult) => {
++      check(result).then(reply => port.postMessage(reply)).catch(() => port.postMessage(null))
++    })
++  }).catch(() => port.postMessage(null))
++}
++
++/**
++ * Reject re-use if any observed read changed or the native path fallback
++ * would be used. Only for the isolated, immutable benchmark. Caller has the
++ * unmodified late check as its fallback.
++ */
++async function prime(root: string, file: FileMutants) {
++  let started = performance.now()
++  let entry = createRequire(path.join(root, 'package.json')).resolve('typescript')
++  let compiler = readFileSync(entry)
++  let loaded = await loadTypescript(root)
++  if ('problem' in loaded) throw new Error(loaded.problem)
++  let ts = loaded.typescript
++  let observations: Observation[] = []
++  let system = { ...ts.sys }
++  let stable = true
++  for (let name of [
++    'readFile', 'fileExists', 'directoryExists', 'getDirectories',
++    'readDirectory', 'realpath', 'getCurrentDirectory',
++  ]) {
++    let original = Reflect.get(ts.sys, name)
++    if (typeof original !== 'function') continue
++    Reflect.set(system, name, (...args: unknown[]) => {
++      if (observations.length > 100_000) throw new Error('read budget')
++      let value = Reflect.apply(original, ts.sys, args)
++      let saved = structuredClone(args)
++      let recorded = structuredClone(value)
++      observations.push({
++        check: () => isDeepStrictEqual(Reflect.apply(original, ts.sys, saved), recorded),
++      })
++      return value
++    })
++  }
++  Reflect.set(system, 'probeBypass', () => { stable = false })
++  let api = Object.create(ts, { sys: { value: system } })
++  let checker = createTypeChecker(api, path.join(root, 'tsconfig.json'))
++  let source = checker.find(file.absolute)
++  if (source === null || file.source === null) throw new Error('outside')
++  // Ask the real compiler for the baseline, then repeat that same check in
++  // the ordinary path, with the same source, before all survivor checks.
++  checker.check(source, file.source)
++  checker.restore(source)
++  let preparation = performance.now() - started
++  // Only the negative fixture supplies this path. It edits a .d.ts once
++  // the compiler has already resolved imports and warmed the baseline.
++  if (process.env['JEST_TYPE_PROBE_SIGNAL']) {
++    writeFileSync(process.env['JEST_TYPE_PROBE_SIGNAL'], String(preparation))
++  }
++  function unchanged() {
++    return stable && observations.length > 0 &&
++      compiler.equals(readFileSync(entry)) &&
++      observations.every(o => o.check())
++  }
++  return async (result: RunResult): Promise<Reply | null> => {
++    let before = performance.now()
++    if (
++      !unchanged() ||
++      result.files.length !== 1 ||
++      result.files[0]?.absolute !== file.absolute ||
++      result.files[0]?.source !== file.source
++    ) return null
++    let events: RunEvent[] = []
++    let checked = await checkSurvivorTypes(result, {
++      signal: new AbortController().signal,
++      report: event => events.push(event),
++      checker,
++      root,
++    })
++    if (!unchanged() || checked.diagnostics.length !== result.diagnostics.length) return null
++    return {
++      result: checked, events, preparation,
++      reads: observations.length, spent: performance.now() - before,
++    }
++  }
++}
