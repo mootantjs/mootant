@@ -1,0 +1,40 @@
+diff --git a/test/core/run/apply-isolated-result.test.ts b/test/core/run/apply-isolated-result.test.ts
+index a59829c..7cfc868 100644
+--- a/test/core/run/apply-isolated-result.test.ts
++++ b/test/core/run/apply-isolated-result.test.ts
+@@ -201,6 +201,35 @@ function nameTests(result: DryRunResult): DryRunResult {
+ }
+ 
+ describe('applyIsolatedResult', () => {
++  it('BUG-908 keeps the reach at load local to the test file', async () => {
++    let { state, next } = await apply(
++      {
++        tests: [
++          { file: '/t/a.test.ts', covers: ['m1'], id: 'a1' },
++          { file: '/t/b.test.ts', id: 'b1' },
++        ],
++        files: [{ file: '/t/b.test.ts', loadCovers: ['m1'] }],
++      },
++      ['m1'],
++      {
++        change: facts => ({
++          ...facts,
++          loadError: 'fixture unavailable before import',
++          reached: false,
++          tests: [],
++        }),
++      },
++    )
++
++    expect(state.analysis.loadCovers.get('m1')).toStrictEqual(
++      new Set(['/t/b.test.ts']),
++    )
++    expect(next).toMatchObject([{ inconclusive: true }])
++    expect(state.mutants.get('m1')!.evidence.get('/t/a.test.ts')).toBe(
++      'retrying',
++    )
++  })
++
+   it('runs a unit once more after a failure, a load error or a stray error that killed its mutant, as after a crash, and costs units with their start', async () => {
+     let { state, next } = await apply(
+       {

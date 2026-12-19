@@ -1,0 +1,49 @@
+diff --git a/core/run/read-isolated-unit.ts b/core/run/read-isolated-unit.ts
+index bb35bdc..12c6200 100644
+--- a/core/run/read-isolated-unit.ts
++++ b/core/run/read-isolated-unit.ts
+@@ -105,7 +105,10 @@ export function readIsolatedUnit(
+       : readUndecidedUnit(state, mutant, ran)
+   }
+   if (facts.loadError !== null) {
+-    return facts.reached || mutant.static ?
++    let reachedAtLoad = analysis.loadCovers
++      .get(mutant.mutant.id)
++      ?.has(request.file)
++    return facts.reached || reachedAtLoad ?
+         {
+           message: facts.loadError,
+           cause: 'load-error',
+diff --git a/test/core/run/apply-isolated-result.test.ts b/test/core/run/apply-isolated-result.test.ts
+index 7cfc868..014ac74 100644
+--- a/test/core/run/apply-isolated-result.test.ts
++++ b/test/core/run/apply-isolated-result.test.ts
+@@ -1636,7 +1636,7 @@ describe('applyIsolatedResult', () => {
+     })
+   })
+ 
+-  it('takes a load error for a kill, which waits for a rerun, once the unit reached the mutant or the mutant is static, otherwise runs the unit once more, and gives the cache no kill', async () => {
++  it('takes a load error for a kill, which waits for a rerun, once the unit reached the mutant or its file reached the mutant at load, otherwise runs the unit once more, and gives the cache no kill', async () => {
+     let recordUnit = vi.fn<RunCache['recordUnit']>()
+     let { state, next } = await apply(
+       {
+@@ -1650,16 +1650,16 @@ describe('applyIsolatedResult', () => {
+         ],
+         files: [
+           {
++            loadCovers: ['static'],
+             loadKills: ['reached', 'static', 'unreached'],
+             file: '/t/a.test.ts',
+           },
+-          { loadCovers: ['static'], file: '/t/b.test.ts' },
++          { loadCovers: ['unreached'], file: '/t/b.test.ts' },
+         ],
+       },
+       ['reached', 'static', 'unreached'],
+       {
+-        change: facts =>
+-          facts.unit === 0 ? { ...facts, reached: true } : facts,
++        change: facts => ({ ...facts, reached: facts.unit === 0 }),
+         cache: createFakeCache({ recordUnit }),
+       },
+     )

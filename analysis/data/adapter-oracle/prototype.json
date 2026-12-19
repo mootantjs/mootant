@@ -1,0 +1,210 @@
+{
+  "lab-jest-mixed": {
+    "command": "jest --runInBand",
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "error": "Error: test/load.test.js fails when it runs again without mutants: fixture unavailable before import; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment."
+      }
+    }
+  },
+  "lab-mocha-mixed": {
+    "command": "mocha",
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-dynamic": {
+    "command": "node --test --test-reporter=tap",
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-load": {
+    "command": "node --test --test-reporter=tap",
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Killed",
+            "load-error",
+            "test/load.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-mixed": {
+    "command": "node --test --test-reporter=tap",
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-once": {
+    "command": "node --test --test-reporter=tap",
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "unconfirmed-kill"
+        ],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-mixed": {
+    "command": "vitest run",
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}

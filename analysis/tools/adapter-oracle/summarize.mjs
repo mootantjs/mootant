@@ -29,7 +29,16 @@ function summarize(directory) {
       id, file, original, replacement, oracle, code,
     })),
     reports: Object.fromEntries(reports.map(name => {
-      let report = JSON.parse(readFileSync(path.join(directory, name), 'utf8'))
+      let text = readFileSync(path.join(directory, name), 'utf8')
+      if (text.trim() === '') {
+        let key = name.slice(0, -5)
+        let file = path.join(directory, `${key}.stderr`)
+        let error = readFileSync(file, 'utf8').split('\n')
+          .findLast(line => line.startsWith('Error: '))
+        if (!error) throw new Error(`Incomplete report in ${directory}`)
+        return [key, { error }]
+      }
+      let report = JSON.parse(text)
       let { score, totalTests, totalCached, totalBatch } = report.summary
       return [name.slice(0, -5), {
         score,

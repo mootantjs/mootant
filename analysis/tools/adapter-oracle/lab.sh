@@ -86,8 +86,8 @@ test('tracks a fresh id', () => {
 })
 EOF
   ;;
-load|once|crash|dynamic)
-  if [ "$kind" = dynamic ]; then
+load|once|crash|dynamic|mixed)
+  if [ "$kind" = dynamic ] || [ "$kind" = mixed ]; then
     echo "export function value() { return true }" > src/value.js
     echo "export { value } from './src/value.js'" > probe.js
   else
@@ -114,7 +114,18 @@ test('returns boolean', async () => {
   strictEqual(typeof value(), 'boolean')
 })
 EOF
-  if [ "$kind" != dynamic ]; then
+  if [ "$kind" = mixed ]; then
+    cat > test/static.test.js <<EOF
+$import
+import { strictEqual } from 'node:assert'
+import { value } from '../src/value.js'
+
+let result = value()
+test('also returns boolean at load', () => {
+  strictEqual(typeof result, 'boolean')
+})
+EOF
+  elif [ "$kind" != dynamic ]; then
     sed -i "s/test('returns boolean', async () => {/let { value } = await import('..\\/probe.js')\\ntest('returns boolean', () => {/; /  let { value } = await/d" test/load.test.js
   fi
   ;;
@@ -151,9 +162,17 @@ for mode in $modes; do
     *) exit 2;;
   esac
   if [ -e runs ]; then echo 0 > runs; fi
-  node "$root/bin/mootant.js" run src --json --verbose --all --no-cache $flags > "../$mode.json" || {
-    cat "../$mode.json"
-    exit 1
+  node "$root/bin/mootant.js" run src --json --verbose --all --no-cache $flags > "../$mode.json" 2> "../$mode.stderr" || {
+    code=$?
+    if [ ! -s "../$mode.json" ]; then
+      tail -n 3 "../$mode.stderr" >&2
+      exit "$code"
+    fi
+    if [ "$code" != 1 ] || ! node -e "if (!require('../$mode.json').mutants?.length) process.exit(1)"; then
+      cat "../$mode.json"
+      exit "$code"
+    fi
+    echo "Mootant exited with 1 but emitted a complete report"
   }
   node "$here/compare.mjs" --oracle ../oracle.jsonl --report "../$mode.json" --md --label "$mode" > "../$mode.md"
   cat "../$mode.md"
