@@ -1,0 +1,58 @@
+/workspace/work/runner-r2-966/runner-case-tM1ThCbt
+
+> test
+> jest --maxWorkers=1 weak.test.js && jest --maxWorkers=1 strong.test.js
+
+(node:367087) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.415 s
+Ran all test suites matching weak.test.js.
+(node:367114) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.377 s
+Ran all test suites matching strong.test.js.
+mootant exit=1
+{"tests":1,"score":0,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+
+> test
+> jest --maxWorkers=1 weak.test.js && jest --maxWorkers=1 strong.test.js
+
+(node:367199) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.439 s, estimated 1 s
+Ran all test suites matching weak.test.js.
+(node:367218) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL ./strong.test.js
+  ● charges for shipping
+
+    assert.strictEqual(received, expected)
+
+    Expected value to strictly be equal to:
+      5
+    Received:
+      2
+
+      3 |
+      4 | test('charges for shipping', () => {
+    > 5 |   assert.equal(add(2, 3), 5)
+        |          ^
+      6 | })
+      7 |
+
+      at Object.equal (strong.test.js:5:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.283 s, estimated 1 s
+Ran all test suites matching strong.test.js.

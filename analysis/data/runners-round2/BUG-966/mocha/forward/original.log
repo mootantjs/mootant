@@ -1,0 +1,14 @@
+
+> test
+> npm run specs -- weak.test.js
+
+
+> specs
+> mocha weak.test.js
+
+
+
+  ✔ allows free shipping
+
+  1 passing (2ms)
+

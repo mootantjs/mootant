@@ -1,0 +1,58 @@
+/workspace/work/runner-r2-966/runner-case-3TubN3fK
+
+> test
+> npm run specs -- weak.test.js
+
+
+> specs
+> jest --maxWorkers=1 weak.test.js
+
+(node:366781) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.458 s
+Ran all test suites matching weak.test.js.
+mootant exit=0
+{"tests":2,"score":100,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Killed","killedIn":"strong.test.js"}
+
+> test
+> npm run specs -- weak.test.js
+
+
+> specs
+> jest --maxWorkers=1 weak.test.js
+
+(node:366925) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.415 s, estimated 1 s
+Ran all test suites matching weak.test.js.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Killed'
+- 'Survived'
+
+    at file:///workspace/work/runner-r2-966/runner-case-3TubN3fK/[eval1]:6:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Killed',
+  expected: 'Survived',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

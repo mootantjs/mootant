@@ -1,0 +1,14 @@
+
+> test
+> node --test weak.test.js strong.test.js
+
+✔ charges for shipping (0.909348ms)
+✔ allows free shipping (0.987604ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.750417

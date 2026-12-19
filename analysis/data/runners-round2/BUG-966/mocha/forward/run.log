@@ -1,0 +1,17 @@
+/workspace/work/runner-r2-966/runner-case-By1KIEnr
+
+> test
+> npm run specs -- weak.test.js
+
+
+> specs
+> mocha weak.test.js
+
+
+
+  ✔ allows free shipping
+
+  1 passing (2ms)
+
+mootant exit=1
+Error: The test script test of /workspace/work/runner-r2-966/runner-case-By1KIEnr passes arguments to the script specs; set the mocha adapter's command option to the Mocha command.

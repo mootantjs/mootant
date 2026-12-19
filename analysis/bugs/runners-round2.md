@@ -30,6 +30,7 @@ bash test/repros/BUG-961.sh
 | [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
 | [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
 | [BUG-965](../prompts/BUG-965.md) | Vitest пропускает тест с импортом через ссылку при `preserveSymlinks`. Ложный Survived | medium | подтверждён | `adapters/vitest/run-dry.ts:305–307` | [Патч](../experiments/BUG-965.diff) · [Сравнение](../data/runners-round2/BUG-965/preserve/run.log) |
+| [BUG-966](../prompts/BUG-966.md) | Node Test и Jest теряют аргументы `npm run` или второй вызов через `&&`. Порог 100 проходит ошибочно | high | подтверждён | `adapters/shared/read-test-scripts.ts:143–147`, `adapters/shared/find-script-command.ts:48` | [Патч](../experiments/BUG-966.diff) · [Сравнение](../data/runners-round2/BUG-966/node-test/forward/run.log) |
 
 ## BUG-960. Два экземпляра JavaScript у Vite
 
@@ -71,3 +72,29 @@ Vite-хук сначала проверяет идентификатор (`adapt
 `bash test/repros/BUG-965.sh` создаёт `alias.js -> add.js`. Оба импорта статические. В `vitest.config.js` только `resolve.preserveSymlinks: true`. Слабый тест импортирует `./add.js`, сильный — `./alias.js`. Обычный запуск [выполняет два теста](../data/runners-round2/BUG-965/preserve/original.log). [Физическая замена](../data/runners-round2/BUG-965/preserve/mutant.log) обнаружена в `strong.test.js`. [У Mootant](../data/runners-round2/BUG-965/preserve/report.json) всего один тест, Survived, без предупреждений.
 
 У переключающего плагина уже есть приведение пути к реальному (`adapters/vitest/create-mootant-plugin.ts:43`, `adapters/vitest/get-file-key.ts:17`). Проблема проявилась раньше. В `related` передаётся имя `add.js` с нормализацией разделителей (`adapters/vitest/run-dry.ts:305–307`, `adapters/vitest/get-vite-path.ts:11–12`), при сохранении символьных ссылок имя для второй точки входа в графе другое. Следует учесть оба пути при выборе тестов или консервативно расширить выбор в проектах с этим флагом. Безусловное разыменование в самом Vite меняет идентичность модулей проекта.
+
+## BUG-966. npm-скрипт теряет аргумент или второй вызов
+
+При `test: npm run specs -- weak.test.js` и `specs: node --test` только тест бесплатной доставки должен определять оценку. Вместо этого ошибка исчезает из отчёта благодаря тесту, который **не входит** в команду проекта. И Node Test 24.22.3, и Jest 30.5.2 (`jest --maxWorkers=1`, `NODE_OPTIONS=--experimental-vm-modules`) проходят `--threshold 100`. В обратную сторону достаточно добавить отдельный вызов через `&&`. Все аргументы статические, нет шаблонов путей или переменных shell. Так отделяем проблему от [BUG-906](adapters.md).
+
+| Сценарий | Что делает `npm test` после физической замены | Node Test, Mootant | Jest, Mootant |
+|---|---|---|---|
+| `forward`, через `npm run specs -- weak.test.js` | 1 тест, проходит | [2, Killed, 100, exit 0](../data/runners-round2/BUG-966/node-test/forward/run.log) | [2, Killed, 100, exit 0](../data/runners-round2/BUG-966/jest/forward/run.log) |
+| `chain`, первый вызов с `weak.test.js`, второй с `strong.test.js` | 2 теста, падает второй | [1, Survived, 0, exit 1](../data/runners-round2/BUG-966/node-test/chain/run.log) | [1, Survived, 0, exit 1](../data/runners-round2/BUG-966/jest/chain/run.log) |
+| `one`, прямой вызов с `weak.test.js` | 1 тест, проходит | [1, Survived, 0, exit 1](../data/runners-round2/BUG-966/node-test/one/run.log) | [1, Survived, 0, exit 1](../data/runners-round2/BUG-966/jest/one/run.log) |
+| `both`, прямой вызов с обоими путями | 2 теста, падает второй | [2, Killed, 100, exit 0](../data/runners-round2/BUG-966/node-test/both/run.log) | [2, Killed, 100, exit 0](../data/runners-round2/BUG-966/jest/both/run.log) |
+
+В ячейках указаны число выбранных тестов, статус, score и код выхода Mootant. У всех восьми отчётов `diagnostics: []`. Контроль Mocha 12.0.3 в `forward` [останавливается до оценивания](../data/runners-round2/BUG-966/mocha/forward/run.log) и предлагает задать команду вручную. Здесь физическую замену не выполнял, поскольку нет вердикта для сравнения.
+
+```bash
+for runner in node-test jest; do
+  for mode in forward chain one both; do
+    bash test/repros/BUG-966.sh "$runner" "$mode"
+  done
+done
+bash test/repros/BUG-966.sh mocha forward
+```
+
+`adapters/shared/read-test-scripts.ts:135–151` перечисляет скрипты, при переходе к вызываемому скрипту в очередь добавляется только его имя. В `adapters/node-test/find-test-command.ts:26–29` и `adapters/jest/find-jest-command.ts:35–38` используется именно эта форма данных. Общий поиск завершён при первом подходящем вызове (`adapters/shared/find-script-command.ts:46–49`). Так теряются либо аргументы вложенного вызова, либо остаток цепочки. Ветка для Mocha уже знает о факте передачи аргументов и повторном вызове (`adapters/shared/read-test-scripts.ts:182–191`, `adapters/mocha/find-mocha-command.ts:70–85`).
+
+Рекомендую передавать пути вместе с конкретным вызовом и объединять эквивалентные простые вызовы с одним окружением. При неразрешимой неоднозначности остановить прогон с указанием `command`. До правки можно явно задать один вызов со всеми нужными файлами через `nodeTestAdapter` или `jestAdapter` (`website/content/guide/configuration.mdx:563–565`, `website/content/guide/configuration.mdx:615–620`).

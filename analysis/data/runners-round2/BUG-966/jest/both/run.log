@@ -1,0 +1,45 @@
+/workspace/work/runner-r2-966/runner-case-r5s547L2
+
+> test
+> jest --maxWorkers=1 weak.test.js strong.test.js
+
+(node:367518) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.46 s
+Ran all test suites matching weak.test.js|strong.test.js.
+mootant exit=0
+{"tests":2,"score":100,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Killed","killedIn":"strong.test.js"}
+
+> test
+> jest --maxWorkers=1 weak.test.js strong.test.js
+
+(node:367627) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL ./strong.test.js
+  ● charges for shipping
+
+    assert.strictEqual(received, expected)
+
+    Expected value to strictly be equal to:
+      5
+    Received:
+      2
+
+      3 |
+      4 | test('charges for shipping', () => {
+    > 5 |   assert.equal(add(2, 3), 5)
+        |          ^
+      6 | })
+      7 |
+
+      at Object.equal (strong.test.js:5:10)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        0.456 s, estimated 1 s
+Ran all test suites matching weak.test.js|strong.test.js.

@@ -1,0 +1,20 @@
+✔ allows free shipping (2.505844ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.635504
+✔ dry run  1 test in 0.1s
+✔ allows free shipping (2.690537ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17.154498
+✔ testing 1 mutant  1/1 test runs in 0.1s
