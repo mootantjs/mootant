@@ -1,0 +1,330 @@
+{
+ "summary": {
+  "files": 25,
+  "mutants": 159,
+  "aDiffs": 0,
+  "bDiffs": 9,
+  "bLooseOnly": 0,
+  "rawUnparsable": 0
+ },
+ "results": [
+  {
+   "file": "traps/t01-hoist.cjs",
+   "ok": true,
+   "mutants": 59,
+   "original": "{\"g1\":[\"undefined\",\"inner1\",\"function\",0,10,3],\"g0\":[\"undefined\",\"undefined\",0,10,3],\"h\":[\"ReferenceError\",4,\"ReferenceError\",\"function\"],\"completion\":[{\"$undefined\":true},2,4,7,{\"$undefined\":true}]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t02-strict.cjs",
+   "ok": true,
+   "mutants": 34,
+   "original": "{\"s\":[2,\"undefined\"],\"t\":\"ReferenceError\",\"u\":[1,2,10]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t03-sloppy.cjs",
+   "ok": true,
+   "mutants": 52,
+   "original": "{\"s\":[0,\"object\"],\"u\":[10,2,10],\"w\":[2,\"undefined\",6],\"ev\":[6,\"undefined\",3]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t04-callee.js",
+   "ok": true,
+   "mutants": 73,
+   "original": "{\"r\":[7,8,9,10,6,[15,6],true,false,\"no-this\",\"TypeError\",[true,\"a|b\\\\n|\",[2,2]],\"x\\\\n2y\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t05-chain.js",
+   "ok": true,
+   "mutants": 51,
+   "original": "{\"out\":[\"TypeError\",\"TypeError\",\"TypeError\",\"TypeError\",[3,2,1,3,3,3],[3,3,3,3,3,3]]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t06-delete-typeof.js",
+   "ok": true,
+   "mutants": 33,
+   "original": "{\"del\":[true,true,true,[\"z\"]],\"ty\":[true,\"undefined\",\"undefined\",\"str\"],\"ty2\":[true,\"undefined\",\"undefined\",\"other\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t08-classes.js",
+   "ok": true,
+   "mutants": 58,
+   "original": "{\"c\":[3,\"Child\",6,\"base0\",\"base3!\",10,2,true,\"static1?\",3]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t09-gen-async.js",
+   "ok": true,
+   "mutants": 63,
+   "original": "{\"seq\":[[3,false],[10,false],[1,false],[5,true]],\"asy\":[7,5],\"out\":[4,6],\"log\":[]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t10-asi.js",
+   "ok": true,
+   "mutants": 52,
+   "original": "{\"log\":[2,4,0,\"t\",\"2\",3,\"neg\",3,\"re1\"],\"c\":1,\"e\":\"x\"}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t11-destructure.js",
+   "ok": true,
+   "mutants": 112,
+   "original": "{\"a\":[1,2,4,3,5,{\"f\":6},7,9],\"b\":[10,11,3,2,5,{\"f\":6},7,9],\"c\":[0,\"or1\",\"nullish1\",\"f1\",\"and-assign1\"],\"d\":[\"and1\",1,2,\"t1\",\"and-assign1\"],\"e\":[7,3,{\"k1\":\"v1\",\"k2\":\"v2\"}],\"log\":[1,2,4,3,6,5,7,11,2,6,5,7,\"or1\",\"nullish1\",\"f1\",\"assign1\",\"and-assign1\",\"and1\",\"t1\",\"and-assign1\",\"k1\",\"v1\",\"k2\",\"v2\",1,2,3,{\"$function\":\"\"},2]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t12-labels.js",
+   "ok": true,
+   "mutants": 77,
+   "original": "{\"l\":[12,2,2],\"s\":[[\"a\",\"b\"],[\"b\"],[6],[\"z\"]]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t13-ts.ts",
+   "ok": true,
+   "mutants": 33,
+   "original": "{\"r\":[18,6,\"shape1:18\",2,2,\"Green\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t14-misc.js",
+   "ok": true,
+   "mutants": 58,
+   "original": "{\"calls\":[\"get\",\"set3\"],\"n\":6,\"big\":\"101\",\"tmpl\":\"a2bc\",\"ex\":[1,false,8],\"url\":\"string\",\"$src\":true}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t17-jsx.jsx",
+   "ok": true,
+   "mutants": 51,
+   "original": "{\"tree\":{\"type\":\"Fragment\",\"props\":{},\"children\":[{\"type\":\"ul\",\"props\":{\"title\":\"x1\",\"class\":\"many\"},\"children\":[{\"type\":\"Item\",\"props\":{\"key\":1,\"label\":\"a\",\"count\":1},\"children\":[]},{\"type\":\"Item\",\"props\":{\"key\":2,\"label\":\"b\",\"count\":2},\"children\":[]}]},null]},\"$expand\":\"function\"}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t18-decorators.ts",
+   "ok": true,
+   "mutants": 27,
+   "original": "{\"r\":[10,0,4],\"log\":[\"field1:limit\",\"method:compute\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t19-objects.js",
+   "ok": true,
+   "mutants": 107,
+   "original": "{\"a\":[\"base!\",20,2,6,1,[\"greet\",\"g\",\"other\",\"k1\",\"spread\"]],\"b\":[\"base?\",false,[\"greet\",\"g\",\"other\",\"k1\"]],\"args\":[[1,2,1,99],[1,5,2,99]],\"tf\":[\"small\",\"caught\",\"override\"],\"sites\":[false,3,\"a\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t20-async-gen.js",
+   "ok": true,
+   "mutants": 57,
+   "original": "{\"out\":[3,4,\"none\"],\"first\":[1,false],\"early\":[\"stop\",true],\"race\":[2,\"neg-2\",6],\"log\":[\"inner-finally2\",\"inner-finally0\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t21-using.ts",
+   "ok": true,
+   "mutants": 30,
+   "original": "{\"r\":[2,3],\"log\":[\"work 2\",\"dispose a1\",\"work 4\",\"dispose b\",\"dispose a2\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 4
+  },
+  {
+   "file": "traps/t22-receiver.js",
+   "ok": true,
+   "mutants": 7,
+   "original": "false",
+   "a": [],
+   "b": [
+    {
+     "id": "6zm153jjm3m2",
+     "mutator": "object-property",
+     "kind": "property",
+     "original": " read() { return this === box } ",
+     "replacement": "",
+     "line": 2,
+     "physical": "{\"$load\":\"TypeError: (ready && box.read) is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    },
+    {
+     "id": "ja00tmf05a12",
+     "mutator": "boolean-literal",
+     "kind": "expression",
+     "original": "true",
+     "replacement": "false",
+     "line": 3,
+     "physical": "{\"$load\":\"TypeError: (ready && box.read) is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    },
+    {
+     "id": "r149s30s9hja",
+     "mutator": "logical-operator",
+     "kind": "expression",
+     "original": "ready && box.read",
+     "replacement": "box.read",
+     "line": 4,
+     "physical": "true",
+     "switched": "false"
+    },
+    {
+     "id": "wc2ps94dnrya",
+     "mutator": "logical-operator",
+     "kind": "expression",
+     "original": "ready && box.read",
+     "replacement": "ready",
+     "line": 4,
+     "physical": "{\"$load\":\"TypeError: ready is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    }
+   ],
+   "sampled": 7
+  },
+  {
+   "file": "traps/t24-ref.js",
+   "ok": true,
+   "mutants": 7,
+   "original": "false",
+   "a": [],
+   "b": [
+    {
+     "id": "6v0pm5zdnhe1",
+     "mutator": "object-property",
+     "kind": "property",
+     "original": " read() { return this === box } ",
+     "replacement": "",
+     "line": 2,
+     "physical": "{\"$load\":\"TypeError: (ready && box.read) is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    },
+    {
+     "id": "tw0f2nhhtbx6",
+     "mutator": "boolean-literal",
+     "kind": "expression",
+     "original": "true",
+     "replacement": "false",
+     "line": 3,
+     "physical": "{\"$load\":\"TypeError: (ready && box.read) is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    },
+    {
+     "id": "yy1fc462dapw",
+     "mutator": "logical-operator",
+     "kind": "expression",
+     "original": "ready && box.read",
+     "replacement": "box.read",
+     "line": 4,
+     "physical": "true",
+     "switched": "false"
+    },
+    {
+     "id": "6f1rxseys3pq",
+     "mutator": "logical-operator",
+     "kind": "expression",
+     "original": "ready && box.read",
+     "replacement": "ready",
+     "line": 4,
+     "physical": "{\"$load\":\"TypeError: ready is not a function\"}",
+     "switched": "{\"$load\":\"TypeError: (intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function\"}"
+    }
+   ],
+   "sampled": 7
+  },
+  {
+   "file": "traps/t25-async.js",
+   "ok": true,
+   "mutants": 22,
+   "original": "[\"ok\",3,\"a\",\"b\",\"c\",true]",
+   "a": [],
+   "b": [],
+   "sampled": 22
+  },
+  {
+   "file": "traps/t26-jsx.jsx",
+   "ok": true,
+   "mutants": 7,
+   "original": "[\"a\",{\"href\":\"/docs\",\"title\":\"A\",\"data-code\":\"x\",\"className\":\"note\",\"hidden\":\"\"}]",
+   "a": [],
+   "b": [],
+   "sampled": 7
+  },
+  {
+   "file": "traps/t27-using.js",
+   "ok": true,
+   "mutants": 14,
+   "original": "{\"events\":[\"closed:config\",\"config\"]}",
+   "a": [],
+   "b": [],
+   "sampled": 14
+  },
+  {
+   "file": "traps/t28-literal.js",
+   "ok": true,
+   "mutants": 22,
+   "original": "{\"keys\":[\"start\",\"end\"],\"size\":2,\"name\":\"base\"}",
+   "a": [],
+   "b": [],
+   "sampled": 22
+  },
+  {
+   "file": "traps/t29-fallback.js",
+   "ok": true,
+   "mutants": 8,
+   "original": "false",
+   "a": [],
+   "b": [
+    {
+     "id": "2khnh90nz7cm",
+     "mutator": "logical-operator",
+     "kind": "expression",
+     "original": "handlers[name] ?? fallback",
+     "replacement": "handlers[name]",
+     "line": 5,
+     "physical": "true",
+     "switched": "false"
+    }
+   ],
+   "sampled": 8
+  }
+ ]
+}

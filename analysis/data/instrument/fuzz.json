@@ -1,0 +1,143 @@
+{
+  "seed": 20261219,
+  "summary": [
+    {
+      "preset": "recommended",
+      "groups": {
+        "array": {
+          "files": 72,
+          "mutants": 763,
+          "inactive": 0,
+          "active": 0
+        },
+        "binary": {
+          "files": 112,
+          "mutants": 1110,
+          "inactive": 0,
+          "active": 0
+        },
+        "object": {
+          "files": 86,
+          "mutants": 956,
+          "inactive": 0,
+          "active": 0
+        },
+        "conditional": {
+          "files": 66,
+          "mutants": 784,
+          "inactive": 0,
+          "active": 0
+        },
+        "spread": {
+          "files": 78,
+          "mutants": 848,
+          "inactive": 0,
+          "active": 0
+        },
+        "default": {
+          "files": 98,
+          "mutants": 1242,
+          "inactive": 0,
+          "active": 0
+        },
+        "receiver": {
+          "files": 54,
+          "mutants": 144,
+          "inactive": 0,
+          "active": 54
+        },
+        "typeof": {
+          "files": 3,
+          "mutants": 6,
+          "inactive": 0,
+          "active": 3
+        }
+      },
+      "examples": {
+        "receiver/logical-operator": {
+          "expression": "(box.read ?? fallback)(read(x))",
+          "replacement": "box.read",
+          "id": "g4gyk8zv6t74",
+          "physical": "[ [ [ null, 'method' ], 'return', 1 ], [ [ 0, 'method' ], 'return', 1 ], [ [ -1, 'method' ], 'return', 1 ], [ [ 2, 'method' ], 'return', 1 ] ]",
+          "active": "[ [ [ null, 'method' ], 'return', 0 ], [ [ 0, 'method' ], 'return', 0 ], [ [ -1, 'method' ], 'return', 0 ], [ [ 2, 'method' ], 'return', 0 ] ]"
+        },
+        "typeof/logical-operator": {
+          "expression": "typeof (x ?? missing)",
+          "replacement": "missing",
+          "id": "p37dqet0f1m2",
+          "physical": "[ [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ] ]",
+          "active": "[ [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ] ]"
+        }
+      }
+    },
+    {
+      "preset": "strict",
+      "groups": {
+        "array": {
+          "files": 72,
+          "mutants": 1014,
+          "inactive": 0,
+          "active": 0
+        },
+        "binary": {
+          "files": 112,
+          "mutants": 1207,
+          "inactive": 0,
+          "active": 0
+        },
+        "object": {
+          "files": 86,
+          "mutants": 1354,
+          "inactive": 0,
+          "active": 0
+        },
+        "conditional": {
+          "files": 66,
+          "mutants": 851,
+          "inactive": 0,
+          "active": 0
+        },
+        "spread": {
+          "files": 78,
+          "mutants": 1209,
+          "inactive": 0,
+          "active": 0
+        },
+        "default": {
+          "files": 98,
+          "mutants": 1425,
+          "inactive": 0,
+          "active": 0
+        },
+        "receiver": {
+          "files": 54,
+          "mutants": 198,
+          "inactive": 0,
+          "active": 36
+        },
+        "typeof": {
+          "files": 3,
+          "mutants": 9,
+          "inactive": 0,
+          "active": 2
+        }
+      },
+      "examples": {
+        "receiver/logical-operator": {
+          "expression": "(box.read ?? fallback)(read(x))",
+          "replacement": "box.read",
+          "id": "g4gyk8zv6t74",
+          "physical": "[ [ [ null, 'method' ], 'return', 1 ], [ [ 0, 'method' ], 'return', 1 ], [ [ -1, 'method' ], 'return', 1 ], [ [ 2, 'method' ], 'return', 1 ] ]",
+          "active": "[ [ [ null, 'method' ], 'return', 0 ], [ [ 0, 'method' ], 'return', 0 ], [ [ -1, 'method' ], 'return', 0 ], [ [ 2, 'method' ], 'return', 0 ] ]"
+        },
+        "typeof/logical-operator": {
+          "expression": "typeof (x && missing)",
+          "replacement": "missing",
+          "id": "x1fk4r0stgkm",
+          "physical": "[ [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ], [ [], 'return', 'undefined' ] ]",
+          "active": "[ [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ], [ [], 'throw', 'ReferenceError' ] ]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+diff --git a/core/instrument/extend-logical-hosts.ts b/core/instrument/extend-logical-hosts.ts
+new file mode 100644
+index 0000000..0ec1bd6
+--- /dev/null
++++ b/core/instrument/extend-logical-hosts.ts
+@@ -0,0 +1,67 @@
++import type { SourceRange } from '../../types/source/source-range'
++import type { Mutant } from '../../types/mutant/mutant'
++
++import { getParserOptions } from '../parser/get-parser-options'
++import { getContextSlot } from '../tree/get-context-slot'
++import { getChainRoot } from '../syntax/get-chain-root'
++import { parseFile } from '../parser/parse-file'
++import { indexTree } from '../tree/index-tree'
++
++/**
++ * Experimental host widening for replacements of a logical expression that may
++ * become a reference consumed by a call, a tag or typeof. Only the copies
++ * passed to the rendering step carry the enclosing node's range.
++ *
++ * @param file - Display path of a script.
++ * @param source - Original source code.
++ * @param mutants - Mutants selected for this file.
++ * @returns Temporary render inputs. This experiment skips component files.
++ */
++export function extendLogicalHosts(
++  file: string,
++  source: string,
++  mutants: readonly Mutant[],
++): readonly Mutant[] {
++  if (
++    !getParserOptions(file) ||
++    !mutants.some(mutant => mutant.mutator === 'logical-operator')
++  ) {
++    return mutants
++  }
++  let parsed = parseFile(file, source)
++  if (parsed.kind === 'failed') {
++    return mutants
++  }
++  let tree = indexTree(parsed.parsed.program)
++  let hosts = new Map<string, SourceRange>()
++  for (let node of tree.order) {
++    if (node.type !== 'LogicalExpression') {
++      continue
++    }
++    let { key, parent } = getContextSlot(tree, node)
++    if (
++      (parent?.type === 'TaggedTemplateExpression' && key === 'tag') ||
++      (parent?.type === 'UnaryExpression' && parent.operator === 'typeof') ||
++      (parent?.type === 'CallExpression' && key === 'callee')
++    ) {
++      let target = getChainRoot(tree, parent) ?? parent
++      hosts.set(`${node.start}:${node.end}`, target)
++    }
++  }
++  return mutants.map(mutant => {
++    let { start, end, replacement } = mutant
++    let host = hosts.get(`${start}:${end}`)
++    if (!host || mutant.mutator !== 'logical-operator') {
++      return mutant
++    }
++    return {
++      ...mutant,
++      replacement:
++        source.slice(host.start, start) +
++        replacement +
++        source.slice(end, host.end),
++      start: host.start,
++      end: host.end,
++    }
++  })
++}
+diff --git a/core/instrument/instrument-file.ts b/core/instrument/instrument-file.ts
+index 8e92cdf..0ff95c8 100644
+--- a/core/instrument/instrument-file.ts
++++ b/core/instrument/instrument-file.ts
+@@ -6,6 +6,7 @@ import { findTypeArgumentEnds } from './find-type-argument-ends'
+ import { scanScriptBlocks } from '../parser/scan-script-blocks'
+ import { findAttributeValues } from './find-attribute-values'
+ import { findStatementStarts } from './find-statement-starts'
++import { extendLogicalHosts } from './extend-logical-hosts'
+ import { groupMutantRanges } from './group-mutant-ranges'
+ import { renderMutantRange } from './render-mutant-range'
+ import { getSiteSyntax } from './get-site-syntax'
+@@ -58,7 +59,7 @@ export function instrumentFile(input: InstrumentFileInput): string {
+   if (mutants.length === 0) {
+     return source
+   }
+-  let ranges = groupMutantRanges(mutants)
++  let ranges = groupMutantRanges(extendLogicalHosts(file, source, mutants))
+   let statementStarts = findStatementStarts(file, source, compilers)
+   let typeArgumentEnds = findTypeArgumentEnds(file, source, compilers)
+   let attributeValues = findAttributeValues(file, source)

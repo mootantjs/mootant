@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "severity": "error",
+      "column": null,
+      "line": null,
+      "message": "Tests that reach mutant sites of range.ts fail only with mootant's switched files, such as \"compares each boundary and advances the index\" in range.test.js ((intermediate value)(intermediate value)(intermediate value)(intermediate value)(intermediate value) is not a function); its mutants are not run.",
+      "file": "range.ts",
+      "code": "instrumentation-break"
+    }
+  ],
+  "mutants": [
+    {
+      "id": "cbzxtanehpt7",
+      "status": "Error"
+    },
+    {
+      "id": "0dxhjj6cr3ap",
+      "status": "Error"
+    },
+    {
+      "id": "wcgbpdbkfex4",
+      "status": "Error"
+    },
+    {
+      "id": "25zkcs991gp2",
+      "status": "Error"
+    }
+  ]
+}

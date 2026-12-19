@@ -1,0 +1,252 @@
+diff --git a/scripts/audit/build-programs.ts b/scripts/audit/build-programs.ts
+new file mode 100644
+index 0000000..3968a39
+--- /dev/null
++++ b/scripts/audit/build-programs.ts
+@@ -0,0 +1,107 @@
++/**
++ * Builds a seeded sample from a closed grammar. Generated programs have no
++ * imports, recursion, loops, timers or external input.
++ *
++ * @param seed - State of the generator.
++ * @param count - Requested count of distinct arithmetic and logic programs.
++ * @returns Unique programs and their families.
++ */
++export function buildPrograms(
++  seed: number,
++  count: number,
++): Map<string, string> {
++  let programs = new Map<string, string>()
++  let operators = [
++    '+',
++    '-',
++    '*',
++    '/',
++    '%',
++    '&&',
++    '||',
++    '??',
++    '&',
++    '|',
++    '>>>',
++    '<',
++    '===',
++  ]
++  let terms = [
++    'x',
++    'y',
++    'read(x)',
++    'read(y)',
++    'box.value',
++    'box?.value',
++    '0',
++    '1',
++    '-1',
++    '2',
++  ]
++
++  /**
++   * Selects a member with a 32-bit linear congruential generator.
++   */
++  function pick(choices: string[]): string {
++    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
++    return choices[Math.floor((seed / 2 ** 32) * choices.length)]!
++  }
++
++  /**
++   * Produces a parenthesized expression with observable reads.
++   */
++  function expression(depth: number): string {
++    if (depth === 0 || pick(['leaf', 'node', 'node', 'node']) === 'leaf') {
++      return pick(terms)
++    }
++    return (
++      '(' +
++      expression(depth - 1) +
++      ' ' +
++      pick(operators) +
++      ' ' +
++      expression(depth - 1) +
++      ')'
++    )
++  }
++
++  while (programs.size < count) {
++    let a = expression(2)
++    let b = expression(2)
++    let c = expression(1)
++    let shape = pick([
++      'binary',
++      'conditional',
++      'spread',
++      'array',
++      'object',
++      'default',
++    ])
++    let variants = {
++      binary: a + ' ' + pick(operators) + ' ' + b,
++      conditional: a + ' ? ' + b + ' : ' + c,
++      array: '[' + a + ', ' + b + ', ' + c + ']',
++      spread: '[...' + '[' + a + ',' + b + '], ' + c + ']',
++      object: '({ a: ' + a + ', [read(y)]: ' + b + ', ...{ c: ' + c + ' } })',
++      default: '(({ v = ' + a + ' }) => v)(' + b + ' ? { v: ' + c + ' } : {})',
++    }
++    programs.set(variants[shape as keyof typeof variants], shape)
++  }
++  for (let operator of ['??', '&&', '||']) {
++    for (let method of ['box.read', 'box[key]', 'box?.read']) {
++      for (let call of ['(read(x))', '?.(read(x))', '`tag`']) {
++        for (let pair of [
++          [method, 'fallback'],
++          ['fallback', method],
++        ]) {
++          programs.set(
++            '(' + pair.join(' ' + operator + ' ') + ')' + call,
++            'receiver',
++          )
++        }
++      }
++    }
++    programs.set('typeof (x ' + operator + ' missing)', 'typeof')
++  }
++  return programs
++}
+diff --git a/scripts/audit/observe.ts b/scripts/audit/observe.ts
+new file mode 100644
+index 0000000..5eef5cd
+--- /dev/null
++++ b/scripts/audit/observe.ts
+@@ -0,0 +1,41 @@
++import { inspect } from 'node:util'
++
++import type { MutantRuntime } from '../../types/adapter/mutant-runtime'
++
++/**
++ * Observes return values, thrown error types, reads and argument evaluation.
++ * Each call uses fresh closures and a fresh receiver.
++ *
++ * @param text - Program built by buildPrograms or a generated mutation.
++ * @param runtime - Runtime seen by the generated function, when installed.
++ * @returns A stable representation that distinguishes -0, NaN and undefined.
++ */
++export function observe(text: string, runtime?: MutantRuntime): string {
++  let run = new Function('globalThis', '"use strict";' + text + ';return f')
++  let invoke = run({ __mootant: runtime })
++  let outputs = []
++  for (let x of [null, 0, -1, 2]) {
++    let events: unknown[] = []
++    let box = {
++      get value() {
++        events.push('get')
++        return x
++      },
++      read() {
++        events.push('method')
++        return this === box ? 1 : 0
++      },
++    }
++    let read = (value: unknown): unknown => {
++      events.push(value)
++      return value
++    }
++    try {
++      let result = invoke(x, 2, box, 'read', () => -1, read)
++      outputs.push([events, 'return', result])
++    } catch (error) {
++      outputs.push([events, 'throw', (error as Error).name])
++    }
++  }
++  return inspect(outputs, { depth: null, breakLength: Infinity })
++}
+diff --git a/scripts/audit/verify.ts b/scripts/audit/verify.ts
+new file mode 100644
+index 0000000..693a737
+--- /dev/null
++++ b/scripts/audit/verify.ts
+@@ -0,0 +1,86 @@
++import { deepStrictEqual, strictEqual } from 'node:assert'
++
++import { installMutantRuntime } from '../../core/runtime/install-mutant-runtime'
++import { generateFileMutants } from '../../core/generate/generate-file-mutants'
++import { prepareMutators } from '../../core/config/prepare-mutators'
++import { switchFile } from '../../core/instrument/switch-file'
++import { buildPrograms } from './build-programs'
++import { observe } from './observe'
++
++let seed = 20261219
++let count = Number(process.argv[2] ?? 512)
++let programs = buildPrograms(seed, count)
++let summary = []
++for (let preset of ['recommended', 'strict']) {
++  let setup = prepareMutators({ extends: [preset] }, 'audit')
++  let runtime = installMutantRuntime()
++  let file = 'example.js'
++  let groups = new Map<
++    string,
++    { files: number; mutants: number; inactive: number; active: number }
++  >()
++  let examples = new Map<string, unknown>()
++  for (let [expression, group] of programs) {
++    let counts = groups.get(group) ?? {
++      files: 0,
++      mutants: 0,
++      inactive: 0,
++      active: 0,
++    }
++    groups.set(group, counts)
++    counts.files++
++    let source =
++      'function f(x,y,box,key,fallback,read){return ' + expression + '}'
++    let { mutants, diagnostics } = generateFileMutants({
++      ...setup,
++      file,
++      source,
++    })
++    deepStrictEqual(diagnostics, [])
++    deepStrictEqual(
++      generateFileMutants({ ...setup, file, source }).mutants,
++      mutants,
++    )
++    let host = switchFile(
++      { file, source, mutants },
++      { svelte: null, vue: null },
++    )
++    strictEqual(
++      host,
++      switchFile({ file, source, mutants }, { svelte: null, vue: null }),
++    )
++    runtime.active = null
++    let reference = observe(source)
++    if (reference !== observe(host) || reference !== observe(host, runtime)) {
++      counts.inactive++
++    }
++    for (let mutant of mutants) {
++      counts.mutants++
++      runtime.active = mutant.id
++      let { id, replacement, start, end, mutator } = mutant
++      let physical = observe(
++        source.slice(0, start) + replacement + source.slice(end),
++      )
++      let active = observe(host, runtime)
++      if (physical !== active) {
++        counts.active++
++        let reason = group + '/' + mutator
++        if (!examples.has(reason)) {
++          examples.set(reason, {
++            expression,
++            replacement,
++            id,
++            physical,
++            active,
++          })
++        }
++      }
++    }
++  }
++  summary.push({
++    preset,
++    groups: Object.fromEntries(groups),
++    examples: Object.fromEntries(examples),
++  })
++}
++console.log(JSON.stringify({ seed, summary }, null, 2))

@@ -1,0 +1,994 @@
+diff --git a/lab/lib.mjs b/lab/lib.mjs
+new file mode 100644
+index 0000000..0da4599
+--- /dev/null
++++ b/lab/lib.mjs
+@@ -0,0 +1,106 @@
++// Shared helpers of the instrumentation harness (analysis, not part of mootant).
++//
++// Everything is parametrized by MOOTANT_ROOT: a checkout or installed package
++// of mootant with a built `dist/` and its `node_modules` (oxc-parser, vite).
++
++import { execFileSync } from 'node:child_process'
++import { createRequire } from 'node:module'
++import { pathToFileURL } from 'node:url'
++import { readFileSync } from 'node:fs'
++import path from 'node:path'
++
++export const MOOTANT_ROOT = process.env.MOOTANT_ROOT ?? process.cwd()
++
++let require = createRequire(path.join(MOOTANT_ROOT, 'package.json'))
++
++/** Imports a module of mootant's dist by its path under dist/. */
++export async function importDist(relative) {
++  return import(pathToFileURL(path.join(MOOTANT_ROOT, 'dist', relative)).href)
++}
++
++/** oxc-parser of the mootant checkout. */
++export const oxc = require('oxc-parser')
++
++/** vite of the mootant checkout (transformWithOxc). */
++export async function loadVite() {
++  return import(pathToFileURL(require.resolve('vite')).href)
++}
++
++/**
++ * Lists mutants with the mootant CLI (the given bin, run in `cwd`).
++ * Returns the parsed `--json --verbose` report.
++ */
++export function listMutants({ cwd, paths, bin, preset, extra = [] }) {
++  let args = [bin, 'list', ...paths, '--json', '--verbose']
++  if (preset) args.push('--preset', preset)
++  args.push(...extra)
++  let out = execFileSync(process.execPath, args, {
++    maxBuffer: 1 << 30,
++    encoding: 'utf8',
++    cwd,
++  })
++  return JSON.parse(out)
++}
++
++/** Groups report mutants by display path (file). */
++export function groupByFile(mutants) {
++  let files = new Map()
++  for (let mutant of mutants) {
++    let list = files.get(mutant.file)
++    if (!list) files.set(mutant.file, (list = []))
++    list.push(mutant)
++  }
++  return files
++}
++
++/** Parser options mootant uses for a file (see core/parser/get-parser-options.ts). */
++export function parserOptions(file) {
++  let lower = file.toLowerCase()
++  let table = [
++    ['.tsx', { sourceType: 'unambiguous', lang: 'tsx' }],
++    ['.jsx', { sourceType: 'unambiguous', lang: 'jsx' }],
++    ['.cjs', { sourceType: 'commonjs', lang: 'jsx' }],
++    ['.cts', { sourceType: 'commonjs', lang: 'ts' }],
++    ['.mjs', { sourceType: 'module', lang: 'jsx' }],
++    ['.mts', { sourceType: 'module', lang: 'ts' }],
++    ['.js', { sourceType: 'unambiguous', lang: 'jsx' }],
++    ['.ts', { sourceType: 'unambiguous', lang: 'ts' }],
++  ]
++  for (let [extension, options] of table) {
++    if (lower.endsWith(extension)) return { ...options }
++  }
++  return null
++}
++
++/** Applies a mutant physically: raw replacement text in place of its range. */
++export function applyRaw(source, mutant) {
++  return source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end)
++}
++
++/** Reads a file as UTF-8. */
++export function read(file) {
++  return readFileSync(file, 'utf8')
++}
++
++/** Deterministic PRNG (mulberry32) for reproducible samples. */
++export function createRandom(seed) {
++  let state = seed >>> 0
++  return () => {
++    state = (state + 0x6d2b79f5) >>> 0
++    let t = state
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++/** Picks `count` distinct items with a seeded PRNG. */
++export function sample(items, count, seed = 1) {
++  let random = createRandom(seed)
++  let copy = [...items]
++  for (let index = copy.length - 1; index > 0; index--) {
++    let other = Math.floor(random() * (index + 1))
++    ;[copy[index], copy[other]] = [copy[other], copy[index]]
++  }
++  return copy.slice(0, count)
++}
+diff --git a/lab/mootant.config.mjs b/lab/mootant.config.mjs
+new file mode 100644
+index 0000000..298b177
+--- /dev/null
++++ b/lab/mootant.config.mjs
+@@ -0,0 +1,5 @@
++export default {
++  mutators: {
++    'string-literal': ['on', { jsxAttributes: true, caseTests: true }],
++  },
++}
+diff --git a/lab/package-lock.json b/lab/package-lock.json
+new file mode 100644
+index 0000000..4d072ed
+--- /dev/null
++++ b/lab/package-lock.json
+@@ -0,0 +1,24 @@
++{
++  "name": "mootant-instrumentation-audit",
++  "version": "0.0.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "mootant-instrumentation-audit",
++      "version": "0.0.0",
++      "dependencies": {
++        "@oxc-project/runtime": "0.163.0"
++      }
++    },
++    "node_modules/@oxc-project/runtime": {
++      "version": "0.163.0",
++      "resolved": "https://registry.npmjs.org/@oxc-project/runtime/-/runtime-0.163.0.tgz",
++      "integrity": "sha512-g96nmZOYk0xnAgk7qApw880sAFKUqWn5ImOK7yBg/26LLBse9Eh1n3O9c/QZMzcRHCYJsyTDYrouFyejzBnmmA==",
++      "license": "MIT",
++      "engines": {
++        "node": "^20.19.0 || >=22.12.0"
++      }
++    }
++  }
++}
+diff --git a/lab/package.json b/lab/package.json
+new file mode 100644
+index 0000000..8cf322c
+--- /dev/null
++++ b/lab/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "mootant-instrumentation-audit",
++  "version": "0.0.0",
++  "type": "module",
++  "private": true,
++  "dependencies": {
++    "@oxc-project/runtime": "0.163.0"
++  }
++}
+diff --git a/lab/run.sh b/lab/run.sh
+new file mode 100644
+index 0000000..b877409
+--- /dev/null
++++ b/lab/run.sh
+@@ -0,0 +1,6 @@
++#!/bin/bash
++set -euo pipefail
++export MOOTANT_ROOT=$PWD
++cd lab
++export TRAP_WORK=$PWD
++node trap-run.mjs . output.json traps/t0{1..6}-* traps/t0{8,9}-* traps/t1{0..4}-* traps/t1{7..9}-* traps/t2{0..2}-* traps/t2{4..9}-*
+diff --git a/lab/trap-run.mjs b/lab/trap-run.mjs
+new file mode 100644
+index 0000000..b3c3315
+--- /dev/null
++++ b/lab/trap-run.mjs
+@@ -0,0 +1,181 @@
++// Differential run of trap modules under mootant's mutant switching.
++//
++// Usage: node trap-run.mjs <project-root> <out.json> <trap file>... [--preset strict]
++//
++// Each trap module exports `probe()` (sync or async) returning a JSON-able
++// observation object; the `$expand` key is allowed to differ between
++// switched and plain code (for example Function.prototype.toString) and are
++// compared separately. For every trap file the runner builds:
++//   original, switched without runtime, switched with runtime active=null,
++//   and for every sampled mutant X: switched with active=X and the physically
++//   applied mutant (raw replacement text in place of the range).
++// Every variant runs in a fresh worker thread (fresh globals and module
++// instance), TypeScript stripped with vite's transformWithOxc.
++// It reports: (a) original != switched-without-runtime or != active=null;
++// (b) active=X != physical X.
++
++import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
++import { Worker } from 'node:worker_threads'
++import { pathToFileURL } from 'node:url'
++import path from 'node:path'
++import os from 'node:os'
++
++import { sample, groupByFile, importDist, MOOTANT_ROOT, loadVite, applyRaw, read } from './lib.mjs'
++
++let argv = process.argv.slice(2)
++let flags = new Map()
++let positional = []
++for (let index = 0; index < argv.length; index++) {
++  if (argv[index].startsWith('--')) {
++    flags.set(argv[index].slice(2), argv[index + 1])
++    index++
++  } else positional.push(argv[index])
++}
++let [root, out, ...files] = positional
++let preset = flags.get('preset') ?? 'strict'
++let only = flags.get('only') ?? null
++let { instrumentFile } = await importDist('core/instrument/instrument-file.js')
++let { transformWithOxc } = await loadVite()
++let runtimeUrl = pathToFileURL(path.join(MOOTANT_ROOT, 'dist/core/runtime/install-mutant-runtime.js')).href
++let work = path.join(process.env.TRAP_WORK ?? path.join(os.tmpdir(), 'trap-run'), String(process.pid))
++mkdirSync(work, { recursive: true })
++
++let workerSource = `
++import { workerData, parentPort } from 'node:worker_threads'
++import { createRequire } from 'node:module'
++let { file, active, runtimeUrl, cjs } = workerData
++function describe(value, seen = new WeakSet()) {
++  if (value instanceof Error) return { $error: value.name + ': ' + value.message }
++  if (typeof value === 'function') return { $function: value.name }
++  if (typeof value === 'bigint') return { $bigint: String(value) }
++  if (typeof value === 'symbol') return { $symbol: String(value) }
++  if (value === undefined) return { $undefined: true }
++  if (Number.isNaN(value)) return { $nan: true }
++  if (value && typeof value === 'object') {
++    if (seen.has(value)) return { $cycle: true }
++    seen.add(value)
++    if (Array.isArray(value)) return value.map(item => describe(item, seen))
++    let result = {}
++    for (let key of Object.keys(value)) result[key] = describe(value[key], seen)
++    return result
++  }
++  return value
++}
++try {
++  if (active !== undefined) {
++    let { installMutantRuntime } = await import(runtimeUrl)
++    let runtime = installMutantRuntime()
++    runtime.active = active
++  } else {
++    delete globalThis.__mootant
++  }
++  let mod = cjs ? createRequire(import.meta.url)(file) : await import(file)
++  let probe = mod.probe ?? mod.default?.probe
++  let observation = await probe()
++  parentPort.postMessage({ ok: true, observation: JSON.stringify(describe(observation)) })
++} catch (error) {
++  parentPort.postMessage({ ok: false, observation: JSON.stringify({ $load: String(error && error.name) + ': ' + String(error && error.message) }) })
++}
++`
++let workerFile = path.join(work, 'worker.mjs')
++writeFileSync(workerFile, workerSource)
++
++let counter = 0
++async function runVariant(code, display, active) {
++  let cjs = /\.c[jt]s$/u.test(display)
++  let extension = cjs ? '.cjs' : '.mjs'
++  let file = path.join(work, `v${counter++}-${path.basename(display).replace(/\.[^.]+$/u, '')}${extension}`)
++  let js = code
++  try {
++    let lang = /\.tsx$/u.test(display) ? 'tsx' : /\.[cm]?ts$/u.test(display) ? 'ts' : /\.jsx$/u.test(display) ? 'jsx' : 'js'
++    let result = await transformWithOxc(code, display.replace(/\.c?js$/u, '.js'), { lang, sourcemap: false, jsx: { runtime: 'classic', pragma: 'h', pragmaFrag: 'Fragment' }, ...(lang.startsWith('ts') && { decorator: { legacy: true } }), ...(process.env.TRAP_TARGET && { target: process.env.TRAP_TARGET }) })
++    js = result.code
++  } catch (error) {
++    return { ok: false, observation: JSON.stringify({ $transform: String(error.message).split('\n')[0] }) }
++  }
++  writeFileSync(file, js)
++  return new Promise(resolve => {
++    let worker = new Worker(workerFile, { workerData: { file: cjs ? file : pathToFileURL(file).href, active, runtimeUrl, cjs } })
++    let timer = setTimeout(() => {
++      void worker.terminate()
++      resolve({ ok: false, observation: JSON.stringify({ $hang: true }) })
++    }, 5000)
++    worker.once('message', message => {
++      clearTimeout(timer)
++      void worker.terminate()
++      resolve(message)
++    })
++    worker.once('error', error => {
++      clearTimeout(timer)
++      resolve({ ok: false, observation: JSON.stringify({ $workerError: String(error.message) }) })
++    })
++  })
++}
++
++/** Splits an observation into the compared part and the `$expand` part. */
++function split(observation) {
++  let value = JSON.parse(observation)
++  if (!value || typeof value !== 'object' || Array.isArray(value)) return { strict: observation, loose: '' }
++  let strict = {}
++  let loose = {}
++  for (let [key, item] of Object.entries(value)) (key === '$expand' ? loose : strict)[key] = item
++  return { strict: JSON.stringify(strict), loose: JSON.stringify(loose) }
++}
++
++let { listMutants: getMutants } = await importDist('core/list-mutants.js')
++let listed = await getMutants({ cwd: path.resolve(root), paths: files, preset })
++let report = {
++  mutants: listed.files.flatMap(item => item.mutants.map(mutant => ({
++    ...mutant, original: item.source.slice(mutant.start, mutant.end),
++    line: item.source.slice(0, mutant.start).split('\n').length,
++  }))),
++}
++if (listed.diagnostics.length || listed.files.some(item => item.diagnostics.length)) {
++  throw new Error(JSON.stringify([...listed.diagnostics, ...listed.files.flatMap(item => item.diagnostics)]))
++}
++let byFile = groupByFile(report.mutants.filter(mutant => mutant.status === 'Pending'))
++let results = []
++let summary = { files: 0, mutants: 0, aDiffs: 0, bDiffs: 0, bLooseOnly: 0, rawUnparsable: 0 }
++for (let display of files) {
++  let mutants = byFile.get(display) ?? []
++  let source = read(path.join(root, display))
++  let switched = instrumentFile({ mutants, source, file: display })
++  summary.files++
++  let original = await runVariant(source, display, undefined)
++  let plain = await runVariant(switched, display, undefined)
++  let nullActive = await runVariant(switched, display, null)
++  let entry = { file: display, ok: original.ok, mutants: mutants.length, original: original.observation, a: [], b: [] }
++  for (let [label, variant] of [['no-runtime', plain], ['active-null', nullActive]]) {
++    let left = split(original.observation)
++    let right = split(variant.observation)
++    if (left.strict !== right.strict || original.ok !== variant.ok) {
++      summary.aDiffs++
++      entry.a.push({ label, observation: variant.observation })
++    } else if (left.loose !== right.loose) {
++      entry.a.push({ label, looseOnly: true, observation: variant.observation })
++    }
++  }
++  let legacy = Number(path.basename(display).slice(1, 3)) < 22
++  let selected = legacy ? sample(mutants, 4, 20261219) : mutants
++  entry.sampled = selected.length
++  for (let mutant of selected) {
++    if (only && !only.split(',').includes(mutant.id)) continue
++    summary.mutants++
++    let active = await runVariant(switched, display, mutant.id)
++    let physical = await runVariant(applyRaw(source, mutant), display, undefined)
++    let left = split(physical.observation)
++    let right = split(active.observation)
++    if (physical.observation.includes('$transform')) summary.rawUnparsable++
++    if (left.strict !== right.strict || physical.ok !== active.ok) {
++      summary.bDiffs++
++      entry.b.push({ id: mutant.id, mutator: mutant.mutator, kind: mutant.kind, original: mutant.original, replacement: mutant.replacement, line: mutant.line, physical: physical.observation, switched: active.observation })
++    } else if (left.loose !== right.loose) {
++      summary.bLooseOnly++
++    }
++  }
++  results.push(entry)
++  console.log(`${display}: ${mutants.length} mutants, a-diffs ${entry.a.filter(x => !x.looseOnly).length}, b-diffs ${entry.b.length}`)
++}
++writeFileSync(out, JSON.stringify({ summary, results }, null, 1))
++console.log(JSON.stringify(summary))
++rmSync(work, { recursive: true, force: true })
+diff --git a/lab/traps/t01-hoist.cjs b/lab/traps/t01-hoist.cjs
+new file mode 100644
+index 0000000..5d636e8
+--- /dev/null
++++ b/lab/traps/t01-hoist.cjs
+@@ -0,0 +1,28 @@
++// Sloppy-mode CommonJS: Annex B function-in-block hoisting, var hoisting, TDZ.
++function g(flag) {
++  var out = []
++  out.push(typeof inner)
++  if (flag) {
++    function inner() { return 'inner' + 1 }
++    out.push(inner())
++  }
++  out.push(typeof inner)
++  for (var i = 0; i < 2; i++) out.push(i * 10)
++  out.push(i + 1)
++  return out
++}
++function h(x) {
++  var r = []
++  try { r.push(later + 1) } catch (e) { r.push(e.name) }
++  let later = x * 2
++  { let shadow = x + 1; r.push(shadow) }
++  try { r.push(K.name) } catch (e) { r.push(e.name) }
++  class K {}
++  r.push(typeof K)
++  return r
++}
++function completion() {
++  return [eval('1; if (true) {}'), eval('2; { }'), eval('var q = 3; q + 1'), eval('4; foo()'), eval('5; if (false) 6')]
++}
++function foo() { return 7 + 0 }
++exports.probe = () => ({ g1: g(true), g0: g(false), h: h(3), completion: completion() })
+diff --git a/lab/traps/t02-strict.cjs b/lab/traps/t02-strict.cjs
+new file mode 100644
+index 0000000..5be6eb0
+--- /dev/null
++++ b/lab/traps/t02-strict.cjs
+@@ -0,0 +1,13 @@
++'use strict'
++function s(a) {
++  return [this === undefined ? a + 1 : a - 1, typeof this]
++}
++function t() {
++  'use strict'
++  try { undeclaredGlobal = 1 + 1; return 'assigned' } catch (e) { return e.name }
++}
++function u(a, b) {
++  arguments[0] = a * 10
++  return [a, arguments.length + 0, arguments[0]]
++}
++exports.probe = () => ({ s: s(1), t: t(), u: u(1, 2) })
+diff --git a/lab/traps/t03-sloppy.cjs b/lab/traps/t03-sloppy.cjs
+new file mode 100644
+index 0000000..6fc1718
+--- /dev/null
++++ b/lab/traps/t03-sloppy.cjs
+@@ -0,0 +1,17 @@
++function s(a) {
++  return [this === undefined ? a + 1 : a - 1, typeof this]
++}
++function u(a, b) {
++  arguments[0] = a * 10
++  return [a, arguments.length + 0, arguments[0]]
++}
++function w(obj) {
++  with (obj) {
++    return [x + 1, typeof y, z * 2]
++  }
++}
++function ev(x) {
++  var local = x + 1
++  return [eval('local * 2'), (0, eval)('typeof local'), new Function('a', 'return a + 1')(x)]
++}
++exports.probe = () => ({ s: s(1), u: u(1, 2), w: w({ x: 1, z: 3 }), ev: ev(2) })
+diff --git a/lab/traps/t04-callee.js b/lab/traps/t04-callee.js
+new file mode 100644
+index 0000000..c409371
+--- /dev/null
++++ b/lab/traps/t04-callee.js
+@@ -0,0 +1,27 @@
++class Box {
++  #v = 1
++  constructor(v) { this.#v = v }
++  get(k) { return this === undefined ? 'no-this' : this.#v + k }
++  #priv(k) { return this.#v * k }
++  run(k) { return [this.#priv(k + 1), this.get?.(k - 1)] }
++  static has(o) { return #v in o && o.#v > 0 }
++}
++export function probe() {
++  let box = new Box(5)
++  let k = 1
++  let other = { get: box.get }
++  let r = []
++  r.push(box.get(k + 1))
++  r.push((box.get)(k + 2))
++  r.push(box?.get(k + 3))
++  r.push(box.get?.(k + 4))
++  r.push(box[k > 0 ? 'get' : 'run'](k))
++  r.push(box.run(k * 2))
++  r.push(Box.has(box), Box.has({}))
++  try { r.push((0, box.get)(1)) } catch (e) { r.push(e.name) }
++  try { r.push(other.get(1)) } catch (e) { r.push(e.name) }
++  let tag = { t(strings, ...values) { return [this === tag, strings.raw.join('|'), values] } }
++  r.push(tag.t`a${k + 1}b\n${k * 2}`)
++  r.push(String.raw`x\n${k + 1}y`)
++  return { r }
++}
+diff --git a/lab/traps/t05-chain.js b/lab/traps/t05-chain.js
+new file mode 100644
+index 0000000..30f754f
+--- /dev/null
++++ b/lab/traps/t05-chain.js
+@@ -0,0 +1,18 @@
++function chain(a, i) {
++  let x = a?.b.c
++  let y = a?.list[i + 1]
++  let z = a?.fn(i * 2).value
++  let w = a?.b?.c ?? 'none'
++  let v = a?.['b']?.['c']
++  let u = (a?.b).c
++  return [x, y, z, w, v, u]
++}
++export function probe() {
++  let out = []
++  for (let a of [null, undefined, { b: { c: 3 }, list: [1, 2, 3], fn: n => ({ value: n + 1 }) }]) {
++    for (let i of [0, 1]) {
++      try { out.push(chain(a, i)) } catch (e) { out.push(e.name) }
++    }
++  }
++  return { out }
++}
+diff --git a/lab/traps/t06-delete-typeof.js b/lab/traps/t06-delete-typeof.js
+new file mode 100644
+index 0000000..d0a882e
+--- /dev/null
++++ b/lab/traps/t06-delete-typeof.js
+@@ -0,0 +1,16 @@
++function del(obj, key) {
++  let a = delete obj[key + '1']
++  let b = delete obj.x
++  let c = delete obj?.y
++  return [a, b, c, Object.keys(obj)]
++}
++function ty(o) {
++  let a = typeof undeclaredThing === 'undefined'
++  let b = typeof undeclaredThing
++  let c = typeof (undeclaredThing)
++  let d = typeof o?.p === 'string' ? 'str' : 'other'
++  return [a, b, c, d]
++}
++export function probe() {
++  return { del: del({ k1: 1, x: 2, y: 3, z: 4 }, 'k'), ty: ty({ p: 's' }), ty2: ty({}) }
++}
+diff --git a/lab/traps/t08-classes.js b/lab/traps/t08-classes.js
+new file mode 100644
+index 0000000..b515b54
+--- /dev/null
++++ b/lab/traps/t08-classes.js
+@@ -0,0 +1,26 @@
++class Base {
++  constructor(x) { this.base = x + 1; this.kind = new.target.name }
++  m(k) { return 'base' + k }
++  static sm() { return 'static' + 1 }
++}
++class Child extends Base {
++  field = this.base * 2
++  #p = 1
++  static count = 0
++  static { Child.count += 1; this.flag = Child.count > 0 }
++  constructor(x) {
++    super(x + 1)
++    this.extra = super.m(x - 1)
++    Child.count++
++  }
++  m(k) { return super.m(k + 1) + '!' }
++  get p() { return this.#p + 0 }
++  set p(v) { this.#p = v * 2 }
++  static sm() { return super.sm() + '?' }
++  acc = 3 + 0
++}
++export function probe() {
++  let c = new Child(1)
++  c.p = 5
++  return { c: [c.base, c.kind, c.field, c.extra, c.m(2), c.p, Child.count, Child.flag, Child.sm(), c.acc] }
++}
+diff --git a/lab/traps/t09-gen-async.js b/lab/traps/t09-gen-async.js
+new file mode 100644
+index 0000000..ce5ce26
+--- /dev/null
++++ b/lab/traps/t09-gen-async.js
+@@ -0,0 +1,24 @@
++function* gen(n) {
++  let got = yield n + 1
++  yield* [got, n - 1]
++  try { yield n * 2 } finally { log.push('fin' + n) }
++  return got ?? n * 3
++}
++let log = []
++async function asy(p, n) {
++  let v = await p
++  for await (let x of [p, Promise.resolve(n + 1)]) n += x
++  let w = await (n > 3 ? Promise.resolve(n - 1) : n + 1)
++  return [v + n, w]
++}
++async function* agen(n) {
++  yield n + 1
++  yield await Promise.resolve(n * 2)
++}
++export async function probe() {
++  let it = gen(2)
++  let seq = [it.next(), it.next(10), it.next(), it.return(5)].map(r => [r.value, r.done])
++  let out = []
++  for await (let v of agen(3)) out.push(v)
++  return { seq, asy: await asy(Promise.resolve(1), 2), out, log }
++}
+diff --git a/lab/traps/t10-asi.js b/lab/traps/t10-asi.js
+new file mode 100644
+index 0000000..994adee
+--- /dev/null
++++ b/lab/traps/t10-asi.js
+@@ -0,0 +1,18 @@
++let log = []
++function run(x) { log.push(x); return run }
++export function probe() {
++  let a = 1
++  let b = a + 1
++  ;[a, b].forEach(x => log.push(x * 2))
++  ;(a > 0 ? run : log.push)(a - 1)
++  let c = a
++  ;`t${a + 1}`.split('').forEach(x => log.push(x))
++  run(a + 2)
++  ;-a < 0 && log.push('neg')
++  let d = b
++  ++d
++  log.push(d * 1)
++  let e = a ? 'x' : 'y'
++  ;/a/.test('a') && log.push('re' + 1)
++  return { log, c, e }
++}
+diff --git a/lab/traps/t11-destructure.js b/lab/traps/t11-destructure.js
+new file mode 100644
+index 0000000..43bd125
+--- /dev/null
++++ b/lab/traps/t11-destructure.js
+@@ -0,0 +1,33 @@
++let log = []
++function side(x) { log.push(x); return x }
++function destr({ a = side(1), b = side(a + 1) } = {}, [c = side(b * 2), d = side(c - 1)] = []) {
++  let { e = side(5), ...rest } = { f: side(6) }
++  let [g = side(7), , h = side(8)] = [undefined, 0, 9]
++  return [a, b, c, d, e, rest, g, h]
++}
++function shortCircuit(x, y) {
++  let r = []
++  r.push(x && side('and' + 1))
++  r.push(x || side('or' + 1))
++  r.push(y ?? side('nullish' + 1))
++  r.push(x ? side('t' + 1) : side('f' + 1))
++  let z = y
++  z ||= side('assign' + 1)
++  z &&= side('and-assign' + 1)
++  r.push(z)
++  return r
++}
++function order() {
++  let o = { [side('k1')]: side('v1'), [side('k2')]: side('v2') }
++  return [side(1) + side(2) * side(3), (side(x => x + 1))(side(2)) ?? 0, o]
++}
++side.toString = () => 'side'
++export function probe() {
++  let a = destr()
++  let b = destr({ a: 10 }, [3])
++  let c = shortCircuit(0, null)
++  let d = shortCircuit(1, 2)
++  let e
++  try { e = order() } catch (err) { e = err.name }
++  return { a, b, c, d, e, log }
++}
+diff --git a/lab/traps/t12-labels.js b/lab/traps/t12-labels.js
+new file mode 100644
+index 0000000..18c70d5
+--- /dev/null
++++ b/lab/traps/t12-labels.js
+@@ -0,0 +1,37 @@
++function lbl(rows) {
++  let n = 0
++  outer: for (let r of rows) {
++    inner: for (let x of r) {
++      if (x < 0) continue outer
++      if (x > 9) break outer
++      if (x === 5) continue inner
++      n += x
++    }
++  }
++  block: {
++    if (n > 3) break block
++    n *= 2
++  }
++  return n
++}
++function sw(k) {
++  let out = []
++  switch (k) {
++    case 1:
++      out.push('a')
++    case 2: {
++      out.push('b')
++      break
++    }
++    case 3:
++      let local = k * 2
++      out.push(local)
++      break
++    default:
++      out.push('z')
++  }
++  return out
++}
++export function probe() {
++  return { l: [lbl([[1, 2], [3, -1, 4], [5, 6]]), lbl([[1, 20, 2]]), lbl([[1]])], s: [sw(1), sw(2), sw(3), sw(4)] }
++}
+diff --git a/lab/traps/t13-ts.ts b/lab/traps/t13-ts.ts
+new file mode 100644
+index 0000000..643a4bf
+--- /dev/null
++++ b/lab/traps/t13-ts.ts
+@@ -0,0 +1,20 @@
++enum Color { Red = 1, Green = Red + 1 }
++abstract class Shape {
++  constructor(protected readonly size: number, public label = 'shape' + 1) {}
++  abstract area(): number
++}
++class Square extends Shape {
++  extra = this.size * 2
++  constructor(size: number, private scale: number = 1 + 0) {
++    super(size * 1)
++  }
++  area(): number { return (this.size as number) * this.size * this.scale! }
++  describe() { return <string>`${this.label}:${this.area() satisfies number}` }
++}
++function pick<T>(items: T[], index: number): T | undefined {
++  return items[index + 0]!
++}
++export function probe() {
++  let sq = new Square(3, 2)
++  return { r: [sq.area(), sq.extra, sq.describe(), pick([1, 2, 3], 1), Color.Green, Color[2]] }
++}
+diff --git a/lab/traps/t14-misc.js b/lab/traps/t14-misc.js
+new file mode 100644
+index 0000000..a4ff5a2
+--- /dev/null
++++ b/lab/traps/t14-misc.js
+@@ -0,0 +1,19 @@
++let calls = []
++const obj = {
++  get g() { calls.push('get'); return 1 + 1 },
++  set s(v) { calls.push('set' + v) },
++  ['comp' + 'uted']: 2 * 3,
++  __proto__: { inherited: 1 + 0 },
++}
++export const value = obj.g + obj.computed
++export default (x => x * 2)
++export function probe() {
++  obj.s = 4 - 1
++  let n = new Number(5 + 1)
++  let big = 10n ** 2n + 1n
++  let tmpl = `a${1 + 1}b${'c'}`
++  let ex = [obj.inherited, Object.getPrototypeOf(obj) === Object.prototype, value]
++  let url = typeof import.meta.url
++  let $src = probe.toString().length > 0
++  return { calls, n: Number(n), big: String(big), tmpl, ex, url, $src }
++}
+diff --git a/lab/traps/t17-jsx.jsx b/lab/traps/t17-jsx.jsx
+new file mode 100644
+index 0000000..7855252
+--- /dev/null
++++ b/lab/traps/t17-jsx.jsx
+@@ -0,0 +1,23 @@
++/** @jsx h */
++/** @jsxFrag Fragment */
++function h(type, props, ...children) {
++  return { type: typeof type === 'function' ? type.name : type, props: props ?? {}, children: children.flat() }
++}
++function Fragment() {}
++function Item({ label, count }) {
++  return <li data-count={count + 1}>{label.toUpperCase()}{count > 1 && <b>!</b>}</li>
++}
++export function probe() {
++  let items = [{ label: 'a', count: 1 }, { label: 'b', count: 2 }]
++  let extra = { title: 'x' + 1 }
++  let tree = (
++    <>
++      <ul {...extra} class={items.length > 1 ? 'many' : 'one'}>
++        {items.map((item, index) => <Item key={index + 1} {...item} />)}
++      </ul>
++      {items.length === 0 ? <p>empty</p> : null}
++    </>
++  )
++  let expand = node => typeof node === 'object' && node !== null && typeof node.type === 'string' && node.type === 'Item' ? node : node
++  return { tree: JSON.parse(JSON.stringify(tree, (key, value) => typeof value === 'function' ? value.name : value)), $expand: typeof expand }
++}
+diff --git a/lab/traps/t18-decorators.ts b/lab/traps/t18-decorators.ts
+new file mode 100644
+index 0000000..162ba16
+--- /dev/null
++++ b/lab/traps/t18-decorators.ts
+@@ -0,0 +1,17 @@
++const log: string[] = []
++function tag(label: string) {
++  return function (target: any, key?: string) {
++    log.push(label + ':' + (key ?? target.name))
++  }
++}
++class Service {
++  @tag('field' + 1) limit = 3 + 1
++  constructor(private readonly base: number = 2 * 1) {}
++  @tag('method') compute(x: number) {
++    return x > this.limit ? x * this.base : x - 1
++  }
++}
++export function probe() {
++  let s = new Service()
++  return { r: [s.compute(5), s.compute(1), s.limit], log }
++}
+diff --git a/lab/traps/t19-objects.js b/lab/traps/t19-objects.js
+new file mode 100644
+index 0000000..2ad55e0
+--- /dev/null
++++ b/lab/traps/t19-objects.js
+@@ -0,0 +1,36 @@
++const base = { greet() { return 'base' }, get g() { return 1 + 1 } }
++function make(flag) {
++  return {
++    __proto__: base,
++    greet() { return super.greet() + (flag ? '!' : '?') },
++    get g() { return super.g * 10 },
++    other: flag && 1 + 1,
++    ['k' + 1]: 2 * 3,
++    ...(flag ? { spread: 1 } : {}),
++  }
++}
++function args(a, b = a + 1) {
++  arguments[0] = 99
++  return [a, b, arguments.length, arguments[0]]
++}
++function tf(x) {
++  try {
++    if (x > 1) throw new Error('big' + x)
++    return 'small'
++  } catch {
++    return 'caught'
++  } finally {
++    if (x > 5) return 'override'
++  }
++}
++const t = s => s
++function sites() {
++  let list = [t`a`, t`b`, Math.max(1, 2)]
++  let again = [t`a`]
++  return [list[0] === again[0], list.length, list[0].raw[0]]
++}
++export function probe() {
++  let a = make(true)
++  let b = make(false)
++  return { a: [a.greet(), a.g, a.other, a.k1, a.spread, Object.keys(a)], b: [b.greet(), b.other, Object.keys(b)], args: [args(1), args(1, 5)], tf: [tf(0), tf(3), tf(7)], sites: sites() }
++}
+diff --git a/lab/traps/t20-async-gen.js b/lab/traps/t20-async-gen.js
+new file mode 100644
+index 0000000..4db2740
+--- /dev/null
++++ b/lab/traps/t20-async-gen.js
+@@ -0,0 +1,29 @@
++let log = []
++async function* inner(n) {
++  try {
++    yield n + 1
++    yield n * 2
++  } finally {
++    log.push('inner-finally' + n)
++  }
++}
++async function* outer(n) {
++  let got = yield* inner(n - 1)
++  yield got ?? 'none'
++  return n > 2 ? 'big' : 'small'
++}
++async function race(values) {
++  let settled = await Promise.allSettled(values.map(async v => {
++    if (v < 0) throw new Error('neg' + v)
++    return v * 2
++  }))
++  return settled.map(s => s.status === 'fulfilled' ? s.value : s.reason.message)
++}
++export async function probe() {
++  let out = []
++  for await (let v of outer(3)) out.push(v)
++  let it = outer(1)
++  let first = await it.next()
++  let early = await it.return('stop')
++  return { out, first: [first.value, first.done], early: [early.value, early.done], race: await race([1, -2, 3]), log }
++}
+diff --git a/lab/traps/t21-using.ts b/lab/traps/t21-using.ts
+new file mode 100644
+index 0000000..461dae3
+--- /dev/null
++++ b/lab/traps/t21-using.ts
+@@ -0,0 +1,14 @@
++let log: string[] = []
++function resource(name: string) {
++  return { name, [Symbol.dispose]() { log.push('dispose ' + name) } }
++}
++function work(n: number) {
++  using a = resource('a' + n)
++  using b = n > 1 ? resource('b') : null
++  log.push('work ' + (n * 2))
++  return a.name.length + (b ? 1 : 0)
++}
++export function probe() {
++  let r = [work(1), work(2)]
++  return { r, log }
++}
+diff --git a/lab/traps/t22-receiver.js b/lab/traps/t22-receiver.js
+new file mode 100644
+index 0000000..3867e25
+--- /dev/null
++++ b/lab/traps/t22-receiver.js
+@@ -0,0 +1,5 @@
++export function probe() {
++  let box = { read() { return this === box } }
++  let ready = true
++  return (ready && box.read)()
++}
+diff --git a/lab/traps/t24-ref.js b/lab/traps/t24-ref.js
+new file mode 100644
+index 0000000..bc7525f
+--- /dev/null
++++ b/lab/traps/t24-ref.js
+@@ -0,0 +1,5 @@
++export function probe() {
++  let box = { read() { return this === box } }
++  let ready = true
++  return (ready && box.read)`message`
++}
+diff --git a/lab/traps/t25-async.js b/lab/traps/t25-async.js
+new file mode 100644
+index 0000000..3b4d0dc
+--- /dev/null
++++ b/lab/traps/t25-async.js
+@@ -0,0 +1,8 @@
++export async function probe() {
++  let account = { enabled: true }
++  let tasks = Promise.resolve('ok')
++  let keys = ['a', ...['b'], 'c', ...[]]
++  let record = { account, get id() { return this.keys.length }, keys }
++  let key = await tasks
++  return [key, record.id, ...keys, account.enabled]
++}
+diff --git a/lab/traps/t26-jsx.jsx b/lab/traps/t26-jsx.jsx
+new file mode 100644
+index 0000000..4d0be0d
+--- /dev/null
++++ b/lab/traps/t26-jsx.jsx
+@@ -0,0 +1,7 @@
++/** @jsx h */
++function h(tag, props) {
++  return [tag, props]
++}
++export function probe() {
++  return <a href="/docs" title="A" data-code="x" className="note" hidden="" />
++}
+diff --git a/lab/traps/t27-using.js b/lab/traps/t27-using.js
+new file mode 100644
+index 0000000..31bef77
+--- /dev/null
++++ b/lab/traps/t27-using.js
+@@ -0,0 +1,17 @@
++let events = []
++function createHandle(key) {
++  return {
++    key,
++    async [Symbol.asyncDispose]() {
++      events.push('closed:' + key)
++    },
++  }
++}
++export async function probe() {
++  async function read() {
++    await using file = createHandle('config')
++    return await Promise.resolve(file.key)
++  }
++  events.push(await read())
++  return { events }
++}
+diff --git a/lab/traps/t28-literal.js b/lab/traps/t28-literal.js
+new file mode 100644
+index 0000000..fa6daf9
+--- /dev/null
++++ b/lab/traps/t28-literal.js
+@@ -0,0 +1,14 @@
++export function probe() {
++  let keys = []
++  let base = { name: 'base' }
++  let record = {
++    __proto__: base,
++    set changed(value) { keys.push(value) },
++    get changed() { return keys.length },
++    [keys.push('start')]: 2,
++    name() { return super.name },
++    ...{ k: 2 },
++  }
++  record.changed = 'end'
++  return { keys, size: record.changed, name: record.name() }
++}
+diff --git a/lab/traps/t29-fallback.js b/lab/traps/t29-fallback.js
+new file mode 100644
+index 0000000..6eb4670
+--- /dev/null
++++ b/lab/traps/t29-fallback.js
+@@ -0,0 +1,6 @@
++export function probe() {
++  let handlers = { log() { return this === handlers } }
++  let name = 'log'
++  let fallback = () => null
++  return (handlers[name] ?? fallback)('ok')
++}

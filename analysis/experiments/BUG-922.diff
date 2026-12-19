@@ -1,0 +1,32 @@
+diff --git a/delete-expression/check.mjs b/delete-expression/check.mjs
+new file mode 100644
+index 0000000..bb1c94c
+--- /dev/null
++++ b/delete-expression/check.mjs
+@@ -0,0 +1,14 @@
++import { strictEqual } from 'node:assert'
++import { spawnSync } from 'node:child_process'
++
++import { probe } from './example.js'
++
++strictEqual(probe(), 9)
++let run = spawnSync(
++  process.execPath,
++  ['../bin/mootant.js', 'list', 'example.js', '--json', '--verbose', '--skipped'],
++  { encoding: 'utf8' },
++)
++let { summary, diagnostics } = JSON.parse(run.stdout)
++console.log(JSON.stringify({ summary, diagnostics, status: run.status }, null, 2))
++strictEqual(run.status, 0)
+diff --git a/delete-expression/example.js b/delete-expression/example.js
+new file mode 100644
+index 0000000..a6f3412
+--- /dev/null
++++ b/delete-expression/example.js
+@@ -0,0 +1,6 @@
++export function probe() {
++  let box = { val: 9 }
++  let ready = true
++  delete (ready && box.val)
++  return box.val
++}

@@ -1,0 +1,39 @@
+{
+  "summary": {
+    "totalWarnings": 0,
+    "totalIgnored": 0,
+    "totalFiles": 1,
+    "totalMutants": 4,
+    "totalPending": 4,
+    "totalErrors": 2,
+    "skippedByCategory": {
+      "equivalent": 0,
+      "noise": 0,
+      "timeout": 0,
+      "owned": 0,
+      "subsumed": 1,
+      "duplicate": 0,
+      "invalid": 2
+    },
+    "totalSkipped": 3
+  },
+  "diagnostics": [
+    {
+      "column": 11,
+      "line": 4,
+      "code": "mutator-error",
+      "file": "example.js",
+      "severity": "error",
+      "message": "Mutator \"logical-operator\" cannot replace a LogicalExpression node in a position where Mootant cannot switch a mutant on."
+    },
+    {
+      "column": 11,
+      "line": 4,
+      "code": "mutator-error",
+      "file": "example.js",
+      "severity": "error",
+      "message": "Mutator \"logical-operator\" cannot replace a LogicalExpression node in a position where Mootant cannot switch a mutant on."
+    }
+  ],
+  "status": 1
+}
