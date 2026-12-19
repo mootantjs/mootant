@@ -169,3 +169,17 @@ grep -c '<details>' review/annotations/summary.md
 - **Меньше зависимостей для проверенной конфигурации и свой Node Test.** В инструкции для Vitest привести измеренную добавку из §6 с оговоркой об ОС. Рядом дать самостоятельный сценарий для node:test (`package.json:38`, `adapters/node-test/index.ts:25`). Для автора доменного правила рядом с примером нового мутатора показать его тест через публичный вход (`core/testing/index.ts:10`).
 
 Сильное утверждение для позиционирования — инструмент умеет объяснить пропуск и указать место для теста. Тезис «генерирует меньше, поэтому сигнал лучше» требует разбора реальных выживших.
+
+## 8. Какие мутации действительно пережили тесты
+
+### 8.1. Постановка
+
+Два проекта добавлены к [стенду](bench/README.md) для проверки новых адаптеров. Они малы, зато можно физически применить каждую выжившую мутацию. В обоих случаях версия Mootant из базового коммита, StrykerJS 10.2.0 с `coverageAnalysis: perTest`, конкурентность 3. Обоим инструментам передан один и тот же файл. У StrykerJS дополнительный checker не устанавливался, у Mootant оставлена штатная фильтрация по типам. Сравнение штатных режимов не уравнивает разные правила исключения из score. Новые проекты не дают сопоставимой точки времени в ноябре.
+
+| Проект | Файл | Условия | Подготовка |
+| --- | --- | --- | --- |
+| [vercel/ms](https://github.com/vercel/ms/tree/4ff48cec099f0514c3e9bbca18706c9c21122bfb) | [src/index.ts](https://github.com/vercel/ms/blob/4ff48cec099f0514c3e9bbca18706c9c21122bfb/src/index.ts) | Jest 30.0.5, ts-jest 29.4.0, TypeScript 5.8.3. Убран сбор покрытия самого Jest, оставлено окружение node. 167 тестов | [Сценарий](bench/harness/projects/ms/project.sh), [настройки Stryker](bench/harness/projects/ms/stryker.json), [lockfile](experiments/bench/ms/package-lock.json) |
+| [alexei/sprintf.js](https://github.com/alexei/sprintf.js/tree/3a0d8c26d291b5bd9f1974877ecc50739921d6f5) | [src/sprintf.js](https://github.com/alexei/sprintf.js/blob/3a0d8c26d291b5bd9f1974877ecc50739921d6f5/src/sprintf.js) | Mocha 12.0.3 вместо исторических dev-зависимостей. Оба штатных тестовых файла, 28 тестов | [Сценарий](bench/harness/projects/sprintf/project.sh), [настройки Stryker](bench/harness/projects/sprintf/stryker.json), [lockfile](experiments/bench/sprintf/package-lock.json) |
+
+**Знаменатель.** Для вопроса о доле отсеянных выживших беру только статус `Survived` в первом холодном запуске. `NoCoverage` учитывается отдельно. В [разделе 4](04-performance.md) временем на потенциально полезную мутацию называется стоимость одной записи для разбора, куда могут входить оба статуса. Здесь «полезная» означает конкретный обоснованный тест. Состояния и сами замены у StrykerJS совпали во всех трёх повторах для всех 517 записей. На sprintf.js 40 `RuntimeError` и один `Timeout`. Для примера, в тестах вызов `sprintf` есть уже при регистрации набора ([test_validation.js, строки 44–48](https://github.com/alexei/sprintf.js/blob/3a0d8c26d291b5bd9f1974877ecc50739921d6f5/test/test_validation.js#L44-L48)), и в пяти результатах мутаций указан `TypeError: sprintf is not a function`. Такие записи нельзя автоматически относить к убитым или выжившим.
+
