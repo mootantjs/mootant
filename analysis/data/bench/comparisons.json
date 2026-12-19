@@ -192,6 +192,30 @@
     "changed": []
   },
   {
+    "stem": "fast-json-stringify.m-one.1",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-one.2",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-one.3",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
+    "changed": []
+  },
+  {
     "stem": "perfectionist.m-cold.1",
     "control": "perfectionist.m-cold.1",
     "subset": false,
