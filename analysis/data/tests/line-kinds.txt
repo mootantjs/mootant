@@ -1,0 +1,30 @@
+tests files 941 {"total":171509,"blank":15718,"jsdoc":11444,"lineComment":119,"import":4957,"testDecl":6366,"expect":11072,"other":121833} jsdocBlocks 2430 {
+  total: '100.0%',
+  blank: '9.2%',
+  jsdoc: '6.7%',
+  lineComment: '0.1%',
+  import: '2.9%',
+  testDecl: '3.7%',
+  expect: '6.5%',
+  other: '71.0%'
+}
+helpers files 95 {"total":8396,"blank":641,"jsdoc":2809,"lineComment":2,"import":348,"testDecl":3,"expect":22,"other":4571} jsdocBlocks 539 {
+  total: '100.0%',
+  blank: '7.6%',
+  jsdoc: '33.5%',
+  lineComment: '0.0%',
+  import: '4.1%',
+  testDecl: '0.0%',
+  expect: '0.3%',
+  other: '54.4%'
+}
+src files 955 {"total":91678,"blank":5672,"jsdoc":30004,"lineComment":12,"import":4721,"testDecl":12,"expect":0,"other":51257} jsdocBlocks 4183 {
+  total: '100.0%',
+  blank: '6.2%',
+  jsdoc: '32.7%',
+  lineComment: '0.0%',
+  import: '5.1%',
+  testDecl: '0.0%',
+  expect: '0.0%',
+  other: '55.9%'
+}

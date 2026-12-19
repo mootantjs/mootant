@@ -1,0 +1,51 @@
+diff --git a/second-consumer.sh b/second-consumer.sh
+new file mode 100644
+index 0000000..4b1aa04
+--- /dev/null
++++ b/second-consumer.sh
+@@ -0,0 +1,31 @@
++#!/usr/bin/env bash
++# Distinguish the reference file set from the complete fixture with two readers.
++set -euo pipefail
++fixture=test/fixtures/contract
++out=$(mktemp -d ./comparison-XXXXXX)
++mkdir -p "$out/test" "$out/src"
++cp -r "$fixture/lib" "$out"
++cp "$fixture/node-test/package.json" "$out"
++cp "$fixture/node-test/test/"{setup.js,price.test.js,one.test.js} "$out/test"
++cp "$fixture/src/price.js" "$out/src"
++cd "$out"
++for variant in original physical; do
++  if [[ $variant == physical ]]; then
++    sed -i 's/price <= 0/price <= 1/' src/price.js
++  fi
++  for scope in reference both; do
++    files=(test/price.test.js)
++    if [[ $scope == both ]]; then files+=(test/one.test.js); fi
++    status=0
++    node --test --test-timeout=1000 --import ./test/setup.js "${files[@]}" > results || status=$?
++    printf '%s\t%s\t%s\t' "$variant" "$scope" "$status"
++    grep -E '^ℹ (pass|fail) ' results | paste -sd ' ' -
++    if [[ $scope == both && $variant == physical ]]; then
++      test "$status" -eq 1
++      grep -q 'charges the smallest positive price' results
++      grep -q 'ERR_ASSERTION' results
++    else
++      test "$status" -eq 0
++    fi
++  done
++done
+diff --git a/test/fixtures/contract/node-test/test/one.test.js b/test/fixtures/contract/node-test/test/one.test.js
+new file mode 100644
+index 0000000..418c21d
+--- /dev/null
++++ b/test/fixtures/contract/node-test/test/one.test.js
+@@ -0,0 +1,8 @@
++import assert from 'node:assert/strict'
++import { it } from 'node:test'
++
++import { isFree } from '../src/price.js'
++
++it('charges the smallest positive price', () => {
++  assert.equal(isFree(1), false)
++})

@@ -1,0 +1,512 @@
+mock calls 211 internal 172 files with internal mocks 82 sameDir 105
+14	node:child_process
+8	adapters/jest/run-on-worker
+8	node:fs/promises
+7	adapters/mocha/get-preload-path
+7	core/config/import-config
+5	node:fs
+5	core/config/load-config
+4	adapters/shared/run-test-process
+4	adapters/shared/enable-compile-cache
+4	adapters/shared/read-prefork-switch
+4	core/files/locate-package
+3	adapters/shared/preload/install-module-hooks
+3	adapters/shared/create-spare-processes
+3	adapters/shared/get-spare-limit
+3	adapters/vitest/detect-vitest
+3	core/parser/load-svelte-compiler
+2	node:v8
+2	adapters/shared/track-file-reads
+2	node:test
+2	node:worker_threads
+2	adapters/shared/track-inputs
+2	adapters/shared/read-node-runtime
+2	adapters/node-test/get-preload-path
+2	core/runtime/install-mutant-runtime
+2	adapters/shared/run-test-file
+2	node:path
+2	adapters/vitest/create-forks-pool
+2	adapters/vitest/run-plan
+2	adapters/vitest/read-unit-inputs
+2	adapters/vitest/watch-heartbeats
+2	adapters/vitest/stop-hung-worker
+2	cli/terminal/is-interactive-terminal
+2	core/git/read-changed-lines
+2	core/parser/load-vue-compiler
+2	oxc-parser
+1	adapters/jest/list-unserved-files
+1	adapters/jest/start-jest-host
+1	adapters/jest/create-worker-pool
+1	adapters/jest/write-worker-files
+1	adapters/jest/write-worker-session
+1	adapters/shared/track-spawners
+1	adapters/jest/worker/run-unit
+1	adapters/shared/create-input-filter
+1	adapters/jest/worker/create-test-runner
+1	adapters/jest/worker/create-transformer-factory
+1	adapters/jest/worker/boot-worker
+1	adapters/mocha/start-mocha-session
+1	adapters/mocha/preload/inspect-options
+1	adapters/mocha/preload/skip-cli-reads
+1	adapters/mocha/inspect-mocha
+1	adapters/mocha/get-mocha-cache-inputs
+1	adapters/mocha/list-mocha-test-files
+1	adapters/node-test/start-node-test-session
+1	adapters/node-test/preload/create-try-tracker
+1	adapters/node-test/run-dry
+1	adapters/node-test/run-isolated
+1	adapters/shared/start-test-process
+1	adapters/shared/stop-process-group
+1	node:os
+1	adapters/shared/preload/read-line-sync
+1	adapters/shared/track-environment
+1	adapters/vitest/configure-project
+1	core/run/read-import-specifiers
+1	adapters/vitest/start-vitest-session
+1	adapters/vitest/collect-dependencies
+1	adapters/vitest/wait-for-workers
+1	adapters/vitest/worker/import-vitest
+1	adapters/vitest/check-projects-reached
+1	adapters/vitest/run-dry
+1	adapters/vitest/find-computed-imports
+1	adapters/vitest/run-batch
+1	adapters/vitest/run-isolated
+1	adapters/vitest/get-cache-inputs
+1	cli/terminal/create-spinner
+1	adapters/jest/score-jest
+1	adapters/mocha/score-mocha
+1	adapters/node-test/score-node-test
+1	cli/create-time-estimator
+1	cli/html/client/start-report
+1	cli/html/client/start-live
+1	cli/html/client/download-json
+1	cli/run-mutation
+1	cli/run-list
+1	cli/report/format-github-body
+1	core/list-mutants
+1	core/run-mutants
+1	cli/report/format-github-summary
+1	cli/report/create-git-locator
+1	cli/report/format-sarif-report
+1	cli/get-repository-path
+1	cli/write-report-file
+1	cli/create-run-progress
+1	cli/watch-interrupts
+1	cli/ui/start-ui
+1	cli/terminal/is-unicode-supported
+1	node:tty
+1	cli/ui/listen-on-free-port
+1	cli/ui/open-browser
+1	cli/html/format-ui-page
+1	cli/ui/create-ui-server
+1	cli/ui/create-event-hub
+1	cli/html/build-page-report
+1	cli/ui/merge-run-result
+1	cli/ui/read-command-paths
+1	core/run/remove-live-work-directories
+1	core/cache/hash-project-tree
+1	core/config/import-jiti
+1	core/git/run-git
+1	core/hints/infer-expression-type
+1	core/tree/walk-tree
+1	core/identity/create-mutant-id
+1	core/plugins/core-plugin
+1	core/regex/parse-regex-pattern
+1	core/regex/map-string-units
+1	core/instrument/create-switched-files
+1	core/cache/save-dry-snapshot
+1	core/run/rank-module-files
+1	core/regex/reads-regex-statics
+1	core/syntax/solve-value-bounds
+1	core/syntax/get-fixed-initializer
+1	core/syntax/get-value-bound
+1	core/typecheck/create-type-checker
+1	core/typecheck/load-typescript
+--- spies by object.method
+20	process.features.typescript
+15	process.platform
+15	process.kill
+9	process.on
+6	console.error
+5	process.exit
+5	console.warn
+4	Date.now
+4	process.cwd
+4	console.info
+3	path.dirname
+3	file.tree.slots.get
+2	fs.writeSync
+2	fs.closeSync
+2	path.join
+2	performance.now
+2	globalThis.setInterval
+2	process.stderr.write
+2	Element.prototype.scrollIntoView
+2	globalThis.scrollTo
+2	indicator.animate
+2	indicator.getBoundingClientRect
+1	process.send
+1	performance.clearMarks
+1	performance.clearMeasures
+1	calls.environment.run
+1	fs.readFileSync
+1	crypto.createHash
+1	realpathSync.native
+1	path.relative
+1	clock.now
+1	url.fileURLToPath
+1	Buffer.isBuffer
+1	path.resolve
+1	state.onCleanup
+1	TestRunner.prototype.injectValue
+1	TestRunner.prototype.onBeforeRunTask
+1	TestRunner.prototype.onBeforeRunSuite
+1	TestRunner.prototype.onAfterRunSuite
+1	TestRunner.prototype.onAfterRunTask
+1	TestRunner.prototype.onAfterRunFiles
+1	TestRunner.getSuiteHooks
+1	TestRunner.getTestFn
+1	second.onStray
+1	first.onStray
+1	handle.state.pool.drain
+1	clock.clearTimeout
+1	process.stdout.write
+1	navigator.clipboard.writeText
+1	document.execCommand
+1	URL.createObjectURL
+1	URL.revokeObjectURL
+1	HTMLAnchorElement.prototype.click
+1	location.reload
+1	Storage.prototype.setItem
+1	preference.matches
+1	globalThis.matchMedia
+1	localStorage.setItem
+1	run.live.controller.abort
+1	process.off
+1	file.scopes.bindings.values
+--- internal mocks list
+test/adapters/jest/check-repeatable.test.ts:19	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/index.cache.test.ts:35	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/index.equivalence.test.ts:22	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/index.test.ts:37	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/index.warm-safety-edges.test.ts:22	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/index.warm-safety.test.ts:18	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/run-dry.test.ts:22	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/run-dry.test.ts:26	adapters/jest/list-unserved-files	same-dir
+test/adapters/jest/run-isolated.test.ts:21	adapters/jest/run-on-worker	same-dir
+test/adapters/jest/start-jest-session.test.ts:41	adapters/jest/start-jest-host	same-dir
+test/adapters/jest/start-jest-session.test.ts:49	adapters/jest/create-worker-pool	same-dir
+test/adapters/jest/start-jest-session.test.ts:57	adapters/jest/write-worker-files	same-dir
+test/adapters/jest/start-jest-session.test.ts:65	adapters/jest/write-worker-session	same-dir
+test/adapters/jest/worker/boot-worker.test.ts:24	adapters/shared/track-file-reads	other-dir
+test/adapters/jest/worker/boot-worker.test.ts:28	adapters/shared/track-spawners	other-dir
+test/adapters/jest/worker/boot-worker.test.ts:32	adapters/jest/worker/run-unit	same-dir
+test/adapters/jest/worker/boot-worker.test.ts:36	adapters/shared/create-input-filter	other-dir
+test/adapters/jest/worker/boot-worker.test.ts:49	adapters/jest/worker/create-test-runner	same-dir
+test/adapters/jest/worker/boot-worker.test.ts:57	adapters/jest/worker/create-transformer-factory	same-dir
+test/adapters/jest/worker/worker.test.ts:7	adapters/jest/worker/boot-worker	same-dir
+test/adapters/mocha/find-whole-run-files.test.ts:23	adapters/shared/run-test-process	other-dir
+test/adapters/mocha/index.cache.test.ts:49	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.cache.test.ts:53	adapters/mocha/start-mocha-session	same-dir
+test/adapters/mocha/index.contract.test.ts:15	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.dry.test.ts:35	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.equivalence.test.ts:29	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.isolated.test.ts:63	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.loaders.test.ts:81	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/index.start.test.ts:35	adapters/mocha/get-preload-path	same-dir
+test/adapters/mocha/preload/preload.test.ts:37	adapters/mocha/preload/inspect-options	same-dir
+test/adapters/mocha/preload/preload.test.ts:41	adapters/shared/preload/install-module-hooks	other-dir
+test/adapters/mocha/preload/preload.test.ts:46	adapters/shared/enable-compile-cache	other-dir
+test/adapters/mocha/preload/preload.test.ts:50	adapters/shared/track-inputs	other-dir
+test/adapters/mocha/preload/preload.test.ts:60	adapters/mocha/preload/skip-cli-reads	same-dir
+test/adapters/mocha/run-dry.test.ts:21	adapters/shared/run-test-process	other-dir
+test/adapters/mocha/run-isolated.test.ts:23	adapters/shared/run-test-process	other-dir
+test/adapters/mocha/run-isolated.test.ts:27	adapters/shared/create-spare-processes	other-dir
+test/adapters/mocha/start-mocha-session.test.ts:37	adapters/shared/read-node-runtime	other-dir
+test/adapters/mocha/start-mocha-session.test.ts:41	adapters/shared/read-prefork-switch	other-dir
+test/adapters/mocha/start-mocha-session.test.ts:45	adapters/shared/get-spare-limit	other-dir
+test/adapters/mocha/start-mocha-session.test.ts:49	adapters/mocha/inspect-mocha	same-dir
+test/adapters/mocha/start-mocha-session.test.ts:53	adapters/mocha/get-mocha-cache-inputs	same-dir
+test/adapters/mocha/start-mocha-session.test.ts:57	adapters/mocha/list-mocha-test-files	same-dir
+test/adapters/node-test/index.contract.test.ts:12	adapters/node-test/get-preload-path	same-dir
+test/adapters/node-test/index.test.ts:56	adapters/shared/read-prefork-switch	other-dir
+test/adapters/node-test/index.test.ts:60	adapters/shared/create-spare-processes	other-dir
+test/adapters/node-test/index.test.ts:68	adapters/node-test/get-preload-path	same-dir
+test/adapters/node-test/index.test.ts:72	adapters/node-test/start-node-test-session	same-dir
+test/adapters/node-test/preload/preload.test.ts:20	adapters/shared/preload/install-module-hooks	other-dir
+test/adapters/node-test/preload/preload.test.ts:25	adapters/node-test/preload/create-try-tracker	same-dir
+test/adapters/node-test/preload/preload.test.ts:33	adapters/shared/enable-compile-cache	other-dir
+test/adapters/node-test/preload/preload.test.ts:37	adapters/shared/track-inputs	other-dir
+test/adapters/node-test/preload/preload.test.ts:47	core/runtime/install-mutant-runtime	other-dir
+test/adapters/node-test/run-dry.test.ts:19	adapters/shared/run-test-file	other-dir
+test/adapters/node-test/run-isolated.test.ts:19	adapters/shared/run-test-file	other-dir
+test/adapters/node-test/run-isolated.test.ts:23	adapters/shared/create-spare-processes	other-dir
+test/adapters/node-test/start-node-test-session.test.ts:22	adapters/shared/read-node-runtime	other-dir
+test/adapters/node-test/start-node-test-session.test.ts:26	adapters/node-test/run-dry	same-dir
+test/adapters/node-test/start-node-test-session.test.ts:30	adapters/node-test/run-isolated	same-dir
+test/adapters/node-test/start-node-test-session.test.ts:34	adapters/shared/read-prefork-switch	other-dir
+test/adapters/node-test/start-node-test-session.test.ts:38	adapters/shared/get-spare-limit	other-dir
+test/adapters/shared/create-spare-processes.test.ts:10	adapters/shared/start-test-process	same-dir
+test/adapters/shared/create-spare-processes.test.ts:14	adapters/shared/stop-process-group	same-dir
+test/adapters/shared/preload/read-unit.test.ts:8	adapters/shared/preload/read-line-sync	same-dir
+test/adapters/shared/preload/start-unit.test.ts:18	adapters/shared/preload/install-module-hooks	same-dir
+test/adapters/shared/preload/start-unit.test.ts:23	adapters/shared/enable-compile-cache	other-dir
+test/adapters/shared/preload/start-unit.test.ts:27	core/runtime/install-mutant-runtime	other-dir
+test/adapters/shared/run-test-file.test.ts:16	adapters/shared/run-test-process	same-dir
+test/adapters/shared/track-inputs.test.ts:8	adapters/shared/track-environment	same-dir
+test/adapters/shared/track-inputs.test.ts:12	adapters/shared/track-file-reads	same-dir
+test/adapters/vitest/create-forks-pool.test.ts:17	adapters/shared/get-spare-limit	other-dir
+test/adapters/vitest/create-mootant-plugin.test.ts:13	adapters/vitest/configure-project	same-dir
+test/adapters/vitest/detect-vitest.test.ts:10	core/files/locate-package	other-dir
+test/adapters/vitest/find-computed-imports.test.ts:9	core/run/read-import-specifiers	other-dir
+test/adapters/vitest/index.equivalence.test.ts:27	adapters/shared/read-prefork-switch	other-dir
+test/adapters/vitest/index.equivalence.test.ts:31	adapters/vitest/create-forks-pool	same-dir
+test/adapters/vitest/index.test.ts:17	adapters/vitest/start-vitest-session	same-dir
+test/adapters/vitest/read-unit-inputs.test.ts:8	adapters/vitest/collect-dependencies	same-dir
+test/adapters/vitest/run-batch.test.ts:10	adapters/vitest/run-plan	same-dir
+test/adapters/vitest/run-batch.test.ts:14	adapters/vitest/read-unit-inputs	same-dir
+test/adapters/vitest/run-dry.test.ts:21	adapters/vitest/watch-heartbeats	same-dir
+test/adapters/vitest/run-dry.test.ts:25	adapters/vitest/stop-hung-worker	same-dir
+test/adapters/vitest/run-isolated.test.ts:10	adapters/vitest/run-plan	same-dir
+test/adapters/vitest/run-isolated.test.ts:14	adapters/vitest/read-unit-inputs	same-dir
+test/adapters/vitest/run-plan.test.ts:18	adapters/vitest/watch-heartbeats	same-dir
+test/adapters/vitest/run-plan.test.ts:22	adapters/vitest/stop-hung-worker	same-dir
+test/adapters/vitest/run-specifications.test.ts:8	adapters/vitest/wait-for-workers	same-dir
+test/adapters/vitest/runner.test.ts:39	adapters/shared/enable-compile-cache	other-dir
+test/adapters/vitest/runner.test.ts:43	adapters/vitest/worker/import-vitest	other-dir
+test/adapters/vitest/score-vitest.test.ts:9	adapters/vitest/detect-vitest	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:31	adapters/vitest/detect-vitest	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:35	adapters/vitest/create-forks-pool	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:43	adapters/vitest/check-projects-reached	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:47	adapters/vitest/run-dry	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:51	adapters/vitest/find-computed-imports	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:55	adapters/vitest/run-batch	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:59	adapters/vitest/run-isolated	same-dir
+test/adapters/vitest/start-vitest-session.test.ts:63	adapters/vitest/get-cache-inputs	same-dir
+test/cli/create-run-progress.test.ts:12	cli/terminal/is-interactive-terminal	other-dir
+test/cli/create-run-progress.test.ts:13	cli/terminal/create-spinner	other-dir
+test/cli/get-built-in-adapters.test.ts:9	adapters/vitest/detect-vitest	other-dir
+test/cli/get-built-in-adapters.test.ts:10	adapters/jest/score-jest	other-dir
+test/cli/get-built-in-adapters.test.ts:11	adapters/mocha/score-mocha	other-dir
+test/cli/get-built-in-adapters.test.ts:12	adapters/node-test/score-node-test	other-dir
+test/cli/html/client/apply-run-event.test.ts:12	cli/create-time-estimator	other-dir
+test/cli/html/client/live.test.ts:10	cli/html/client/start-report	same-dir
+test/cli/html/client/live.test.ts:13	cli/html/client/start-live	same-dir
+test/cli/html/client/start-report.test.ts:13	cli/html/client/download-json	same-dir
+test/cli/index.test.ts:23	cli/run-mutation	same-dir
+test/cli/index.test.ts:28	cli/run-list	same-dir
+test/cli/report/format-github-annotations.test.ts:17	cli/report/format-github-body	same-dir
+test/cli/run-list.test.ts:14	core/list-mutants	other-dir
+test/cli/run-mutation.test.ts:33	core/run-mutants	other-dir
+test/cli/run-mutation.test.ts:34	cli/report/format-github-summary	other-dir
+test/cli/run-mutation.test.ts:35	cli/report/create-git-locator	other-dir
+test/cli/run-mutation.test.ts:36	cli/report/format-sarif-report	other-dir
+test/cli/run-mutation.test.ts:37	cli/get-repository-path	same-dir
+test/cli/run-mutation.test.ts:38	cli/write-report-file	same-dir
+test/cli/run-mutation.test.ts:39	cli/create-run-progress	same-dir
+test/cli/run-mutation.test.ts:40	cli/watch-interrupts	same-dir
+test/cli/run-mutation.test.ts:41	cli/ui/start-ui	other-dir
+test/cli/terminal/create-spinner.test.ts:10	cli/terminal/is-interactive-terminal	same-dir
+test/cli/terminal/create-spinner.test.ts:11	cli/terminal/is-unicode-supported	same-dir
+test/cli/ui/read-command-paths.test.ts:7	core/config/load-config	other-dir
+test/cli/ui/start-ui.test.ts:28	cli/ui/listen-on-free-port	same-dir
+test/cli/ui/start-ui.test.ts:32	cli/ui/open-browser	same-dir
+test/cli/ui/start-ui.test.ts:36	cli/html/format-ui-page	other-dir
+test/cli/ui/start-ui.test.ts:40	cli/ui/create-ui-server	same-dir
+test/cli/ui/start-ui.test.ts:44	cli/ui/create-event-hub	same-dir
+test/cli/ui/start-ui.test.ts:48	cli/html/build-page-report	other-dir
+test/cli/ui/start-ui.test.ts:52	cli/ui/merge-run-result	same-dir
+test/cli/ui/start-ui.test.ts:56	cli/ui/read-command-paths	same-dir
+test/cli/watch-interrupts.test.ts:6	core/run/remove-live-work-directories	other-dir
+test/core/cache/save-dry-snapshot.test.ts:28	core/cache/hash-project-tree	same-dir
+test/core/config/import-jiti.test.ts:10	core/files/locate-package	other-dir
+test/core/config/load-typescript-config.test.ts:49	core/config/import-jiti	same-dir
+test/core/config/load-typescript-config.test.ts:159	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:192	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:209	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:239	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:274	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:387	core/config/import-config	same-dir
+test/core/config/load-typescript-config.test.ts:419	core/config/import-config	same-dir
+test/core/config/prepare-run.test.ts:10	core/config/load-config	same-dir
+test/core/files/list-file-mutants.test.ts:17	core/parser/load-svelte-compiler	other-dir
+test/core/files/list-file-mutants.test.ts:25	core/config/load-config	other-dir
+test/core/git/read-changed-lines.test.ts:11	core/git/run-git	same-dir
+test/core/hints/create-syntactic-type-provider.test.ts:11	core/hints/infer-expression-type	same-dir
+test/core/hints/infer-member-type.test.ts:9	core/tree/walk-tree	other-dir
+test/core/list-mutants.test.ts:28	core/identity/create-mutant-id	other-dir
+test/core/list-mutants.test.ts:36	core/git/read-changed-lines	other-dir
+test/core/list-mutants.test.ts:41	core/config/load-config	other-dir
+test/core/list-mutants.test.ts:46	core/plugins/core-plugin	other-dir
+test/core/parser/load-svelte-compiler.test.ts:10	core/files/locate-package	other-dir
+test/core/parser/load-template-compilers.test.ts:9	core/parser/load-svelte-compiler	same-dir
+test/core/parser/load-template-compilers.test.ts:13	core/parser/load-vue-compiler	same-dir
+test/core/parser/load-vue-compiler.test.ts:10	core/files/locate-package	other-dir
+test/core/regex/read-regex-argument.test.ts:11	core/regex/parse-regex-pattern	same-dir
+test/core/regex/read-regex-argument.test.ts:19	core/regex/map-string-units	same-dir
+test/core/run-mutants.test.ts:52	core/config/load-config	other-dir
+test/core/run-mutants.test.ts:56	core/git/read-changed-lines	other-dir
+test/core/run-mutants.test.ts:60	core/instrument/create-switched-files	other-dir
+test/core/run-mutants.test.ts:68	core/cache/save-dry-snapshot	other-dir
+test/core/run/decide-results.test.ts:8	core/run/rank-module-files	same-dir
+test/core/syntax/create-syntax-helpers.test.ts:14	core/regex/reads-regex-statics	other-dir
+test/core/syntax/create-syntax-helpers.test.ts:22	core/syntax/solve-value-bounds	same-dir
+test/core/syntax/get-value-bound.test.ts:13	core/syntax/get-fixed-initializer	same-dir
+test/core/syntax/solve-value-bounds.test.ts:14	core/syntax/get-value-bound	same-dir
+test/core/testing/list-mutants.test.ts:19	core/parser/load-vue-compiler	other-dir
+test/core/testing/list-mutants.test.ts:27	core/parser/load-svelte-compiler	other-dir
+test/core/typecheck/check-survivor-types.test.ts:20	core/typecheck/create-type-checker	same-dir
+test/core/typecheck/check-survivor-types.test.ts:28	core/typecheck/load-typescript	same-dir
+--- spy list
+test/adapters/jest/read-teardown.test.ts:93	process.platform
+test/adapters/jest/read-teardown.test.ts:122	process.platform
+test/adapters/jest/run-on-worker.test.ts:916	Date.now
+test/adapters/jest/runner.test.ts:36	process.on
+test/adapters/jest/runner.test.ts:43	process.send
+test/adapters/jest/start-jest-host.test.ts:323	process.kill
+test/adapters/jest/start-jest-host.test.ts:471	process.platform
+test/adapters/jest/worker/boot-worker.test.ts:796	performance.clearMarks
+test/adapters/jest/worker/boot-worker.test.ts:797	performance.clearMeasures
+test/adapters/jest/worker/create-test-runner.test.ts:347	Date.now
+test/adapters/jest/worker/create-test-runner.test.ts:425	calls.environment.run
+test/adapters/jest/worker/create-transformer-factory.test.ts:1089	fs.readFileSync
+test/adapters/jest/worker/create-transformer-factory.test.ts:1090	crypto.createHash
+test/adapters/jest/worker/create-worker-channel.test.ts:30	fs.writeSync
+test/adapters/jest/worker/create-worker-channel.test.ts:31	fs.closeSync
+test/adapters/jest/worker/create-worker-channel.test.ts:278	fs.writeSync
+test/adapters/jest/worker/create-worker-channel.test.ts:279	fs.closeSync
+test/adapters/jest/worker/create-worker-channel.test.ts:280	Date.now
+test/adapters/mocha/preload/preload.test.ts:163	process.on
+test/adapters/mocha/preload/preload.test.ts:215	process.exit
+test/adapters/mocha/preload/preload.test.ts:216	process.on
+test/adapters/mocha/preload/preload.test.ts:255	process.exit
+test/adapters/node-test/preload/preload.test.ts:102	process.on
+test/adapters/node-test/preload/preload.test.ts:130	process.on
+test/adapters/node-test/preload/preload.test.ts:249	process.on
+test/adapters/node-test/preload/preload.test.ts:309	process.on
+test/adapters/node-test/preload/preload.test.ts:353	process.on
+test/adapters/shared/create-input-filter.test.ts:167	realpathSync.native
+test/adapters/shared/create-input-filter.test.ts:377	path.relative
+test/adapters/shared/create-input-filter.test.ts:378	path.dirname
+test/adapters/shared/create-input-filter.test.ts:379	path.join
+test/adapters/shared/is-group-alive.test.ts:35	process.platform
+test/adapters/shared/is-group-alive.test.ts:36	process.kill
+test/adapters/shared/is-group-alive.test.ts:44	process.platform
+test/adapters/shared/is-group-alive.test.ts:45	process.kill
+test/adapters/shared/preload/start-unit.test.ts:195	clock.now
+test/adapters/shared/preload/start-unit.test.ts:196	Date.now
+test/adapters/shared/stop-group-leftovers.test.ts:15	process.platform
+test/adapters/shared/stop-group-leftovers.test.ts:16	process.kill
+test/adapters/shared/stop-group-leftovers.test.ts:23	process.platform
+test/adapters/shared/stop-group-leftovers.test.ts:24	process.kill
+test/adapters/shared/stop-live-process-groups.test.ts:12	process.platform
+test/adapters/shared/stop-live-process-groups.test.ts:13	process.kill
+test/adapters/shared/stop-process-group.test.ts:19	process.platform
+test/adapters/shared/stop-process-group.test.ts:20	process.kill
+test/adapters/shared/track-file-inputs.test.ts:299	path.dirname
+test/adapters/shared/track-file-reads.test.ts:467	url.fileURLToPath
+test/adapters/shared/track-file-reads.test.ts:468	Buffer.isBuffer
+test/adapters/shared/track-file-reads.test.ts:469	path.resolve
+test/adapters/shared/track-file-reads.test.ts:470	path.dirname
+test/adapters/shared/track-file-reads.test.ts:484	path.join
+test/adapters/shared/track-file-reads.test.ts:531	process.cwd
+test/adapters/shared/track-process-group.test.ts:46	process.platform
+test/adapters/shared/track-process-group.test.ts:47	process.kill
+test/adapters/shared/track-process-group.test.ts:59	process.platform
+test/adapters/shared/track-process-group.test.ts:61	process.kill
+test/adapters/shared/track-process-group.test.ts:81	process.platform
+test/adapters/shared/track-process-group.test.ts:84	process.kill
+test/adapters/shared/track-process-group.test.ts:102	process.platform
+test/adapters/shared/track-process-group.test.ts:103	process.kill
+test/adapters/vitest/runner.test.ts:310	state.onCleanup
+test/adapters/vitest/runner.test.ts:678	TestRunner.prototype.injectValue
+test/adapters/vitest/runner.test.ts:681	TestRunner.prototype.onBeforeRunTask
+test/adapters/vitest/runner.test.ts:682	TestRunner.prototype.onBeforeRunSuite
+test/adapters/vitest/runner.test.ts:683	TestRunner.prototype.onAfterRunSuite
+test/adapters/vitest/runner.test.ts:684	TestRunner.prototype.onAfterRunTask
+test/adapters/vitest/runner.test.ts:685	TestRunner.prototype.onAfterRunFiles
+test/adapters/vitest/runner.test.ts:686	TestRunner.getSuiteHooks
+test/adapters/vitest/runner.test.ts:689	TestRunner.getTestFn
+test/adapters/vitest/runner.test.ts:1828	second.onStray
+test/adapters/vitest/runner.test.ts:1829	first.onStray
+test/adapters/vitest/start-vitest-session.test.ts:235	handle.state.pool.drain
+test/adapters/vitest/stop-hung-worker.test.ts:66	process.platform
+test/adapters/vitest/stop-hung-worker.test.ts:67	process.kill
+test/adapters/vitest/stop-hung-worker.test.ts:193	process.platform
+test/adapters/vitest/stop-hung-worker.test.ts:194	process.kill
+test/adapters/vitest/worker/is-process-alive.test.ts:22	process.kill
+test/adapters/vitest/worker/race-try-timeout.test.ts:9	clock.clearTimeout
+test/cli/create-run-progress.test.ts:86	performance.now
+test/cli/ensure-exit.test.ts:43	globalThis.setInterval
+test/cli/ensure-exit.test.ts:44	process.exit
+test/cli/ensure-exit.test.ts:45	console.error
+test/cli/ensure-exit.test.ts:46	console.info
+test/cli/ensure-exit.test.ts:47	console.warn
+test/cli/ensure-exit.test.ts:48	process.stdout.write
+test/cli/ensure-exit.test.ts:49	process.stderr.write
+test/cli/html/client/copy-text.test.ts:28	navigator.clipboard.writeText
+test/cli/html/client/copy-text.test.ts:38	document.execCommand
+test/cli/html/client/download-json.test.ts:15	URL.createObjectURL
+test/cli/html/client/download-json.test.ts:19	URL.revokeObjectURL
+test/cli/html/client/download-json.test.ts:21	HTMLAnchorElement.prototype.click
+test/cli/html/client/start-live.test.ts:286	location.reload
+test/cli/html/client/start-live.test.ts:288	Element.prototype.scrollIntoView
+test/cli/html/client/start-live.test.ts:289	globalThis.scrollTo
+test/cli/html/client/start-live.test.ts:820	Storage.prototype.setItem
+test/cli/html/client/start-report.test.ts:123	Element.prototype.scrollIntoView
+test/cli/html/client/start-report.test.ts:124	globalThis.scrollTo
+test/cli/html/client/start-report.test.ts:176	indicator.animate
+test/cli/html/client/start-report.test.ts:178	preference.matches
+test/cli/html/client/start-report.test.ts:179	globalThis.matchMedia
+test/cli/html/client/start-report.test.ts:180	indicator.getBoundingClientRect
+test/cli/html/client/start-report.test.ts:207	indicator.getBoundingClientRect
+test/cli/html/client/start-report.test.ts:210	indicator.animate
+test/cli/html/client/start-report.test.ts:307	localStorage.setItem
+test/cli/index.test.ts:74	console.info
+test/cli/index.test.ts:75	console.warn
+test/cli/index.test.ts:76	console.error
+test/cli/index.test.ts:81	process.exit
+test/cli/report/print-diagnostics.test.ts:14	console.error
+test/cli/report/print-diagnostics.test.ts:15	console.warn
+test/cli/run-list.test.ts:129	console.error
+test/cli/run-list.test.ts:130	console.info
+test/cli/run-list.test.ts:131	console.warn
+test/cli/run-mutation.test.ts:172	console.error
+test/cli/run-mutation.test.ts:173	console.info
+test/cli/run-mutation.test.ts:174	console.warn
+test/cli/run-mutation.test.ts:849	process.cwd
+test/cli/terminal/create-spinner.test.ts:83	process.stderr.write
+test/cli/ui/create-event-hub.test.ts:159	globalThis.setInterval
+test/cli/ui/create-run-controller.test.ts:163	performance.now
+test/cli/ui/create-run-controller.test.ts:227	run.live.controller.abort
+test/cli/ui/start-ui.test.ts:255	console.error
+test/cli/ui/start-ui.test.ts:257	process.on
+test/cli/ui/start-ui.test.ts:261	process.off
+test/cli/watch-interrupts.test.ts:35	process.kill
+test/cli/watch-interrupts.test.ts:36	process.exit
+test/core/cache/get-dry-snapshot-key.test.ts:93	process.cwd
+test/core/config/load-typescript-config.test.ts:116	process.features.typescript
+test/core/config/load-typescript-config.test.ts:131	process.features.typescript
+test/core/config/load-typescript-config.test.ts:166	process.features.typescript
+test/core/config/load-typescript-config.test.ts:195	process.features.typescript
+test/core/config/load-typescript-config.test.ts:216	process.features.typescript
+test/core/config/load-typescript-config.test.ts:246	process.features.typescript
+test/core/config/load-typescript-config.test.ts:281	process.features.typescript
+test/core/config/load-typescript-config.test.ts:304	process.features.typescript
+test/core/config/load-typescript-config.test.ts:321	process.features.typescript
+test/core/config/load-typescript-config.test.ts:340	process.features.typescript
+test/core/config/load-typescript-config.test.ts:354	process.features.typescript
+test/core/config/load-typescript-config.test.ts:369	process.features.typescript
+test/core/config/load-typescript-config.test.ts:390	process.features.typescript
+test/core/config/load-typescript-config.test.ts:422	process.features.typescript
+test/core/config/load-typescript-config.test.ts:435	process.features.typescript
+test/core/config/load-typescript-config.test.ts:448	process.features.typescript
+test/core/config/load-typescript-config.test.ts:469	process.features.typescript
+test/core/config/load-typescript-config.test.ts:493	process.features.typescript
+test/core/config/load-typescript-config.test.ts:509	process.features.typescript
+test/core/config/load-typescript-config.test.ts:528	process.features.typescript
+test/core/run-mutants.test.ts:2389	process.cwd
+test/core/syntax/get-collection-class.test.ts:168	file.tree.slots.get
+test/core/syntax/get-match-regex.test.ts:125	file.tree.slots.get
+test/core/syntax/get-named-groups-fact.test.ts:379	file.tree.slots.get
+test/core/syntax/is-global-name.test.ts:114	file.scopes.bindings.values

@@ -1,0 +1,332 @@
+{
+  "classesSummary": [
+    {
+      "group": "internal",
+      "sources": 228,
+      "tests": 212,
+      "lines": 18338,
+      "direct": 212,
+      "mocked": 6
+    },
+    {
+      "group": "internal-single",
+      "sources": 316,
+      "tests": 312,
+      "lines": 71124,
+      "direct": 312,
+      "mocked": 31
+    },
+    {
+      "group": "entry",
+      "sources": 13,
+      "tests": 30,
+      "lines": 18387,
+      "direct": 27,
+      "mocked": 20
+    },
+    {
+      "group": "surface-single",
+      "sources": 136,
+      "tests": 133,
+      "lines": 33840,
+      "direct": 113,
+      "mocked": 13
+    },
+    {
+      "group": "surface",
+      "sources": 262,
+      "tests": 254,
+      "lines": 29820,
+      "direct": 254,
+      "mocked": 12
+    }
+  ],
+  "tests": 941,
+  "direct": 918,
+  "justMirror": 621,
+  "mockedFiles": 82,
+  "tables": 1267,
+  "filesWithTables": 458,
+  "runBatch": [
+    "test/adapters/jest/start-jest-session.test.ts",
+    "test/adapters/mocha/start-mocha-session.test.ts",
+    "test/adapters/node-test/start-node-test-session.test.ts",
+    "test/adapters/vitest/index.test.ts",
+    "test/adapters/vitest/run-batch.test.ts",
+    "test/adapters/vitest/start-vitest-session.test.ts",
+    "test/core/cache/create-snapshot-session.test.ts",
+    "test/core/run-mutants.test.ts",
+    "test/core/run/apply-batch-result.test.ts",
+    "test/core/run/guard-session.test.ts",
+    "test/helpers/create-fake-adapter.ts",
+    "test/helpers/record-adapter.ts"
+  ],
+  "affected": [
+    {
+      "name": "types/adapter/test-adapter",
+      "tests": [],
+      "pathReferences": [
+        "test/adapters/mocha/index.isolated.test.ts",
+        "test/core/run/resolve-adapter.test.ts",
+        "test/helpers/create-built-ins.ts",
+        "test/helpers/create-fake-adapter.ts",
+        "test/helpers/describe-adapter-contract.ts",
+        "test/helpers/interrupt-hung-unit.ts",
+        "test/helpers/observe-contract.ts",
+        "test/helpers/record-adapter.ts",
+        "test/helpers/run-both-ways.ts",
+        "test/helpers/run-jest-both-ways.ts",
+        "test/helpers/shorten-dry-runs.ts"
+      ],
+      "mocks": []
+    },
+    {
+      "name": "types/adapter/adapter-session",
+      "tests": [],
+      "pathReferences": [
+        "test/adapters/mocha/index.loaders.test.ts",
+        "test/adapters/mocha/start-mocha-session.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/vitest/index.test.ts",
+        "test/core/cache/create-dry-snapshot.test.ts",
+        "test/core/run/guard-session.test.ts",
+        "test/helpers/create-fake-adapter.ts",
+        "test/helpers/create-jest-scope.ts",
+        "test/helpers/create-mocha-scope.ts",
+        "test/helpers/create-test-run.ts"
+      ],
+      "mocks": []
+    },
+    {
+      "name": "adapters/shared/create-spare-processes",
+      "tests": [
+        "test/adapters/mocha/run-isolated.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/node-test/run-isolated.test.ts",
+        "test/adapters/shared/create-spare-processes.test.ts"
+      ],
+      "pathReferences": [
+        "test/adapters/mocha/run-isolated.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/node-test/run-isolated.test.ts",
+        "test/adapters/shared/create-spare-processes.test.ts"
+      ],
+      "mocks": [
+        "test/adapters/mocha/run-isolated.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/node-test/run-isolated.test.ts"
+      ]
+    },
+    {
+      "name": "adapters/node-test/run-isolated",
+      "tests": [
+        "test/adapters/node-test/run-isolated.test.ts",
+        "test/adapters/node-test/start-node-test-session.test.ts"
+      ],
+      "pathReferences": [
+        "test/adapters/node-test/run-isolated.test.ts",
+        "test/adapters/node-test/start-node-test-session.test.ts"
+      ],
+      "mocks": [
+        "test/adapters/node-test/start-node-test-session.test.ts"
+      ]
+    },
+    {
+      "name": "adapters/mocha/run-isolated",
+      "tests": [
+        "test/adapters/mocha/run-isolated.test.ts"
+      ],
+      "pathReferences": [
+        "test/adapters/mocha/run-isolated.test.ts"
+      ],
+      "mocks": []
+    },
+    {
+      "name": "core/run/apply-isolated-result",
+      "tests": [
+        "test/core/run/apply-isolated-result.test.ts"
+      ],
+      "pathReferences": [
+        "test/core/run/apply-isolated-result.test.ts"
+      ],
+      "mocks": []
+    },
+    {
+      "name": "core/run-mutants",
+      "tests": [
+        "test/adapters/jest/index.cache.test.ts",
+        "test/adapters/jest/index.test.ts",
+        "test/adapters/jest/index.warm-safety-edges.test.ts",
+        "test/adapters/mocha/index.cache.test.ts",
+        "test/adapters/mocha/index.dry.test.ts",
+        "test/adapters/mocha/index.isolated.test.ts",
+        "test/adapters/mocha/index.loaders.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/vitest/index.cache.test.ts",
+        "test/adapters/vitest/index.equivalence.test.ts",
+        "test/adapters/vitest/index.test.ts",
+        "test/cli/run-mutation.test.ts",
+        "test/core/run-mutants.test.ts"
+      ],
+      "pathReferences": [
+        "test/adapters/jest/index.cache.test.ts",
+        "test/adapters/jest/index.test.ts",
+        "test/adapters/jest/index.warm-safety-edges.test.ts",
+        "test/adapters/mocha/index.cache.test.ts",
+        "test/adapters/mocha/index.dry.test.ts",
+        "test/adapters/mocha/index.isolated.test.ts",
+        "test/adapters/mocha/index.loaders.test.ts",
+        "test/adapters/node-test/index.test.ts",
+        "test/adapters/vitest/index.cache.test.ts",
+        "test/adapters/vitest/index.equivalence.test.ts",
+        "test/adapters/vitest/index.test.ts",
+        "test/cli/run-mutation.test.ts",
+        "test/core/run-mutants.test.ts",
+        "test/helpers/interrupt-hung-unit.ts",
+        "test/helpers/observe-contract.ts",
+        "test/helpers/run-both-ways.ts",
+        "test/helpers/run-jest-both-ways.ts",
+        "test/helpers/run-mocha-both-ways.ts"
+      ],
+      "mocks": [
+        "test/cli/run-mutation.test.ts"
+      ]
+    },
+    {
+      "name": "cli/parse-arguments",
+      "tests": [
+        "test/cli/parse-arguments.test.ts"
+      ],
+      "pathReferences": [
+        "test/cli/format-recheck-command.test.ts",
+        "test/cli/parse-arguments.test.ts",
+        "test/cli/run-list.test.ts",
+        "test/cli/run-mutation.test.ts",
+        "test/cli/ui/start-ui.test.ts"
+      ],
+      "mocks": []
+    },
+    {
+      "name": "core/plugins/validate-plugin",
+      "tests": [
+        "test/core/plugins/validate-plugin.test.ts"
+      ],
+      "pathReferences": [
+        "test/core/plugins/validate-plugin.test.ts"
+      ],
+      "mocks": []
+    }
+  ],
+  "byFolder": [
+    {
+      "folder": "adapters/jest",
+      "files": 68,
+      "lines": 23655,
+      "withMocks": 11
+    },
+    {
+      "folder": "adapters/mocha",
+      "files": 42,
+      "lines": 16972,
+      "withMocks": 12
+    },
+    {
+      "folder": "adapters/shared",
+      "files": 89,
+      "lines": 9409,
+      "withMocks": 5
+    },
+    {
+      "folder": "adapters/node-test",
+      "files": 31,
+      "lines": 6940,
+      "withMocks": 6
+    },
+    {
+      "folder": "adapters/vitest",
+      "files": 74,
+      "lines": 13089,
+      "withMocks": 15
+    },
+    {
+      "folder": "core",
+      "files": 473,
+      "lines": 78608,
+      "withMocks": 20
+    },
+    {
+      "folder": "cli",
+      "files": 164,
+      "lines": 22836,
+      "withMocks": 13
+    }
+  ],
+  "topFiles": [
+    {
+      "file": "test/core/generate/generate-file-mutants.test.ts",
+      "lines": 5239
+    },
+    {
+      "file": "test/core/run-mutants.test.ts",
+      "lines": 2925
+    },
+    {
+      "file": "test/core/run/apply-isolated-result.test.ts",
+      "lines": 2297
+    },
+    {
+      "file": "test/core/generate/collect-candidates.test.ts",
+      "lines": 2291
+    },
+    {
+      "file": "test/adapters/vitest/runner.test.ts",
+      "lines": 1901
+    },
+    {
+      "file": "test/adapters/node-test/index.test.ts",
+      "lines": 1831
+    },
+    {
+      "file": "test/core/hints/analyze-scopes.test.ts",
+      "lines": 1426
+    },
+    {
+      "file": "test/adapters/jest/index.cache.test.ts",
+      "lines": 1410
+    },
+    {
+      "file": "test/adapters/vitest/index.cache.test.ts",
+      "lines": 1394
+    },
+    {
+      "file": "test/adapters/jest/start-jest-session.test.ts",
+      "lines": 1375
+    }
+  ],
+  "indirectMirrors": [
+    "test/adapters/mocha/index.equivalence.test.ts",
+    "test/adapters/vitest/index.package.test.ts",
+    "test/cli/index.interrupt.test.ts",
+    "test/core/mutators/arithmetic-operator.test.ts",
+    "test/core/mutators/array-element.test.ts",
+    "test/core/mutators/assignment-operator.test.ts",
+    "test/core/mutators/bitwise-operator.test.ts",
+    "test/core/mutators/boolean-literal.test.ts",
+    "test/core/mutators/comparison-operator.test.ts",
+    "test/core/mutators/condition.test.ts",
+    "test/core/mutators/logical-operator.test.ts",
+    "test/core/mutators/method-call.test.ts",
+    "test/core/mutators/missing-await.test.ts",
+    "test/core/mutators/number-literal.test.ts",
+    "test/core/mutators/object-property.test.ts",
+    "test/core/mutators/optional-chaining.test.ts",
+    "test/core/mutators/regex-flag.test.ts",
+    "test/core/mutators/regex-pattern.test.ts",
+    "test/core/mutators/return-value.test.ts",
+    "test/core/mutators/statement-removal.test.ts",
+    "test/core/mutators/string-literal.test.ts",
+    "test/core/mutators/unary-operator.test.ts",
+    "test/core/mutators/update-operator.test.ts"
+  ],
+  "noImporter": []
+}
