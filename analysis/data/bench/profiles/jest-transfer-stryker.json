@@ -1,0 +1,7615 @@
+{
+  "comparison": "Stryker versus first Stryker run. Changed test witnesses are separate.",
+  "minMs": 20063.993936,
+  "medianMs": 20780.619576999998,
+  "maxMs": 20910.868098000003,
+  "trials": [
+    {
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T16:02:20.035Z",
+        "end": "2026-12-19T16:02:40.100Z",
+        "ms": 20063.993936,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 2,
+        "Killed": 194,
+        "Survived": 31
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/index.ts"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 167,
+      "total": 227,
+      "changed": [],
+      "changedKills": []
+    },
+    {
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T16:04:08.632Z",
+        "end": "2026-12-19T16:04:29.544Z",
+        "ms": 20910.868098000003,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 2,
+        "Killed": 194,
+        "Survived": 31
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/index.ts"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 167,
+      "total": 227,
+      "changed": [],
+      "changedKills": [
+        {
+          "id": "src/index.ts:22",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:23",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:24",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:28",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:26",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should not throw an error",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:30",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(invalid inputs) should throw an error, when parseStrict(\"...>100 length string...\")",
+              "line": 154
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:33",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:36",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:37",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:39",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:40",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should work with ms",
+              "line": 46
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:41",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:45",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:53",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from hr to ms",
+              "line": 107
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:55",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert weeks to ms",
+              "line": 116
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:57",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert years to ms",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:59",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:63",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:62",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:64",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:65",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should be case-insensitive",
+              "line": 57
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:66",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert years to ms",
+              "line": 124
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:69",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert y to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:71",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert y to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:73",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(long string) should convert months to ms",
+              "line": 131
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:76",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert mo to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:79",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:81",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:84",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert d to ms",
+              "line": 23
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:87",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should work with decimals",
+              "line": 123
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:90",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from hr to ms",
+              "line": 107
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:91",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:93",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:97",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from min to ms",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:100",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:104",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(long string) should convert sec to ms",
+              "line": 111
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:106",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:108",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should be case-insensitive",
+              "line": 63
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:110",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert msecs to ms",
+              "line": 96
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:112",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:113",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:130",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support months",
+              "line": 305
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:138",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support weeks",
+              "line": 297
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:145",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support days",
+              "line": 289
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:146",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support days",
+              "line": 289
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:175",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support years",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:178",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support months",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:179",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:182",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:183",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support weeks",
+              "line": 61
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:185",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:186",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support weeks",
+              "line": 61
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:187",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support weeks",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:189",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support days",
+              "line": 49
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:190",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support days",
+              "line": 185
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:191",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:192",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support days",
+              "line": 49
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:194",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:195",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support hours",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:197",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:198",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support hours",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:200",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:209",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:210",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support seconds",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:212",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:213",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:216",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(invalid inputs) should throw an error, when format(NaN)",
+              "line": 244
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:224",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should not throw an error",
+              "line": 127
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:226",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:0",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:5",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert mo to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:3",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T16:04:50.898Z",
+        "end": "2026-12-19T16:05:11.603Z",
+        "ms": 20703.386263999997,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 2,
+        "Killed": 194,
+        "Survived": 31
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/index.ts"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 167,
+      "total": 227,
+      "changed": [],
+      "changedKills": [
+        {
+          "id": "src/index.ts:22",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(invalid inputs) should throw an error, when parse(\"\")",
+              "line": 148
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:23",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(invalid inputs) should throw an error, when parse(\"\")",
+              "line": 148
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:24",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(invalid inputs) should throw an error, when parse(\"\")",
+              "line": 148
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:25",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(invalid inputs) should throw an error, when parse({})",
+              "line": 181
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:26",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should not throw an error",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:33",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:36",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:37",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:39",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:40",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should work with ms",
+              "line": 46
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:38",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:41",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:43",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:45",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:44",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:49",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert sec to ms",
+              "line": 100
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:53",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from hr to ms",
+              "line": 107
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:51",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from min to ms",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:55",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(long string) should convert weeks to ms",
+              "line": 127
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:56",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert months to ms",
+              "line": 120
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:57",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert years to ms",
+              "line": 124
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:59",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:64",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:66",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert years to ms",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:71",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert y to ms",
+              "line": 42
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:74",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert mo to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:76",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert mo to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:77",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should be case-insensitive",
+              "line": 57
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:79",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:80",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:86",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert d to ms",
+              "line": 23
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:91",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:92",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:93",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:98",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:100",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:104",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(long string) should convert sec to ms",
+              "line": 100
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:105",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:106",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:107",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:110",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert msecs to ms",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:113",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:126",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:130",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support months",
+              "line": 305
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:132",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support months",
+              "line": 179
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:138",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support weeks",
+              "line": 297
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:139",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support weeks",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:145",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support days",
+              "line": 289
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:146",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support days",
+              "line": 289
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:158",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support minutes",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:163",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support seconds",
+              "line": 265
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:168",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:173",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:174",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support years",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:175",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support years",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:178",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support months",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:177",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support months",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:181",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support months",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:180",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support months",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:185",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:186",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support weeks",
+              "line": 61
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:187",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support weeks",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:190",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support days",
+              "line": 185
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:194",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:197",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:209",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:210",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support seconds",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:216",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(invalid inputs) should throw an error, when format(NaN)",
+              "line": 244
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:1",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:3",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:4",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support minutes",
+              "line": 29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T16:05:55.733Z",
+        "end": "2026-12-19T16:06:16.604Z",
+        "ms": 20857.852890000002,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 2,
+        "Killed": 194,
+        "Survived": 31
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/index.ts"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 167,
+      "total": 227,
+      "changed": [],
+      "changedKills": [
+        {
+          "id": "src/index.ts:21",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:20",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should not throw an error",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:22",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(invalid inputs) should throw an error, when ms(\"\")",
+              "line": 335
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:36",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should return NaN if invalid",
+              "line": 54
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:39",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:38",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:41",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:43",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:45",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:44",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:49",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert sec to ms",
+              "line": 99
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:53",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from hr to ms",
+              "line": 107
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:55",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(long string) should convert weeks to ms",
+              "line": 127
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:57",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert years to ms",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:59",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:60",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:63",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should return NaN if invalid",
+              "line": 54
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:62",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should return NaN if invalid",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:64",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should preserve ms",
+              "line": 11
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:66",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert years to ms",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:74",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert mo to ms",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:77",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should be case-insensitive",
+              "line": 57
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:79",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:81",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:90",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from hr to ms",
+              "line": 107
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:91",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:93",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:97",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert from min to ms",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:100",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from m to ms",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:104",
+          "after": [
+            {
+              "file": "src/parse-strict.test.ts",
+              "name": "parseStrict(long string) should convert sec to ms",
+              "line": 111
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:106",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:107",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert s to ms",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:108",
+          "after": [
+            {
+              "file": "src/parse.test.ts",
+              "name": "parse(string) should be case-insensitive",
+              "line": 57
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:110",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(long string) should convert msecs to ms",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:120",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support years",
+              "line": 189
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:130",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support months",
+              "line": 305
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:137",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support weeks",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:140",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:141",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support days",
+              "line": 163
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:143",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:144",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support days",
+              "line": 163
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:145",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support days",
+              "line": 289
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:147",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:149",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support hours",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:152",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support hours",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:153",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support hours",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:155",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support minutes",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:156",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support minutes",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:158",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support minutes",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:159",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support minutes",
+              "line": 147
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:161",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:163",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number) should support seconds",
+              "line": 265
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:164",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support milliseconds",
+              "line": 133
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:167",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number) should support seconds",
+              "line": 139
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:170",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support milliseconds",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:181",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support months",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:180",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support months",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:187",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support weeks",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:188",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:190",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support days",
+              "line": 185
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:191",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:194",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:197",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:200",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:208",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:209",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support milliseconds",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:210",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should support seconds",
+              "line": 155
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:211",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:214",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should not throw an error",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:218",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should not throw an error",
+              "line": 7
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:219",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(number, { long: true }) should not throw an error",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:221",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(invalid inputs) should throw an error, when format(\"\")",
+              "line": 209
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:225",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:227",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:230",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support seconds",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:1",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert from h to ms",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:2",
+          "after": [
+            {
+              "file": "src/format.test.ts",
+              "name": "format(number, { long: true }) should support minutes",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:3",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert w to ms",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "id": "src/index.ts:4",
+          "after": [
+            {
+              "file": "src/index.test.ts",
+              "name": "ms(string) should convert y to ms",
+              "line": 39
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "first": [
+    {
+      "file": "src/index.ts",
+      "id": "114",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 9,
+          "line": 145
+        },
+        "start": {
+          "column": 5,
+          "line": 141
+        }
+      },
+      "replacement": "default:",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "116",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 91,
+          "line": 144
+        },
+        "start": {
+          "column": 9,
+          "line": 144
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "8",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 54
+        },
+        "start": {
+          "column": 7,
+          "line": 54
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "9",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 54
+        },
+        "start": {
+          "column": 7,
+          "line": 54
+        }
+      },
+      "replacement": "typeof value !== 'string'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "6",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 62
+        },
+        "start": {
+          "column": 20,
+          "line": 53
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "10",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 54
+        },
+        "start": {
+          "column": 24,
+          "line": 54
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "7",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 54
+        },
+        "start": {
+          "column": 7,
+          "line": 54
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "11",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 56
+        },
+        "start": {
+          "column": 34,
+          "line": 54
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "12",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 56
+        },
+        "start": {
+          "column": 14,
+          "line": 56
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "13",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 56
+        },
+        "start": {
+          "column": 14,
+          "line": 56
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "14",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 56
+        },
+        "start": {
+          "column": 14,
+          "line": 56
+        }
+      },
+      "replacement": "typeof value !== 'number'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "15",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 56
+        },
+        "start": {
+          "column": 31,
+          "line": 56
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "16",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 58
+        },
+        "start": {
+          "column": 41,
+          "line": 56
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "18",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 88,
+          "line": 60
+        },
+        "start": {
+          "column": 5,
+          "line": 60
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "19",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 147
+        },
+        "start": {
+          "column": 44,
+          "line": 71
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "21",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "20",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "22",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "(typeof str !== 'string' || str.length === 0) && str.length > 100",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "23",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "24",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "typeof str !== 'string' && str.length === 0",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "25",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict({})",
+          "line": 194
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "28",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 72
+        },
+        "start": {
+          "column": 34,
+          "line": 72
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "26",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 72
+        },
+        "start": {
+          "column": 7,
+          "line": 72
+        }
+      },
+      "replacement": "typeof str === 'string'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "27",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 72
+        },
+        "start": {
+          "column": 22,
+          "line": 72
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "30",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 54,
+          "line": 72
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"...>100 length string...\")",
+          "line": 166
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "31",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 54,
+          "line": 72
+        }
+      },
+      "replacement": "str.length >= 100",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "29",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 72
+        },
+        "start": {
+          "column": 34,
+          "line": 72
+        }
+      },
+      "replacement": "str.length !== 0",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "33",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 76
+        },
+        "start": {
+          "column": 72,
+          "line": 72
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(invalid inputs) should throw an error, when parseStrict(\"\")",
+          "line": 159
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "35",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 113,
+          "line": 74
+        },
+        "start": {
+          "column": 7,
+          "line": 74
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "32",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 72
+        },
+        "start": {
+          "column": 54,
+          "line": 72
+        }
+      },
+      "replacement": "str.length <= 100",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "36",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should return NaN if invalid",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "37",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert mo to ms",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "39",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should convert from m to ms",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "40",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\D*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should work with ms",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "38",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "42",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "41",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "43",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\D+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "45",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "44",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) (?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "46",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "47",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "48",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "49",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert sec to ms",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "50",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "52",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "53",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert from hr to ms",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "51",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(long string) should convert from min to ms",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "55",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(long string) should convert weeks to ms",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "54",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "56",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months|mo|years?|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert months to ms",
+          "line": 131
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "57",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years|yrs?|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert years to ms",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "58",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 156,
+          "line": 78
+        },
+        "start": {
+          "column": 5,
+          "line": 78
+        }
+      },
+      "replacement": "/^(?<value>-?\\d*\\.?\\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs|y)?$/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "59",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 82
+        },
+        "start": {
+          "column": 7,
+          "line": 82
+        }
+      },
+      "replacement": "match?.groups",
+      "mutator": "BooleanLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "60",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 82
+        },
+        "start": {
+          "column": 7,
+          "line": 82
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "61",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 82
+        },
+        "start": {
+          "column": 7,
+          "line": 82
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should return NaN if invalid",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "63",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 84
+        },
+        "start": {
+          "column": 23,
+          "line": 82
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should return NaN if invalid",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "62",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 82
+        },
+        "start": {
+          "column": 8,
+          "line": 82
+        }
+      },
+      "replacement": "match.groups",
+      "mutator": "OptionalChaining",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should return NaN if invalid",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "64",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 88
+        },
+        "start": {
+          "column": 25,
+          "line": 88
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "65",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 99
+        },
+        "start": {
+          "column": 10,
+          "line": 99
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should be case-insensitive",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "66",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 100
+        },
+        "start": {
+          "column": 10,
+          "line": 100
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert years to ms",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "67",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 101
+        },
+        "start": {
+          "column": 10,
+          "line": 101
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "68",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 102
+        },
+        "start": {
+          "column": 10,
+          "line": 102
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "69",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 104
+        },
+        "start": {
+          "column": 5,
+          "line": 103
+        }
+      },
+      "replacement": "case 'y':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should convert y to ms",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "71",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 104
+        },
+        "start": {
+          "column": 14,
+          "line": 104
+        }
+      },
+      "replacement": "n / y",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should convert y to ms",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "70",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 103
+        },
+        "start": {
+          "column": 10,
+          "line": 103
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should convert y to ms",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "72",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 105
+        },
+        "start": {
+          "column": 10,
+          "line": 105
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "74",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 108
+        },
+        "start": {
+          "column": 5,
+          "line": 107
+        }
+      },
+      "replacement": "case 'mo':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(long string) should convert months to ms",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "73",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 106
+        },
+        "start": {
+          "column": 10,
+          "line": 106
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(long string) should convert months to ms",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "75",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 107
+        },
+        "start": {
+          "column": 10,
+          "line": 107
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert mo to ms",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "76",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 108
+        },
+        "start": {
+          "column": 14,
+          "line": 108
+        }
+      },
+      "replacement": "n / mo",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(long string) should convert months to ms",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "77",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 109
+        },
+        "start": {
+          "column": 10,
+          "line": 109
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should be case-insensitive",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "79",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 112
+        },
+        "start": {
+          "column": 5,
+          "line": 111
+        }
+      },
+      "replacement": "case 'w':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should convert w to ms",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "78",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 110
+        },
+        "start": {
+          "column": 10,
+          "line": 110
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert weeks to ms",
+          "line": 127
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "80",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 111
+        },
+        "start": {
+          "column": 10,
+          "line": 111
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert w to ms",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "81",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 112
+        },
+        "start": {
+          "column": 14,
+          "line": 112
+        }
+      },
+      "replacement": "n / w",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert w to ms",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "82",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 113
+        },
+        "start": {
+          "column": 10,
+          "line": 113
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should be case-insensitive",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "83",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 114
+        },
+        "start": {
+          "column": 10,
+          "line": 114
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "84",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 116
+        },
+        "start": {
+          "column": 5,
+          "line": 115
+        }
+      },
+      "replacement": "case 'd':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert d to ms",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "85",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 115
+        },
+        "start": {
+          "column": 10,
+          "line": 115
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert d to ms",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "87",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 117
+        },
+        "start": {
+          "column": 10,
+          "line": 117
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should be case-insensitive",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "86",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 116
+        },
+        "start": {
+          "column": 14,
+          "line": 116
+        }
+      },
+      "replacement": "n / d",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert d to ms",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "88",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 118
+        },
+        "start": {
+          "column": 10,
+          "line": 118
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "89",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 119
+        },
+        "start": {
+          "column": 10,
+          "line": 119
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "90",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 120
+        },
+        "start": {
+          "column": 10,
+          "line": 120
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert from hr to ms",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "91",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 122
+        },
+        "start": {
+          "column": 5,
+          "line": 121
+        }
+      },
+      "replacement": "case 'h':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/parse.test.ts",
+          "name": "parse(string) should convert from h to ms",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "94",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 123
+        },
+        "start": {
+          "column": 10,
+          "line": 123
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "92",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 121
+        },
+        "start": {
+          "column": 10,
+          "line": 121
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert from h to ms",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "93",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 122
+        },
+        "start": {
+          "column": 14,
+          "line": 122
+        }
+      },
+      "replacement": "n / h",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert from h to ms",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "95",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 124
+        },
+        "start": {
+          "column": 10,
+          "line": 124
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "96",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 125
+        },
+        "start": {
+          "column": 10,
+          "line": 125
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "97",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 126
+        },
+        "start": {
+          "column": 10,
+          "line": 126
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert from min to ms",
+          "line": 115
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "98",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 128
+        },
+        "start": {
+          "column": 5,
+          "line": 127
+        }
+      },
+      "replacement": "case 'm':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should convert from m to ms",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "99",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 127
+        },
+        "start": {
+          "column": 10,
+          "line": 127
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should not throw an error",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "100",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 128
+        },
+        "start": {
+          "column": 14,
+          "line": 128
+        }
+      },
+      "replacement": "n / m",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert from m to ms",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "101",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 129
+        },
+        "start": {
+          "column": 10,
+          "line": 129
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "102",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 130
+        },
+        "start": {
+          "column": 10,
+          "line": 130
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "103",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 131
+        },
+        "start": {
+          "column": 10,
+          "line": 131
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "104",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 15,
+          "line": 132
+        },
+        "start": {
+          "column": 10,
+          "line": 132
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(long string) should convert sec to ms",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "105",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 134
+        },
+        "start": {
+          "column": 5,
+          "line": 133
+        }
+      },
+      "replacement": "case 's':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should convert s to ms",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "106",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 13,
+          "line": 133
+        },
+        "start": {
+          "column": 10,
+          "line": 133
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert s to ms",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "107",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 134
+        },
+        "start": {
+          "column": 14,
+          "line": 134
+        }
+      },
+      "replacement": "n / s",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert s to ms",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "108",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 24,
+          "line": 135
+        },
+        "start": {
+          "column": 10,
+          "line": 135
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(long string) should not throw an error",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "109",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 136
+        },
+        "start": {
+          "column": 10,
+          "line": 136
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "111",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 138
+        },
+        "start": {
+          "column": 10,
+          "line": 138
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "110",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 137
+        },
+        "start": {
+          "column": 10,
+          "line": 137
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(long string) should convert msecs to ms",
+          "line": 107
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "112",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 140
+        },
+        "start": {
+          "column": 5,
+          "line": 139
+        }
+      },
+      "replacement": "case 'ms':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "113",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 139
+        },
+        "start": {
+          "column": 10,
+          "line": 139
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "117",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 158
+        },
+        "start": {
+          "column": 57,
+          "line": 156
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should preserve ms",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "118",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 187
+        },
+        "start": {
+          "column": 44,
+          "line": 163
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "120",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 165
+        },
+        "start": {
+          "column": 7,
+          "line": 165
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support years",
+          "line": 315
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "119",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 165
+        },
+        "start": {
+          "column": 7,
+          "line": 165
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "121",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 165
+        },
+        "start": {
+          "column": 7,
+          "line": 165
+        }
+      },
+      "replacement": "msAbs > y",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "123",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 167
+        },
+        "start": {
+          "column": 19,
+          "line": 165
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support years",
+          "line": 315
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "124",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 166
+        },
+        "start": {
+          "column": 12,
+          "line": 166
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support years",
+          "line": 315
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "122",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 165
+        },
+        "start": {
+          "column": 7,
+          "line": 165
+        }
+      },
+      "replacement": "msAbs < y",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "125",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 166
+        },
+        "start": {
+          "column": 26,
+          "line": 166
+        }
+      },
+      "replacement": "ms * y",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support years",
+          "line": 315
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "126",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 168
+        },
+        "start": {
+          "column": 7,
+          "line": 168
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "127",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 168
+        },
+        "start": {
+          "column": 7,
+          "line": 168
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support months",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "128",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 168
+        },
+        "start": {
+          "column": 7,
+          "line": 168
+        }
+      },
+      "replacement": "msAbs > mo",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support months",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "129",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 168
+        },
+        "start": {
+          "column": 7,
+          "line": 168
+        }
+      },
+      "replacement": "msAbs < mo",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "130",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 170
+        },
+        "start": {
+          "column": 20,
+          "line": 168
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number) should support months",
+          "line": 179
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "131",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 169
+        },
+        "start": {
+          "column": 12,
+          "line": 169
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support months",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "132",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 33,
+          "line": 169
+        },
+        "start": {
+          "column": 26,
+          "line": 169
+        }
+      },
+      "replacement": "ms * mo",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support months",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "133",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 171
+        },
+        "start": {
+          "column": 7,
+          "line": 171
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "134",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 171
+        },
+        "start": {
+          "column": 7,
+          "line": 171
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support weeks",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "135",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 171
+        },
+        "start": {
+          "column": 7,
+          "line": 171
+        }
+      },
+      "replacement": "msAbs > w",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support weeks",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "136",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 171
+        },
+        "start": {
+          "column": 7,
+          "line": 171
+        }
+      },
+      "replacement": "msAbs < w",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "137",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 173
+        },
+        "start": {
+          "column": 19,
+          "line": 171
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support weeks",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "138",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 172
+        },
+        "start": {
+          "column": 12,
+          "line": 172
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number) should support weeks",
+          "line": 171
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "139",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 172
+        },
+        "start": {
+          "column": 26,
+          "line": 172
+        }
+      },
+      "replacement": "ms * w",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support weeks",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "140",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 174
+        },
+        "start": {
+          "column": 7,
+          "line": 174
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "141",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 174
+        },
+        "start": {
+          "column": 7,
+          "line": 174
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support days",
+          "line": 289
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "143",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 174
+        },
+        "start": {
+          "column": 7,
+          "line": 174
+        }
+      },
+      "replacement": "msAbs < d",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "142",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 174
+        },
+        "start": {
+          "column": 7,
+          "line": 174
+        }
+      },
+      "replacement": "msAbs > d",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support days",
+          "line": 289
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "144",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 176
+        },
+        "start": {
+          "column": 19,
+          "line": 174
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support days",
+          "line": 289
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "145",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 175
+        },
+        "start": {
+          "column": 12,
+          "line": 175
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number) should support days",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "146",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 175
+        },
+        "start": {
+          "column": 26,
+          "line": 175
+        }
+      },
+      "replacement": "ms * d",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number) should support days",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "147",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 177
+        },
+        "start": {
+          "column": 7,
+          "line": 177
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "148",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 177
+        },
+        "start": {
+          "column": 7,
+          "line": 177
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support hours",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "149",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 177
+        },
+        "start": {
+          "column": 7,
+          "line": 177
+        }
+      },
+      "replacement": "msAbs > h",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support hours",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "150",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 177
+        },
+        "start": {
+          "column": 7,
+          "line": 177
+        }
+      },
+      "replacement": "msAbs < h",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "151",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 179
+        },
+        "start": {
+          "column": 19,
+          "line": 177
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support hours",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "152",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 178
+        },
+        "start": {
+          "column": 12,
+          "line": 178
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support hours",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "153",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 178
+        },
+        "start": {
+          "column": 26,
+          "line": 178
+        }
+      },
+      "replacement": "ms * h",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support hours",
+          "line": 281
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "154",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 180
+        },
+        "start": {
+          "column": 7,
+          "line": 180
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "155",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 180
+        },
+        "start": {
+          "column": 7,
+          "line": 180
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support minutes",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "156",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 180
+        },
+        "start": {
+          "column": 7,
+          "line": 180
+        }
+      },
+      "replacement": "msAbs > m",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support minutes",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "157",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 180
+        },
+        "start": {
+          "column": 7,
+          "line": 180
+        }
+      },
+      "replacement": "msAbs < m",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "158",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 182
+        },
+        "start": {
+          "column": 19,
+          "line": 180
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support minutes",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "159",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 181
+        },
+        "start": {
+          "column": 12,
+          "line": 181
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support minutes",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "160",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 181
+        },
+        "start": {
+          "column": 26,
+          "line": 181
+        }
+      },
+      "replacement": "ms * m",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support minutes",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "161",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 183
+        },
+        "start": {
+          "column": 7,
+          "line": 183
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "162",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 183
+        },
+        "start": {
+          "column": 7,
+          "line": 183
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support seconds",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "163",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 183
+        },
+        "start": {
+          "column": 7,
+          "line": 183
+        }
+      },
+      "replacement": "msAbs > s",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number) should support seconds",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "164",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 183
+        },
+        "start": {
+          "column": 7,
+          "line": 183
+        }
+      },
+      "replacement": "msAbs < s",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "165",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 185
+        },
+        "start": {
+          "column": 19,
+          "line": 183
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support seconds",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "166",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 184
+        },
+        "start": {
+          "column": 12,
+          "line": 184
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support seconds",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "167",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 32,
+          "line": 184
+        },
+        "start": {
+          "column": 26,
+          "line": 184
+        }
+      },
+      "replacement": "ms * s",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support seconds",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "168",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 19,
+          "line": 186
+        },
+        "start": {
+          "column": 10,
+          "line": 186
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should support milliseconds",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "169",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 216
+        },
+        "start": {
+          "column": 43,
+          "line": 192
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "170",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 194
+        },
+        "start": {
+          "column": 7,
+          "line": 194
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "171",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 194
+        },
+        "start": {
+          "column": 7,
+          "line": 194
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support years",
+          "line": 225
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "172",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 194
+        },
+        "start": {
+          "column": 7,
+          "line": 194
+        }
+      },
+      "replacement": "msAbs > y",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "173",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 194
+        },
+        "start": {
+          "column": 7,
+          "line": 194
+        }
+      },
+      "replacement": "msAbs < y",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "174",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 196
+        },
+        "start": {
+          "column": 19,
+          "line": 194
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support years",
+          "line": 225
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "175",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 195
+        },
+        "start": {
+          "column": 33,
+          "line": 195
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support years",
+          "line": 225
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "176",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 197
+        },
+        "start": {
+          "column": 7,
+          "line": 197
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "178",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 197
+        },
+        "start": {
+          "column": 7,
+          "line": 197
+        }
+      },
+      "replacement": "msAbs > mo",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support months",
+          "line": 207
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "177",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 197
+        },
+        "start": {
+          "column": 7,
+          "line": 197
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support months",
+          "line": 207
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "179",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 197
+        },
+        "start": {
+          "column": 7,
+          "line": 197
+        }
+      },
+      "replacement": "msAbs < mo",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "181",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 198
+        },
+        "start": {
+          "column": 34,
+          "line": 198
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support months",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "180",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 199
+        },
+        "start": {
+          "column": 20,
+          "line": 197
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support months",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "182",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 200
+        },
+        "start": {
+          "column": 7,
+          "line": 200
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "183",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 200
+        },
+        "start": {
+          "column": 7,
+          "line": 200
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support weeks",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "185",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 200
+        },
+        "start": {
+          "column": 7,
+          "line": 200
+        }
+      },
+      "replacement": "msAbs < w",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "184",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 200
+        },
+        "start": {
+          "column": 7,
+          "line": 200
+        }
+      },
+      "replacement": "msAbs > w",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support weeks",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "186",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 202
+        },
+        "start": {
+          "column": 19,
+          "line": 200
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support weeks",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "187",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 201
+        },
+        "start": {
+          "column": 33,
+          "line": 201
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support weeks",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "188",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 203
+        },
+        "start": {
+          "column": 7,
+          "line": 203
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "189",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 203
+        },
+        "start": {
+          "column": 7,
+          "line": 203
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support days",
+          "line": 185
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "190",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 203
+        },
+        "start": {
+          "column": 7,
+          "line": 203
+        }
+      },
+      "replacement": "msAbs > d",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support days",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "191",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 203
+        },
+        "start": {
+          "column": 7,
+          "line": 203
+        }
+      },
+      "replacement": "msAbs < d",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "192",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 205
+        },
+        "start": {
+          "column": 19,
+          "line": 203
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support days",
+          "line": 185
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "193",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 204
+        },
+        "start": {
+          "column": 33,
+          "line": 204
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support days",
+          "line": 185
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "194",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 206
+        },
+        "start": {
+          "column": 7,
+          "line": 206
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "195",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 206
+        },
+        "start": {
+          "column": 7,
+          "line": 206
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support hours",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "196",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 206
+        },
+        "start": {
+          "column": 7,
+          "line": 206
+        }
+      },
+      "replacement": "msAbs > h",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support hours",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "197",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 206
+        },
+        "start": {
+          "column": 7,
+          "line": 206
+        }
+      },
+      "replacement": "msAbs < h",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "198",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 208
+        },
+        "start": {
+          "column": 19,
+          "line": 206
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support hours",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "199",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 207
+        },
+        "start": {
+          "column": 33,
+          "line": 207
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support hours",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "200",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 209
+        },
+        "start": {
+          "column": 7,
+          "line": 209
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "201",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 209
+        },
+        "start": {
+          "column": 7,
+          "line": 209
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support minutes",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "202",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 209
+        },
+        "start": {
+          "column": 7,
+          "line": 209
+        }
+      },
+      "replacement": "msAbs > m",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support minutes",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "203",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 209
+        },
+        "start": {
+          "column": 7,
+          "line": 209
+        }
+      },
+      "replacement": "msAbs < m",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "204",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 211
+        },
+        "start": {
+          "column": 19,
+          "line": 209
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support minutes",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "205",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 210
+        },
+        "start": {
+          "column": 33,
+          "line": 210
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support minutes",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "206",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 212
+        },
+        "start": {
+          "column": 7,
+          "line": 212
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "207",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 212
+        },
+        "start": {
+          "column": 7,
+          "line": 212
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "208",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 212
+        },
+        "start": {
+          "column": 7,
+          "line": 212
+        }
+      },
+      "replacement": "msAbs > s",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "209",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 212
+        },
+        "start": {
+          "column": 7,
+          "line": 212
+        }
+      },
+      "replacement": "msAbs < s",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support milliseconds",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "210",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 214
+        },
+        "start": {
+          "column": 19,
+          "line": 212
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should support seconds",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "211",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 213
+        },
+        "start": {
+          "column": 33,
+          "line": 213
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "212",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 215
+        },
+        "start": {
+          "column": 10,
+          "line": 215
+        }
+      },
+      "replacement": "``",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "213",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 231
+        },
+        "start": {
+          "column": 63,
+          "line": 225
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support milliseconds",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "214",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 226
+        },
+        "start": {
+          "column": 7,
+          "line": 226
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "215",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 226
+        },
+        "start": {
+          "column": 7,
+          "line": 226
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(invalid inputs) should throw an error, when ms(NaN)",
+          "line": 370
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "216",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 226
+        },
+        "start": {
+          "column": 7,
+          "line": 226
+        }
+      },
+      "replacement": "typeof ms !== 'number' && !Number.isFinite(ms)",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(invalid inputs) should throw an error, when ms(NaN)",
+          "line": 370
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "217",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 226
+        },
+        "start": {
+          "column": 7,
+          "line": 226
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "218",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 226
+        },
+        "start": {
+          "column": 7,
+          "line": 226
+        }
+      },
+      "replacement": "typeof ms === 'number'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "219",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 226
+        },
+        "start": {
+          "column": 21,
+          "line": 226
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "src/format.test.ts",
+          "name": "format(number, { long: true }) should not throw an error",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "220",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 226
+        },
+        "start": {
+          "column": 33,
+          "line": 226
+        }
+      },
+      "replacement": "Number.isFinite(ms)",
+      "mutator": "BooleanLiteral",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should not throw an error",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "221",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 228
+        },
+        "start": {
+          "column": 55,
+          "line": 226
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(invalid inputs) should throw an error, when ms(NaN)",
+          "line": 370
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "223",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 76,
+          "line": 227
+        },
+        "start": {
+          "column": 21,
+          "line": 227
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "224",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 23,
+          "line": 230
+        },
+        "start": {
+          "column": 10,
+          "line": 230
+        }
+      },
+      "replacement": "options.long",
+      "mutator": "OptionalChaining",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number) should not throw an error",
+          "line": 253
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "225",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 244
+        },
+        "start": {
+          "column": 16,
+          "line": 241
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "226",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 242
+        },
+        "start": {
+          "column": 20,
+          "line": 242
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "227",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 242
+        },
+        "start": {
+          "column": 20,
+          "line": 242
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "228",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 242
+        },
+        "start": {
+          "column": 20,
+          "line": 242
+        }
+      },
+      "replacement": "msAbs > n * 1.5",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/index.ts",
+      "id": "230",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 242
+        },
+        "start": {
+          "column": 29,
+          "line": 242
+        }
+      },
+      "replacement": "n / 1.5",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "229",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 242
+        },
+        "start": {
+          "column": 20,
+          "line": 242
+        }
+      },
+      "replacement": "msAbs < n * 1.5",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support seconds",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "1",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 3
+        },
+        "start": {
+          "column": 11,
+          "line": 3
+        }
+      },
+      "replacement": "m / 60",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert from h to ms",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "2",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 4
+        },
+        "start": {
+          "column": 11,
+          "line": 4
+        }
+      },
+      "replacement": "h / 24",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert d to ms",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "0",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 17,
+          "line": 2
+        },
+        "start": {
+          "column": 11,
+          "line": 2
+        }
+      },
+      "replacement": "s / 60",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert from m to ms",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "5",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 7
+        },
+        "start": {
+          "column": 12,
+          "line": 7
+        }
+      },
+      "replacement": "y * 12",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/index.test.ts",
+          "name": "ms(number, { long: true }) should support months",
+          "line": 207
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "3",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 16,
+          "line": 5
+        },
+        "start": {
+          "column": 11,
+          "line": 5
+        }
+      },
+      "replacement": "d / 7",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert w to ms",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "src/index.ts",
+      "id": "4",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 21,
+          "line": 6
+        },
+        "start": {
+          "column": 11,
+          "line": 6
+        }
+      },
+      "replacement": "d / 365.25",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "src/parse-strict.test.ts",
+          "name": "parseStrict(string) should convert mo to ms",
+          "line": 39
+        }
+      ]
+    }
+  ]
+}

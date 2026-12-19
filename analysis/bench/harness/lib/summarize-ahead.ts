@@ -37,6 +37,11 @@ for (let variant of transfer ? ['base', 'ahead', 'combined'] : ['base', 'ahead']
       variant,
       type,
       preparationCompletedBeforeEdit: observed,
+      ...(transfer && {
+        rejectedObservationsOrScope: readFileSync(prefix + '.err', 'utf8').includes(
+          'audit rejected the initial observations or scope',
+        ),
+      }),
       marker: marker(prefix),
       warnings: report.diagnostics.map((d: { code: string }) => d.code),
       same: strict.summary.same,

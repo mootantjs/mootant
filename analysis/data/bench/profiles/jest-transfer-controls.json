@@ -1,0 +1,295 @@
+{
+  "trials": [
+    {
+      "variant": "base",
+      "round": 1,
+      "marker": null
+    },
+    {
+      "variant": "base",
+      "round": 2,
+      "marker": null
+    },
+    {
+      "variant": "base",
+      "round": 3,
+      "marker": null
+    },
+    {
+      "variant": "base",
+      "round": 4,
+      "marker": null
+    },
+    {
+      "variant": "ahead",
+      "round": 1,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3430.4536479999997,
+        "foreground": 1997.6833110000007,
+        "final": 1991.0006360000007
+      }
+    },
+    {
+      "variant": "ahead",
+      "round": 2,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3331.712641,
+        "foreground": 2436.9593959999984,
+        "final": 2428.464734000001
+      }
+    },
+    {
+      "variant": "ahead",
+      "round": 3,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 2979.6692160000002,
+        "foreground": 2088.2182299999986,
+        "final": 2079.423132
+      }
+    },
+    {
+      "variant": "ahead",
+      "round": 4,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 2880.6726799999997,
+        "foreground": 2116.869719999999,
+        "final": 2108.9040270000005
+      }
+    },
+    {
+      "variant": "combined",
+      "round": 1,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3151.5929530000003,
+        "foreground": 2049.652164000003,
+        "final": 2042.0098700000017
+      }
+    },
+    {
+      "variant": "combined",
+      "round": 2,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3905.4692750000004,
+        "foreground": 2003.1975590000002,
+        "final": 1994.414646000001
+      }
+    },
+    {
+      "variant": "combined",
+      "round": 3,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3178.8421819999994,
+        "foreground": 1921.109042,
+        "final": 1913.4815290000006
+      }
+    },
+    {
+      "variant": "combined",
+      "round": 4,
+      "marker": {
+        "mark": "ahead",
+        "reads": 5079,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 12
+          }
+        ],
+        "preparation": 3109.5496299999995,
+        "foreground": 1966.7952040000018,
+        "final": 1960.9082759999983
+      }
+    }
+  ],
+  "flags": [
+    {
+      "variant": "base",
+      "type": "boolean",
+      "preparationCompletedBeforeEdit": null,
+      "rejectedObservationsOrScope": false,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null
+        }
+      ]
+    },
+    {
+      "variant": "base",
+      "type": "true",
+      "preparationCompletedBeforeEdit": null,
+      "rejectedObservationsOrScope": false,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "base",
+      "type": "changed",
+      "preparationCompletedBeforeEdit": null,
+      "rejectedObservationsOrScope": false,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "boolean",
+      "preparationCompletedBeforeEdit": null,
+      "rejectedObservationsOrScope": false,
+      "marker": {
+        "mark": "ahead",
+        "reads": 490,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 1
+          }
+        ],
+        "preparation": 1192.4185850000001,
+        "foreground": 41.51423799999975,
+        "final": 39.93404299999975
+      },
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "true",
+      "preparationCompletedBeforeEdit": null,
+      "rejectedObservationsOrScope": false,
+      "marker": {
+        "mark": "ahead",
+        "reads": 507,
+        "events": [
+          {
+            "kind": "typecheck-start",
+            "mutants": 1
+          },
+          {
+            "survived": 0,
+            "timeout": 0,
+            "killed": 0,
+            "error": 0,
+            "kind": "verdicts"
+          }
+        ],
+        "preparation": 1080.9831800000002,
+        "foreground": 65.4787580000002,
+        "final": 64.37042400000018
+      },
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    },
+    {
+      "variant": "ahead",
+      "type": "changed",
+      "preparationCompletedBeforeEdit": true,
+      "rejectedObservationsOrScope": true,
+      "marker": null,
+      "warnings": [],
+      "same": 1,
+      "differences": [],
+      "results": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'."
+        }
+      ]
+    }
+  ]
+}
