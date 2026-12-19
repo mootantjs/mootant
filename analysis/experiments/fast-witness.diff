@@ -1,0 +1,111 @@
+diff --git a/review/check-witness.ts b/review/check-witness.ts
+new file mode 100644
+index 0000000..0e3fc85
+--- /dev/null
++++ b/review/check-witness.ts
+@@ -0,0 +1,86 @@
++import { readFileSync, writeFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import { spawnSync } from 'node:child_process'
++
++interface Row {
++  id: string
++  change: [string, number, number, string, string, string]
++  reason: [string, string, string, boolean, string, string, number]
++}
++
++interface Series {
++  stem: string
++  changed: [Row, Row][]
++}
++
++interface Result {
++  title: string
++  status: string
++  ancestorTitles: string[]
++}
++
++let data: Series[] = JSON.parse(readFileSync(process.argv[2]!, 'utf8'))
++let series = data.filter(row => row.stem.startsWith('path-to-regexp.m-fast.'))
++assert.equal(series.length, 3)
++let samples = []
++for (let [cold] of series[0]!.changed) {
++  let names = [cold.reason[5]]
++  for (let run of series) {
++    let pair = run.changed.find(([original]) => original.id === cold.id)
++    if (!pair) continue
++    let [before, after] = pair
++    assert.deepEqual(before, cold)
++    assert.deepEqual(after.change, cold.change)
++    assert.deepEqual(after.reason.slice(0, 5), cold.reason.slice(0, 5))
++    assert.equal(after.reason[0], 'Killed')
++    names.push(after.reason[5])
++  }
++  if (new Set(names).size === 4) samples.push({ cold, names })
++}
++assert.ok(samples.length)
++let source = 'src/index.ts'
++let text = readFileSync(source, 'utf8')
++let output = []
++let started = new Date().toISOString()
++try {
++  for (let entry of [null, ...samples]) {
++    let id = entry?.cold.id ?? 'original'
++    if (entry) {
++      let [file, start, end, original, replacement] = entry.cold.change
++      assert.equal(file, source)
++      assert.equal(text.slice(start, end), original)
++      writeFileSync(file, text.slice(0, start) + replacement + text.slice(end))
++    }
++    let file = '../' + id + '.json'
++    let result = spawnSync(process.execPath, [
++      'node_modules/vitest/vitest.mjs', 'run', '--reporter=json', '--outputFile', file,
++    ], { timeout: 30000 })
++    assert.ifError(result.error)
++    assert.equal(result.signal, null)
++    let report = JSON.parse(readFileSync(file, 'utf8'))
++    assert.equal(report.testResults.length, 1)
++    let suite = report.testResults[0]
++    assert.ok(suite.name.endsWith('/src/index.spec.ts'))
++    let tests: Result[] = suite.assertionResults
++    let failed = tests.filter(test => test.status === 'failed').length
++    if (!entry) {
++      assert.equal(result.status, 0)
++      assert.equal(tests.length, 425)
++    }
++    let observations = []
++    for (let name of entry?.names ?? []) {
++      let statuses = []
++      for (let test of tests) {
++        if ([...test.ancestorTitles, test.title].join(' > ') === name) statuses.push(test.status)
++      }
++      observations.push({ name, statuses })
++    }
++    let row = { id, exit: result.status, tests: tests.length, failed, observations }
++    output.push(row)
++    console.error(id, result.status, tests.length, failed, observations.map(t => t.statuses))
++  }
++} finally {
++  writeFileSync(source, text)
++}
++let finished = new Date().toISOString()
++console.log(JSON.stringify({ started, finished, output }, null, 2))
+diff --git a/review/witness.sh b/review/witness.sh
+new file mode 100644
+index 0000000..9472898
+--- /dev/null
++++ b/review/witness.sh
+@@ -0,0 +1,13 @@
++#!/usr/bin/env bash
++# Run from the root of a new worktree. Reuse the prepared checkout at bench/base.
++set -euo pipefail
++bench=$(realpath "$1")
++comparisons=$(realpath "$2")
++project=$bench/projects/path-to-regexp
++git clone -q --no-hardlinks --single-branch --branch bench/base "$project" control
++mkdir control/node_modules
++cp -al "$project/node_modules/"{*,.bin} control/node_modules/
++if find control/node_modules -type l -lname '/*' -print -quit | grep -q .; then exit 1; fi
++cd control
++export CI=1 NO_COLOR=1 FORCE_COLOR=0
++node ../review/check-witness.ts "$comparisons"

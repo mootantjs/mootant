@@ -30,6 +30,7 @@
 
 - [`README.md`](bench/README.md)
 - [`dogfood.sh`](bench/dogfood.sh)
+- [`fast-witness.md`](bench/fast-witness.md)
 - [`fjs-status.md`](bench/fjs-status.md)
 - [`jest-parallel.md`](bench/jest-parallel.md)
 - [`jest-typecheck.md`](bench/jest-typecheck.md)
@@ -207,6 +208,7 @@
 
 - [`cells.json`](data/bench/cells.json)
 - [`comparisons.json`](data/bench/comparisons.json)
+- [`fast-witness.json`](data/bench/fast-witness.json)
 - [`footprint.json`](data/bench/footprint.json)
 - [`heap.jsonl`](data/bench/heap.jsonl)
 - [`list-bytes.log`](data/bench/list-bytes.log)
@@ -752,6 +754,7 @@
 - [`dog-identity.diff`](experiments/dog-identity.diff)
 - [`dog-terminal.diff`](experiments/dog-terminal.diff)
 - [`dogfood.diff`](experiments/dogfood.diff)
+- [`fast-witness.diff`](experiments/fast-witness.diff)
 - [`feat-annotations.diff`](experiments/feat-annotations.diff)
 - [`feat-empty-since.diff`](experiments/feat-empty-since.diff)
 - [`feat-typecheck-scope.diff`](experiments/feat-typecheck-scope.diff)
