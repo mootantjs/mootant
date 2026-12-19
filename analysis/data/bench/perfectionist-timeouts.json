@@ -1,0 +1,1959 @@
+{
+  "summaries": [
+    {
+      "prefix": "perfectionist.m-cold.1",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 7
+      },
+      "duration": {
+        "typecheck": 9325,
+        "batch": null,
+        "isolated": 952704,
+        "startup": 1744,
+        "dryRun": 39805,
+        "total": 1003579
+      }
+    },
+    {
+      "prefix": "perfectionist.m-cold.2",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 7
+      },
+      "duration": {
+        "typecheck": 9491,
+        "batch": null,
+        "isolated": 966013,
+        "startup": 1525,
+        "dryRun": 40625,
+        "total": 1017654
+      }
+    },
+    {
+      "prefix": "perfectionist.m-cold.3",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 7
+      },
+      "duration": {
+        "typecheck": 8674,
+        "batch": null,
+        "isolated": 948286,
+        "startup": 1553,
+        "dryRun": 44346,
+        "total": 1002860
+      }
+    },
+    {
+      "prefix": "perfectionist.m-warm.1",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 308,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "duration": {
+        "typecheck": 8195,
+        "batch": null,
+        "isolated": 46535,
+        "startup": 1878,
+        "dryRun": 40721,
+        "total": 97329
+      },
+      "progress": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict.",
+        "✔ dry run  5100 tests in 40.3s",
+        "Reused cached verdicts for 308 of 316 mutants.",
+        "✔ testing 2 mutants  2/2 test runs in 23.6s",
+        "✔ confirming 2 timeouts  2/2 test runs in 23.2s"
+      ]
+    },
+    {
+      "prefix": "perfectionist.m-warm.2",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 308,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "duration": {
+        "typecheck": 8004,
+        "batch": null,
+        "isolated": 47539,
+        "startup": 2069,
+        "dryRun": 42082,
+        "total": 99694
+      },
+      "progress": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict.",
+        "✔ dry run  5100 tests in 41.7s",
+        "Reused cached verdicts for 308 of 316 mutants.",
+        "✔ testing 2 mutants  2/2 test runs in 23.6s",
+        "✔ confirming 2 timeouts  2/2 test runs in 24.3s"
+      ]
+    },
+    {
+      "prefix": "perfectionist.m-warm.3",
+      "totalKilled": 261,
+      "totalTimeout": 2,
+      "totalSurvived": 40,
+      "totalNoCoverage": 6,
+      "totalCompileError": 7,
+      "totalTests": 5100,
+      "totalCached": 308,
+      "totalMutants": 316,
+      "score": 85.11,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "duration": {
+        "typecheck": 7862,
+        "batch": null,
+        "isolated": 45706,
+        "startup": 1963,
+        "dryRun": 40090,
+        "total": 95622
+      },
+      "progress": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict.",
+        "✔ dry run  5100 tests in 39.6s",
+        "Reused cached verdicts for 308 of 316 mutants.",
+        "✔ testing 2 mutants  2/2 test runs in 22.4s",
+        "✔ confirming 2 timeouts  2/2 test runs in 23.5s"
+      ]
+    }
+  ],
+  "mootant": [
+    {
+      "prefix": "perfectionist.m-cold.1",
+      "startUtc": "2026-12-19T18:19:44.102Z",
+      "endUtc": "2026-12-19T18:36:28.359Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 74331
+    },
+    {
+      "prefix": "perfectionist.m-cold.1",
+      "startUtc": "2026-12-19T18:19:44.102Z",
+      "endUtc": "2026-12-19T18:36:28.359Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 101644
+    },
+    {
+      "prefix": "perfectionist.m-cold.2",
+      "startUtc": "2026-12-19T18:36:28.490Z",
+      "endUtc": "2026-12-19T18:53:26.847Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 75298
+    },
+    {
+      "prefix": "perfectionist.m-cold.2",
+      "startUtc": "2026-12-19T18:36:28.490Z",
+      "endUtc": "2026-12-19T18:53:26.847Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 104731
+    },
+    {
+      "prefix": "perfectionist.m-cold.3",
+      "startUtc": "2026-12-19T18:53:26.969Z",
+      "endUtc": "2026-12-19T19:10:10.499Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 72990
+    },
+    {
+      "prefix": "perfectionist.m-cold.3",
+      "startUtc": "2026-12-19T18:53:26.969Z",
+      "endUtc": "2026-12-19T19:10:10.499Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 97355
+    },
+    {
+      "prefix": "perfectionist.m-warm.1",
+      "startUtc": "2026-12-19T19:12:06.096Z",
+      "endUtc": "2026-12-19T19:13:44.031Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 22851
+    },
+    {
+      "prefix": "perfectionist.m-warm.1",
+      "startUtc": "2026-12-19T19:12:06.096Z",
+      "endUtc": "2026-12-19T19:13:44.031Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 22866
+    },
+    {
+      "prefix": "perfectionist.m-warm.2",
+      "startUtc": "2026-12-19T19:13:44.150Z",
+      "endUtc": "2026-12-19T19:15:24.542Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 24018
+    },
+    {
+      "prefix": "perfectionist.m-warm.2",
+      "startUtc": "2026-12-19T19:13:44.150Z",
+      "endUtc": "2026-12-19T19:15:24.542Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 22698
+    },
+    {
+      "prefix": "perfectionist.m-warm.3",
+      "startUtc": "2026-12-19T19:15:24.639Z",
+      "endUtc": "2026-12-19T19:17:00.867Z",
+      "version": "5.0.5",
+      "id": "asv80s0983n3",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1027,
+      "end": 1045,
+      "original": "!indexByCharacters",
+      "replacement": "true",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 22260
+    },
+    {
+      "prefix": "perfectionist.m-warm.3",
+      "startUtc": "2026-12-19T19:15:24.639Z",
+      "endUtc": "2026-12-19T19:17:00.867Z",
+      "version": "5.0.5",
+      "id": "chxfh94ynfsp",
+      "file": "utils/compare/compare-by-custom-sort.ts",
+      "start": 1201,
+      "end": 1247,
+      "original": "alphabetCache.set(alphabet, indexByCharacters)",
+      "replacement": ";",
+      "status": "Timeout",
+      "killedBy": {
+        "file": "test/rules/sort-imports.test.ts",
+        "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+        "line": 10741
+      },
+      "message": "Test timed out in 5000ms.",
+      "cause": "time-limit",
+      "cached": false,
+      "duration": 22650
+    }
+  ],
+  "runs": [
+    {
+      "variant": "original",
+      "series": "default",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:48:38.946Z",
+        "end": "2026-12-19T19:48:46.994Z",
+        "ms": 8047.687184,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 16.244438000000628
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "default",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:48:47.084Z",
+        "end": "2026-12-19T19:49:01.120Z",
+        "ms": 14034.600228,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 6129.787235
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "default",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:49:01.214Z",
+        "end": "2026-12-19T19:49:14.322Z",
+        "ms": 13106.125403999999,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 5586.067309999999
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "default",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:49:14.411Z",
+        "end": "2026-12-19T19:49:28.151Z",
+        "ms": 13738.292467000001,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 6183.632331999999
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "default",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:49:28.240Z",
+        "end": "2026-12-19T19:49:41.485Z",
+        "ms": 13244.199212000001,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 5907.405424
+    },
+    {
+      "variant": "original",
+      "series": "default",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:49:41.575Z",
+        "end": "2026-12-19T19:49:48.755Z",
+        "ms": 7178.519939,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 23.64476999999988
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "default",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:49:49.288Z",
+        "end": "2026-12-19T19:50:02.217Z",
+        "ms": 12925.465315000001,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 5648.715959
+    },
+    {
+      "variant": "original",
+      "series": "default",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:50:02.305Z",
+        "end": "2026-12-19T19:50:08.935Z",
+        "ms": 6629.130114,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 16.694252000000233
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "default",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:50:09.024Z",
+        "end": "2026-12-19T19:50:22.474Z",
+        "ms": 13449.271866,
+        "signal": null,
+        "status": 1
+      },
+      "total": 345,
+      "passed": 344,
+      "failures": [
+        {
+          "name": "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          "messages": [
+            "Error: Test timed out in 5000ms."
+          ]
+        }
+      ],
+      "target": "failed",
+      "durationMs": 6249.185415999999
+    },
+    {
+      "variant": "original",
+      "series": "extended",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:50:22.560Z",
+        "end": "2026-12-19T19:50:29.804Z",
+        "ms": 7243.767188,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 23.61391299999923
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "extended",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:50:29.890Z",
+        "end": "2026-12-19T19:50:42.988Z",
+        "ms": 13097.749623999998,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 5829.485492999999
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "extended",
+      "round": 1,
+      "timing": {
+        "start": "2026-12-19T19:50:43.073Z",
+        "end": "2026-12-19T19:50:56.192Z",
+        "ms": 13118.184607000001,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 5675.332095
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "extended",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:50:56.292Z",
+        "end": "2026-12-19T19:51:09.467Z",
+        "ms": 13173.653853,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 6036.5647819999995
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "extended",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:51:09.560Z",
+        "end": "2026-12-19T19:51:22.861Z",
+        "ms": 13299.207265000001,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 5951.071282
+    },
+    {
+      "variant": "original",
+      "series": "extended",
+      "round": 2,
+      "timing": {
+        "start": "2026-12-19T19:51:22.955Z",
+        "end": "2026-12-19T19:51:30.139Z",
+        "ms": 7183.871510999999,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 24.316063999999642
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "series": "extended",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:51:30.228Z",
+        "end": "2026-12-19T19:51:43.027Z",
+        "ms": 12797.865925,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 5706.4181069999995
+    },
+    {
+      "variant": "original",
+      "series": "extended",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:51:43.116Z",
+        "end": "2026-12-19T19:51:49.713Z",
+        "ms": 6596.6082240000005,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 16.04841099999976
+    },
+    {
+      "variant": "asv80s0983n3",
+      "series": "extended",
+      "round": 3,
+      "timing": {
+        "start": "2026-12-19T19:51:49.798Z",
+        "end": "2026-12-19T19:52:03.380Z",
+        "ms": 13580.141786,
+        "signal": null,
+        "status": 0
+      },
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "target": "passed",
+      "durationMs": 6415.821772
+    }
+  ],
+  "probes": [
+    {
+      "variant": "original",
+      "start": "2026-12-19T19:52:03.469Z",
+      "end": "2026-12-19T19:52:10.778Z",
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "codeUnits": 196608,
+      "characters": 131071,
+      "beforeCalls": 12,
+      "beforeBuilds": 1,
+      "builds": 0,
+      "count": 224,
+      "same": true
+    },
+    {
+      "variant": "asv80s0983n3",
+      "start": "2026-12-19T19:52:10.877Z",
+      "end": "2026-12-19T19:52:24.513Z",
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "codeUnits": 196608,
+      "characters": 131071,
+      "beforeCalls": 12,
+      "beforeBuilds": 12,
+      "builds": 224,
+      "count": 224,
+      "same": true
+    },
+    {
+      "variant": "chxfh94ynfsp",
+      "start": "2026-12-19T19:52:24.601Z",
+      "end": "2026-12-19T19:52:38.165Z",
+      "total": 345,
+      "passed": 345,
+      "failures": [],
+      "codeUnits": 196608,
+      "characters": 131071,
+      "beforeCalls": 12,
+      "beforeBuilds": 12,
+      "builds": 224,
+      "count": 224,
+      "same": true
+    }
+  ],
+  "columns": [
+    "a",
+    "b",
+    "result"
+  ],
+  "calls": [
+    [
+      "h",
+      "d",
+      1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "d",
+      1
+    ],
+    [
+      "",
+      "g",
+      -1
+    ],
+    [
+      "",
+      "d",
+      -1
+    ],
+    [
+      "e",
+      "g",
+      -1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "f",
+      "h",
+      -1
+    ],
+    [
+      "f",
+      "g",
+      -1
+    ],
+    [
+      "j",
+      "f",
+      1
+    ],
+    [
+      "j",
+      "h",
+      1
+    ],
+    [
+      "c",
+      "f",
+      -1
+    ],
+    [
+      "c",
+      "d",
+      -1
+    ],
+    [
+      "c",
+      "",
+      1
+    ],
+    [
+      "a",
+      "f",
+      -1
+    ],
+    [
+      "a",
+      "d",
+      -1
+    ],
+    [
+      "a",
+      "c",
+      -1
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "l",
+      "e",
+      1
+    ],
+    [
+      "l",
+      "h",
+      1
+    ],
+    [
+      "l",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "f",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "l",
+      -1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "i",
+      "e",
+      1
+    ],
+    [
+      "i",
+      "j",
+      -1
+    ],
+    [
+      "i",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "h",
+      "d",
+      1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "d",
+      1
+    ],
+    [
+      "",
+      "g",
+      -1
+    ],
+    [
+      "",
+      "d",
+      -1
+    ],
+    [
+      "e",
+      "g",
+      -1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "f",
+      "h",
+      -1
+    ],
+    [
+      "f",
+      "g",
+      -1
+    ],
+    [
+      "j",
+      "f",
+      1
+    ],
+    [
+      "j",
+      "h",
+      1
+    ],
+    [
+      "c",
+      "f",
+      -1
+    ],
+    [
+      "c",
+      "d",
+      -1
+    ],
+    [
+      "c",
+      "",
+      1
+    ],
+    [
+      "a",
+      "f",
+      -1
+    ],
+    [
+      "a",
+      "d",
+      -1
+    ],
+    [
+      "a",
+      "c",
+      -1
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "l",
+      "e",
+      1
+    ],
+    [
+      "l",
+      "h",
+      1
+    ],
+    [
+      "l",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "f",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "l",
+      -1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "i",
+      "e",
+      1
+    ],
+    [
+      "i",
+      "j",
+      -1
+    ],
+    [
+      "i",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "h",
+      "d",
+      1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "d",
+      1
+    ],
+    [
+      "",
+      "g",
+      -1
+    ],
+    [
+      "",
+      "d",
+      -1
+    ],
+    [
+      "e",
+      "g",
+      -1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "f",
+      "h",
+      -1
+    ],
+    [
+      "f",
+      "g",
+      -1
+    ],
+    [
+      "j",
+      "f",
+      1
+    ],
+    [
+      "j",
+      "h",
+      1
+    ],
+    [
+      "c",
+      "f",
+      -1
+    ],
+    [
+      "c",
+      "d",
+      -1
+    ],
+    [
+      "c",
+      "",
+      1
+    ],
+    [
+      "a",
+      "f",
+      -1
+    ],
+    [
+      "a",
+      "d",
+      -1
+    ],
+    [
+      "a",
+      "c",
+      -1
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "l",
+      "e",
+      1
+    ],
+    [
+      "l",
+      "h",
+      1
+    ],
+    [
+      "l",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "f",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "l",
+      -1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "i",
+      "e",
+      1
+    ],
+    [
+      "i",
+      "j",
+      -1
+    ],
+    [
+      "i",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "h",
+      "d",
+      1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "h",
+      -1
+    ],
+    [
+      "g",
+      "d",
+      1
+    ],
+    [
+      "",
+      "g",
+      -1
+    ],
+    [
+      "",
+      "d",
+      -1
+    ],
+    [
+      "e",
+      "g",
+      -1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "f",
+      "h",
+      -1
+    ],
+    [
+      "f",
+      "g",
+      -1
+    ],
+    [
+      "j",
+      "f",
+      1
+    ],
+    [
+      "j",
+      "h",
+      1
+    ],
+    [
+      "c",
+      "f",
+      -1
+    ],
+    [
+      "c",
+      "d",
+      -1
+    ],
+    [
+      "c",
+      "",
+      1
+    ],
+    [
+      "a",
+      "f",
+      -1
+    ],
+    [
+      "a",
+      "d",
+      -1
+    ],
+    [
+      "a",
+      "c",
+      -1
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "l",
+      "e",
+      1
+    ],
+    [
+      "l",
+      "h",
+      1
+    ],
+    [
+      "l",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "f",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "k",
+      "l",
+      -1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "c",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "i",
+      "e",
+      1
+    ],
+    [
+      "i",
+      "j",
+      -1
+    ],
+    [
+      "i",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "",
+      "f",
+      -1
+    ],
+    [
+      "",
+      "a",
+      -1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "c",
+      "a",
+      1
+    ],
+    [
+      "d",
+      "c",
+      1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "g",
+      "f",
+      1
+    ],
+    [
+      "h",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "j",
+      "i",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "l",
+      "k",
+      1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "c",
+      "a",
+      1
+    ],
+    [
+      "d",
+      "c",
+      1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "g",
+      "f",
+      1
+    ],
+    [
+      "h",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "j",
+      "i",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "l",
+      "k",
+      1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "c",
+      "a",
+      1
+    ],
+    [
+      "d",
+      "c",
+      1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "g",
+      "f",
+      1
+    ],
+    [
+      "h",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "j",
+      "i",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "l",
+      "k",
+      1
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "",
+      "",
+      0
+    ],
+    [
+      "a",
+      "",
+      1
+    ],
+    [
+      "c",
+      "a",
+      1
+    ],
+    [
+      "d",
+      "c",
+      1
+    ],
+    [
+      "e",
+      "d",
+      1
+    ],
+    [
+      "f",
+      "e",
+      1
+    ],
+    [
+      "g",
+      "f",
+      1
+    ],
+    [
+      "h",
+      "g",
+      1
+    ],
+    [
+      "i",
+      "h",
+      1
+    ],
+    [
+      "j",
+      "i",
+      1
+    ],
+    [
+      "k",
+      "j",
+      1
+    ],
+    [
+      "l",
+      "k",
+      1
+    ]
+  ]
+}

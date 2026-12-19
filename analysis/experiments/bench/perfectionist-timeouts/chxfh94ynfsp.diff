@@ -1,0 +1,11 @@
+--- a/utils/compare/compare-by-custom-sort.ts
++++ b/utils/compare/compare-by-custom-sort.ts
+@@ -40,7 +40,7 @@
+     for (let [index, character] of [...alphabet].entries()) {
+       indexByCharacters.set(character, index)
+     }
+-    alphabetCache.set(alphabet, indexByCharacters)
++    ;
+   }
+ 
+   let aValue = formatString(a)

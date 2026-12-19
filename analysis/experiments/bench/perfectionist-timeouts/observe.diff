@@ -1,0 +1,59 @@
+--- a/utils/compare/compare-by-custom-sort.ts
++++ b/utils/compare/compare-by-custom-sort.ts
+@@ -18,3 +18,15 @@
+ 
+-export function compareByCustomSort(
++let samples = { builds: 0, calls: [] as [string, string, number][] }
++
++export function readComparisons() {
++  return samples
++}
++
++export function compareByCustomSort(...args: Parameters<typeof compare>) {
++  let result = compare(...args)
++  samples.calls.push([args[0], args[1], result])
++  return result
++}
++
++function compare(
+   a: string,
+@@ -39,2 +51,3 @@
+     indexByCharacters = new Map()
++    samples.builds++
+     for (let [index, character] of [...alphabet].entries()) {
+--- a/test/rules/sort-imports.test.ts
++++ b/test/rules/sort-imports.test.ts
+@@ -16,6 +16,8 @@
+ import * as getTypescriptImportUtilities from '../../utils/tsconfig/get-typescript-import'
+ import { validateRuleJsonSchema } from '../utils/validate-rule-json-schema'
+ import { buildOxlintRuleTester } from './build-oxlint-rule-tester'
++import { writeFileSync } from 'node:fs'
++import { readComparisons } from '../../utils/compare/compare-by-custom-sort'
+ import { Alphabet } from '../../utils/alphabet'
+ import rule from '../../rules/sort-imports'
+ 
+@@ -10739,6 +10741,9 @@
+     })
+ 
+     it('sorts imports by specifier names when sortBy is "specifier"', async () => {
++      let state = readComparisons()
++      let beforeBuilds = state.builds
++      let beforeCalls = state.calls.length
+       await invalid({
+         errors: [
+           {
+@@ -10813,6 +10818,14 @@
+           },
+         ],
+       })
++      writeFileSync(process.env.OBSERVE_COMPARISONS!, JSON.stringify({
++        codeUnits: alphabet.length,
++        characters: [...alphabet].length,
++        beforeBuilds,
++        beforeCalls,
++        builds: state.builds - beforeBuilds,
++        calls: state.calls.slice(beforeCalls),
++      }))
+     })
+   })
+ 

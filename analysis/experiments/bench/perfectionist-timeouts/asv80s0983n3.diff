@@ -1,0 +1,11 @@
+--- a/utils/compare/compare-by-custom-sort.ts
++++ b/utils/compare/compare-by-custom-sort.ts
+@@ -35,7 +35,7 @@
+   })
+   let indexByCharacters = alphabetCache.get(alphabet)
+ 
+-  if (!indexByCharacters) {
++  if (true) {
+     indexByCharacters = new Map()
+     for (let [index, character] of [...alphabet].entries()) {
+       indexByCharacters.set(character, index)
