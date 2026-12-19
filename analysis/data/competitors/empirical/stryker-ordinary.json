@@ -1,0 +1,379 @@
+{
+  "ms": {
+    "ms-stryker-101": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-102": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-103": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-109": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-111": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-12": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-121": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-172": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-18": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-217": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-223": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-228": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-31": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-35": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-42": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-46": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-47": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-48": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-50": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-52": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-54": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-58": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-67": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-68": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-72": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-83": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-88": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-89": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-94": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-95": {
+      "count": 167,
+      "failed": []
+    },
+    "ms-stryker-96": {
+      "count": 167,
+      "failed": []
+    },
+    "original": {
+      "count": 167,
+      "failed": []
+    }
+  },
+  "sprintf": {
+    "original": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-0": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-10": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-105": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-107": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-110": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-111": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-116": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-12": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-122": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-124": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-14": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-154": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-16": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-164": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-191": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-20": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-208": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-209": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-216": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should throw own Error when expression evaluation would raise TypeError",
+        "sprintfjs should return formated strings for simple placeholders",
+        "sprintfjs should return formated strings for complex placeholders"
+      ]
+    },
+    "sprintf-stryker-217": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should throw own Error when expression evaluation would raise TypeError",
+        "sprintfjs should return formated strings for simple placeholders",
+        "sprintfjs should return formated strings for complex placeholders"
+      ]
+    },
+    "sprintf-stryker-237": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should return formated strings for simple placeholders"
+      ]
+    },
+    "sprintf-stryker-238": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should return formated strings for simple placeholders"
+      ]
+    },
+    "sprintf-stryker-239": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-240": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw when accessing properties on the prototype",
+        "sprintfjs should return formated strings for simple placeholders"
+      ]
+    },
+    "sprintf-stryker-241": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw Error for expression which evaluates to undefined",
+        "sprintfjs should not throw when accessing properties on the prototype",
+        "sprintfjs should return formated strings for simple placeholders"
+      ]
+    },
+    "sprintf-stryker-242": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw Error for expression which evaluates to undefined",
+        "sprintfjs should not throw when accessing properties on the prototype",
+        "sprintfjs should return formated strings for simple placeholders"
+      ]
+    },
+    "sprintf-stryker-243": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-244": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw Error for expression which evaluates to undefined"
+      ]
+    },
+    "sprintf-stryker-245": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw Error for expression which evaluates to undefined"
+      ]
+    },
+    "sprintf-stryker-246": {
+      "count": 28,
+      "failed": [
+        "sprintfjs should not throw Error for expression which evaluates to undefined"
+      ]
+    },
+    "sprintf-stryker-247": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-248": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-260": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-261": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-263": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-274": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-277": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-282": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-3": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-31": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-34": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-38": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-39": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-4": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-42": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-43": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-44": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-45": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-46": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-47": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-59": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-69": {
+      "count": 28,
+      "failed": []
+    },
+    "sprintf-stryker-88": {
+      "count": 28,
+      "failed": []
+    }
+  }
+}

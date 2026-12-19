@@ -1,0 +1,308 @@
+diff --git a/review/witness/apply.ts b/review/witness/apply.ts
+new file mode 100644
+index 0000000..4c62b1e
+--- /dev/null
++++ b/review/witness/apply.ts
+@@ -0,0 +1,47 @@
++import { strictEqual } from 'node:assert'
++
++interface Position {
++  line: number
++  column: number
++}
++
++interface Mutation {
++  kind?: string
++  id: string
++  start?: number
++  end?: number
++  location?: { start: Position, end: Position }
++  original?: string
++  replacement: string
++  status: string
++}
++
++/**
++ * Writes one mutation into the original, preserving UTF-16 offsets.
++ * Only ordinary expressions and statements of the two fixture files are used.
++ */
++export function apply(source: string, candidate: Mutation): string {
++  strictEqual(candidate.status, 'Survived')
++  let { start, end, replacement, kind } = candidate
++  if (candidate.location) {
++    let lines = [0]
++    for (let index = 0; index < source.length; index++) {
++      if (source[index] === '\n') lines.push(index + 1)
++    }
++    let { start: from, end: to } = candidate.location
++    start = lines[from.line - 1]! + from.column - 1
++    end = lines[to.line - 1]! + to.column - 1
++    // The function expression at the start of sprintf-js needs parentheses as a statement.
++    if (replacement.startsWith("function ()") && source.slice(start, end).startsWith("!function")) {
++      replacement = "(" + replacement + ")"
++    }
++  } else {
++    strictEqual(source.slice(start, end), candidate.original)
++    if (kind === 'expression') replacement = '(' + replacement + ')'
++    if (kind === 'block') replacement = '{' + replacement + '}'
++  }
++  if (start === undefined || end === undefined || !(start >= 0 && start <= end && end <= source.length)) {
++    throw new Error('Invalid source range for ' + candidate.id)
++  }
++  return source.slice(0, start) + replacement + source.slice(end)
++}
+diff --git a/review/witness/assert-rejected.ts b/review/witness/assert-rejected.ts
+new file mode 100644
+index 0000000..d7b1ee0
+--- /dev/null
++++ b/review/witness/assert-rejected.ts
+@@ -0,0 +1,9 @@
++/** Captures whether a public API rejected the input, without fixing the wording. */
++export function assertRejected(check: () => unknown): string {
++  try {
++    check()
++  } catch {
++    return 'threw'
++  }
++  return 'accepted'
++}
+diff --git a/review/witness/examples.ts b/review/witness/examples.ts
+new file mode 100644
+index 0000000..95a798d
+--- /dev/null
++++ b/review/witness/examples.ts
+@@ -0,0 +1,59 @@
++export type Check = [string, string, number | string]
++
++/** Checks on the public APIs, kept separate from the upstream tests. */
++export let ms: Check[] = [
++  ['yrs', "parse('2 yrs')", 63115200000],
++  ['yr', "parse('2 yr')", 63115200000],
++  ['months', "parse('2 months')", 5259600000],
++  ['day', "parse('2 day')", 172800000],
++  ['hour', "parse('2 hour')", 7200000],
++  ['hrs', "parse('2 hrs')", 7200000],
++  ['minutes', "parse('2 minutes')", 120000],
++  ['minute', "parse('2 minute')", 120000],
++  ['mins', "parse('2 mins')", 120000],
++  ['seconds', "parse('2 seconds')", 2000],
++  ['second', "parse('2 second')", 2000],
++  ['secs', "parse('2 secs')", 2000],
++  ['millisecond', "parse('2 millisecond')", 2],
++  ['msec', "parse('2 msec')", 2],
++  ['fraction', "ms('1.25h')", 4500000],
++  ['year', 'format(31557600000)', '1y'],
++  ['longYear', 'format(31557600000, { long: true })', '1 year'],
++  ['plural', 'format(1500, { long: true })', '2 seconds'],
++  ['negative', "ms('-3 days')", -259200000],
++  ['spaces', "parse('1  h')", 3600000],
++  ['empty', "assertRejected(() => parse(''))", 'threw'],
++]
++
++export let sprintf: Check[] = [
++  ['d', "sprintf('%d', 2.75)", '2'],
++  ['i', "sprintf('%i', 2.75)", '2'],
++  ['v', "sprintf('%.1v', { valueOf() { return 'abc' } })", 'a'],
++  ['binary', "sprintf('%b', 10)", '1010'],
++  ['octal', "sprintf('%o', 10)", '12'],
++  ['exponent', "sprintf('%.2e', 1234)", '1.23e+3'],
++  ['uppercase', "sprintf('%(Name)s', { Name: 'Dolly' })", 'Dolly'],
++  ['nestedUppercase', "sprintf('%(x.Name)s', { x: { Name: 'A' } })", 'A'],
++  ['indexPair', "sprintf('%(x[0][1])s', { x: [['a', 'b']] })", 'b'],
++  ['twoNames', "sprintf('%(x)s %(y)s', { x: 'a', y: 'b' })", 'a b'],
++  ['text', "sprintf('hello %s!', 'world')", 'hello world!'],
++  ['name', "sprintf('%(name)s', { name: 'Dolly' })", 'Dolly'],
++  ['nested', "sprintf('%(x.y)s', { x: { y: 'ok' } })", 'ok'],
++  ['depth', "sprintf('%(x.y.z)s', { x: { y: { z: 'ok' } } })", 'ok'],
++  ['index', "sprintf('%(users[1].name)s', { users: [{ name: 'A' }, { name: 'B' }] })", 'B'],
++  ['index10', "sprintf('%(users[10].name)s', { users: { 10: { name: 'B' } } })", 'B'],
++  ['keyDigit', "sprintf('%(x1)s', { x1: 'a' })", 'a'],
++  ['nestedDigit', "sprintf('%(x.y1)s', { x: { y1: 'a' } })", 'a'],
++  ['precision10', "sprintf('%.10s', '0123456789a')", '0123456789'],
++  ['position10', "sprintf('%10$s', 1, 2, 3, 4, 5, 6, 7, 8, 9, 'Z')", 'Z'],
++  ['zero', "sprintf('%+d', 0)", '+0'],
++  ['zeroPad', "sprintf('%05d', -2)", '-0002'],
++  ['unsigned', "sprintf('%u', -1)", '4294967295'],
++  ['hex', "sprintf('%X', 0xff)", 'FF'],
++  ['json', "sprintf('%j', { a: 2 })", '{"a":2}'],
++  ['computed', "sprintf('%s', computed)", 'ok'],
++  ['vsprintf', "vsprintf('%s %s', ['a', 'b'])", 'a b'],
++  ['omitted', "vsprintf('hello')", 'hello'],
++  ['mixed', "assertRejected(() => sprintf('%(x)s %s', { x: 'a' }, 'b'))", 'threw'],
++  ['missing', "assertRejected(() => sprintf('%d', 'abc'))", 'threw'],
++]
+diff --git a/review/witness/inspect.sh b/review/witness/inspect.sh
+new file mode 100644
+index 0000000..f9533a5
+--- /dev/null
++++ b/review/witness/inspect.sh
+@@ -0,0 +1,5 @@
++#!/usr/bin/env bash
++set -euo pipefail
++out=$(realpath "$1")
++node review/witness/summarize.ts "$out" > "$out/ordinary.json"
++node review/witness/probe.ts "$out" > "$out/examples.json"
+diff --git a/review/witness/prepare.ts b/review/witness/prepare.ts
+new file mode 100644
+index 0000000..a523c00
+--- /dev/null
++++ b/review/witness/prepare.ts
+@@ -0,0 +1,35 @@
++import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++import { join } from 'node:path'
++
++import { apply } from './apply.ts'
++
++let [bench, tool, output] = process.argv.slice(2)
++if (tool !== 'stryker' && tool !== 'mootant') throw new Error('Choose stryker or mootant.')
++for (let name of ['ms', 'sprintf']) {
++  let root = join(bench!, 'projects', name)
++  let point = join(bench!, 'runs', name)
++  let target = join(output!, name)
++  mkdirSync(target)
++  copyFileSync(join(root, 'package.json'), join(target, 'package.json'))
++  if (name === 'ms') {
++    for (let file of ['jest.config.ts', 'tsconfig.json']) {
++      copyFileSync(join(root, file), join(target, file))
++    }
++  }
++  let sourcePath = name === 'ms' ? 'src/index.ts' : 'src/sprintf.js'
++  let source = readFileSync(join(root, sourcePath), 'utf8')
++  let stryker = JSON.parse(readFileSync(point + '.s-cold.1.json', 'utf8')).files[sourcePath]
++  strictEqual(stryker.source, source)
++  let results = tool === 'stryker' ? stryker : JSON.parse(readFileSync(point + '.m-cold.1.json', 'utf8'))
++  let samples = results.mutants.filter((entry: { status: string }) => entry.status === 'Survived')
++  for (let candidate of [null, ...samples]) {
++    let key = candidate ? name + '-' + tool + '-' + candidate.id : 'original'
++    if (!/^[a-z0-9-]+$/u.test(key)) throw new Error('Unexpected key ' + key)
++    let directory = join(target, key)
++    cpSync(join(root, 'src'), join(directory, 'src'), { recursive: true })
++    if (name === 'sprintf') cpSync(join(root, 'test'), join(directory, 'test'), { recursive: true })
++    writeFileSync(join(directory, sourcePath), candidate ? apply(source, candidate) : source)
++  }
++  console.log(name, samples.length, 'mutants and one original')
++}
+diff --git a/review/witness/probe.ts b/review/witness/probe.ts
+new file mode 100644
+index 0000000..cab9535
+--- /dev/null
++++ b/review/witness/probe.ts
+@@ -0,0 +1,44 @@
++import { readFileSync, readdirSync } from 'node:fs'
++import { createContext, Script } from 'node:vm'
++import { createRequire } from 'node:module'
++import { deepStrictEqual } from 'node:assert'
++import { resolve } from 'node:path'
++
++import { assertRejected } from './assert-rejected.ts'
++import { ms, sprintf } from './examples.ts'
++
++let require = createRequire(import.meta.url)
++let findings: Record<string, Record<string, unknown>> = {}
++for (let project of ['ms', 'sprintf']) {
++  let checks = project === 'ms' ? ms : sprintf
++  let compiled = checks.map(([key, text, expected]) => ({ key, code: new Script(text), expected }))
++  let base = resolve(process.argv[2]!, project)
++  let dirs = readdirSync(base).filter(name => name === 'original' || name.startsWith(project + '-'))
++  for (let name of dirs) {
++    let file = resolve(base, name, project === 'ms' ? 'src/index.ts' : 'src/sprintf.js')
++    let api = require(file)
++    let scope = createContext({ ...api, assertRejected, computed: () => 'ok' })
++    let observed: Record<string, unknown> = {}
++    for (let { key, code, expected } of compiled) {
++      try {
++        let value = code.runInContext(scope, { timeout: 500 })
++        if (expected !== value) observed[key] = String(value)
++      } catch (error) {
++        observed[key] = String(error)
++      }
++    }
++    if (project === 'sprintf') {
++      try {
++        let browser = createContext({ window: {} })
++        new Script(readFileSync(file, 'utf8')).runInContext(browser, { timeout: 500 })
++        let output = new Script("window.sprintf('%s', 'ok')").runInContext(browser, { timeout: 500 })
++        if (output !== 'ok') observed.browser = String(output)
++      } catch (error) {
++        observed.browser = String(error)
++      }
++    }
++    if (name === 'original') deepStrictEqual(observed, {})
++    findings[name === 'original' ? project + '-original' : name] = observed
++  }
++}
++console.log(JSON.stringify(findings, null, 2))
+diff --git a/review/witness/summarize.ts b/review/witness/summarize.ts
+new file mode 100644
+index 0000000..ea40916
+--- /dev/null
++++ b/review/witness/summarize.ts
+@@ -0,0 +1,41 @@
++import { readFileSync, readdirSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++import { join } from 'node:path'
++
++/** Counts the ordinary upstream tests by project copy. */
++function count(root: string, project: string) {
++  let directory = join(root, project)
++  let jest = project === 'ms'
++  let data = JSON.parse(readFileSync(join(directory, jest ? 'jest.json' : 'mocha.json'), 'utf8'))
++  let copies = new Map<string, { count: number, failed: string[] }>()
++  for (let child of readdirSync(directory, { withFileTypes: true })) {
++    if (child.isDirectory() && (child.name === 'original' || child.name.startsWith(project + '-'))) {
++      copies.set(child.name, { count: 0, failed: [] })
++    }
++  }
++  for (let row of jest ? data.testResults : data.tests) {
++    let file: string = jest ? row.name : row.file
++    let name = file.split('/').find(item => copies.has(item))
++    if (!name) throw new Error(file)
++    let summary = copies.get(name)!
++    if (jest) {
++      for (let item of row.assertionResults) {
++        if (item.status !== 'passed') summary.failed.push(item.fullName)
++        summary.count++
++      }
++    } else {
++      summary.count++
++      if (row.err?.message) summary.failed.push(row.fullTitle)
++    }
++  }
++  let baseline = copies.get('original')!
++  strictEqual(baseline.count, jest ? 167 : 28)
++  strictEqual(baseline.failed.length, 0)
++  for (let copy of copies.values()) strictEqual(copy.count, baseline.count)
++  let failures = [...copies.values()].reduce((total, row) => total + row.failed.length, 0)
++  strictEqual(failures, jest ? data.numFailedTests : data.stats.failures)
++  return Object.fromEntries([...copies].sort(([a], [b]) => a.localeCompare(b, 'en')))
++}
++
++let folder = process.argv[2]!
++console.log(JSON.stringify({ ms: count(folder, 'ms'), sprintf: count(folder, 'sprintf') }, null, 2))
+diff --git a/review/witness/test.sh b/review/witness/test.sh
+new file mode 100755
+index 0000000..bdd29f6
+--- /dev/null
++++ b/review/witness/test.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++# Bash, Node 24. Both projects have previously been installed by the bench.
++set -euo pipefail
++bench=$(realpath "$1")
++out=$(mktemp -d -p "$PWD" witness-XXXXXXXX)
++echo "$out"
++node review/witness/prepare.ts "$bench" "$2" "$out"
++for project in ms sprintf; do
++  # Separate directory tree, read-only dependency contents.
++  cp -al "$bench/projects/$project/node_modules" "$out/$project/"
++done
++(
++  cd "$out/ms"
++  node node_modules/jest/bin/jest.js --runInBand --no-cache --env node --json --outputFile=jest.json >jest.log 2>&1 || test -s jest.json
++)
++(
++  cd "$out/sprintf"
++  node node_modules/mocha/bin/mocha.js --reporter json '*/test/*.js' > mocha.json || test -s mocha.json
++)
++bash review/witness/inspect.sh "$out"

@@ -1,0 +1,312 @@
+{
+  "ms-stryker-101": {
+    "seconds": "Error: Unknown unit \"seconds\" provided to ms.parse(). value=\"2 seconds\""
+  },
+  "ms-stryker-102": {
+    "second": "Error: Unknown unit \"second\" provided to ms.parse(). value=\"2 second\""
+  },
+  "ms-stryker-103": {
+    "secs": "Error: Unknown unit \"secs\" provided to ms.parse(). value=\"2 secs\""
+  },
+  "ms-stryker-109": {
+    "millisecond": "Error: Unknown unit \"millisecond\" provided to ms.parse(). value=\"2 millisecond\""
+  },
+  "ms-stryker-111": {
+    "msec": "Error: Unknown unit \"msec\" provided to ms.parse(). value=\"2 msec\""
+  },
+  "ms-stryker-12": {},
+  "ms-stryker-121": {
+    "year": "12mo"
+  },
+  "ms-stryker-172": {
+    "longYear": "12 months"
+  },
+  "ms-stryker-18": {},
+  "ms-stryker-217": {},
+  "ms-stryker-223": {},
+  "ms-stryker-228": {
+    "plural": "2 second"
+  },
+  "ms-stryker-31": {},
+  "ms-stryker-35": {},
+  "ms-stryker-42": {
+    "fraction": "NaN"
+  },
+  "ms-stryker-46": {
+    "millisecond": "NaN"
+  },
+  "ms-stryker-47": {
+    "msec": "NaN"
+  },
+  "ms-stryker-48": {
+    "second": "NaN"
+  },
+  "ms-stryker-50": {
+    "minute": "NaN"
+  },
+  "ms-stryker-52": {
+    "hour": "NaN"
+  },
+  "ms-stryker-54": {
+    "day": "NaN"
+  },
+  "ms-stryker-58": {
+    "yr": "NaN"
+  },
+  "ms-stryker-67": {
+    "yrs": "Error: Unknown unit \"yrs\" provided to ms.parse(). value=\"2 yrs\""
+  },
+  "ms-stryker-68": {
+    "yr": "Error: Unknown unit \"yr\" provided to ms.parse(). value=\"2 yr\""
+  },
+  "ms-stryker-72": {
+    "months": "Error: Unknown unit \"months\" provided to ms.parse(). value=\"2 months\""
+  },
+  "ms-stryker-83": {
+    "day": "Error: Unknown unit \"day\" provided to ms.parse(). value=\"2 day\""
+  },
+  "ms-stryker-88": {
+    "hour": "Error: Unknown unit \"hour\" provided to ms.parse(). value=\"2 hour\""
+  },
+  "ms-stryker-89": {
+    "hrs": "Error: Unknown unit \"hrs\" provided to ms.parse(). value=\"2 hrs\""
+  },
+  "ms-stryker-94": {
+    "minutes": "Error: Unknown unit \"minutes\" provided to ms.parse(). value=\"2 minutes\""
+  },
+  "ms-stryker-95": {
+    "minute": "Error: Unknown unit \"minute\" provided to ms.parse(). value=\"2 minute\""
+  },
+  "ms-stryker-96": {
+    "mins": "Error: Unknown unit \"mins\" provided to ms.parse(). value=\"2 mins\""
+  },
+  "ms-original": {},
+  "sprintf-original": {},
+  "sprintf-stryker-0": {},
+  "sprintf-stryker-10": {},
+  "sprintf-stryker-105": {},
+  "sprintf-stryker-107": {},
+  "sprintf-stryker-110": {},
+  "sprintf-stryker-111": {},
+  "sprintf-stryker-116": {
+    "zero": "-0"
+  },
+  "sprintf-stryker-12": {},
+  "sprintf-stryker-122": {
+    "d": "2.75"
+  },
+  "sprintf-stryker-124": {
+    "i": "2.75"
+  },
+  "sprintf-stryker-14": {},
+  "sprintf-stryker-154": {
+    "v": "abc"
+  },
+  "sprintf-stryker-16": {},
+  "sprintf-stryker-164": {},
+  "sprintf-stryker-191": {},
+  "sprintf-stryker-20": {
+    "position10": "SyntaxError: [sprintf] unexpected placeholder"
+  },
+  "sprintf-stryker-208": {},
+  "sprintf-stryker-209": {},
+  "sprintf-stryker-216": {
+    "twoNames": "ab",
+    "text": "world",
+    "vsprintf": "ab",
+    "omitted": ""
+  },
+  "sprintf-stryker-217": {
+    "twoNames": "ab",
+    "text": "world",
+    "vsprintf": "ab",
+    "omitted": ""
+  },
+  "sprintf-stryker-237": {
+    "uppercase": "[object Object]",
+    "nestedUppercase": "[object Object]",
+    "indexPair": "[object Object]",
+    "twoNames": "[object Object] [object Object]",
+    "name": "[object Object]",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object]",
+    "index10": "[object Object]",
+    "keyDigit": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-238": {
+    "uppercase": "[object Object]",
+    "nestedUppercase": "undefined",
+    "indexPair": "Error: [sprintf] Cannot access property \"1\" of undefined value \"0\"",
+    "twoNames": "[object Object] [object Object]",
+    "name": "[object Object]",
+    "nested": "undefined",
+    "depth": "Error: [sprintf] Cannot access property \"z\" of undefined value \"y\"",
+    "index": "Error: [sprintf] Cannot access property \"name\" of undefined value \"1\"",
+    "index10": "Error: [sprintf] Cannot access property \"name\" of undefined value \"10\"",
+    "keyDigit": "[object Object]",
+    "nestedDigit": "undefined"
+  },
+  "sprintf-stryker-239": {
+    "nestedUppercase": "[object Object]",
+    "indexPair": "a,b",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object],[object Object]",
+    "index10": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-240": {
+    "uppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedUppercase": "[object Object]",
+    "indexPair": "a,b",
+    "twoNames": "SyntaxError: [sprintf] failed to parse named argument key",
+    "name": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object],[object Object]",
+    "index10": "[object Object]",
+    "keyDigit": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-241": {
+    "uppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "indexPair": "SyntaxError: [sprintf] failed to parse named argument key",
+    "twoNames": "SyntaxError: [sprintf] failed to parse named argument key",
+    "name": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nested": "SyntaxError: [sprintf] failed to parse named argument key",
+    "depth": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key",
+    "keyDigit": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-242": {
+    "uppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "indexPair": "SyntaxError: [sprintf] failed to parse named argument key",
+    "twoNames": "SyntaxError: [sprintf] failed to parse named argument key",
+    "name": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nested": "SyntaxError: [sprintf] failed to parse named argument key",
+    "depth": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key",
+    "keyDigit": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-243": {
+    "nestedUppercase": "[object Object]",
+    "indexPair": "a,b",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object],[object Object]",
+    "index10": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-244": {
+    "nestedUppercase": "Error: [sprintf] Cannot access property \"x\" of undefined value \"x\"",
+    "indexPair": "Error: [sprintf] Cannot access property \"x\" of undefined value \"x\"",
+    "nested": "Error: [sprintf] Cannot access property \"x\" of undefined value \"x\"",
+    "depth": "Error: [sprintf] Cannot access property \"x\" of undefined value \"x\"",
+    "index": "Error: [sprintf] Cannot access property \"users\" of undefined value \"users\"",
+    "index10": "Error: [sprintf] Cannot access property \"users\" of undefined value \"users\"",
+    "nestedDigit": "Error: [sprintf] Cannot access property \"x\" of undefined value \"x\""
+  },
+  "sprintf-stryker-245": {
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nested": "SyntaxError: [sprintf] failed to parse named argument key",
+    "depth": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-246": {
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "indexPair": "TypeError: Cannot read properties of null (reading '1')",
+    "nested": "SyntaxError: [sprintf] failed to parse named argument key",
+    "depth": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "TypeError: Cannot read properties of null (reading '1')",
+    "index10": "TypeError: Cannot read properties of null (reading '1')",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-247": {
+    "nestedUppercase": "[object Object]",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object]",
+    "index10": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-248": {
+    "nestedUppercase": "[object Object]",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object]",
+    "index10": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-stryker-260": {
+    "mixed": "accepted"
+  },
+  "sprintf-stryker-261": {
+    "mixed": "accepted"
+  },
+  "sprintf-stryker-263": {
+    "mixed": "accepted"
+  },
+  "sprintf-stryker-274": {
+    "browser": "ReferenceError: exports is not defined"
+  },
+  "sprintf-stryker-277": {
+    "browser": "ReferenceError: exports is not defined"
+  },
+  "sprintf-stryker-282": {
+    "browser": "TypeError: window.sprintf is not a function"
+  },
+  "sprintf-stryker-3": {},
+  "sprintf-stryker-31": {
+    "precision10": "SyntaxError: [sprintf] unexpected placeholder"
+  },
+  "sprintf-stryker-34": {},
+  "sprintf-stryker-38": {
+    "nestedUppercase": "undefined",
+    "indexPair": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nested": "undefined",
+    "depth": "undefined",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key",
+    "keyDigit": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-39": {
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-4": {},
+  "sprintf-stryker-42": {
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key",
+    "depth": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-43": {
+    "depth": "undefined",
+    "nestedDigit": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-44": {},
+  "sprintf-stryker-45": {
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-46": {
+    "indexPair": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-stryker-47": {},
+  "sprintf-stryker-59": {},
+  "sprintf-stryker-69": {},
+  "sprintf-stryker-88": {}
+}
