@@ -1,0 +1,69 @@
+diff --git a/core/files/list-file-mutants.ts b/core/files/list-file-mutants.ts
+index a858fe6..85ca8be 100644
+--- a/core/files/list-file-mutants.ts
++++ b/core/files/list-file-mutants.ts
+@@ -3,9 +3,11 @@ import { readFile } from 'node:fs/promises'
+ import type { PresetSettings } from '../../types/config/preset-settings'
+ import type { ActiveMutator } from '../../types/mutator/active-mutator'
+ import type { FileMutants } from '../../types/mutant/file-mutants'
++import type { ChangedLines } from '../../types/git/changed-lines'
+ import type { Diagnostic } from '../../types/mutant/diagnostic'
+ 
+ import { loadTemplateCompilers } from '../parser/load-template-compilers'
++import { getComponentFramework } from '../parser/get-component-framework'
+ import { generateFileMutants } from '../generate/generate-file-mutants'
+ import { assertUniqueIds } from '../identity/assert-unique-ids'
+ import { expandPaths } from './expand-paths'
+@@ -14,6 +16,12 @@ import { expandPaths } from './expand-paths'
+  * Paths and mutators of a listing.
+  */
+ interface ListFileMutantsOptions {
++  /**
++   * Restrict the listing and id uniqueness check to changed files for
++   * list --since. A run always needs every file, even with --since.
++   */
++  changed?: ChangedLines['files']
++
+   /**
+    * Settings merged through the presets and the configuration.
+    */
+@@ -87,17 +95,25 @@ export async function listFileMutants(
+   options: ListFileMutantsOptions,
+ ): Promise<ListedFileMutants> {
+   let { knownMutatorIds, mutators, settings, skipped, regions } = options
+-  let { diagnostics, files } = await expandPaths(
++  let { diagnostics, files: expanded } = await expandPaths(
+     options.paths,
+     options.cwd,
+     options.root,
+   )
+ 
++  // Keep the original sequence of calls to user mutators and compilers.
++  let { changed } = options
++  let files =
++    changed &&
++    !mutators.some(mutator => mutator.id.includes('/')) &&
++    !expanded.some(listed => getComponentFramework(listed.file) !== null) ?
++      expanded.filter(listed => changed.has(listed.absolute))
++    : expanded
+   let sources = await Promise.allSettled(
+     files.map(listed => readFile(listed.absolute, 'utf8')),
+   )
+   let { diagnostics: warnings, compilers } = await loadTemplateCompilers(
+-    files.map(listed => listed.file),
++    expanded.map(listed => listed.file),
+     settings,
+     options.root,
+   )
+diff --git a/core/list-mutants.ts b/core/list-mutants.ts
+index 41b2430..1d17837 100644
+--- a/core/list-mutants.ts
++++ b/core/list-mutants.ts
+@@ -77,6 +77,7 @@ export async function listMutants(
+       null
+     : await readChangedLines(root, options.since)
+   let { diagnostics, files } = await listFileMutants({
++    ...(changes && { changed: changes.files }),
+     skipped: skipped || changes !== null,
+     paths: options.paths,
+     cwd: options.cwd,

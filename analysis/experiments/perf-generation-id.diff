@@ -1,0 +1,56 @@
+diff --git a/core/identity/assign-mutant-ids.ts b/core/identity/assign-mutant-ids.ts
+index 02f6842..c555607 100644
+--- a/core/identity/assign-mutant-ids.ts
++++ b/core/identity/assign-mutant-ids.ts
+@@ -1,4 +1,4 @@
+-import { createHash } from 'node:crypto'
++import { hash } from 'node:crypto'
+ 
+ import type { MutantCandidate } from '../../types/mutant/mutant-candidate'
+ 
+@@ -32,9 +32,11 @@ export function assignMutantIds(
+     let replacement = normalizeLineBreaks(candidate.text)
+     let scope = candidate.scope ?? ''
+     let mutator = candidate.registered.id
+-    let key = createHash('sha256')
+-      .update(JSON.stringify([scope, mutator, original, replacement]))
+-      .digest('base64')
++    let key = hash(
++      'sha256',
++      JSON.stringify([scope, mutator, original, replacement]),
++      'base64',
++    )
+     let occurrence = occurrences.get(key) ?? 0
+     occurrences.set(key, occurrence + 1)
+     ids.set(
+diff --git a/core/identity/create-mutant-id.ts b/core/identity/create-mutant-id.ts
+index f4c1df1..8324a0e 100644
+--- a/core/identity/create-mutant-id.ts
++++ b/core/identity/create-mutant-id.ts
+@@ -1,4 +1,4 @@
+-import { createHash } from 'node:crypto'
++import { hash } from 'node:crypto'
+ 
+ /**
+  * Texts that identify a mutant within a run.
+@@ -69,7 +69,7 @@ export function createMutantId(identity: MutantIdentity): string {
+     replacement,
+     occurrence,
+   ])
+-  return encodeBase32(createHash('sha256').update(input, 'utf8').digest(), 12)
++  return encodeBase32(hash('sha256', input, 'buffer'), 12)
+ }
+ 
+ /**
+@@ -84,9 +84,9 @@ function encodeBase32(bytes: Uint8Array, length: number): string {
+   let characters = ''
+   for (let index = 0; index < length; index++) {
+     let bit = index * 5
+-    let byteIndex = Math.floor(bit / 8)
++    let byteIndex = bit >>> 3
+     let pair = bytes[byteIndex]! * 256 + bytes[byteIndex + 1]!
+-    let value = Math.floor(pair / 2 ** (11 - (bit % 8))) % 32
++    let value = (pair >>> (11 - (bit % 8))) & 31
+     characters += BASE32_ALPHABET[value]
+   }
+   return characters

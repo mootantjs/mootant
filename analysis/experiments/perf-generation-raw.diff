@@ -1,0 +1,34 @@
+diff --git a/core/parser/parse-program.ts b/core/parser/parse-program.ts
+index 62d0a52..0558203 100644
+--- a/core/parser/parse-program.ts
++++ b/core/parser/parse-program.ts
+@@ -1,6 +1,6 @@
+ import type { ParseResult, OxcError, Program } from 'oxc-parser'
+ 
+-import { parseSync } from 'oxc-parser'
++import { rawTransferSupported, parseSync } from 'oxc-parser'
+ 
+ import type { ParseSettings } from '../../types/source/parse-settings'
+ 
+@@ -58,7 +58,12 @@ export function parseProgram(
+ ): ParsedProgram {
+   let { options } = settings
+   let text = blankHashbang(source.slice(0, settings.length))
+-  let result = parseSync(file, text, { ...options, preserveParens: true })
++  let rawTransfer = rawTransferSupported()
++  let result = parseSync(file, text, {
++    ...options,
++    preserveParens: true,
++    rawTransfer,
++  })
+   if (
+     result.errors.length > 0 &&
+     options.sourceType === 'unambiguous' &&
+@@ -69,6 +74,7 @@ export function parseProgram(
+       ...options,
+       sourceType: 'commonjs',
+       preserveParens: true,
++      rawTransfer,
+     })
+     if (commonjsResult.errors.length === 0) {
+       result = commonjsResult

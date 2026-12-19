@@ -1,0 +1,39 @@
+diff --git a/core/tree/walk-tree.ts b/core/tree/walk-tree.ts
+index 4c7580e..5fae1a0 100644
+--- a/core/tree/walk-tree.ts
++++ b/core/tree/walk-tree.ts
+@@ -39,27 +39,26 @@ export function walkTree(
+   while (pending) {
+     let { node, slot } = pending
+     if (enter(node, slot)) {
+-      let children: PendingNode[] = []
++      // Push in reverse so the next pop visits the first child.
+       let keys = visitorKeys[node.type] ?? []
+-      for (let key of keys) {
++      for (let position = keys.length - 1; position >= 0; position--) {
++        let key = keys[position]!
+         let value: unknown = Reflect.get(node, key)
+         if (Array.isArray(value)) {
+           let list: unknown[] = value
+-          for (let [index, child] of list.entries()) {
++          for (let index = list.length - 1; index >= 0; index--) {
++            let child = list[index]
+             if (isNode(child)) {
+-              children.push({ slot: { parent: node, index, key }, node: child })
++              stack.push({ slot: { parent: node, index, key }, node: child })
+             }
+           }
+         } else if (isNode(value)) {
+-          children.push({
++          stack.push({
+             slot: { parent: node, index: null, key },
+             node: value,
+           })
+         }
+       }
+-      for (let child of children.toReversed()) {
+-        stack.push(child)
+-      }
+     }
+     pending = stack.pop()
+   }
