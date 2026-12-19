@@ -98,6 +98,27 @@ def main():
             row['reference'] = reference
             row['differences'] = compare(inputs[reference], rows)
         data['points'][tag] = row
+    if (path / 'm-fresh.json').exists():
+        report = json.loads((path / 'm-fresh.json').read_bytes())
+        spec = json.loads((path / 'm-fresh.time').read_bytes())
+        assert spec['exit'] == 0 and spec['signal'] is None
+        assert report['summary']['totalErrors'] == 0
+        assert report['summary']['totalCached'] == 0
+        assert len({m['id'] for m in report['mutants']}) == len(report['mutants'])
+        controls = dict(start=spec['start'], end=spec['end'],
+                        statuses=Counter(m['status'] for m in report['mutants']),
+                        reference={'m-warm': 'm-cold.1', 'm-edit-inc': 'm-fresh'},
+                        comparisons={})
+        for mode in ('m-warm', 'm-edit-inc'):
+            for i in (1, 2, 3):
+                label = f'{mode}.{i}'
+                result = json.loads((path / (label + '.strict.json')).read_bytes())
+                assert result['summary']['compared'] == 'status, file, test, cause'
+                controls['comparisons'][label] = {
+                    'same': result['summary']['same'], 'differences': result['differences'],
+                    'transitions': result['transitions']
+                }
+        data['mootantControls'] = controls
     args.result.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
     for case in ('cold', 'warm', 'edit'):
         entries = [data['points'][f'{case}.{i}'] for i in (1, 2, 3)]
