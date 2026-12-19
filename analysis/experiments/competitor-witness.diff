@@ -282,10 +282,10 @@ index 0000000..ea40916
 +console.log(JSON.stringify({ ms: count(folder, 'ms'), sprintf: count(folder, 'sprintf') }, null, 2))
 diff --git a/review/witness/test.sh b/review/witness/test.sh
 new file mode 100755
-index 0000000..bdd29f6
+index 0000000..01f27c9
 --- /dev/null
 +++ b/review/witness/test.sh
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,24 @@
 +#!/usr/bin/env bash
 +# Bash, Node 24. Both projects have previously been installed by the bench.
 +set -euo pipefail
@@ -295,7 +295,11 @@ index 0000000..bdd29f6
 +node review/witness/prepare.ts "$bench" "$2" "$out"
 +for project in ms sprintf; do
 +  # Separate directory tree, read-only dependency contents.
-+  cp -al "$bench/projects/$project/node_modules" "$out/$project/"
++  if [[ ${LINK_MODULES:-hard} = symbolic ]]; then
++    ln -s "$bench/projects/$project/node_modules" "$out/$project/node_modules"
++  else
++    cp -al "$bench/projects/$project/node_modules" "$out/$project/"
++  fi
 +done
 +(
 +  cd "$out/ms"

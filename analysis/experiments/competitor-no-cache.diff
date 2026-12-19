@@ -1,0 +1,54 @@
+diff --git a/review/no-cache/compare.ts b/review/no-cache/compare.ts
+new file mode 100644
+index 0000000..68bcfc8
+--- /dev/null
++++ b/review/no-cache/compare.ts
+@@ -0,0 +1,25 @@
++import { readFileSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++
++interface Mutant {
++  location: { start: { line: number } }
++  mutatorName: string
++  replacement: string
++}
++
++let [before, after] = [process.argv[2], 'reports/bench/mutation.json']
++  .map(file => JSON.parse(readFileSync(file!, 'utf8')).files['src/sprintf.js'])
++strictEqual(after.source, before.source.replace('return sprintf_cache[fmt] = parse_tree', 'return parse_tree'))
++strictEqual(after.mutants.length, 55)
++let results = []
++for (let item of after.mutants) {
++  let matched = before.mutants.filter((entry: Mutant) =>
++    JSON.stringify(entry.location) === JSON.stringify(item.location) &&
++    entry.mutatorName === item.mutatorName &&
++    entry.replacement === item.replacement,
++  )
++  strictEqual(matched.length, 1)
++  let { id, status } = matched[0]
++  results.push({ id, line: item.location.start.line, status, withoutCache: item.status })
++}
++console.log(JSON.stringify(results, null, 2))
+diff --git a/review/no-cache/run.sh b/review/no-cache/run.sh
+new file mode 100644
+index 0000000..624e0f5
+--- /dev/null
++++ b/review/no-cache/run.sh
+@@ -0,0 +1,17 @@
++#!/usr/bin/env bash
++# Keep mutation locations and the test runner policy unchanged.
++set -euo pipefail
++bench=$(realpath "$1")
++repo="$bench/projects/sprintf"
++base=$(mktemp -d -p "$PWD" no-cache-XXXXXXXX)
++echo "$base"
++cp -a "$repo"/{test,src,package.json,stryker.bench.json} "$base/"
++ln -s "$repo/node_modules" "$base/node_modules"
++export STRYKER_TELEMETRY_DISABLE=true
++cd "$base"
++sed -i '206s/return sprintf_cache\[fmt\] = parse_tree/return parse_tree/' src/sprintf.js
++grep 'return parse_tree$' src/sprintf.js
++node node_modules/mocha/bin/mocha.js 'test/*.js' > ordinary.log
++node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.bench.json \
++  --mutate src/sprintf.js:145-186 --maxTestRunnerReuse 0 > run.log
++node ../review/no-cache/compare.ts "$bench/runs/sprintf.s-cold.1.json" > result.json
