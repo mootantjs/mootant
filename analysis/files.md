@@ -43,6 +43,7 @@
 - [`repeat-typecheck.sh`](bench/repeat-typecheck.sh)
 - [`runner-prototypes.md`](bench/runner-prototypes.md)
 - [`variants.sh`](bench/variants.sh)
+- [`vitest-early.md`](bench/vitest-early.md)
 - [`window.sh`](bench/window.sh)
 
 ## bench/generation
@@ -255,6 +256,7 @@
 - [`useful.json`](data/bench/useful.json)
 - [`variants.log`](data/bench/variants.log)
 - [`verdicts.json`](data/bench/verdicts.json)
+- [`vitest-early.json`](data/bench/vitest-early.json)
 
 ## data/cache-round2
 
@@ -801,6 +803,7 @@
 - [`threshold-control.diff`](experiments/threshold-control.diff)
 - [`tree-footprint.diff`](experiments/tree-footprint.diff)
 - [`umask.diff`](experiments/umask.diff)
+- [`vitest-early.diff`](experiments/vitest-early.diff)
 
 ## experiments/TEST-03
 
@@ -990,6 +993,7 @@
 - [`PERF-27.md`](prompts/PERF-27.md)
 - [`PERF-28.md`](prompts/PERF-28.md)
 - [`PERF-29.md`](prompts/PERF-29.md)
+- [`PERF-30.md`](prompts/PERF-30.md)
 - [`README.md`](prompts/README.md)
 - [`REL-01.md`](prompts/REL-01.md)
 - [`REL-02.md`](prompts/REL-02.md)

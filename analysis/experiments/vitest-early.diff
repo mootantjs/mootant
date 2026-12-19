@@ -1,0 +1,144 @@
+diff --git a/review/check.ts b/review/check.ts
+new file mode 100644
+index 0000000..7b9fc70
+--- /dev/null
++++ b/review/check.ts
+@@ -0,0 +1,91 @@
++import { readFileSync, readdirSync, statSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import { createHash } from 'node:crypto'
++import { join } from 'node:path'
++
++let [, , bench] = process.argv
++let results = []
++for (let tool of ['Mootant', 'Stryker']) {
++  let mootant = tool === 'Mootant'
++  let control = join(bench!, 'runs', 'path-to-regexp.' + (mootant ? 'm' : 's') + '-cold.1')
++  let files = [control]
++  for (let n = 1; n <= 4; n++) {
++    for (let label of mootant ? ['A', 'B'] : ['C', 'D']) files.push('results/' + label + '.' + n)
++  }
++  let reference = new Map<string, string>()
++  let witnesses = new Map<string, string>()
++  for (let stem of files) {
++    let { ms, start, end, exit, signal, args } = JSON.parse(readFileSync(stem + '.time', 'utf8'))
++    assert.equal(exit, 0)
++    assert.equal(signal, null)
++    let report = JSON.parse(readFileSync(stem + '.json', 'utf8'))
++    let early = /^results\/[BD]\./u.test(stem)
++    assert.equal(args.some((arg: string) => arg.startsWith('NODE_COMPILE_CACHE=')), early)
++    let row = mootant ? report.mutants : report.files['src/index.ts'].mutants
++    let tests = new Map<string, string>()
++    if (mootant) {
++      assert.equal(report.summary.totalCached, 0)
++      assert.equal(report.summary.totalTests, 425)
++      assert.equal(row.length, 346)
++    } else {
++      assert.equal(report.config.concurrency, 3)
++      assert.equal(report.config.coverageAnalysis, 'perTest')
++      assert.equal(report.config.incremental, false)
++      assert.deepEqual(report.config.mutate, ['src/index.ts'])
++      assert.ok(readFileSync(stem + '.out', 'utf8').includes('Initial test run succeeded. Ran 425 tests'))
++      assert.equal(row.length, 509)
++      for (let [file, info] of Object.entries<{ tests: { id: string; name: string; location: unknown }[] }>(report.testFiles)) {
++        for (let test of info.tests) tests.set(test.id, JSON.stringify([file, test.name, test.location]))
++      }
++    }
++    let current = new Map<string, string>()
++    let changed = []
++    let otherWitnesses = []
++    let unresolved = 0
++    for (let item of row) {
++      let { id, replacement, status } = item
++      assert.ok(!current.has(id))
++      let key = mootant
++        ? [item.file, item.start, item.end, item.original, item.mutator, replacement, status, item.cause]
++        : [item.location, item.mutatorName, replacement, status]
++      let witness = mootant ? [item.killedIn, Object.hasOwn(item, 'killedBy'), item.killedBy] : []
++      if (!mootant) {
++        for (let test of item.killedBy ?? []) {
++          if (!tests.has(test)) unresolved++
++          witness.push(tests.get(test) ?? 'unresolved')
++        }
++        witness.sort()
++      }
++      let encoded = JSON.stringify(key)
++      let example = JSON.stringify(witness)
++      current.set(id, encoded)
++      if (stem === control) {
++        reference.set(id, encoded)
++        witnesses.set(id, example)
++      }
++      if (encoded !== reference.get(id)) changed.push([id, reference.get(id), encoded])
++      if (example !== witnesses.get(id)) otherWitnesses.push(id)
++    }
++    assert.deepEqual(new Set(current.keys()), new Set(reference.keys()))
++    let fingerprint = createHash('sha256').update(JSON.stringify([...current].sort())).digest('hex')
++    let bytes = 0
++    let count = 0
++    if (early) {
++      let dir = stem + '.cache'
++      for (let path of readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
++        let stats = statSync(join(dir, path))
++        if (stats.isFile()) {
++          count++
++          bytes += stats.size
++        }
++      }
++      assert.ok(count > 0)
++    }
++    results.push({
++      tool, sample: stem === control ? 'cold.1' : stem.slice(8), early, start, end, ms, exit,
++      count, bytes, total: row.length, tests: 425, changed, otherWitnesses,
++      unresolved, fingerprint, phases: report.summary?.duration,
++    })
++  }
++}
++console.log(JSON.stringify(results, null, 2))
+diff --git a/review/early.sh b/review/early.sh
+new file mode 100644
+index 0000000..91db85a
+--- /dev/null
++++ b/review/early.sh
+@@ -0,0 +1,41 @@
++#!/usr/bin/env bash
++# Run from a fresh worktree, with the benchmark directory as the only argument.
++set -euo pipefail
++bench=$(realpath "$1")
++project=$bench/projects/path-to-regexp
++source "$bench/harness/lib/env.sh"
++unset NODE_COMPILE_CACHE NODE_DISABLE_COMPILE_CACHE
++out=$PWD/results
++mkdir "$out"
++git clone -q --no-hardlinks --single-branch --branch bench/base "$project" checkout
++mkdir checkout/node_modules
++cp -al "$project/node_modules/"{*,.bin} checkout/node_modules/
++if find checkout/node_modules -type l -lname '/*' -print -quit | grep -q .; then exit 1; fi
++cd checkout
++n=0
++for order in 'A B D C' 'B C A D' 'C D B A' 'D A C B'; do
++  n=$((n+1))
++  for arm in $order; do
++    dest=$out/$arm.$n
++    for dir in node_modules/.cache node_modules/.vite* reports/bench; do
++      if [[ -d $dir ]]; then mv "$dir" "$(mktemp -d "$out/old-XXXXXX")/prior"; fi
++    done
++    config=()
++    if [[ $arm = B || $arm = D ]]; then
++      test ! -e "$dest.cache"
++      config=("NODE_COMPILE_CACHE=$dest.cache")
++    fi
++    if [[ $arm = A || $arm = B ]]; then
++      cmd=(node node_modules/mootant/bin/mootant.js run src/index.ts --concurrency 3 --json --all --verbose --parallel-units)
++    else
++      cmd=(node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.bench.json)
++    fi
++    node "$bench/harness/lib/measure.ts" "$dest" env "${config[@]}" "${cmd[@]}"
++    if [[ $arm = A || $arm = B ]]; then
++      mv "$dest.out" "$dest.json"
++    else
++      cp reports/bench/mutation.json "$dest.json"
++    fi
++    mv "$dest.partial" "$dest.time"
++  done
++done
