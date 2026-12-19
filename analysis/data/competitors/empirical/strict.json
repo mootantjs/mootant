@@ -1,0 +1,182 @@
+{
+  "ms": {
+    "totalTests": 167,
+    "rows": [
+      {
+        "strykerId": "67",
+        "id": "w3p5874njc5e",
+        "file": "src/index.ts",
+        "line": 101,
+        "original": "'yrs'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "68",
+        "id": "n0df0xgxmjpj",
+        "file": "src/index.ts",
+        "line": 102,
+        "original": "'yr'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "72",
+        "id": "9xqy4d786yve",
+        "file": "src/index.ts",
+        "line": 105,
+        "original": "'months'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "83",
+        "id": "8aj538w992ap",
+        "file": "src/index.ts",
+        "line": 114,
+        "original": "'day'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "88",
+        "id": "whja84xdhgby",
+        "file": "src/index.ts",
+        "line": 118,
+        "original": "'hour'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "89",
+        "id": "ym6t590qpeba",
+        "file": "src/index.ts",
+        "line": 119,
+        "original": "'hrs'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "94",
+        "id": "20r1akqk3rb4",
+        "file": "src/index.ts",
+        "line": 123,
+        "original": "'minutes'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "95",
+        "id": "r8yn6bpjhq3x",
+        "file": "src/index.ts",
+        "line": 124,
+        "original": "'minute'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "96",
+        "id": "afccn5cg307m",
+        "file": "src/index.ts",
+        "line": 125,
+        "original": "'mins'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "101",
+        "id": "gwgp3989fj02",
+        "file": "src/index.ts",
+        "line": 129,
+        "original": "'seconds'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "102",
+        "id": "1gktkrz4vb12",
+        "file": "src/index.ts",
+        "line": 130,
+        "original": "'second'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "103",
+        "id": "ry05938y4e8z",
+        "file": "src/index.ts",
+        "line": 131,
+        "original": "'secs'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "109",
+        "id": "8xxbkcpq3sac",
+        "file": "src/index.ts",
+        "line": 136,
+        "original": "'millisecond'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      },
+      {
+        "strykerId": "111",
+        "id": "cdjn8brkkbff",
+        "file": "src/index.ts",
+        "line": 138,
+        "original": "'msec'",
+        "replacement": "''",
+        "status": "CompileError",
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+      }
+    ]
+  },
+  "sprintf": {
+    "totalTests": 28,
+    "rows": [
+      {
+        "strykerId": "122",
+        "id": "v95c89vz752p",
+        "file": "src/sprintf.js",
+        "line": 76,
+        "original": "'d'",
+        "replacement": "''",
+        "status": "Survived",
+        "message": null
+      },
+      {
+        "strykerId": "124",
+        "id": "n4ce1wv0p4x4",
+        "file": "src/sprintf.js",
+        "line": 77,
+        "original": "'i'",
+        "replacement": "''",
+        "status": "Survived",
+        "message": null
+      },
+      {
+        "strykerId": "154",
+        "id": "1pt3z46pp5fd",
+        "file": "src/sprintf.js",
+        "line": 110,
+        "original": "'v'",
+        "replacement": "''",
+        "status": "Survived",
+        "message": null
+      }
+    ]
+  }
+}

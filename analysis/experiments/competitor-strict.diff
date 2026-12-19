@@ -1,0 +1,105 @@
+diff --git a/review/strict/control.sh b/review/strict/control.sh
+new file mode 100644
+index 0000000..e858ba6
+--- /dev/null
++++ b/review/strict/control.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++set -euo pipefail
++bench=$(realpath "$1")
++dir=$(realpath "$2")
++cd "$dir/ms"
++mapfile -t ids < <(node ../../review/strict/ids.ts "$bench/runs/ms" src/index.ts ../ms.strict.json)
++flags=()
++for id in "${ids[@]}"; do flags+=(--mutant "$id"); done
++node node_modules/mootant/bin/mootant.js run src/index.ts --preset strict --json --verbose --all --no-cache --no-typecheck --concurrency 1 "${flags[@]}" > ../ms.unchecked.json
++node node_modules/typescript/bin/tsc --noEmit --pretty false > ../original.log
++node ../../review/strict/write-cases.ts
++if node node_modules/typescript/bin/tsc --noEmit --pretty false > ../mutants.log; then
++  echo 'No expected TS2678 diagnostics' >&2
++  exit 1
++fi
++test "$(grep -c 'error TS2678:' ../mutants.log)" = 14
+diff --git a/review/strict/ids.ts b/review/strict/ids.ts
+new file mode 100644
+index 0000000..9ee1d44
+--- /dev/null
++++ b/review/strict/ids.ts
+@@ -0,0 +1,23 @@
++import { readFileSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++
++let [point, file, list] = process.argv.slice(2)
++let stryker = JSON.parse(readFileSync(point + '.s-cold.1.json', 'utf8')).files[file!]
++let strict = JSON.parse(readFileSync(list!, 'utf8')).mutants
++let skipped = JSON.parse(readFileSync(point + '.list-all.json', 'utf8')).skipped
++strictEqual(stryker.source, readFileSync(file!, 'utf8'))
++let total = 0
++for (let other of stryker.mutants) {
++  if (other.status !== 'Survived' || other.mutatorName !== 'StringLiteral' || other.replacement !== '""') continue
++  let { line, column } = other.location.start
++  for (let entry of skipped) {
++    if (entry.rule !== 'case-label' || line !== entry.line || column !== entry.column) continue
++    let matches = strict.filter((item: { start: number, end: number, replacement: string }) =>
++      item.start === entry.start && item.end === entry.end && item.replacement === entry.replacement,
++    )
++    strictEqual(matches.length, 1)
++    total++
++    console.log(matches[0].id)
++  }
++}
++strictEqual(total, file === 'src/index.ts' ? 14 : 3)
+diff --git a/review/strict/run.sh b/review/strict/run.sh
+new file mode 100644
+index 0000000..77fca97
+--- /dev/null
++++ b/review/strict/run.sh
+@@ -0,0 +1,30 @@
++#!/usr/bin/env bash
++# Each result comes from the original bench's source files and runner setup.
++set -euo pipefail
++bench=$(realpath "$1")
++temporary=$(mktemp -d -p "$PWD" strict-XXXXXXXX)
++echo "$temporary"
++for project in ms sprintf; do
++  dir="$temporary/$project"
++  mkdir "$dir"
++  base="$bench/projects/$project"
++  cp -a "$base"/{src,package.json} "$dir/"
++  cp -al "$base/node_modules" "$dir/"
++  if [[ "$project" = ms ]]; then
++    cp "$base"/{jest.config.ts,tsconfig.json} "$dir/"
++    source=src/index.ts
++  else
++    cp -a "$base/test" "$dir/"
++    source=src/sprintf.js
++  fi
++  (
++    cd "$dir"
++    cli=node_modules/mootant/bin/mootant.js
++    node "$cli" list "$source" --preset strict --json --verbose --skipped > ../"$project".strict.json
++    mapfile -t ids < <(node ../../review/strict/ids.ts "$bench/runs/$project" "$source" ../"$project".strict.json)
++    test "${#ids[@]}" -gt 0
++    flags=()
++    for id in "${ids[@]}"; do flags+=(--mutant "$id"); done
++    node "$cli" run "$source" --preset strict --json --verbose --all --no-cache --concurrency 1 "${flags[@]}" > ../"$project".result.json
++  )
++done
+diff --git a/review/strict/write-cases.ts b/review/strict/write-cases.ts
+new file mode 100644
+index 0000000..30c91ac
+--- /dev/null
++++ b/review/strict/write-cases.ts
+@@ -0,0 +1,12 @@
++import { strictEqual } from 'node:assert'
++import { readFileSync, writeFileSync } from 'node:fs'
++
++let source = readFileSync('src/index.ts', 'utf8')
++let report = JSON.parse(readFileSync('../ms.unchecked.json', 'utf8'))
++strictEqual(report.mutants.length, 14)
++for (let item of report.mutants) {
++  strictEqual(source.slice(item.start, item.end), item.original)
++  strictEqual(item.status, 'Survived')
++  let text = source.slice(0, item.start) + item.replacement + source.slice(item.end)
++  writeFileSync('src/check-' + item.id + '.ts', text)
++}
