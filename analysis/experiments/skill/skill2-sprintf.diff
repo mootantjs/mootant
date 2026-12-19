@@ -1,0 +1,15 @@
+diff --git a/test/test_validation.js b/test/test_validation.js
+index 93b97cf..b5682dc 100644
+--- a/test/test_validation.js
++++ b/test/test_validation.js
+@@ -58,6 +58,10 @@ describe('sprintfjs', function() {
+         })
+     })
+ 
++    it('should resolve capitalized keys in nested named arguments', function() {
++        assert.equal('Dolly', sprintf('%(User.Name)s', {User: {Name: 'Dolly'}}))
++    })
++
+     it('should not throw Error for expression which evaluates to undefined', function() {
+         should_not_throw("%(x.y)s", {x : {}})
+     })

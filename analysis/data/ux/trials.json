@@ -1,0 +1,1092 @@
+[
+  {
+    "trial": "plain",
+    "runs": 4,
+    "commands": 6,
+    "skill": 0,
+    "output": 3351,
+    "total": 3351,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:06:10",
+        "project": "classnames",
+        "args": [
+          "--help"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 4143,
+          "o200k": 842,
+          "cl100k": 838
+        },
+        "stderr": {
+          "chars": 0,
+          "o200k": 0,
+          "cl100k": 0
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:10",
+        "project": "sprintf",
+        "args": [
+          "--help"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 4143,
+          "o200k": 842,
+          "cl100k": 838
+        },
+        "stderr": {
+          "chars": 0,
+          "o200k": 0,
+          "cl100k": 0
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:16",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--no-cache",
+          "--format",
+          "agent",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1527,
+          "o200k": 446,
+          "cl100k": 427
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:16",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--no-cache",
+          "--format",
+          "agent",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1246,
+          "o200k": 389,
+          "cl100k": 379
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:44",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--no-cache",
+          "--format",
+          "agent",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 913,
+          "o200k": 283,
+          "cl100k": 273
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:44",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--no-cache",
+          "--format",
+          "agent",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1115,
+          "o200k": 331,
+          "cl100k": 321
+        },
+        "stderr": {
+          "chars": 181,
+          "o200k": 76,
+          "cl100k": 76
+        },
+        "hits": 0
+      }
+    ]
+  },
+  {
+    "trial": "plain2",
+    "runs": 4,
+    "commands": 5,
+    "skill": 0,
+    "output": 2778,
+    "total": 2778,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:09:28",
+        "project": "classnames",
+        "args": [
+          "--help"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 4143,
+          "o200k": 842,
+          "cl100k": 838
+        },
+        "stderr": {
+          "chars": 0,
+          "o200k": 0,
+          "cl100k": 0
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:09:36",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--no-cache",
+          "--json",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1722,
+          "o200k": 518,
+          "cl100k": 498
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:09:36",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--no-cache",
+          "--json",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1837,
+          "o200k": 563,
+          "cl100k": 554
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:10:08",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--no-cache",
+          "--json",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 847,
+          "o200k": 260,
+          "cl100k": 261
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:10:08",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--no-cache",
+          "--json",
+          "--all"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1289,
+          "o200k": 377,
+          "cl100k": 371
+        },
+        "stderr": {
+          "chars": 181,
+          "o200k": 76,
+          "cl100k": 76
+        },
+        "hits": 0
+      }
+    ]
+  },
+  {
+    "trial": "skill",
+    "runs": 8,
+    "commands": 8,
+    "skill": 5004,
+    "output": 2841,
+    "total": 7845,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:06:41",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1574,
+          "o200k": 460,
+          "cl100k": 441
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:06:42",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1293,
+          "o200k": 403,
+          "cl100k": 393
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:37",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 789,
+          "o200k": 232,
+          "cl100k": 224
+        },
+        "stderr": {
+          "chars": 113,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:37",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 849,
+          "o200k": 252,
+          "cl100k": 245
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:41",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 792,
+          "o200k": 236,
+          "cl100k": 231
+        },
+        "stderr": {
+          "chars": 113,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:44",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 791,
+          "o200k": 231,
+          "cl100k": 224
+        },
+        "stderr": {
+          "chars": 113,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:57",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--json"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 847,
+          "o200k": 260,
+          "cl100k": 261
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 27,
+          "cl100k": 27
+        },
+        "hits": 3
+      },
+      {
+        "utc": "2026-12-19T12:07:57",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--json"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1358,
+          "o200k": 393,
+          "cl100k": 387
+        },
+        "stderr": {
+          "chars": 113,
+          "o200k": 46,
+          "cl100k": 46
+        },
+        "hits": 2
+      }
+    ]
+  },
+  {
+    "trial": "skill2",
+    "runs": 6,
+    "commands": 7,
+    "skill": 5004,
+    "output": 31192,
+    "total": 36196,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:11:00",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1574,
+          "o200k": 460,
+          "cl100k": 441
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:11:00",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1293,
+          "o200k": 403,
+          "cl100k": 393
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:11:17",
+        "project": "sprintf",
+        "args": [
+          "list",
+          "src/sprintf.js",
+          "--json"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 106332,
+          "o200k": 28859,
+          "cl100k": 28018
+        },
+        "stderr": {
+          "chars": 0,
+          "o200k": 0,
+          "cl100k": 0
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:11:58",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 960,
+          "o200k": 297,
+          "cl100k": 287
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:11:58",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 849,
+          "o200k": 252,
+          "cl100k": 245
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:12:10",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--json"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 847,
+          "o200k": 260,
+          "cl100k": 261
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 27,
+          "cl100k": 27
+        },
+        "hits": 3
+      },
+      {
+        "utc": "2026-12-19T12:12:10",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--json"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1358,
+          "o200k": 393,
+          "cl100k": 387
+        },
+        "stderr": {
+          "chars": 113,
+          "o200k": 46,
+          "cl100k": 46
+        },
+        "hits": 2
+      }
+    ]
+  },
+  {
+    "trial": "revised",
+    "runs": 4,
+    "commands": 4,
+    "skill": 5249,
+    "output": 1711,
+    "total": 6960,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:07:30",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1574,
+          "o200k": 460,
+          "cl100k": 441
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:07:30",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1293,
+          "o200k": 403,
+          "cl100k": 393
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:08:27",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--json",
+          "--no-cache"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 847,
+          "o200k": 260,
+          "cl100k": 261
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:08:27",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--json",
+          "--no-cache"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1358,
+          "o200k": 393,
+          "cl100k": 387
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      }
+    ]
+  },
+  {
+    "trial": "revised2",
+    "runs": 4,
+    "commands": 4,
+    "skill": 5249,
+    "output": 1710,
+    "total": 6959,
+    "calls": [
+      {
+        "utc": "2026-12-19T12:11:12",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1574,
+          "o200k": 460,
+          "cl100k": 441
+        },
+        "stderr": {
+          "chars": 71,
+          "o200k": 33,
+          "cl100k": 33
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:11:17",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--format",
+          "agent"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1293,
+          "o200k": 403,
+          "cl100k": 393
+        },
+        "stderr": {
+          "chars": 137,
+          "o200k": 56,
+          "cl100k": 56
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:12:03",
+        "project": "classnames",
+        "args": [
+          "run",
+          "index.js",
+          "bind.js",
+          "dedupe.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "w7ks20f7nfcp",
+          "--mutant",
+          "xnashsbc2g1b",
+          "--mutant",
+          "4mrz4g1rsvqx",
+          "--all",
+          "--json",
+          "--no-cache"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 846,
+          "o200k": 259,
+          "cl100k": 260
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      },
+      {
+        "utc": "2026-12-19T12:12:07",
+        "project": "sprintf",
+        "args": [
+          "run",
+          "src/sprintf.js",
+          "--no-fast",
+          "--no-incremental",
+          "--no-parallel-units",
+          "--mutant",
+          "df80dq05pghb",
+          "--mutant",
+          "fcmmp7yvafx7",
+          "--mutant",
+          "je78qrs7ejj9",
+          "--all",
+          "--json",
+          "--no-cache"
+        ],
+        "status": 0,
+        "stdout": {
+          "chars": 1358,
+          "o200k": 393,
+          "cl100k": 387
+        },
+        "stderr": {
+          "chars": 115,
+          "o200k": 53,
+          "cl100k": 53
+        },
+        "hits": 0
+      }
+    ]
+  }
+]

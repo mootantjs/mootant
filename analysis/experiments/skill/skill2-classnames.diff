@@ -1,0 +1,55 @@
+diff --git a/tests/bind.js b/tests/bind.js
+index ba375e6..36b6d15 100644
+--- a/tests/bind.js
++++ b/tests/bind.js
+@@ -1,5 +1,6 @@
+ import { describe, it } from 'node:test';
+ import assert from 'node:assert/strict';
++import vm from 'node:vm';
+ import classNames from '../bind.js';
+ 
+ const cssModulesMock = {
+@@ -79,6 +80,11 @@ describe('bind', () => {
+ 	});
+ 
+ 	describe('classNamesBound', () => {
++		it('maps class names on objects from another VM context', () => {
++			const classes = vm.runInNewContext('({ a: true, b: false })');
++			assert.equal(classNamesBound(classes), '#a');
++		});
++
+ 		it('keeps object keys with truthy values', () => {
+ 			assert.equal(classNamesBound({
+ 				a: true,
+diff --git a/tests/dedupe.js b/tests/dedupe.js
+index c1c51d1..728e66e 100644
+--- a/tests/dedupe.js
++++ b/tests/dedupe.js
+@@ -18,6 +18,10 @@ describe('dedupe', () => {
+ 		assert.equal(dedupe('foo', 'bar', 'foo', 'bar', { foo: true }), 'foo bar');
+ 	});
+ 
++	it('deduplicates __proto__ like any other class name', () => {
++		assert.equal(dedupe('__proto__', '__proto__'), '__proto__');
++	});
++
+ 	it('should make sure subsequent objects can remove/add classes', () => {
+ 		assert.equal(dedupe('foo', { foo: false }, { foo: true, bar: true }), 'foo bar');
+ 	});
+diff --git a/tests/index.js b/tests/index.js
+index d7f276d..6a9c2b1 100644
+--- a/tests/index.js
++++ b/tests/index.js
+@@ -15,6 +15,12 @@ describe('classNames', () => {
+ 		}), 'a f');
+ 	});
+ 
++	it('ignores inherited object keys with truthy values', () => {
++		const classes = Object.create({ b: true });
++		classes.a = true;
++		assert.equal(classNames(classes), 'a');
++	});
++
+ 	it('joins arrays of class names and ignore falsy values', () => {
+ 		assert.equal(classNames('a', 0, null, undefined, false, 'b'), 'a b');
+ 	});

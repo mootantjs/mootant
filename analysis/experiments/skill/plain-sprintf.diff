@@ -1,0 +1,15 @@
+diff --git a/test/test.js b/test/test.js
+index 9588da6..a471913 100644
+--- a/test/test.js
++++ b/test/test.js
+@@ -60,6 +60,10 @@ describe('sprintfjs', function() {
+         assert.equal('/<("[^"]*"|\'[^\']*\'|[^\'">])*>/', sprintf('%v', /<("[^"]*"|'[^']*'|[^'">])*>/))
+     })
+ 
++    it('should accept uppercase letters in root and nested named argument keys', function() {
++        assert.equal('Ada', sprintf('%(User.firstName)s', {User: {firstName: 'Ada'}}))
++    })
++
+     it('should return formated strings for complex placeholders', function() {
+         // sign
+         assert.equal('2', sprintf('%d', 2))
