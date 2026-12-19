@@ -1,0 +1,115 @@
+diff --git a/receiver/compare.mjs b/receiver/compare.mjs
+new file mode 100644
+index 0000000..3f5e44a
+--- /dev/null
++++ b/receiver/compare.mjs
+@@ -0,0 +1,44 @@
++import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
++import { execFileSync, spawnSync } from 'node:child_process'
++import { deepStrictEqual, strictEqual } from 'node:assert'
++import { join } from 'node:path'
++
++let directory = mkdtempSync('../physical-')
++let results = []
++for (let name of ['dispatch', 'fallback']) {
++  let file = name + '.js'
++  let test = name + '.test.js'
++  let text = readFileSync(file, 'utf8')
++  let options = { encoding: 'utf8' }
++  let output = execFileSync(process.execPath, [
++    '../bin/mootant.js', 'run', file, '--json', '--all', '--verbose',
++    '--no-cache', '--concurrency', '1',
++  ], { ...options, stdio: ['ignore', 'pipe', 'pipe'] })
++  let report = JSON.parse(output)
++  strictEqual(report.runner, 'node-test')
++  strictEqual(report.mode, 'isolated')
++  copyFileSync(test, join(directory, test))
++  for (let mutant of [null, ...report.mutants]) {
++    let current = text
++    if (mutant) {
++      strictEqual(text.slice(mutant.start, mutant.end), mutant.original)
++      current = text.slice(0, mutant.start) + mutant.replacement + text.slice(mutant.end)
++    }
++    writeFileSync(join(directory, file), current)
++    let run = spawnSync(process.execPath, ['--test', test], { ...options, cwd: directory })
++    if (run.status !== 0 && (run.status !== 1 || !run.stdout.includes('AssertionError'))) {
++      throw new Error(run.stderr + run.stdout)
++    }
++    if (!mutant) {
++      strictEqual(run.status, 0)
++      continue
++    }
++    let { replacement, id, status } = mutant
++    let physical = run.status === 0 ? 'Survived' : 'Killed'
++    results.push({ replacement, physical, status, file, id })
++  }
++}
++console.log(JSON.stringify(results, null, 2))
++if (process.argv.includes('--check')) {
++  deepStrictEqual(results.map(row => row.status), results.map(row => row.physical))
++}
+diff --git a/receiver/dispatch.js b/receiver/dispatch.js
+new file mode 100644
+index 0000000..af5021d
+--- /dev/null
++++ b/receiver/dispatch.js
+@@ -0,0 +1,3 @@
++export function dispatch(handlers, name, fallback) {
++  return (handlers[name] ?? fallback)()
++}
+diff --git a/receiver/dispatch.test.js b/receiver/dispatch.test.js
+new file mode 100644
+index 0000000..89cb7ab
+--- /dev/null
++++ b/receiver/dispatch.test.js
+@@ -0,0 +1,13 @@
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { dispatch } from './dispatch.js'
++
++test('calls handlers as plain callbacks', () => {
++  let handlers = {
++    ping() {
++      return this === undefined
++    },
++  }
++  strictEqual(dispatch(handlers, 'ping', () => false), true)
++})
+diff --git a/receiver/fallback.js b/receiver/fallback.js
+new file mode 100644
+index 0000000..8a46231
+--- /dev/null
++++ b/receiver/fallback.js
+@@ -0,0 +1,3 @@
++export function dispatch(primary, handlers) {
++  return (primary ?? handlers.ping)()
++}
+diff --git a/receiver/fallback.test.js b/receiver/fallback.test.js
+new file mode 100644
+index 0000000..dc93284
+--- /dev/null
++++ b/receiver/fallback.test.js
+@@ -0,0 +1,13 @@
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { dispatch } from './fallback.js'
++
++test('uses active handler', () => {
++  let handlers = {
++    ping() {
++      return this === handlers
++    },
++  }
++  strictEqual(dispatch(() => true, handlers), true)
++})
+diff --git a/receiver/mootant.config.mjs b/receiver/mootant.config.mjs
+new file mode 100644
+index 0000000..39131a4
+--- /dev/null
++++ b/receiver/mootant.config.mjs
+@@ -0,0 +1,3 @@
++import { nodeTestAdapter } from '../dist/adapters/node-test/index.js'
++
++export default { run: { runner: nodeTestAdapter() } }

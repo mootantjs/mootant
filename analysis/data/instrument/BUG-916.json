@@ -1,0 +1,30 @@
+[
+  {
+    "replacement": "fallback",
+    "physical": "Killed",
+    "status": "Killed",
+    "file": "dispatch.js",
+    "id": "zb6tmrzs54xn"
+  },
+  {
+    "replacement": "handlers[name]",
+    "physical": "Killed",
+    "status": "Survived",
+    "file": "dispatch.js",
+    "id": "q8ybezmdh6f3"
+  },
+  {
+    "replacement": "handlers.ping",
+    "physical": "Survived",
+    "status": "Killed",
+    "file": "fallback.js",
+    "id": "3k1653cznccb"
+  },
+  {
+    "replacement": "primary",
+    "physical": "Survived",
+    "status": "Survived",
+    "file": "fallback.js",
+    "id": "n4qxbaz35v7b"
+  }
+]
