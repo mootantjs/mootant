@@ -408,6 +408,54 @@
     "changed": []
   },
   {
+    "stem": "perfectionist.m-edit-inc.1",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "c3e636622c60dcc437577e18beba181a4fa82ea2cf7375a4885353a9bc6e3a94",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-edit-inc.2",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "c3e636622c60dcc437577e18beba181a4fa82ea2cf7375a4885353a9bc6e3a94",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-edit-inc.3",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "c3e636622c60dcc437577e18beba181a4fa82ea2cf7375a4885353a9bc6e3a94",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-since.1",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-since.2",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-since.3",
+    "control": "perfectionist.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
+    "changed": []
+  },
+  {
     "stem": "perfectionist.m-one.1",
     "control": "perfectionist.m-cold.1",
     "subset": true,
