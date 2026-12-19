@@ -1,0 +1,30 @@
+case	id	physical	status	killedIn	score	tests	cached	result	report	log
+BUG-960/explicit	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	BUG-960/explicit/report.json	BUG-960/explicit/mutant.log
+BUG-960/match	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-960/match/report.json	BUG-960/match/mutant.log
+BUG-960/query	7mhp1g0t6f8c	Killed	Survived	-	0	2	false	false Survived	BUG-960/query/report.json	BUG-960/query/mutant.log
+BUG-960/same	7mhp1g0t6f8c	Killed	Survived	-	0	2	false	false Survived	BUG-960/same/report.json	BUG-960/same/mutant.log
+BUG-961/alias	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-961/alias/report.json	BUG-961/alias/mutant.log
+BUG-961/include	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-961/include/report.json	BUG-961/include/mutant.log
+BUG-961/worker	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-961/worker/report.json	BUG-961/worker/mutant.log
+BUG-962/forward	7mhp1g0t6f8c	Survived	Killed	checkout.test.js	100	1	true	false Killed	BUG-962/forward/warm.json	BUG-962/forward/mutant-1.log
+BUG-962/reverse	7mhp1g0t6f8c	Killed	Survived	-	0	1	true	false Survived	BUG-962/reverse/warm.json	BUG-962/reverse/mutant-0.log
+BUG-963/match	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-963/match/report.json	BUG-963/match/mutant.log
+BUG-963/native	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-963/native/report.json	BUG-963/native/mutant.log
+BUG-964/literal	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	BUG-964/literal/report.json	BUG-964/literal/mutant.log
+BUG-964/variable	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-964/variable/report.json	BUG-964/variable/mutant.log
+BUG-965/preserve	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-965/preserve/report.json	BUG-965/preserve/mutant.log
+BUG-965/resolve	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	BUG-965/resolve/report.json	BUG-965/resolve/mutant.log
+BUG-966/jest/both	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	BUG-966/jest/both/report.json	BUG-966/jest/both/mutant.log
+BUG-966/jest/chain	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-966/jest/chain/report.json	BUG-966/jest/chain/mutant.log
+BUG-966/jest/forward	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-966/jest/forward/report.json	BUG-966/jest/forward/mutant.log
+BUG-966/jest/one	7mhp1g0t6f8c	Survived	Survived	-	0	1	false	match	BUG-966/jest/one/report.json	BUG-966/jest/one/mutant.log
+BUG-966/node-test/both	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	BUG-966/node-test/both/report.json	BUG-966/node-test/both/mutant.log
+BUG-966/node-test/chain	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-966/node-test/chain/report.json	BUG-966/node-test/chain/mutant.log
+BUG-966/node-test/forward	7mhp1g0t6f8c	Survived	Killed	strong.test.js	100	2	false	false Killed	BUG-966/node-test/forward/report.json	BUG-966/node-test/forward/mutant.log
+BUG-966/node-test/one	7mhp1g0t6f8c	Survived	Survived	-	0	1	false	match	BUG-966/node-test/one/report.json	BUG-966/node-test/one/mutant.log
+BUG-967/explicit	7mhp1g0t6f8c	Killed	Killed	strong-shipping.test.js	100	2	false	match	BUG-967/explicit/report.json	BUG-967/explicit/mutant.log
+BUG-967/glob	7mhp1g0t6f8c	Killed	Survived	-	0	1	false	false Survived	BUG-967/glob/report.json	BUG-967/glob/mutant.log
+BUG-967/quoted	7mhp1g0t6f8c	Survived	Survived	-	0	1	false	match	BUG-967/quoted/report.json	BUG-967/quoted/mutant.log
+runner-projects/control	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	runner-projects/control/report.json	runner-projects/control/mutant.log
+runner-setup/control	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	runner-setup/control/report.json	runner-setup/control/mutant.log
+runner-vite-ignore/control	7mhp1g0t6f8c	Killed	Killed	strong.test.js	100	2	false	match	runner-vite-ignore/control/report.json	runner-vite-ignore/control/mutant.log
