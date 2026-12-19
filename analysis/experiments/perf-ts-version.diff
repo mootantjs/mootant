@@ -1,0 +1,72 @@
+diff --git a/core/typecheck/create-type-checker.ts b/core/typecheck/create-type-checker.ts
+index e0fc1a4..b3ace4b 100644
+--- a/core/typecheck/create-type-checker.ts
++++ b/core/typecheck/create-type-checker.ts
+@@ -151,6 +151,7 @@ export function createTypeChecker(
+   let { projectReferences, fileNames, options } = parsed
+   let disk = new Map<string, undefined | string>()
+   let texts = new Map<string, string>()
++  let projectVersion = 0
+   let versions = new Map<string, number>()
+ 
+   /**
+@@ -176,6 +177,7 @@ export function createTypeChecker(
+     getDefaultLibFileName: settings =>
+       typescript.getDefaultLibFilePath(settings),
+     useCaseSensitiveFileNames: () => sys.useCaseSensitiveFileNames,
++    getProjectVersion: () => String(projectVersion),
+     getScriptVersion: name => String(versions.get(name) ?? 0),
+     getCurrentDirectory: () => path.dirname(config),
+     getProjectReferences: () => projectReferences,
+@@ -217,6 +219,7 @@ export function createTypeChecker(
+     },
+     check(name, text) {
+       texts.set(name, text)
++      projectVersion += 1
+       versions.set(name, (versions.get(name) ?? 0) + 1)
+       let syntax = renderErrors(
+         typescript,
+@@ -232,6 +235,7 @@ export function createTypeChecker(
+     },
+     restore(name) {
+       texts.delete(name)
++      projectVersion += 1
+       versions.set(name, (versions.get(name) ?? 0) + 1)
+     },
+     dispose() {
+diff --git a/review/time.mjs b/review/time.mjs
+new file mode 100644
+index 0000000..0f43efd
+--- /dev/null
++++ b/review/time.mjs
+@@ -0,0 +1,30 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { deepStrictEqual } from 'node:assert'
++import { checkSurvivorTypes } from '../dist/core/typecheck/check-survivor-types.js'
++
++let report = JSON.parse(readFileSync(process.argv[2], 'utf8'))
++let files = Array.from(new Set(report.mutants.map(row => row.file)), file => ({
++  absolute: resolve(file),
++  source: readFileSync(file, 'utf8'),
++  file,
++}))
++let results = report.mutants.map(mutant => ({
++  status: mutant.status === 'CompileError' ? 'Survived' : mutant.status,
++  mutant,
++}))
++let start = new Date()
++let before = performance.now()
++let outcome = await checkSurvivorTypes(
++  { files, diagnostics: [], results, timing: { total: 0 } },
++  { root: process.cwd(), signal: new AbortController().signal, report() {} },
++)
++let ms = performance.now() - before
++let end = new Date()
++deepStrictEqual(outcome.diagnostics, [])
++deepStrictEqual(
++  outcome.results.map(row => [row.mutant.id, row.status, row.message ?? null]),
++  report.mutants.map(row => [row.id, row.status, row.status === 'CompileError' ? row.message : null]),
++)
++console.log(JSON.stringify({ start, end, ms, typecheck: outcome.timing.typecheck,
++  count: outcome.results.length, version: process.argv[3], index: Number(process.argv[4]) }))
