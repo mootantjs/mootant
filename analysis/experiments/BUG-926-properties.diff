@@ -1,0 +1,124 @@
+diff --git a/test/repros/BUG-926-properties.ts b/test/repros/BUG-926-properties.ts
+new file mode 100644
+index 0000000..0c57422
+--- /dev/null
++++ b/test/repros/BUG-926-properties.ts
+@@ -0,0 +1,118 @@
++import assert from 'node:assert/strict'
++import path from 'node:path'
++
++import { createEnvironmentProxy } from '../../adapters/shared/create-environment-proxy'
++import { CI_RUN_VARIABLES } from '../../core/cache/ci-run-variables'
++import { hashEnvironment } from '../../adapters/shared/hash-environment'
++import { getTestFileKeys } from '../../core/cache/get-test-file-keys'
++
++let observers: Record<
++  string,
++  (env: Record<string, string>, key: string) => unknown
++> = {
++  direct: (env, key) => env[key],
++  presence: (env, key) => key in env,
++  spread: (env, key) => ({ ...env })[key],
++  entries: (env, key) => Object.fromEntries(Object.entries(env))[key],
++  json: (env, key) =>
++    (JSON.parse(JSON.stringify(env)) as Record<string, string>)[key],
++  listedKeys: env => Object.keys(env).length,
++  afterKeys: (env, key) => {
++    Object.keys(env)
++    return env[key]
++  },
++}
++
++/**
++ * Computes the real cache key of one synthetic dry file for a read pattern.
++ *
++ * @param key - Name of the only variable that may change.
++ * @param value - Value of that variable, absent if null.
++ * @param observe - Operation whose return value determines a test input.
++ * @returns Test input and the file key of its recorded dependencies.
++ */
++async function observeKey(
++  key: string,
++  value: string | null,
++  observe: (env: Record<string, string>, key: string) => unknown,
++): Promise<{ result: unknown; digest: string }> {
++  let reads = new Set<string>()
++  let env = {
++    LEFT: 'x',
++    ...(value === null ? {} : { [key]: value }),
++    RIGHT: 'y',
++  }
++  let proxy = createEnvironmentProxy(env, {
++    byName: CI_RUN_VARIABLES,
++    record: name => reads.add(name),
++    ignored: new Set(),
++    listing: null,
++  }) as Record<string, string>
++  let result = observe(proxy, key)
++  await Promise.resolve()
++  let files = getTestFileKeys({
++    variables: { '': hashEnvironment(env) },
++    environment: 'unchanged',
++    mutated: new Set(),
++    hashes: new Map(),
++    root: process.cwd(),
++    files: [
++      {
++        file: path.resolve('fixture.test.js'),
++        environment: [...reads],
++        dependencies: [],
++        concurrent: false,
++        loadFailed: false,
++        loadDuration: 0,
++        hookDuration: 0,
++        project: '',
++        covers: [],
++        errors: [],
++        hits: 0,
++      },
++    ],
++  })
++  let [digest] = files.values()
++  assert.ok(digest)
++  return { result, digest }
++}
++
++let rows = []
++for (let [group, names] of [
++  ['ci', [...CI_RUN_VARIABLES]],
++  ['regular', ['FIXTURE_MODE']],
++] as const) {
++  for (let [pattern, observe] of Object.entries(observers)) {
++    let changed = 0
++    let stale = 0
++    for (let key of names) {
++      for (let [before, after] of [
++        [null, 'a'],
++        ['a', 'b'],
++        ['b', null],
++      ] as const) {
++        let left = await observeKey(key, before, observe)
++        let right = await observeKey(key, after, observe)
++        if (left.result !== right.result) {
++          changed += 1
++          if (left.digest === right.digest) {
++            stale += 1
++          }
++        }
++      }
++    }
++    rows.push({
++      group,
++      names: names.length,
++      pattern,
++      pairs: names.length * 3,
++      changed,
++      stale,
++    })
++  }
++}
++console.log(JSON.stringify(rows, null, 2))
++assert.equal(
++  rows.reduce((sum, row) => sum + row.stale, 0),
++  0,
++)
