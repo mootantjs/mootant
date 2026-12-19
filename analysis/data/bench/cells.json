@@ -10839,6 +10839,60 @@
     ]
   },
   {
+    "project": "cheerio",
+    "point": "test",
+    "stem": "cheerio.test.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:23.623Z",
+      "end": "2026-12-19T21:58:26.302Z",
+      "ms": 2678.461164,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "test",
+    "stem": "cheerio.test.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:26.386Z",
+      "end": "2026-12-19T21:58:28.642Z",
+      "ms": 2255.1587959999997,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "test",
+    "stem": "cheerio.test.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:28.727Z",
+      "end": "2026-12-19T21:58:31.043Z",
+      "ms": 2314.803367,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
     "project": "path-to-regexp",
     "point": "m-cold",
     "stem": "path-to-regexp.m-cold.1",
@@ -19032,6 +19086,60 @@
     ]
   },
   {
+    "project": "path-to-regexp",
+    "point": "test",
+    "stem": "path-to-regexp.test.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:20.070Z",
+      "end": "2026-12-19T21:58:21.151Z",
+      "ms": 1080.753432,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "test",
+    "stem": "path-to-regexp.test.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:21.249Z",
+      "end": "2026-12-19T21:58:21.946Z",
+      "ms": 695.754538,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "test",
+    "stem": "path-to-regexp.test.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      "start": "2026-12-19T21:58:22.054Z",
+      "end": "2026-12-19T21:58:22.913Z",
+      "ms": 855.1805870000001,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
     "project": "fast-json-stringify",
     "point": "m-cold",
     "stem": "fast-json-stringify.m-cold.1",
@@ -19940,6 +20048,57 @@
     "tests": 574,
     "runner": "node-test",
     "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "test",
+    "stem": "fast-json-stringify.test.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "--test"
+      ],
+      "start": "2026-12-19T21:58:31.571Z",
+      "end": "2026-12-19T21:58:36.432Z",
+      "ms": 4859.393457,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "test",
+    "stem": "fast-json-stringify.test.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "--test"
+      ],
+      "start": "2026-12-19T21:58:36.509Z",
+      "end": "2026-12-19T21:58:41.311Z",
+      "ms": 4800.943069999999,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "test",
+    "stem": "fast-json-stringify.test.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "--test"
+      ],
+      "start": "2026-12-19T21:58:41.388Z",
+      "end": "2026-12-19T21:58:46.073Z",
+      "ms": 4683.878542,
+      "exit": 0,
+      "signal": null
+    },
     "differences": []
   },
   {
