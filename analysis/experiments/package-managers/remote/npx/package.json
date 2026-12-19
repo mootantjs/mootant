@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "mootant": "^0.5.0"
+  },
+  "_npx": {
+    "packages": [
+      "mootant@0.5.0"
+    ]
+  }
+}

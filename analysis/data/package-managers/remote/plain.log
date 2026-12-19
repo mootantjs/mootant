@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /workspace/work/npx-alias/probe
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  12:18:45
+   Duration  444ms (import 49%, transform 37%, worker 8%, tests 6%)
+

@@ -1,0 +1,18 @@
+
+ RUN  v5.1.2 /workspace/work/vitest5-control/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:19:14
+   Duration  634ms (transform 59%, import 32%, tests 5%, worker 4%)
+
+
+ RUN  v5.1.2 /workspace/work/vitest5-control/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:19:16
+   Duration  416ms (transform 62%, tests 19%, import 14%, worker 4%)
+

@@ -1,0 +1,64 @@
+--- a/probe/node_modules/mootant/dist/adapters/vitest/detect-vitest.js
++++ b/probe/node_modules/mootant/dist/adapters/vitest/detect-vitest.js
+@@ -11,7 +11,7 @@
+ 		node: null
+ 	};
+ 	let { version: o } = JSON.parse(await e(t.join(a, "package.json"), "utf8"));
+-	return o.split(".", 1)[0] === "5" ? {
++	return o.split(".", 1)[0] === "4" ? {
+ 		modules: {
+ 			runtime: r(a, "./runtime"),
+ 			vitest: r(a, ".")
+--- a/probe/node_modules/mootant/dist/adapters/vitest/start-vitest-session.js
++++ b/probe/node_modules/mootant/dist/adapters/vitest/start-vitest-session.js
+@@ -41,7 +41,7 @@
+ 	v.signal?.addEventListener("abort", () => {
+ 		E.pool.interrupt();
+ 	}, { once: !0 });
+-	let { onOutput: D } = v, O = null, k = await s(() => w.createVitest({
++	let { onOutput: D } = v, O = null, k = await s(() => w.createVitest("test", {
+ 		...y.config !== void 0 && { config: t.resolve(b, y.config) },
+ 		...v.concurrency !== null && { maxWorkers: v.concurrency },
+ 		reporters: D === void 0 ? [] : [o(D, () => O)],
+--- a/probe/node_modules/mootant/dist/adapters/vitest/add-plugin-to-projects.js
++++ b/probe/node_modules/mootant/dist/adapters/vitest/add-plugin-to-projects.js
+@@ -1,5 +1,5 @@
+ function e(e, n) {
+-	let { resolvedProjects: r } = e.test, i = new Set(r.map(({ viteConfig: e }) => e));
++	let { resolvedProjects: r } = e.test, i = new Set((r ?? []).map(({ viteConfig: e }) => e));
+ 	i.delete(e);
+ 	for (let e of i) {
+ 		t(e.plugins, n);
+--- a/probe/node_modules/mootant/dist/adapters/vitest/runner.js
++++ b/probe/node_modules/mootant/dist/adapters/vitest/runner.js
+@@ -94,7 +94,7 @@
+ 		}), this.sequential = s === "batch" || s === "dry" && i, s === "dry" && (this.config.includeTaskLocation = !0), this.beatFile = o.join(r, "beat", `${process.pid}.json`), e(t(o.join(r, "worker", String(process.pid)), "w")), h(Reflect.get(this, "workerState"), (e, t) => {
+ 			this.onStray(e, t);
+ 		});
+-		let l = this.onCleanupWorkerContext;
++		let l = this.onCleanupWorkerContext?.bind(this);
+ 		if (l !== void 0) {
+ 			let e = Reflect.get(this, "workerState"), t = u(Reflect.get(e.ctx, "traces"));
+ 			this.onCleanupWorkerContext = (e) => {
+--- a/probe/node_modules/mootant/dist/adapters/vitest/worker/list-dependencies.js
++++ b/probe/node_modules/mootant/dist/adapters/vitest/worker/list-dependencies.js
+@@ -3,7 +3,7 @@
+ 	for (let e of t) r.add(e);
+ 	if (n !== void 0) {
+ 		r.add(n.snapshotPath);
+-		for (let e of n.getSnapshotFiles()) r.add(e);
++		for (let e of n.getSnapshotFiles?.() ?? []) r.add(e);
+ 	}
+ 	return [...r].toSorted();
+ }
+--- a/probe/node_modules/mootant/dist/cli/run-mutation.js
++++ b/probe/node_modules/mootant/dist/cli/run-mutation.js
+@@ -104,7 +104,7 @@
+ 		if (i && e === i.controller.signal.reason) return console.error(t.gray("The run was stopped.")), { kind: "stopped" };
+ 		let n = L.output();
+ 		n.trim() !== "" && console.error(`${t.gray("Output of the tests:")}\n${n.replace(/\n$/u, "")}\n`);
+-		let a = String(e?.message ?? e);
++		let a = String(e?.stack ?? e);
+ 		return console.error(`${t.red("Error:")} ${a}`), E && console.info(r("error", [["title", "Mootant"]], a)), process.exitCode = 1, {
+ 			kind: "failed",
+ 			message: a

@@ -1,0 +1,59 @@
+
+ RUN  v4.1.12 /workspace/work/vitest4-pool/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:18:16
+   Duration  723ms (transform 139ms, setup 0ms, import 318ms, tests 16ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/work/vitest4-pool/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:18:18
+   Duration  620ms (transform 97ms, setup 0ms, import 216ms, tests 6ms, environment 0ms)
+
+stock exit=1
+Error: mootant runs Vitest 5, but /workspace/work/vitest4-pool/probe has Vitest 4.1.12.
+major exit=1
+Error: Error: Vitest did not hand the Vitest project to mootant, as happens to projects that plugins add with injectTestProjects; set vitestAdapter({ config }) to a configuration without them.
+    at v (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/adapters/vitest/start-vitest-session.js:61:41)
+    at async W (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/core/run-mutants.js:176:40)
+    at async E (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/cli/run-mutation.js:52:8)
+    at async T (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/cli/run-mutation.js:28:3)
+mode exit=1
+Error: TypeError: Cannot read properties of undefined (reading 'map')
+    at e (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/adapters/vitest/add-plugin-to-projects.js:2:54)
+    at BasicMinimalPluginContext.configureServer (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/adapters/vitest/create-mootant-plugin.js:34:4)
+    at BasicMinimalPluginContext.<anonymous> (file:///workspace/work/vitest4-pool/probe/node_modules/vite/dist/node/chunks/node.js:34719:27)
+    at applyMiddlewares (file:///workspace/work/vitest4-pool/probe/node_modules/vite/dist/node/chunks/node.js:26117:95)
+single exit=1
+1 test file failed; running it again to see whether the failures repeat.
+Some tests failed; running them again without mutants to check.
+Error: Error: Tests fail without mutants; fix them first (1 test file):
+  test/positive.test.js: fails outside its tests: Cannot read properties of undefined (reading 'workerState')
+    at d (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/core/run/run-dry-phase.js:161:62)
+binding exit=1
+1 test file failed; running it again to see whether the failures repeat.
+Some tests failed; running them again without mutants to check.
+Error: Error: Tests fail without mutants; fix them first (1 test file):
+  test/positive.test.js: fails outside its tests: n.getSnapshotFiles is not a function or its return value is not iterable
+Snapshots may be missing or obsolete: mootant never writes or removes them, so update them with the test runner first.
+withoutSnapshots exit=0
+✔ dry run  1 test in 0.5s
+✔ testing 3 mutants  3/3 test runs in 1.1s
+✔ retrying 2 mutants  2/2 test runs in 0.9s
+batch exit=0
+✔ dry run  1 test in 0.7s
+✔ batch testing 3 mutants  1/1 test runs in 0.4s
+✔ testing 3 mutants  3/3 test runs in 1.5s
+✔ retrying 2 mutants  2/2 test runs in 0.7s
+projects exit=1
+Error: Error: Vitest did not hand project "child" to mootant, as happens to projects that plugins add with injectTestProjects; set vitestAdapter({ config }) to a configuration without them.
+    at v (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/adapters/vitest/start-vitest-session.js:61:41)
+    at async W (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/core/run-mutants.js:176:40)
+    at async E (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/cli/run-mutation.js:52:8)
+    at async T (file:///workspace/work/vitest4-pool/probe/node_modules/mootant/dist/cli/run-mutation.js:28:3)

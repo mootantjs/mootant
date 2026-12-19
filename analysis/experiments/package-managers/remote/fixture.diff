@@ -1,0 +1,188 @@
+diff --git a/probe/packages/app/package.json b/probe/packages/app/package.json
+new file mode 100644
+index 0000000..f5f88ba
+--- /dev/null
++++ b/probe/packages/app/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@probe/app",
++  "private": true,
++  "type": "module"
++}
+diff --git a/probe/packages/app/src/is-positive.ts b/probe/packages/app/src/is-positive.ts
+new file mode 100644
+index 0000000..2f51ccc
+--- /dev/null
++++ b/probe/packages/app/src/is-positive.ts
+@@ -0,0 +1,9 @@
++/**
++ * Checks whether a value is positive.
++ *
++ * @param value - Value to check.
++ * @returns Whether the value is greater than zero.
++ */
++export function isPositive(value: number): boolean {
++  return value > 0
++}
+diff --git a/probe/packages/app/test/positive.test.ts b/probe/packages/app/test/positive.test.ts
+new file mode 100644
+index 0000000..0da0d68
+--- /dev/null
++++ b/probe/packages/app/test/positive.test.ts
+@@ -0,0 +1,8 @@
++import { expect, test } from 'vitest'
++
++import { isPositive } from '@domain/is-positive'
++
++test('distinguishes a positive number from a negative one', () => {
++  expect(isPositive(1)).toBe(true)
++  expect(isPositive(-1)).toBe(false)
++})
+diff --git a/probe/packages/app/tsconfig.json b/probe/packages/app/tsconfig.json
+new file mode 100644
+index 0000000..189a099
+--- /dev/null
++++ b/probe/packages/app/tsconfig.json
+@@ -0,0 +1,11 @@
++{
++  "compilerOptions": {
++    "composite": true,
++    "skipLibCheck": true,
++    "module": "ESNext",
++    "moduleResolution": "Bundler",
++    "paths": { "@domain/*": ["./src/*"] },
++    "strict": true,
++    "target": "ESNext"
++  }
++}
+diff --git a/probe/packages/app/vitest.config.ts b/probe/packages/app/vitest.config.ts
+new file mode 100644
+index 0000000..29f4a04
+--- /dev/null
++++ b/probe/packages/app/vitest.config.ts
+@@ -0,0 +1,6 @@
++import { defineConfig } from 'vitest/config'
++
++export default defineConfig({
++  resolve: { tsconfigPaths: true },
++  test: { name: 'app' },
++})
+diff --git a/probe/packages/audit/package.json b/probe/packages/audit/package.json
+new file mode 100644
+index 0000000..1fc02c3
+--- /dev/null
++++ b/probe/packages/audit/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@probe/audit",
++  "private": true,
++  "type": "module"
++}
+diff --git a/probe/packages/audit/src/is-positive.ts b/probe/packages/audit/src/is-positive.ts
+new file mode 100644
+index 0000000..2f51ccc
+--- /dev/null
++++ b/probe/packages/audit/src/is-positive.ts
+@@ -0,0 +1,9 @@
++/**
++ * Checks whether a value is positive.
++ *
++ * @param value - Value to check.
++ * @returns Whether the value is greater than zero.
++ */
++export function isPositive(value: number): boolean {
++  return value > 0
++}
+diff --git a/probe/packages/audit/test/positive.test.ts b/probe/packages/audit/test/positive.test.ts
+new file mode 100644
+index 0000000..b76f1b3
+--- /dev/null
++++ b/probe/packages/audit/test/positive.test.ts
+@@ -0,0 +1,8 @@
++import { expect, test } from 'vitest'
++
++import { isPositive } from '@domain/is-positive'
++
++test('distinguishes a positive number from zero', () => {
++  expect(isPositive(1)).toBe(true)
++  expect(isPositive(0)).toBe(false)
++})
+diff --git a/probe/packages/audit/tsconfig.json b/probe/packages/audit/tsconfig.json
+new file mode 100644
+index 0000000..189a099
+--- /dev/null
++++ b/probe/packages/audit/tsconfig.json
+@@ -0,0 +1,11 @@
++{
++  "compilerOptions": {
++    "composite": true,
++    "skipLibCheck": true,
++    "module": "ESNext",
++    "moduleResolution": "Bundler",
++    "paths": { "@domain/*": ["./src/*"] },
++    "strict": true,
++    "target": "ESNext"
++  }
++}
+diff --git a/probe/packages/audit/vitest.config.ts b/probe/packages/audit/vitest.config.ts
+new file mode 100644
+index 0000000..afed045
+--- /dev/null
++++ b/probe/packages/audit/vitest.config.ts
+@@ -0,0 +1,6 @@
++import { defineConfig } from 'vitest/config'
++
++export default defineConfig({
++  resolve: { tsconfigPaths: true },
++  test: { name: 'audit' },
++})
+diff --git a/probe/pnpm-workspace.yaml b/probe/pnpm-workspace.yaml
+new file mode 100644
+index 0000000..924b55f
+--- /dev/null
++++ b/probe/pnpm-workspace.yaml
+@@ -0,0 +1,2 @@
++packages:
++  - packages/*
+diff --git a/probe/run.sh b/probe/run.sh
+new file mode 100644
+index 0000000..e1af4aa
+--- /dev/null
++++ b/probe/run.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++# The repository's tsconfig extends a devDependency outside this fixture.
++set -euo pipefail
++test ! -e node_modules/.bin/mootant
++test ! -f ../tsconfig.parent
++mv ../tsconfig.json ../tsconfig.parent
++trap 'mv ../tsconfig.parent ../tsconfig.json' EXIT
++mkdir -p ../results
++pnpm exec vitest run
++npx --yes --package=mootant@0.5.0 -- mootant run packages/{app,audit}/src \
++  --json --verbose --all --no-cache --concurrency 1 \
++  >../results/npx.json 2>../results/npx.stderr
+diff --git a/probe/tsconfig.json b/probe/tsconfig.json
+new file mode 100644
+index 0000000..9a94977
+--- /dev/null
++++ b/probe/tsconfig.json
+@@ -0,0 +1,7 @@
++{
++  "files": [],
++  "references": [
++    { "path": "./packages/app" },
++    { "path": "./packages/audit" }
++  ]
++}
+diff --git a/probe/vitest.config.ts b/probe/vitest.config.ts
+new file mode 100644
+index 0000000..c390356
+--- /dev/null
++++ b/probe/vitest.config.ts
+@@ -0,0 +1,5 @@
++import { defineConfig } from 'vitest/config'
++
++export default defineConfig({
++  test: { projects: ['packages/*'] },
++})

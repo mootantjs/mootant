@@ -1,0 +1,11 @@
+{
+  "name": "mono-probe",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
