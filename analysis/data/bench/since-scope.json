@@ -1,0 +1,415 @@
+{
+  "control": {
+    "stem": "wide.1",
+    "score": 100,
+    "totalTests": 5100,
+    "totalCached": 0,
+    "duration": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 5924,
+      "startup": 926,
+      "dryRun": 42434,
+      "total": 49283
+    },
+    "entries": [
+      {
+        "id": "3z6cq5t3spe0",
+        "file": "rules/sort-switch-case.ts",
+        "start": 12270,
+        "end": 12355,
+        "original": "type === AST_NODE_TYPES.BreakStatement ||\n    type === AST_NODE_TYPES.ReturnStatement",
+        "replacement": "type === AST_NODE_TYPES.ReturnStatement",
+        "mutator": "logical-operator",
+        "cause": "assertion",
+        "status": "Killed",
+        "killedIn": "test/rules/sort-switch-case.test.ts",
+        "killedBy": {
+          "file": "test/rules/sort-switch-case.test.ts",
+          "name": "sort-switch-case > alphabetical > sorts switch cases with break statements",
+          "line": 131
+        }
+      },
+      {
+        "id": "wee3ktsxpm2t",
+        "file": "rules/sort-switch-case.ts",
+        "start": 12270,
+        "end": 12355,
+        "original": "type === AST_NODE_TYPES.BreakStatement ||\n    type === AST_NODE_TYPES.ReturnStatement",
+        "replacement": "type === AST_NODE_TYPES.BreakStatement",
+        "mutator": "logical-operator",
+        "cause": "assertion",
+        "status": "Killed",
+        "killedIn": "test/rules/sort-switch-case.test.ts",
+        "killedBy": {
+          "file": "test/rules/sort-switch-case.test.ts",
+          "name": "sort-switch-case > alphabetical > sorts switch cases with return statements",
+          "line": 35
+        }
+      },
+      {
+        "id": "a9w9wcpen194",
+        "file": "rules/sort-switch-case.ts",
+        "start": 12270,
+        "end": 12355,
+        "original": "type === AST_NODE_TYPES.BreakStatement ||\n    type === AST_NODE_TYPES.ReturnStatement",
+        "replacement": "true",
+        "mutator": "logical-operator",
+        "cause": "assertion",
+        "status": "Killed",
+        "killedIn": "test/rules/sort-switch-case.test.ts",
+        "killedBy": {
+          "file": "test/rules/sort-switch-case.test.ts",
+          "name": "sort-switch-case > alphabetical > sorts switch cases without ending statements",
+          "line": 285
+        }
+      }
+    ]
+  },
+  "runs": [
+    {
+      "stem": "wide.1",
+      "score": 100,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5924,
+        "startup": 926,
+        "dryRun": 42434,
+        "total": 49283
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "rules/sort-switch-case",
+          "utils/compare",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:19:47.646Z",
+        "end": "2026-12-19T20:20:37.689Z",
+        "ms": 50002.896379,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "wide.2",
+      "score": 100,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5446,
+        "startup": 1209,
+        "dryRun": 41944,
+        "total": 48599
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "rules/sort-switch-case",
+          "utils/compare",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:21:02.048Z",
+        "end": "2026-12-19T20:21:51.071Z",
+        "ms": 49022.958876,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "wide.3",
+      "score": 100,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5579,
+        "startup": 1482,
+        "dryRun": 42812,
+        "total": 49873
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "rules/sort-switch-case",
+          "utils/compare",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:21:51.160Z",
+        "end": "2026-12-19T20:22:41.444Z",
+        "ms": 50283.491355,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "wide.4",
+      "score": 100,
+      "totalTests": 5100,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5487,
+        "startup": 1330,
+        "dryRun": 40900,
+        "total": 47717
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "rules/sort-switch-case",
+          "utils/compare",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:23:06.098Z",
+        "end": "2026-12-19T20:23:54.244Z",
+        "ms": 48145.080079,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "reduced.1",
+      "score": 100,
+      "totalTests": 75,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5549,
+        "startup": 822,
+        "dryRun": 5667,
+        "total": 12039
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:20:37.776Z",
+        "end": "2026-12-19T20:20:50.226Z",
+        "ms": 12448.37154,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "reduced.2",
+      "score": 100,
+      "totalTests": 75,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5218,
+        "startup": 1395,
+        "dryRun": 4647,
+        "total": 11260
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:20:50.313Z",
+        "end": "2026-12-19T20:21:01.957Z",
+        "ms": 11642.606214,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "reduced.3",
+      "score": 100,
+      "totalTests": 75,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 4960,
+        "startup": 1543,
+        "dryRun": 5501,
+        "total": 12003
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:22:41.536Z",
+        "end": "2026-12-19T20:22:53.924Z",
+        "ms": 12387.013713,
+        "exit": 0,
+        "signal": null
+      }
+    },
+    {
+      "stem": "reduced.4",
+      "score": 100,
+      "totalTests": 75,
+      "totalCached": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 5108,
+        "startup": 822,
+        "dryRun": 5201,
+        "total": 11132
+      },
+      "timer": {
+        "command": "node",
+        "args": [
+          "/workspace/work/since-real/reduced/node_modules/mootant/bin/mootant.js",
+          "run",
+          "rules/sort-switch-case.ts",
+          "--json",
+          "--all",
+          "--verbose",
+          "--concurrency",
+          "3",
+          "--since",
+          "bench/base"
+        ],
+        "start": "2026-12-19T20:22:54.007Z",
+        "end": "2026-12-19T20:23:06.009Z",
+        "ms": 12001.907978,
+        "exit": 0,
+        "signal": null
+      }
+    }
+  ],
+  "checks": [
+    {
+      "stem": "wide.control",
+      "score": 100,
+      "totalTests": 2,
+      "totalCached": null,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1176,
+        "startup": 341,
+        "dryRun": 422,
+        "total": 1939
+      },
+      "entries": [
+        {
+          "id": "7mhp1g0t6f8c",
+          "file": "add.js",
+          "start": 49,
+          "end": 68,
+          "original": "subtotal + shipping",
+          "replacement": "subtotal",
+          "mutator": "arithmetic-operator",
+          "cause": "assertion",
+          "status": "Killed",
+          "killedIn": "strong.test.js",
+          "killedBy": {
+            "file": "strong.test.js",
+            "name": "includes the fee",
+            "line": 6
+          }
+        }
+      ]
+    },
+    {
+      "stem": "reduced.control",
+      "score": 0,
+      "totalTests": 1,
+      "totalCached": null,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 261,
+        "startup": 356,
+        "dryRun": 239,
+        "total": 856
+      },
+      "entries": [
+        {
+          "id": "7mhp1g0t6f8c",
+          "file": "add.js",
+          "start": 49,
+          "end": 68,
+          "original": "subtotal + shipping",
+          "replacement": "subtotal",
+          "mutator": "arithmetic-operator",
+          "cause": null,
+          "status": "Survived",
+          "killedIn": null,
+          "killedBy": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+diff --git a/review/paths.sh b/review/paths.sh
+new file mode 100644
+index 0000000..6526bc9
+--- /dev/null
++++ b/review/paths.sh
+@@ -0,0 +1,79 @@
++#!/usr/bin/env bash
++# Use an independent clone of a prepared benchmark, not the active checkout.
++set -euo pipefail
++bench=$(realpath "$1")
++project=$bench/projects/perfectionist
++root=$PWD
++out=$root/collected
++mkdir "$out"
++date -u
++git clone -q --no-hardlinks --single-branch --branch bench/base "$project" reduced
++mkdir reduced/node_modules
++cp -al "$project/node_modules/"{*,.bin,.pnpm} reduced/node_modules/
++if find reduced/node_modules -type l -lname '/*' -print -quit | grep -q .; then exit 1; fi
++cd reduced
++git switch -qc bench/since
++git apply --index "$bench/harness/projects/perfectionist/edit.patch"
++git -c user.name=bench -c user.email=bench@localhost commit -qm 'bench: select a committed change'
++export NO_COLOR=1 FORCE_COLOR=0 CI=1
++cli=$PWD/node_modules/mootant/bin/mootant.js
++vitest=$PWD/node_modules/vitest/vitest.mjs
++for n in 1 2 3 4; do
++  order=(wide reduced)
++  if [[ $n = 2 || $n = 4 ]]; then order=(reduced wide); fi
++  for mode in "${order[@]}"; do
++    for dir in node_modules/.vite* node_modules/.cache; do
++      if [[ -d $dir ]]; then mv "$dir" "$(mktemp -d "$out/old-XXXXXX")/prior"; fi
++    done
++    paths=(rules/sort-switch-case.ts)
++    if [[ $mode = wide ]]; then paths+=(rules/sort-switch-case utils/compare); fi
++    dest=$out/$mode.$n
++    node "$bench/harness/lib/measure.ts" "$dest" node "$cli" run "${paths[@]}" --json --all --verbose --concurrency 3 --since bench/base
++    mv "$dest.partial" "$dest.time"
++    mv "$dest.out" "$dest.json"
++    head -n 2 "$dest.err"
++  done
++done
++date -u
++mkdir "$root/example"
++cd "$root/example"
++git init -q
++ln -s "$root/reduced/node_modules" node_modules
++printf '%s\n' '{"private":true,"type":"module","scripts":{"test":"vitest run"}}' >package.json
++echo 'export default {}' >vitest.config.js
++echo 'export function add(subtotal, shipping) { return subtotal }' >add.js
++echo 'export const charge = value => value * 2' >tariff.js
++cat >weak.test.js <<'JS'
++import { expect, test } from 'vitest'
++import { add } from './add.js'
++
++test('allows free shipping', () => {
++  expect(add(2, 0)).toBe(2)
++})
++JS
++cat >strong.test.js <<'JS'
++import { expect, test, vi } from 'vitest'
++import { charge } from './tariff.js'
++
++let path = './add.js'
++let { add } = await vi.importActual(path)
++test('includes the fee', () => {
++  expect(add(2, charge(2))).toBe(6)
++})
++JS
++git add -- *.js package.json
++git -c user.name=bench -c user.email=bench@localhost commit -qm base
++echo 'export function add(subtotal, shipping) { return subtotal + shipping }' >add.js
++node "$vitest" run --maxWorkers 1 >"$out/ordinary.log" 2>&1
++for mode in wide reduced; do
++  paths=(add.js)
++  if [[ $mode = wide ]]; then paths+=(tariff.js); fi
++  node "$cli" run "${paths[@]}" --json --verbose --all --no-cache --concurrency 1 --since HEAD >"$out/$mode.control.json" 2>"$out/$mode.control.err"
++done
++# The committed version has exactly the physical replacement.
++git show HEAD:add.js >add.js
++status=0
++node "$vitest" run --maxWorkers 1 >"$out/physical.log" 2>&1 || status=$?
++test "$status" = 1
++grep 'AssertionError' "$out/physical.log"
++date -u
+diff --git a/review/summary.ts b/review/summary.ts
+new file mode 100644
+index 0000000..a9e7684
+--- /dev/null
++++ b/review/summary.ts
+@@ -0,0 +1,40 @@
++import { strict as assert } from 'node:assert'
++import { readFileSync } from 'node:fs'
++
++/** Read one record, leaving out snippets and the test project's environment. */
++function readRun(stem: string) {
++  let report = JSON.parse(readFileSync('collected/' + stem + '.json', 'utf8'))
++  let { score, totalTests, totalCached, duration } = report.summary
++  assert.equal(report.diagnostics.length, 0)
++  let entries = []
++  for (let m of report.mutants) {
++    entries.push({
++      id: m.id, file: m.file, start: m.start, end: m.end,
++      original: m.original, replacement: m.replacement, mutator: m.mutator,
++      cause: m.cause, status: m.status, killedIn: m.killedIn, killedBy: m.killedBy,
++    })
++  }
++  return { stem, score, totalTests, totalCached, duration, entries }
++}
++
++let runs = []
++let control = readRun('wide.1')
++assert.equal(control.entries.length, 3)
++let checks = []
++for (let mode of ['wide', 'reduced']) {
++  for (let n of [1, 2, 3, 4]) {
++    let stem = mode + '.' + n
++    let timer = JSON.parse(readFileSync('collected/' + stem + '.time', 'utf8'))
++    let { entries, ...run } = readRun(stem)
++    assert.equal(timer.exit, 0)
++    assert.equal(run.totalCached, 0)
++    assert.deepEqual(entries, control.entries)
++    runs.push({ ...run, timer })
++  }
++  let example = readRun(mode + '.control')
++  assert.equal(example.entries.length, 1)
++  assert.equal(example.entries[0]!.replacement, 'subtotal')
++  checks.push(example)
++}
++assert.equal(checks[0]!.entries[0]!.id, checks[1]!.entries[0]!.id)
++console.log(JSON.stringify({ control, runs, checks }, null, 2))

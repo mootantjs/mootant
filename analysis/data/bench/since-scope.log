@@ -1,0 +1,70 @@
+Sat Dec 19 20:19:41 UTC 2026
+/workspace/work/since-real/collected/wide.1 2026-12-19T20:19:47.646Z 50002.896379 0
+✔ dry run  5100 tests in 42.1s
+✔ testing 3 mutants  3/3 test runs in 3.1s
+/workspace/work/since-real/collected/reduced.1 2026-12-19T20:20:37.776Z 12448.37154 0
+✔ dry run  75 tests in 5.1s
+✔ testing 3 mutants  3/3 test runs in 3.0s
+/workspace/work/since-real/collected/reduced.2 2026-12-19T20:20:50.313Z 11642.606214 0
+✔ dry run  75 tests in 4.5s
+✔ testing 3 mutants  3/3 test runs in 2.5s
+/workspace/work/since-real/collected/wide.2 2026-12-19T20:21:02.048Z 49022.958876 0
+✔ dry run  5100 tests in 41.6s
+✔ testing 3 mutants  3/3 test runs in 2.7s
+/workspace/work/since-real/collected/wide.3 2026-12-19T20:21:51.160Z 50283.491355 0
+✔ dry run  5100 tests in 42.5s
+✔ testing 3 mutants  3/3 test runs in 2.7s
+/workspace/work/since-real/collected/reduced.3 2026-12-19T20:22:41.536Z 12387.013713 0
+✔ dry run  75 tests in 5.3s
+✔ testing 3 mutants  3/3 test runs in 2.5s
+/workspace/work/since-real/collected/reduced.4 2026-12-19T20:22:54.007Z 12001.907978 0
+✔ dry run  75 tests in 5.1s
+✔ testing 3 mutants  3/3 test runs in 2.6s
+/workspace/work/since-real/collected/wide.4 2026-12-19T20:23:06.098Z 48145.080079 0
+✔ dry run  5100 tests in 40.6s
+✔ testing 3 mutants  3/3 test runs in 2.8s
+Sat Dec 19 20:23:54 UTC 2026
+AssertionError: expected 2 to be 6 // Object.is equality
+Sat Dec 19 20:23:59 UTC 2026
+
+ RUN  v5.0.5 /workspace/work/since-real/example
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  20:23:55
+   Duration  332ms (transform 44%, import 35%, worker 12%, tests 9%)
+
+
+ RUN  v5.0.5 /workspace/work/since-real/example
+
+ ❯ strong.test.js (1 test | 1 failed) 9ms
+   × includes the fee 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  strong.test.js > includes the fee
+AssertionError: expected 2 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 2
+
+ ❯ strong.test.js:7:29
+      5| let { add } = await vi.importActual(path)
+      6| test('includes the fee', () => {
+      7|   expect(add(2, charge(2))).toBe(6)
+       |                             ^
+      8| })
+      9|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  20:23:59
+   Duration  314ms (import 37%, transform 31%, tests 18%, worker 13%)
+
