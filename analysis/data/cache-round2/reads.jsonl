@@ -3,7 +3,7 @@
 {"scenario":"exclusive-async","observed":"existing","read":false,"owned":true}
 {"scenario":"append","observed":"existing","read":false,"owned":true}
 {"scenario":"open","observed":"existing","read":false,"owned":true}
-{"scenario":"blob","observed":"existing","read":false,"owned":false}
 {"scenario":"glob","observed":"existing","read":false,"owned":false}
 {"scenario":"copy-filter","observed":"existing","read":false,"owned":false}
+{"scenario":"blob","observed":"existing","read":false,"owned":false}
 {"scenario":"generated","observed":"output","read":false,"owned":true}
