@@ -13,8 +13,12 @@ git fetch origin analysis/2026-12
 git show FETCH_HEAD:analysis/experiments/author-plugin.diff | git apply
 mkdir -p review-plugin/node_modules
 ln -s ../.. review-plugin/node_modules/mootant
+pnpm exec tsc --ignoreConfig --strict --noEmit --module nodenext --target es2023 \
+  --types node --allowImportingTsExtensions review-plugin/*.ts
 (cd review-plugin && bash verify.sh)
 ```
+
+Строгая проверка TypeScript 6.0.3 проходит без пропуска проверки библиотек.
 
 1. Посетитель берёт целый вызов или корень цепочки, меняет только имя через `editText` и показывает эту часть через `focus`. Подсказка о позиции вызова в `website/content/advanced/custom-mutators.mdx:170` действительно полезна. Для изолированного теста `Math?.trunc(value)` замена сохранила `?.`. Вложенный параметр с именем `Math` пропущен по `getBinding` (`types/source/source-code.d.ts:87`). В коде примера нет защиты от подмены глобального объекта. Поэтому пропуск целочисленного литерала явно помечен как эвристика.
 2. В пресете локальное имя `./rounding` переносимо (`website/content/advanced/plugins.mdx:119`, `core/plugins/create-mutator-registry.ts:43`). В CLI плагин зарегистрирован как `money`, в `listMutants` как `cash`. Там проверены идентификаторы `cash/rounding`, `cash/integer`, один пропуск, один `ignored` по комментарию и один обычный мутант. Хранить собственный префикс в плагине не пришлось.

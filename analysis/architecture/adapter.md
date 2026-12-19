@@ -13,8 +13,12 @@ git fetch origin analysis/2026-12
 git show FETCH_HEAD:analysis/experiments/author-adapter.diff | git apply
 mkdir -p review-adapter/node_modules
 ln -s ../.. review-adapter/node_modules/mootant
+pnpm exec tsc --ignoreConfig --strict --noEmit --module nodenext --target es2023 \
+  --types node --allowImportingTsExtensions review-adapter/*.ts
 (cd review-adapter && bash verify.sh)
 ```
+
+Строгая проверка TypeScript 6.0.3 проходит без пропуска проверки библиотек. При удалении одной строки с `runBatch` в копии конфига получена [ошибка TS2322](../data/architecture/missing-batch.log) об обязательном методе. Код выхода 2. Команду для отрицательного контроля даёт [ARCH-01](../prompts/ARCH-01.md).
 
 | Режим примера | Что передал адаптер | Score | Итог для `6y57cezn0qfn` |
 |---|---|---|---|
