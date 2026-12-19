@@ -113,3 +113,15 @@ bash second-consumer.sh
 | Jest, остаток группы | `test/adapters/jest/wait-for-jest-exit.test.ts:40` | `test/adapters/jest/wait-for-jest-exit.test.ts:95` |
 
 Это новые тесты по сравнению с [ноябрьской базой](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/00-baseline.md#L3-L5). Поиск пяти заголовков в `170ec52` пуст. [BUG-601](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bug-prompts/BUG-601.md#L314-L315) различал живой процесс и `Z` при прерывании CLI. Две нынешние проверки прерывания уже фильтруют `Z` через `ps` (`test/cli/index.interrupt.test.ts:205`, `test/helpers/interrupt-hung-unit.ts:294`). Критерий можно переиспользовать.
+
+## 5.6. umask и тест изоляции Jest
+
+В `test/adapters/jest/worker/create-state-guard.test.ts:417` ожидается изменение маски на 0077. Если родитель уже задал её, значение осталось тем же. Проверка в `adapters/jest/worker/create-state-guard.ts:109` и `adapters/jest/worker/create-state-guard.ts:130` обоснованно не сообщает об изменении. Это детерминированная зависимость теста от окружения. Снижать защиту процесса, чтобы тест стал зелёным, опасно.
+
+| Унаследованная маска | Исходный тест, exit | С [патчем](experiments/umask.diff), exit |
+|---|---:|---:|
+| 0077 | 1 | 0 |
+| 0022 | 0 | 0 |
+| 0027 | 0 | 0 |
+
+[Результаты](data/tests/umask.log). Запускать в отдельных subshell, подставляя маску из таблицы — `(umask 0077 && pnpm exec vitest run test/adapters/jest/worker/create-state-guard.test.ts -t 'reads a mask left changed')`. Поправка выбирает отличное значение и гарантирует возврат через finally. Один запуск на комбинацию проверяет поведение, сравнения длительности здесь нет. [TEST-04](prompts/TEST-04.md).

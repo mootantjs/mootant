@@ -49,6 +49,7 @@ for i in 1 2 3; do
   node "$BENCH_HOME/lib/measure.ts" "$dest" "${cmd[@]}"
   if [[ $point = s-cold ]]; then cp reports/bench/mutation.json "$dest.json"
   elif [[ $point != test ]]; then mv "$dest.out" "$dest.json"; fi
+  if [[ $point = m-cold && -d $cache && ! -d $dest.cache ]]; then cp -a "$cache" "$dest.cache"; fi
   if [[ $point = m-cold && $i = 1 && -d $cache && ! -d $snapshot ]]; then cp -a "$cache" "$snapshot"; fi
   mv "$dest.partial" "$dest.time"
 done

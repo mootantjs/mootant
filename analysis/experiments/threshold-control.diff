@@ -1,0 +1,81 @@
+diff --git a/check/run.sh b/check/run.sh
+new file mode 100644
+index 0000000..6faa455
+--- /dev/null
++++ b/check/run.sh
+@@ -0,0 +1,56 @@
++#!/usr/bin/env bash
++set -euo pipefail
++root=$PWD
++lab=$(mktemp -d "$root/observe-XXXXXX")
++echo "$lab"
++mkdir -p "$lab/project/src" "$lab/project/test"
++cd "$lab/project"
++cat > package.json <<'JSON'
++{"name":"check-selection","private":true,"type":"module","scripts":{"test":"vitest run"},"mootant":{"run":{"runner":"vitest"}}}
++JSON
++cp "$root/check/seen.js" src/
++cat >test/state.test.js <<'TEST'
++import { test } from 'vitest'
++import { strictEqual } from 'node:assert'
++
++import { track, clear } from '../src/seen.js'
++
++test('tracks a fresh id', () => {
++  clear()
++  strictEqual(track('x'), true)
++})
++TEST
++for stage in fast normal cold;do
++  case $stage in
++    fast) flags=(--fast);;
++    normal) flags=(--no-fast);;
++    cold) flags=(--no-fast --no-cache);;
++  esac
++  code=0
++  node "$root/bin/mootant.js" run src "${flags[@]}" --concurrency 2 --threshold 50 --json --all --verbose > "../$stage.json" 2> "../$stage.err" || code=$?
++  node --input-type=module - "$stage" "$code" <<'JS'
++import { readFileSync } from 'node:fs'
++
++let [, , stage, exit] = process.argv
++let { summary, mutants } = JSON.parse(readFileSync('../' + stage + '.json'))
++let rows = mutants.map(({ id, status, path, cached }) => ({ id, status, path, cached }))
++console.log(JSON.stringify({ stage, exit, score: summary.score, rows }))
++JS
++done
++node --input-type=module <<'JS'
++import { spawnSync } from 'node:child_process'
++import { readFileSync, writeFileSync } from 'node:fs'
++
++let { mutants } = JSON.parse(readFileSync('../cold.json'))
++for (let mutant of mutants) {
++  let { id, file, start, end, replacement } = mutant
++  let source = readFileSync(file, 'utf8')
++  try {
++    writeFileSync(file, source.slice(0, start) + replacement + source.slice(end))
++    let verdict = spawnSync('node', ['../../node_modules/vitest/vitest.mjs', 'run'], { timeout: 30000 })
++    console.log(JSON.stringify({ id, physicalExit: verdict.status }))
++  } finally {
++    writeFileSync(file, source)
++  }
++}
++JS
+diff --git a/check/seen.js b/check/seen.js
+new file mode 100644
+index 0000000..73353ff
+--- /dev/null
++++ b/check/seen.js
+@@ -0,0 +1,13 @@
++let seen = new Set()
++
++export function clear() {
++  seen.clear()
++}
++
++export function track(id) {
++  if (seen.has(id)) {
++    return false
++  }
++  seen.add(id)
++  return true
++}

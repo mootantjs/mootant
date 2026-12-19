@@ -1,0 +1,7 @@
+✔ dry run  1 test in 0.5s
+{"runner": "vitest", "mode": "SIGTERM", "exit": -15, "states": [{"worker": 205692, "child": 205699, "workerState": "gone", "childState": "S", "reparentedToProbe": true}], "temps": 0, "statuses": []}
+Traceback (most recent call last):
+  File "/workspace/work/repros/check-process.py", line 68, in <module>
+    assert states and all(s["childState"] in {"gone", "Z"} for s in states)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

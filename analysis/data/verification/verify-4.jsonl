@@ -1,0 +1,5 @@
+{"id":null,"switched":"baseline","exit":0,"file":null,"replacement":null,"killedIn":null,"fileInLog":null,"cause":null}
+{"id":"st4y8cfe1d89","switched":"Survived","exit":0,"file":"src/is-positive.js","replacement":"value >= 0","killedIn":null,"fileInLog":null,"cause":null}
+{"id":"rw437hsxb9m6","switched":"Killed","exit":1,"file":"src/is-positive.js","replacement":"value != 0","killedIn":"test/positive.test.js","fileInLog":true,"cause":"AssertionError"}
+{"id":"w0kxqnje48rb","switched":"Killed","exit":1,"file":"src/is-positive.js","replacement":"value > 1","killedIn":"test/positive.test.js","fileInLog":true,"cause":"AssertionError"}
+{"id":null,"switched":"baseline","exit":0,"file":null,"replacement":null,"killedIn":null,"fileInLog":null,"cause":null}

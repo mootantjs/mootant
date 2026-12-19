@@ -1,0 +1,54 @@
+mootant run · node-test 24.22.3 · preset recommended · mode isolated · score 86.96% (covered 86.96%) · Killed 100 Timeout 0 Survived 15 NoCoverage 0 Error 0 · Ignored 0 CompileError 0 · passed true
+recheck: mootant run index.js bind.js dedupe.js --format agent --all --mutant <id>
+legend: @ declaration around the rows below; <line>|<source>; id line:col mutator status [tests=N]  original → replacement [· reason] (∅ empty, ⏎ line break, ␣ leading or trailing space); ! message; extend = test files to add a test to, for Survived and NoCoverage rows; near = covering test to start from, for Survived rows; each holds for those rows below in the file until replaced
+
+bind.js
+@ classNames
+6|	for (let i = 0; i < arguments.length; i++) {
+  dgmp7avncwt6 6:18 comparison-operator Survived tests=28  i < arguments.length → i <= arguments.length
+    extend: tests/bind.js
+    near: tests/bind.js "bind > classNames > handles arrays that include arrays"
+@ parseValue
+21|	if (typeof arg !== 'object') {
+  5ajd20rzp2m7 21:6 comparison-operator Survived tests=27  typeof arg !== 'object' → false
+29|	if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes('[native code]')) {
+  0vt67j1q01xx 29:6 logical-operator Survived tests=16  arg.toString !== Object.prototype.toString && !arg.toString… → !arg.toString…
+    near: tests/bind.js "bind > classNames > handles arrays that include objects"
+  xnashsbc2g1b 29:6 logical-operator Survived tests=16  …tring && !arg.toString.toString().includes('[native code]') → …tring
+36|		if (hasOwn.call(arg, key) && arg[key]) {
+  sx0c5fymcz4p 36:7 logical-operator Survived tests=9  hasOwn.call(arg, key) && arg[key] → arg[key]
+
+dedupe.js
+@ top level
+3|StorageObject.prototype = Object.create(null);
+  4mrz4g1rsvqx 3:1 statement-removal Survived tests=0  StorageObject.prototype = Object.create(null); → ;
+    extend: tests/dedupe.js
+@ appendValue
+28|	} else if (argType === 'object') {
+  a4a6yjwqmy12 28:13 comparison-operator Survived tests=12  argType === 'object' → true
+    near: tests/dedupe.js "dedupe > handles arrays that include falsy and true values"
+@ appendArray
+47|	for (let i = 0; i < length; i++) {
+  g4qcqrcqq0jd 47:18 comparison-operator Survived tests=17  i < length → i <= length
+    near: tests/dedupe.js "dedupe > handles arrays that include arrays"
+@ appendObject
+56|		object.toString !== Object.prototype.toString &&
+  3vm7fys14tq5 56:3 logical-operator Survived tests=11  object.toString !== Object.prototype.toString &&⏎		!object.… → !object.…
+    near: tests/dedupe.js "dedupe > handles arrays that include objects"
+  n929szhyabgn 56:3 logical-operator Survived tests=11  ….prototype.toString &&⏎		!object.toString.toString().include… → ….prototype.toString
+64|		if (hasOwn.call(object, k)) {
+  yf4h502w1ntq 64:7 condition Survived tests=7  hasOwn.call(object, k) → true
+
+index.js
+@ classNames
+6|	for (let i = 0; i < arguments.length; i++) {
+  173a8c75b0tm 6:18 comparison-operator Survived tests=18  i < arguments.length → i <= arguments.length
+    extend: tests/index.js
+    near: tests/index.js "classNames > handles all types of truthy and falsy property values as expected"
+@ parseValue
+21|	if (typeof arg !== 'object') {
+  qg2f7e6ygyh2 21:6 comparison-operator Survived tests=17  typeof arg !== 'object' → false
+29|	if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes('[native code]')) {
+  8zsdkwcpz15k 29:6 logical-operator Survived tests=10  arg.toString !== Object.prototype.toString && !arg.toString… → !arg.toString…
+36|		if (hasOwn.call(arg, key) && arg[key]) {
+  w7ks20f7nfcp 36:7 logical-operator Survived tests=6  hasOwn.call(arg, key) && arg[key] → arg[key]

@@ -1,0 +1,23 @@
+diff --git a/test/adapters/jest/worker/create-state-guard.test.ts b/test/adapters/jest/worker/create-state-guard.test.ts
+index 74abac0..a6ce88e 100644
+--- a/test/adapters/jest/worker/create-state-guard.test.ts
++++ b/test/adapters/jest/worker/create-state-guard.test.ts
+@@ -414,11 +414,14 @@ describe('createStateGuard', () => {
+ 
+     it('reads a mask left changed, and clean once it is set back', async () => {
+       let guard = createStateGuard({ setImmediate, process })
+-      let mask = process.umask(0o077)
+-      let reasons = await guard()
+-      process.umask(mask)
++      let mask = process.umask()
++      try {
++        process.umask(mask === 0o077 ? 0o027 : 0o077)
++        await expect(guard()).resolves.toStrictEqual(['umask'])
++      } finally {
++        process.umask(mask)
++      }
+ 
+-      expect(reasons).toStrictEqual(['umask'])
+       await expect(guard()).resolves.toStrictEqual([])
+     })
+ 

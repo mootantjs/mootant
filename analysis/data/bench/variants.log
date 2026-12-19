@@ -1,0 +1,457 @@
+✔ waives delivery on large orders (2.289833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19.171866
+✔ dry run  1 test in 0.2s
+✔ waives delivery on large orders (2.08931ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.997293
+✖ waives delivery on large orders (2.841277ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.084787
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.841277ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/scale/check-node-test-qDsNrrsL/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ waives delivery on large orders (1.765568ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.482923
+✔ testing 3 mutants  3/3 test runs in 0.2s
+✖ waives delivery on large orders (2.56318ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.234459
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.56318ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/scale/check-node-test-qDsNrrsL/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.1s
+node-test s0bqt6sffdq5 Survived null
+node-test 6y57cezn0qfn Killed test/price.test.js
+node-test 6c0vd8cpr0bx Survived null
+(node:204710) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dry run  1 test in 0.5s
+(node:204718) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ testing 3 mutants  3/3 test runs in 0.6s
+(node:204726) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retrying 1 mutant  1/1 test runs in 0.4s
+jest s0bqt6sffdq5 Survived null
+jest 6y57cezn0qfn Killed test/price.test.js
+jest 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.2s
+✔ testing 3 mutants  3/3 test runs in 0.5s
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+mocha s0bqt6sffdq5 Survived null
+mocha 6y57cezn0qfn Killed test/price.test.js
+mocha 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.4s
+✔ testing 3 mutants  3/3 test runs in 0.7s
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+vitest s0bqt6sffdq5 Survived null
+vitest 6y57cezn0qfn Killed test/price.test.js
+vitest 6c0vd8cpr0bx Survived null
+✔ waives delivery on large orders (2.610028ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.400844
+✔ dry run  1 test in 0.1s
+✔ waives delivery on large orders (1.770869ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.672593
+✖ waives delivery on large orders (2.972991ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.294772
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.972991ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/lazy/check-node-test-ZiuQcOV3/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ waives delivery on large orders (1.886093ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.778439
+✔ testing 3 mutants  3/3 test runs in 0.2s
+✖ waives delivery on large orders (2.788328ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.848096
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.788328ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/lazy/check-node-test-ZiuQcOV3/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.1s
+node-test s0bqt6sffdq5 Survived null
+node-test 6y57cezn0qfn Killed test/price.test.js
+node-test 6c0vd8cpr0bx Survived null
+(node:205011) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dry run  1 test in 0.4s
+(node:205019) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ testing 3 mutants  3/3 test runs in 0.7s
+(node:205027) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retrying 1 mutant  1/1 test runs in 0.9s
+jest s0bqt6sffdq5 Survived null
+jest 6y57cezn0qfn Killed test/price.test.js
+jest 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.2s
+✔ testing 3 mutants  3/3 test runs in 0.4s
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+mocha s0bqt6sffdq5 Survived null
+mocha 6y57cezn0qfn Killed test/price.test.js
+mocha 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.4s
+✔ testing 3 mutants  3/3 test runs in 0.6s
+✔ retrying 1 mutant  1/1 test runs in 0.4s
+vitest s0bqt6sffdq5 Survived null
+vitest 6y57cezn0qfn Killed test/price.test.js
+vitest 6c0vd8cpr0bx Survived null
+Сравнение вердиктов: base = `/workspace/work/variant-scale/node-test.json`, proto = `/workspace/work/variant-lazy/node-test.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/jest.json`, proto = `/workspace/work/variant-lazy/jest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/mocha.json`, proto = `/workspace/work/variant-lazy/mocha.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/vitest.json`, proto = `/workspace/work/variant-lazy/vitest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+✔ waives delivery on large orders (1.880502ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.12022
+✔ dry run  1 test in 0.1s
+✔ waives delivery on large orders (1.769747ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.497067
+✖ waives delivery on large orders (2.873186ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.86587
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.873186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/hash/check-node-test-r5Ngvnyp/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ waives delivery on large orders (2.327813ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.971328
+✔ testing 3 mutants  3/3 test runs in 0.2s
+✖ waives delivery on large orders (2.597474ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.574019
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.597474ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/hash/check-node-test-r5Ngvnyp/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.1s
+node-test s0bqt6sffdq5 Survived null
+node-test 6y57cezn0qfn Killed test/price.test.js
+node-test 6c0vd8cpr0bx Survived null
+(node:205371) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dry run  1 test in 0.3s
+(node:205379) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ testing 3 mutants  3/3 test runs in 0.6s
+(node:205387) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retrying 1 mutant  1/1 test runs in 0.4s
+jest s0bqt6sffdq5 Survived null
+jest 6y57cezn0qfn Killed test/price.test.js
+jest 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.2s
+✔ testing 3 mutants  3/3 test runs in 0.4s
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+mocha s0bqt6sffdq5 Survived null
+mocha 6y57cezn0qfn Killed test/price.test.js
+mocha 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.4s
+✔ testing 3 mutants  3/3 test runs in 0.7s
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+vitest s0bqt6sffdq5 Survived null
+vitest 6y57cezn0qfn Killed test/price.test.js
+vitest 6c0vd8cpr0bx Survived null
+Сравнение вердиктов: base = `/workspace/work/variant-scale/node-test.json`, proto = `/workspace/work/variant-hash/node-test.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/jest.json`, proto = `/workspace/work/variant-hash/jest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/mocha.json`, proto = `/workspace/work/variant-hash/mocha.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `/workspace/work/variant-scale/vitest.json`, proto = `/workspace/work/variant-hash/vitest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2

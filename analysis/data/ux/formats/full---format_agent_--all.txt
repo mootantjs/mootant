@@ -1,0 +1,159 @@
+mootant run · node-test 24.22.3 · preset recommended · mode isolated · score 86.96% (covered 86.96%) · Killed 100 Timeout 0 Survived 15 NoCoverage 0 Error 0 · Ignored 0 CompileError 0 · passed true
+recheck: mootant run index.js bind.js dedupe.js --format agent --all --mutant <id>
+legend: @ declaration around the rows below; <line>|<source>; id line:col mutator status [tests=N]  original → replacement [· reason] (∅ empty, ⏎ line break, ␣ leading or trailing space); ! message; extend = test files to add a test to, for Survived and NoCoverage rows; near = covering test to start from, for Survived rows; each holds for those rows below in the file until replaced
+
+bind.js
+@ classNames
+  kqebhw675ae6 4:16 string-literal Killed in tests/bind.js
+  ax05m3chgf0w 6:15 number-literal Killed in tests/bind.js
+6|	for (let i = 0; i < arguments.length; i++) {
+  dgmp7avncwt6 6:18 comparison-operator Survived tests=28  i < arguments.length → i <= arguments.length
+    extend: tests/bind.js
+    near: tests/bind.js "bind > classNames > handles arrays that include arrays"
+  8z4xggpd4ny6 6:18 comparison-operator Killed in tests/bind.js
+  6af8ae46kfcb 8:7 condition Killed in tests/bind.js
+  ctd0xz78kdp6 8:7 condition Killed in tests/bind.js
+  5c0z0k4a3bvh 13:9 return-value Killed in tests/bind.js
+@ parseValue
+  bghj605hzq1y 17:6 comparison-operator Killed in tests/bind.js
+  qk03apra8bwf 17:6 comparison-operator Killed in tests/bind.js
+  z60dgw5h5be8 18:10 logical-operator Killed in tests/bind.js
+  9hh7k8y302sk 18:10 logical-operator Killed in tests/bind.js
+  syksynej6ke2 18:10 logical-operator Killed in tests/bind.js
+  7tr8dk7hd0jw 18:10 logical-operator Killed in tests/bind.js
+  q5vaczy1jsvy 18:10 logical-operator Killed in tests/bind.js
+  xdb0j74p4r8e 21:6 comparison-operator Killed in tests/bind.js
+21|	if (typeof arg !== 'object') {
+  5ajd20rzp2m7 21:6 comparison-operator Survived tests=27  typeof arg !== 'object' → false
+  n1cf15gr7zh6 22:10 string-literal Killed in tests/bind.js
+  jcmfjkfn6b27 25:6 condition Killed in tests/bind.js
+  zpw9k5fdja3v 25:6 condition Killed in tests/bind.js
+  5pnrz5c9cevd 26:10 return-value Killed in tests/bind.js
+29|	if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes('[native code]')) {
+  0vt67j1q01xx 29:6 logical-operator Survived tests=16  arg.toString !== Object.prototype.toString && !arg.toString… → !arg.toString…
+    near: tests/bind.js "bind > classNames > handles arrays that include objects"
+  xnashsbc2g1b 29:6 logical-operator Survived tests=16  …tring && !arg.toString.toString().includes('[native code]') → …tring
+  3tp0p76z1nxv 29:6 logical-operator Killed in tests/bind.js
+  9wxhreej83yp 30:10 return-value Killed in tests/bind.js
+  qf7ftkyz6tq2 33:16 string-literal Killed in tests/bind.js
+36|		if (hasOwn.call(arg, key) && arg[key]) {
+  sx0c5fymcz4p 36:7 logical-operator Survived tests=9  hasOwn.call(arg, key) && arg[key] → arg[key]
+  k0jq54k6g2pm 36:7 logical-operator Killed in tests/bind.js
+  nq2ejmrjk4q0 36:7 logical-operator Killed in tests/bind.js
+  4250kteb0rv9 37:4 statement-removal Killed in tests/bind.js
+  5y95ky8qgy42 37:35 logical-operator Killed in tests/bind.js
+  5nvqvj117ks6 37:35 logical-operator Killed in tests/bind.js
+  tn3mv300884r 37:35 logical-operator Killed in tests/bind.js
+  v5fsd7h1057c 37:35 logical-operator Killed in tests/bind.js
+  smn3pr2pq3zc 41:9 return-value Killed in tests/bind.js
+@ appendClass
+  e3wfytxra6y5 45:6 condition Killed in tests/bind.js
+  fvnffkj13a46 45:6 condition Killed in tests/bind.js
+  xp58dxm4rz6p 46:10 return-value Killed in tests/bind.js
+  2zrd840rw9cr 49:9 condition Killed in tests/bind.js
+  jqfd32jqryjv 49:9 condition Killed in tests/bind.js
+  vgwde3vg5y3h 49:18 arithmetic-operator Killed in tests/bind.js
+  m8qwnh9890py 49:26 string-literal Killed in tests/bind.js
+
+dedupe.js
+@ top level
+3|StorageObject.prototype = Object.create(null);
+  4mrz4g1rsvqx 3:1 statement-removal Survived tests=0  StorageObject.prototype = Object.create(null); → ;
+    extend: tests/dedupe.js
+@ classNames
+  1dj7aegsaeb7 7:2 statement-removal Killed in tests/dedupe.js
+  6s84f8f0n2s6 9:16 string-literal Killed in tests/dedupe.js
+  zpy9razf7nc8 12:7 condition Killed in tests/dedupe.js
+  5gad9nw0akf0 12:7 condition Killed in tests/dedupe.js
+  z5039wtj42je 13:15 condition Killed in tests/dedupe.js
+  hca9stwwx29k 13:15 condition Killed in tests/dedupe.js
+  qx4z0hz12a05 13:26 arithmetic-operator Killed in tests/dedupe.js
+  0q2sa2nj741m 13:26 string-literal Killed in tests/dedupe.js
+  t68q7426tr9q 17:9 return-value Killed in tests/dedupe.js
+@ appendValue
+  phmfe5mmb45f 21:6 condition Killed in tests/dedupe.js
+  2fxqvygkeg0x 21:6 condition Killed in tests/dedupe.js
+  dwfv6vzfdkyy 24:6 comparison-operator Killed in tests/dedupe.js
+  4h8axmc311v9 24:6 comparison-operator Killed in tests/dedupe.js
+  7jnzqf092qaq 25:3 statement-removal Killed in tests/dedupe.js
+  ja6hr9mnh5er 26:13 condition Killed in tests/dedupe.js
+  zhzp9v2j9axv 26:13 condition Killed in tests/dedupe.js
+  mby1nxx3h30x 27:3 statement-removal Killed in tests/dedupe.js
+28|	} else if (argType === 'object') {
+  a4a6yjwqmy12 28:13 comparison-operator Survived tests=12  argType === 'object' → true
+    near: tests/dedupe.js "dedupe > handles arrays that include falsy and true values"
+  2mfny4gqrbtx 28:13 comparison-operator Killed in tests/dedupe.js
+@ SPACE
+  hxn66znbprtz 33:16 regex-pattern Killed in tests/dedupe.js
+@ appendString
+  vk1c6x0ggs5w 39:15 number-literal Killed in tests/dedupe.js
+  prsvttge8e8q 39:18 comparison-operator Killed in tests/dedupe.js
+  z0b2phr5ct9z 39:18 comparison-operator Killed in tests/dedupe.js
+  9adevpna6etk 40:3 statement-removal Killed in tests/dedupe.js
+  66kbfwkx4an9 40:24 boolean-literal Killed in tests/dedupe.js
+@ appendArray
+  txhyd82kexcn 47:15 number-literal Killed in tests/dedupe.js
+47|	for (let i = 0; i < length; i++) {
+  g4qcqrcqq0jd 47:18 comparison-operator Survived tests=17  i < length → i <= length
+    near: tests/dedupe.js "dedupe > handles arrays that include arrays"
+  tvjrwxm11ssr 47:18 comparison-operator Killed in tests/dedupe.js
+  k5q1abcjkgy7 48:3 statement-removal Killed in tests/dedupe.js
+@ appendObject
+56|		object.toString !== Object.prototype.toString &&
+  3vm7fys14tq5 56:3 logical-operator Survived tests=11  object.toString !== Object.prototype.toString &&⏎		!object.… → !object.…
+    near: tests/dedupe.js "dedupe > handles arrays that include objects"
+  n929szhyabgn 56:3 logical-operator Survived tests=11  ….prototype.toString &&⏎		!object.toString.toString().include… → ….prototype.toString
+  w829rn8xxhqk 56:3 logical-operator Killed in tests/dedupe.js
+  hr28wefa84cb 59:3 statement-removal Killed in tests/dedupe.js
+  tbc7w9bpyjdz 59:33 boolean-literal Killed in tests/dedupe.js
+  3hnkkfwa08b8 60:3 statement-removal Killed in tests/dedupe.js
+64|		if (hasOwn.call(object, k)) {
+  yf4h502w1ntq 64:7 condition Survived tests=7  hasOwn.call(object, k) → true
+  7ct9hdmvz8va 64:7 condition Killed in tests/dedupe.js
+  j72mfttpzzdb 67:4 statement-removal Killed in tests/dedupe.js
+  w3trm8npbg6f 67:18 condition Killed in tests/dedupe.js
+  zm5xf64f9hwa 67:18 condition Killed in tests/dedupe.js
+
+index.js
+@ classNames
+  zr7562cexssn 4:16 string-literal Killed in tests/index.js
+  j0wtbn22pn08 6:15 number-literal Killed in tests/index.js
+6|	for (let i = 0; i < arguments.length; i++) {
+  173a8c75b0tm 6:18 comparison-operator Survived tests=18  i < arguments.length → i <= arguments.length
+    extend: tests/index.js
+    near: tests/index.js "classNames > handles all types of truthy and falsy property values as expected"
+  0pvkhasswj3w 6:18 comparison-operator Killed in tests/index.js
+  g4f4se0an0x7 8:7 condition Killed in tests/index.js
+  cndjjfbda79z 8:7 condition Killed in tests/index.js
+  98md56bjthvv 13:9 return-value Killed in tests/index.js
+@ parseValue
+  wxy84wr6nawb 17:6 comparison-operator Killed in tests/index.js
+  m9zjbk1r36y7 17:6 comparison-operator Killed in tests/index.js
+  8ms2tz1wrarb 18:10 return-value Killed in tests/index.js
+  cqk4nav680rf 21:6 comparison-operator Killed in tests/index.js
+21|	if (typeof arg !== 'object') {
+  qg2f7e6ygyh2 21:6 comparison-operator Survived tests=17  typeof arg !== 'object' → false
+  bzk0jm0htd7m 22:10 string-literal Killed in tests/index.js
+  b77xs9bf7mpv 25:6 condition Killed in tests/index.js
+  h0gxkxbwv4q6 25:6 condition Killed in tests/index.js
+  bgp62jt0d47k 26:10 return-value Killed in tests/index.js
+29|	if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes('[native code]')) {
+  8zsdkwcpz15k 29:6 logical-operator Survived tests=10  arg.toString !== Object.prototype.toString && !arg.toString… → !arg.toString…
+  62fqja82vgtr 29:6 logical-operator Killed in tests/index.js
+  dnbjjjx4mq8e 29:6 logical-operator Killed in tests/index.js
+  zxpr1grb3zvn 30:10 return-value Killed in tests/index.js
+  vk275ggk097x 33:16 string-literal Killed in tests/index.js
+36|		if (hasOwn.call(arg, key) && arg[key]) {
+  w7ks20f7nfcp 36:7 logical-operator Survived tests=6  hasOwn.call(arg, key) && arg[key] → arg[key]
+  gchdkqkc9kyx 36:7 logical-operator Killed in tests/index.js
+  m7zt0xzcw7q0 36:7 logical-operator Killed in tests/index.js
+  ykp0psmyg0s2 37:4 statement-removal Killed in tests/index.js
+  8evzze9ddgwp 41:9 return-value Killed in tests/index.js
+@ appendClass
+  7vsgwmernxp2 45:6 condition Killed in tests/index.js
+  6zmjtnw8rsyh 45:6 condition Killed in tests/index.js
+  rxpn4qwj0bd8 46:10 return-value Killed in tests/index.js
+  xnted7k0xvr7 49:9 condition Killed in tests/index.js
+  7zpm5dfrp4ma 49:9 condition Killed in tests/index.js
+  v5qkwzjam56m 49:18 arithmetic-operator Killed in tests/index.js
+  6fb2s4cj69hr 49:26 string-literal Killed in tests/index.js
