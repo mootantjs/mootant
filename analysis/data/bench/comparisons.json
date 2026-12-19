@@ -288,6 +288,54 @@
     "changed": []
   },
   {
+    "stem": "fast-json-stringify.m-edit-inc.1",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "6561d24721d3d7147a0cb0d4e2b168a1cb11610624f9b80b40507fc4938b937d",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-edit-inc.2",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "6561d24721d3d7147a0cb0d4e2b168a1cb11610624f9b80b40507fc4938b937d",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-edit-inc.3",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "6561d24721d3d7147a0cb0d4e2b168a1cb11610624f9b80b40507fc4938b937d",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-since.1",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": true,
+    "total": 13,
+    "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-since.2",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": true,
+    "total": 13,
+    "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-since.3",
+    "control": "fast-json-stringify.m-edit-inc.1",
+    "subset": true,
+    "total": 13,
+    "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
+    "changed": []
+  },
+  {
     "stem": "fast-json-stringify.m-one.1",
     "control": "fast-json-stringify.m-cold.1",
     "subset": true,
