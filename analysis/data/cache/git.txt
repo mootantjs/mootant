@@ -1,0 +1,10 @@
+T	src/check.js
+{"scenario":"type","mode":"since","exit":0,"score":null,"status":[],"diagnostics":[]}
+{"scenario":"type","mode":"full","exit":1,"score":0,"status":[{"id":"rvty73fpqf8v","status":"Survived","line":1}],"diagnostics":[]}
+M	src/check.js
+M	src/z.js
+{"scenario":"alias","mode":"since","exit":0,"score":null,"status":[],"diagnostics":[]}
+{"scenario":"alias","mode":"full","exit":1,"score":0,"status":[{"id":"rvty73fpqf8v","status":"Survived","line":2}],"diagnostics":[]}
+M	src/check.js
+{"scenario":"control","mode":"since","exit":1,"score":0,"status":[{"id":"rvty73fpqf8v","status":"Survived","line":2}],"diagnostics":[]}
+{"scenario":"control","mode":"full","exit":1,"score":0,"status":[{"id":"rvty73fpqf8v","status":"Survived","line":2}],"diagnostics":[]}

@@ -1,0 +1,104 @@
+diff --git a/test/repros/BUG-928.sh b/test/repros/BUG-928.sh
+new file mode 100644
+index 0000000..0f4da9a
+--- /dev/null
++++ b/test/repros/BUG-928.sh
+@@ -0,0 +1,98 @@
++#!/usr/bin/env bash
++# Run from a disposable, built worktree of mootant. Only creates new files.
++set -eu
++root=$PWD
++export CACHE_ROOT
++CACHE_ROOT=$(mktemp -d "$root/since-case-XXXXXX")
++export DATA_DIR="$CACHE_ROOT/reports"
++export TEMPLATE_VITEST="$CACHE_ROOT/template-vitest"
++mkdir -p "$TEMPLATE_VITEST/node_modules/.bin" "$TEMPLATE_VITEST/src" "$DATA_DIR"
++printf '#!/usr/bin/env bash\nexec node "%s/bin/mootant.js" "$@"\n' "$root" > "$TEMPLATE_VITEST/node_modules/.bin/mootant"
++chmod +x "$TEMPLATE_VITEST/node_modules/.bin/mootant"
++echo '{"type":"module","scripts":{"test":"node --test"}}' > "$TEMPLATE_VITEST/package.json"
++
++if [[ ${1:-} == archived ]]; then
++  # Reuse the November scenarios with a CLI wrapper for the current checkout.
++  previous=380804aa3b96bcc3bc01e9851e77b35e185bdc3f
++  git show "$previous:analysis/tools/cache/lib.sh" > "$CACHE_ROOT/lib.sh"
++  git show "$previous:analysis/tools/cache/s-since.sh" > "$CACHE_ROOT/s-since.sh"
++  bash "$CACHE_ROOT/s-since.sh" rename_committed rename_unstaged merge_commits shallow_clone symlinks deleted_lines binary_file
++  exit
++fi
++
++for scenario in type alias control; do
++  (
++    work="$CACHE_ROOT/$scenario"
++    mkdir -p "$work/src" "$work/test"
++    cd "$work"
++    cp "$TEMPLATE_VITEST/package.json" .
++    git init -q -b main
++    cat > test/check.test.js <<'TEST'
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++
++import { diff } from '../src/check.js'
++
++test('zero fee', () => {
++  assert.equal(diff(10, 0), 10)
++})
++TEST
++    echo 'export function diff(a, b) { return a + b }' > old.js
++    if [[ $scenario == type ]]; then
++      ln -s ../old.js src/check.js
++    else
++      printf '// stable\n' > src/check.js
++      cat old.js >> src/check.js
++      ln -s ../old.js src/z.js
++    fi
++    git add -A
++    git -c user.name=Fixture -c user.email=a@b commit -qm base
++    if [[ $scenario == type ]]; then
++      unlink src/check.js
++      echo 'export function diff(a, b) { return a - b }' > src/check.js
++    else
++      sed -i 's/a + b/a - b/' src/check.js
++      if [[ $scenario == alias ]]; then
++        ln -sfn check.js src/z.js
++      fi
++    fi
++    git add src
++    git -c user.name=Fixture -c user.email=a@b commit -qm changed
++    git diff --name-status HEAD~1
++    node --test > "$DATA_DIR/$scenario.normal"
++    for mode in since full; do
++      flags=()
++      if [[ $mode == since ]]; then flags=(--since HEAD~1); fi
++      result="$DATA_DIR/$scenario.$mode.json"
++      code=0
++      node "$root/bin/mootant.js" run src/check.js --json --all --verbose --no-cache --threshold 100 --concurrency 1 "${flags[@]}" > "$result" 2>"$result.stderr" || code=$?
++      node --input-type=module - "$result" "$scenario" "$mode" "$code" <<'JS'
++import { readFileSync } from 'node:fs'
++let [, , file, scenario, mode, exit] = process.argv
++let { summary, mutants, diagnostics } = JSON.parse(readFileSync(file, 'utf8'))
++console.log(JSON.stringify({ scenario, mode, exit: Number(exit), score: summary.score,
++  status: mutants.map(({ id, status, line }) => ({ id, status, line })),
++  diagnostics: diagnostics.map(item => item.code) }))
++JS
++    done
++  )
++done
++
++node --input-type=module - "$DATA_DIR" <<'JS'
++import { readFileSync } from 'node:fs'
++import assert from 'node:assert/strict'
++import path from 'node:path'
++
++let failures = []
++for (let key of ['control', 'type', 'alias']) {
++  let [since, full] = ['since', 'full'].map(mode =>
++    JSON.parse(readFileSync(path.join(process.argv[2], key + '.' + mode + '.json'), 'utf8')),
++  )
++  assert.equal(full.summary.score, 0)
++  assert.equal(full.mutants[0].status, 'Survived')
++  if (since.summary.score !== 0 || since.mutants[0]?.id !== full.mutants[0].id) {
++    failures.push(key)
++  }
++}
++assert.deepEqual(failures, [], 'changed source omitted by --since')
++JS
