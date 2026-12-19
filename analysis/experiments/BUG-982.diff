@@ -1,0 +1,208 @@
+diff --git a/test/repros/BUG-982-pair.sh b/test/repros/BUG-982-pair.sh
+new file mode 100644
+index 0000000..1be6bfc
+--- /dev/null
++++ b/test/repros/BUG-982-pair.sh
+@@ -0,0 +1,94 @@
++#!/usr/bin/env bash
++# On Linux, compare two changed files whose context contains comments only.
++set -euo pipefail
++root=$PWD
++folder=$(mktemp -d "$root/git-pair-XXXXXX")
++mkdir -p "$folder"/{src,test,reports}
++cd "$folder"
++unset GIT_DIFF_OPTS
++git init -q -b main
++printf '%s\n' '{"type":"module","scripts":{"test":"node --test"}}' > package.json
++cat >src/first.js <<'JS'
++// Calculate a subtotal.
++// The second argument is a fee.
++export function first(a, b) { return a + b }
++// Assumes whole amounts.
++// All amounts are in cents.
++JS
++cat >src/second.js <<'JS'
++export function second(a, b) { return a + b }
++JS
++cat >test/check.test.js <<'JS'
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++
++import { second } from '../src/second.js'
++import { first } from '../src/first.js'
++
++test('computes the price', () => {
++  assert.equal(first(2, 1), 1)
++  assert.equal(second(3, 0), 3)
++})
++JS
++git add package.json src test
++git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=Fixture -c user.email=test@example.invalid commit -qm initial
++sed -i 's/a + b/a - b/' src/{first,second}.js
++git add src
++git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=Fixture -c user.email=test@example.invalid commit -qm updated
++for mode in control one two; do
++  if [[ $mode == one ]]; then export GIT_DIFF_OPTS=--unified=1; fi
++  if [[ $mode == two ]]; then export GIT_DIFF_OPTS=--unified=2; fi
++  git diff --unified=0 HEAD~1 -- src >"reports/$mode.patch"
++  status=0
++  node "$root/bin/mootant.js" run src --since HEAD~1 --threshold 100 --concurrency 1 --no-cache --json --all --verbose >"reports/$mode.json" 2>"reports/$mode.err" || status=$?
++  echo "$status" >"reports/$mode.exit"
++  node "$root/bin/mootant.js" list src --since HEAD~1 --json >"reports/$mode.list"
++done
++unset GIT_DIFF_OPTS
++node --test >reports/base.log
++for name in first second; do
++  cp "src/$name.js" reports/source
++  sed 's/a - b/a + b/' reports/source >"src/$name.js"
++  status=0
++  node --test >"reports/$name.log" || status=$?
++  echo "$status" >"reports/$name.exit"
++  cp reports/source "src/$name.js"
++done
++node --input-type=module - <<'JS'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++
++let output = []
++for (let mode of ['control', 'one', 'two']) {
++  let report = JSON.parse(readFileSync('reports/' + mode + '.json', 'utf8'))
++  let list = JSON.parse(readFileSync('reports/' + mode + '.list', 'utf8'))
++  let exit = Number(readFileSync('reports/' + mode + '.exit', 'utf8'))
++  assert.equal(report.summary.totalErrors, 0)
++  let patch = readFileSync('reports/' + mode + '.patch', 'utf8')
++  output.push({
++    patch,
++    mode,
++    exit,
++    score: report.summary.score,
++    list: list.mutants.map(item => item.id),
++    run: report.mutants.map(({ id, file, line, original, replacement, status, killedIn }) =>
++      ({ id, file, line, original, replacement, status, killedIn })),
++    diagnostics: report.diagnostics.map(entry => entry.code),
++  })
++}
++let physical = ['first', 'second'].map(name => Number(readFileSync('reports/' + name + '.exit', 'utf8')))
++console.log(JSON.stringify({ output, physical }))
++assert.deepEqual(physical, [1, 0])
++assert.equal(output[0].score, 50)
++assert.equal(output[0].exit, 1)
++assert.deepEqual(output[0].run.map(row => row.status), ['Killed', 'Survived'])
++for (let trial of output) {
++  for (let entry of trial.run) {
++    assert.equal(entry.original, 'a - b')
++    assert.equal(entry.replacement, 'a + b')
++  }
++  assert.deepEqual(output[0].run, trial.run)
++  assert.deepEqual(output[0].list, trial.list)
++  assert.equal(output[0].exit, trial.exit)
++}
++JS
+diff --git a/test/repros/BUG-982.sh b/test/repros/BUG-982.sh
+new file mode 100644
+index 0000000..2cc5469
+--- /dev/null
++++ b/test/repros/BUG-982.sh
+@@ -0,0 +1,102 @@
++#!/usr/bin/env bash
++# A fixture controls Git's diff context without touching the user's Git config.
++set -euo pipefail
++direction=${1:-block}
++if [[ $direction != pass && $direction != block ]]; then exit 2; fi
++root=$PWD
++folder=$(mktemp -d "$root/git-context-XXXXXX")
++mkdir -p "$folder"/{src,test,reports}
++cd "$folder"
++unset GIT_DIFF_OPTS
++git init -q -b main
++printf '%s\n' '{"type":"module","scripts":{"test":"node --test"}}' > package.json
++cat >src/example.js <<'JS'
++export function subtotal(a, b) { return a + b }
++export function diff(a, b) { return a + b }
++export function extra(a, b) { return a + b }
++JS
++cat >test/example.test.js <<'JS'
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++
++import { diff, extra, subtotal } from '../src/example.js'
++
++test('computes the price', () => {
++  assert.equal(subtotal(1, 0), 1)
++  assert.equal(diff(2, 1), 1)
++  assert.equal(extra(3, 0), 3)
++})
++JS
++if [[ $direction == pass ]]; then
++  sed -i 's/subtotal(1, 0), 1/subtotal(1, 1), 2/;s/diff(2, 1), 1/diff(2, 0), 2/;s/extra(3, 0), 3/extra(3, 1), 4/' test/example.test.js
++fi
++git add package.json src test
++git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=Fixture -c user.email=test@example.invalid commit -qm initial
++sed -i '2s/a + b/a - b/' src/example.js
++git add src
++git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=Fixture -c user.email=test@example.invalid commit -qm updated
++for mode in control config environment; do
++  if [[ $mode == config ]]; then git config --local diff.context 2; fi
++  if [[ $mode == environment ]]; then export GIT_DIFF_OPTS=--unified=2; fi
++  git diff --unified=0 HEAD~1 -- src/example.js | tee "reports/$mode.patch" >&2
++  status=0
++  node "$root/bin/mootant.js" run src --since HEAD~1 --threshold 50 --concurrency 1 --no-cache --json --all --verbose >"reports/$mode.json" 2>"reports/$mode.err" || status=$?
++  echo "$status" >"reports/$mode.exit"
++  node "$root/bin/mootant.js" list src --since HEAD~1 --json >"reports/$mode.list"
++done
++unset GIT_DIFF_OPTS
++node --test >reports/base.log
++cp src/example.js reports/source
++for row in 1 2 3; do
++  if [[ $row == 2 ]]; then
++    sed '2s/a - b/a + b/' reports/source >src/example.js
++  else
++    sed "${row}s/a + b/a/" reports/source >src/example.js
++  fi
++  status=0
++  node --test >"reports/$row.log" || status=$?
++  echo "$status" >"reports/$row.exit"
++done
++cp reports/source src/example.js
++node --input-type=module - "$direction" <<'JS'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++
++let direction = process.argv[2]
++let output = []
++for (let mode of ['control', 'config', 'environment']) {
++  let report = JSON.parse(readFileSync('reports/' + mode + '.json', 'utf8'))
++  let list = JSON.parse(readFileSync('reports/' + mode + '.list', 'utf8'))
++  let exit = Number(readFileSync('reports/' + mode + '.exit', 'utf8'))
++  assert.equal(report.summary.totalErrors, 0)
++  let patch = readFileSync('reports/' + mode + '.patch', 'utf8')
++  let header = patch.split('\n').find(line => line.startsWith('@@ '))
++  output.push({
++    header,
++    mode,
++    exit,
++    score: report.summary.score,
++    list: list.mutants.map(item => item.id),
++    run: report.mutants.map(({ id, line, original, replacement, status, killedIn }) =>
++      ({ id, line, original, replacement, status, killedIn })),
++    diagnostics: report.diagnostics.map(entry => entry.code),
++  })
++}
++let physical = [1, 2, 3].map(row => Number(readFileSync('reports/' + row + '.exit', 'utf8')))
++console.log(JSON.stringify({ direction, output, physical }))
++assert.deepEqual(physical, direction === 'pass' ? [1, 0, 1] : [0, 1, 0])
++for (let trial of output) {
++  for (let entry of trial.run) {
++    assert.equal(entry.replacement, entry.line === 2 ? 'a + b' : 'a')
++    assert.equal(entry.status, physical[entry.line - 1] ? 'Killed' : 'Survived')
++  }
++}
++assert.deepEqual(output[0].run.map(row => row.line), [2])
++assert.equal(output[0].exit, direction === 'pass' ? 1 : 0)
++assert.deepEqual(output[0].run, output[1].run)
++assert.deepEqual(output[0].list, output[1].list)
++assert.equal(output[0].exit, output[1].exit)
++assert.deepEqual(output[0].run, output[2].run)
++assert.deepEqual(output[0].list, output[2].list)
++assert.equal(output[0].exit, output[2].exit)
++JS
