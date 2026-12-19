@@ -1,0 +1,137 @@
+diff --git a/test/repros/BUG-983.ts b/test/repros/BUG-983.ts
+new file mode 100644
+index 0000000..d91b892
+--- /dev/null
++++ b/test/repros/BUG-983.ts
+@@ -0,0 +1,131 @@
++import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
++import { spawnSync } from 'node:child_process'
++import { strict as assert } from 'node:assert'
++import path from 'node:path'
++
++let [, , scenario = 'barrel', reverse] = process.argv
++assert.ok(['barrel', 'self', 'local', 'unrelated'].includes(scenario))
++let root = process.cwd()
++let folder = mkdtempSync(path.join(root, 'region-case-'))
++mkdirSync(path.join(folder, 'src'))
++mkdirSync(path.join(folder, 'test'))
++writeFileSync(
++  path.join(folder, 'package.json'),
++  JSON.stringify({ type: 'module', scripts: { test: 'node --test' } }),
++)
++let file = path.join(folder, 'src/check.js')
++let imports: Record<string, string> = {
++  self: "import { price as rate } from './check.js'",
++  barrel: "import { rate } from './index.js'",
++  local: 'let rate = price',
++  unrelated: 'let rate = 1',
++}
++writeFileSync(
++  path.join(folder, 'src/index.js'),
++  "export { price as rate } from './check.js'\n",
++)
++let before = reverse === 'reverse' ? 0 : 1
++let after = 1 - before
++let source = [
++  '// mootant-ignore-next-line',
++  'export const price = ' + before,
++  imports[scenario],
++  'export function diff(a, b) {',
++  '  // mootant-ignore-next-line',
++  '  let fee = rate * b',
++  '  return a - fee',
++  '}',
++  '',
++].join('\n')
++writeFileSync(file, source)
++writeFileSync(
++  path.join(folder, 'test/check.test.js'),
++  [
++    "import assert from 'node:assert/strict'",
++    "import { test } from 'node:test'",
++    "import { diff } from '../src/check.js'",
++    "test('never exceeds the original price', () => assert.ok(diff(10, 1) <= 10))",
++    '',
++  ].join('\n'),
++)
++let command = [
++  path.resolve('bin/mootant.js'),
++  'run',
++  'src/check.js',
++  '--json',
++  '--verbose',
++  '--all',
++  '--threshold',
++  '100',
++  '--concurrency',
++  '1',
++]
++let output: unknown[] = []
++
++/**
++ * Records a CLI result or the independent test outcome.
++ *
++ * @param tag - Trial name.
++ * @param flags - CLI options.
++ * @param physical - Expected exit code of an ordinary test run.
++ * @returns The observed target mutant when the CLI was invoked.
++ */
++function observe(tag: string, flags: string[], physical?: number) {
++  let result = spawnSync(
++    process.execPath,
++    physical === undefined ? [...command, ...flags] : ['--test'],
++    { cwd: folder, encoding: 'utf8', timeout: 60_000 },
++  )
++  if (result.error) {
++    throw result.error
++  }
++  if (physical !== undefined) {
++    assert.equal(result.status, physical, result.stdout + result.stderr)
++    if (physical === 1) {
++      assert.match(result.stdout, /ERR_ASSERTION/u)
++    }
++    output.push({ tag, exit: result.status })
++    return null
++  }
++  assert.ok(result.stdout.trim(), result.stderr)
++  let report = JSON.parse(result.stdout)
++  assert.equal(report.summary.totalErrors, 0, result.stderr)
++  let target = report.mutants.find(
++    (entry: { original: string }) => entry.original === 'a - fee',
++  )
++  assert.ok(target, result.stdout)
++  assert.equal(target.replacement, 'a + fee')
++  let observation = {
++    tag,
++    exit: result.status,
++    score: report.summary.score,
++    dry: report.summary.runs.dry ?? 0,
++    id: target.id,
++    status: target.status,
++    killedIn: target.killedIn,
++    cached: target.cached,
++    diagnostics: report.diagnostics.map((d: { code: string }) => d.code),
++  }
++  output.push(observation)
++  return observation
++}
++let cold = observe('cold', [])!
++source = source.replace('price = ' + before, 'price = ' + after)
++writeFileSync(file, source)
++let region = observe('region', ['--incremental'])!
++let normal = observe('ordinary', [])!
++let fresh = observe('fresh', ['--no-cache'])!
++observe('unchanged', [], 0)
++let fee = scenario === 'unrelated' ? 1 : after
++try {
++  writeFileSync(file, source.replace('a - fee', 'a + fee'))
++  observe('physical', [], fee)
++} finally {
++  writeFileSync(file, source)
++}
++console.log(JSON.stringify({ scenario, before, after, output }))
++assert.equal(cold.id, fresh.id)
++assert.equal(fresh.status, fee === 1 ? 'Killed' : 'Survived')
++assert.equal(normal.status, fresh.status)
++assert.equal(region.id, fresh.id)
++assert.equal(region.status, fresh.status, 'stale region')
