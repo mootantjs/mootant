@@ -1,0 +1,21 @@
+Sat Dec 19 15:28:05 UTC 2026
+419570 cheerio.list-all.json
+299377 cheerio.list-skipped.json
+133316 cheerio.list.json
+852263 total
+Sat Dec 19 15:28:06 UTC 2026
+272331 path-to-regexp.list-all.json
+194963 path-to-regexp.list-skipped.json
+ 85533 path-to-regexp.list.json
+552827 total
+Sat Dec 19 15:28:08 UTC 2026
+251113 fast-json-stringify.list-all.json
+176305 fast-json-stringify.list-skipped.json
+ 92224 fast-json-stringify.list.json
+519642 total
+Sat Dec 19 15:28:10 UTC 2026
+300510 perfectionist.list-all.json
+224939 perfectionist.list-skipped.json
+ 95358 perfectionist.list.json
+620807 total
+Sat Dec 19 15:28:12 UTC 2026

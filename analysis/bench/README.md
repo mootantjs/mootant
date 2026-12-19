@@ -56,3 +56,17 @@ node analysis/bench/report/summarize.ts /path/to/bench/runs "$old/analysis" "$de
 Для [пяти повторов на реальном проекте](repeat-real.sh) создай аналогичные собранные деревья real-control, real-lazy и real-hash, но без генератора и его данных. В каждое примени [конфиг догфудинга](../experiments/dogfood.diff). Запускай сценарий из родителя. Для проверки вывода — `node /path/to/analysis/bench/report/summarize-real.ts repeat-real real.json`. Отдельно для полного догфудинга нужен checkout dog с тем же конфигом и папкой dog-runs рядом. Из dog запускай [dogfood.sh](dogfood.sh) с аргументами по одному — json, text, skipped, git, identity, terminal. Затем `node /path/to/analysis/bench/report/summarize-dog.ts ../dog-runs /existing/output/folder`.
 
 Для [повтора со снимком](repeat-cache.sh) собери два дерева replay-control и replay-hash как real-control и real-hash. Из того же родителя выполни сценарий и затем `node /path/to/analysis/bench/report/summarize-real.ts repeat-cache snapshot.json --snapshot`. При включённом кэше скрипт дополнительно сверяет число реальных попаданий и dry run.
+
+## Цена различимой замены
+
+После выполнения сценариев из [разбора выживших](../data/competitors/empirical/README.md) положи выгрузки двух инструментов в папку `analysis/data/competitors/empirical` и таблицы стенда в `analysis/data/bench`. Для пересчёта на уже сохранённых результатах достаточно Node 24 из корня ветки анализа.
+
+```sh
+tmp=$(mktemp)
+node analysis/bench/report/useful.ts > "$tmp"
+cmp "$tmp" analysis/data/bench/useful.json
+```
+
+Входы расчёта — cells.json, verdicts.json, inputs.json, strict.json, результаты обычных тестов и всех примеров в парах файлов *-ordinary.json и *-examples.json. До подсчёта проверяются согласованность трёх холодных результатов, успешность оригинала, число тестов после каждой замены и соответствие списка id наблюдаемым отклонениям на выбранных входах. Медиана времени делится отдельно на число отличимых мутантов и на число различающих проверок.
+
+Для ранее исследованных четырёх проектов размеры текущего и подробного списка перепроверены 19 декабря в 15:28:05–15:28:12 UTC. [Размеры в байтах](../data/bench/list-bytes.log) можно получить из каждого подготовленного проекта с тем же массивом файлов MUTATE тремя командами `list --json`, `list --json --skipped` и `list --json --skipped --verbose`. Исходная команда и запись в файл есть в [скрипте точки](harness/point.sh) и [подготовке](harness/prepare.sh). Убедись, что обычный список совпадает по байтам с первым запуском. На всех четырёх проектах это условие выполнено.

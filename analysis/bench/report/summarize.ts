@@ -14,26 +14,37 @@ let ledger: Record<string, unknown> = {}
 let lines = [
   '# Измерения на шести проектах',
   '',
-  'Медиана [минимум–максимум]. Одно значение означает совпадение после округления. Три повтора, если не указано иное. Время в секундах. Ноябрьские часы и размеры взяты из [архива](https://github.com/mootantjs/mootant/tree/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/data). Здесь и далее «кандидаты» означает Survived + NoCoverage.',
+  'Медиана [минимум–максимум]. Одно значение означает совпадение после округления. Время в секундах, только завершённые серии из трёх успешных запусков. Ноябрьские данные взяты из [архива](https://github.com/mootantjs/mootant/tree/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/data). «Кандидаты» означает Survived + NoCoverage. Все поля после времени относятся к декабрю.',
   '',
 ]
 let projects = ['cheerio', 'path-to-regexp', 'fast-json-stringify', 'perfectionist', 'ms', 'sprintf']
 for (let project of projects) {
   lines.push('## ' + project, '')
   let oldList = join(old, 'data/competitors/lists', project + '-list.json')
+  let currentList = join(root, project + '.list.json')
+  if (existsSync(currentList)) {
+    let current = JSON.parse(readFileSync(currentList, 'utf8')).summary
+    let prior = existsSync(oldList)
+      ? JSON.parse(readFileSync(oldList, 'utf8')).summary.totalPending
+      : '—'
+    lines.push(
+      'Мутанты Pending на этих исходниках. Ноябрь ' + prior + ', декабрь ' + current.totalPending +
+        '. Декабрьский list --json занимает ' + statSync(currentList).size + ' байт.',
+      '',
+    )
+  }
   let full = join(root, project + '.list-all.json')
   let skipped = join(root, project + '.list-skipped.json')
-  if (existsSync(skipped)) {
+  if (existsSync(skipped) && existsSync(full)) {
     let prior = existsSync(oldList) ? statSync(oldList).size : '—'
     lines.push('Байты list --skipped --json. Ноябрь ' + prior + ', декабрь ' + statSync(skipped).size + ', с декабрьским --verbose ' + statSync(full).size + '.', '')
   }
-  lines.push('| Точка | n | Ноябрь, с | Декабрь, с | Всего | Кандидаты | Score, % | Из кэша | мс/мутант | с/кандидат | Полный JSON, байт | Компактный, байт |',
-    '|---|---:|---|---|---|---|---|---|---|---|---|---|')
+  let measures: string[] = []
   let phases = []
   let cold: unknown[][] | undefined
   for (let point of ['m-cold', 's-cold', 'm-warm', 'm-edit-inc', 'm-since', 'm-one', 'm-fast', 'm-parallel', 'test', 'list']) {
     let files = readdirSync(root).filter(name => name.startsWith(project + '.' + point + '.') && name.endsWith('.time')).sort()
-    if (!files.length) {
+    if (files.length !== 3) {
       continue
     }
     let group = []
@@ -41,6 +52,9 @@ for (let project of projects) {
     for (let file of files) {
       let stem = file.slice(0, -5)
       let { rows, ...record } = await readMeasurement(root, stem, point)
+      if (record.timer.exit !== 0 || record.timer.signal !== null) {
+        throw new Error('Incomplete benchmark observation: ' + stem)
+      }
       group.push(record)
       let key = project + '.' + point
       let control = ['m-fast', 'm-parallel', 'm-warm'].includes(point) ? cold : reference
@@ -80,7 +94,7 @@ for (let project of projects) {
       cells[11] = cells[10]
       cells[10] = '—'
     }
-    lines.push('| ' + cells.join(' | ') + ' |')
+    measures.push('| ' + cells.join(' | ') + ' |')
     if (group[0]?.phases) {
       let times = ['startup', 'dryRun', 'batch', 'isolated', 'typecheck', 'total'].map(phase =>
         span(group.map(row => row.phases[phase] === null ? NaN : row.phases[phase] / 1000), 3),
@@ -89,7 +103,15 @@ for (let project of projects) {
       phases.push('| ' + [point, ...times].join(' | ') + ' |')
     }
   }
-  lines.push('', '| Фаза, с | Startup | Dry run | Batch | Isolated | Typecheck | Total | Вне total |', '|---|---|---|---|---|---|---|---|', ...phases, '')
+  if (measures.length) {
+    lines.push('| Точка | n | Ноябрь, с | Декабрь, с | Всего | Кандидаты | Score, % | Из кэша | мс/мутант | с/кандидат | Полный JSON, байт | Компактный, байт |',
+      '|---|---:|---|---|---|---|---|---|---|---|---|---|', ...measures, '')
+  } else {
+    lines.push('В этом срезе нет завершённых троек измерений. По числу Pending нельзя определить score или время полного запуска.', '')
+  }
+  if (phases.length) {
+    lines.push('| Фаза, с | Startup | Dry run | Batch | Isolated | Typecheck | Total | Вне total |', '|---|---|---|---|---|---|---|---|', ...phases, '')
+  }
   let oldCold = previous['results/' + project + '/m-cold']?.summary
   if (oldCold) {
     lines.push('Ноябрь, первый холодный run Mootant — ' + oldCold.totalMutants + ' мутантов, score ' + oldCold.score + '%.', '')

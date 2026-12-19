@@ -231,6 +231,750 @@
     "differences": []
   },
   {
+    "project": "ms",
+    "point": "m-warm",
+    "stem": "ms.m-warm.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:24.285Z",
+      "end": "2026-12-19T14:22:31.312Z",
+      "ms": 7025.962631,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 217131,
+    "slimBytes": 9058,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3570,
+      "batch": null,
+      "isolated": 61,
+      "startup": 1231,
+      "dryRun": 1748,
+      "total": 6612
+    },
+    "cached": 143,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-warm",
+    "stem": "ms.m-warm.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:31.411Z",
+      "end": "2026-12-19T14:22:38.207Z",
+      "ms": 6794.1269059999995,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 217131,
+    "slimBytes": 9058,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3668,
+      "batch": null,
+      "isolated": 59,
+      "startup": 1227,
+      "dryRun": 1356,
+      "total": 6309
+    },
+    "cached": 143,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-warm",
+    "stem": "ms.m-warm.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:38.385Z",
+      "end": "2026-12-19T14:22:45.195Z",
+      "ms": 6808.396299,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 217131,
+    "slimBytes": 9058,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3445,
+      "batch": null,
+      "isolated": 60,
+      "startup": 1093,
+      "dryRun": 1411,
+      "total": 6009
+    },
+    "cached": 143,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-edit-inc",
+    "stem": "ms.m-edit-inc.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:26:12.225Z",
+      "end": "2026-12-19T14:26:48.655Z",
+      "ms": 36428.213433000004,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 219825,
+    "slimBytes": 9492,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3652,
+      "batch": null,
+      "isolated": 29268,
+      "startup": 1119,
+      "dryRun": 1780,
+      "total": 35819
+    },
+    "cached": 10,
+    "reasons": [
+      "config-overridden",
+      "incremental-reuse"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-edit-inc",
+    "stem": "ms.m-edit-inc.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:26:48.782Z",
+      "end": "2026-12-19T14:27:25.923Z",
+      "ms": 37140.467881000004,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 219823,
+    "slimBytes": 9492,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3676,
+      "batch": null,
+      "isolated": 30347,
+      "startup": 1264,
+      "dryRun": 1428,
+      "total": 36714
+    },
+    "cached": 10,
+    "reasons": [
+      "config-overridden",
+      "incremental-reuse"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-edit-inc",
+    "stem": "ms.m-edit-inc.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:27:26.017Z",
+      "end": "2026-12-19T14:28:03.443Z",
+      "ms": 37424.837509,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "score": 90.97,
+    "bytes": 219823,
+    "slimBytes": 9492,
+    "targeted": 13,
+    "total": 144,
+    "phases": {
+      "typecheck": 3837,
+      "batch": null,
+      "isolated": 30678,
+      "startup": 1196,
+      "dryRun": 1266,
+      "total": 36977
+    },
+    "cached": 10,
+    "reasons": [
+      "config-overridden",
+      "incremental-reuse"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-since",
+    "stem": "ms.m-since.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:22:55.174Z",
+      "end": "2026-12-19T14:23:00.289Z",
+      "ms": 5114.583719,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5668,
+    "slimBytes": 751,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2082,
+      "startup": 1014,
+      "dryRun": 1661,
+      "total": 4757
+    },
+    "cached": 0,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-since",
+    "stem": "ms.m-since.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:23:00.375Z",
+      "end": "2026-12-19T14:23:05.535Z",
+      "ms": 5158.707061,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5668,
+    "slimBytes": 751,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2222,
+      "startup": 1137,
+      "dryRun": 1467,
+      "total": 4825
+    },
+    "cached": 0,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-since",
+    "stem": "ms.m-since.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:23:05.642Z",
+      "end": "2026-12-19T14:23:10.758Z",
+      "ms": 5114.297863000001,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5668,
+    "slimBytes": 751,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2084,
+      "startup": 1003,
+      "dryRun": 1483,
+      "total": 4570
+    },
+    "cached": 0,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-one",
+    "stem": "ms.m-one.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "start": "2026-12-19T14:23:17.148Z",
+      "end": "2026-12-19T14:23:22.341Z",
+      "ms": 5191.361411,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5603,
+    "slimBytes": 672,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1982,
+      "startup": 1107,
+      "dryRun": 1741,
+      "total": 4830
+    },
+    "cached": null,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-one",
+    "stem": "ms.m-one.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "start": "2026-12-19T14:23:22.426Z",
+      "end": "2026-12-19T14:23:27.467Z",
+      "ms": 5040.185043,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5603,
+    "slimBytes": 672,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2041,
+      "startup": 1286,
+      "dryRun": 1318,
+      "total": 4645
+    },
+    "cached": null,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "m-one",
+    "stem": "ms.m-one.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "start": "2026-12-19T14:23:27.548Z",
+      "end": "2026-12-19T14:23:32.458Z",
+      "ms": 4909.024509,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5603,
+    "slimBytes": 672,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1950,
+      "startup": 1018,
+      "dryRun": 1325,
+      "total": 4293
+    },
+    "cached": null,
+    "reasons": [
+      "config-overridden"
+    ],
+    "tests": 167,
+    "runner": "jest",
+    "version": "30.0.5",
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "test",
+    "stem": "ms.test.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "start": "2026-12-19T14:28:05.524Z",
+      "end": "2026-12-19T14:28:07.277Z",
+      "ms": 1751.397803,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "test",
+    "stem": "ms.test.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "start": "2026-12-19T14:28:07.370Z",
+      "end": "2026-12-19T14:28:08.708Z",
+      "ms": 1337.134658,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "test",
+    "stem": "ms.test.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "start": "2026-12-19T14:28:08.782Z",
+      "end": "2026-12-19T14:28:10.137Z",
+      "ms": 1353.569735,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "list",
+    "stem": "ms.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:12.818Z",
+      "end": "2026-12-19T14:28:13.226Z",
+      "ms": 407.734801,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 144
+    },
+    "score": null,
+    "bytes": 39080,
+    "targeted": 0,
+    "total": 144,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "list",
+    "stem": "ms.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:13.307Z",
+      "end": "2026-12-19T14:28:14.003Z",
+      "ms": 694.93229,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 144
+    },
+    "score": null,
+    "bytes": 39080,
+    "targeted": 0,
+    "total": 144,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "list",
+    "stem": "ms.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:14.093Z",
+      "end": "2026-12-19T14:28:14.470Z",
+      "ms": 376.239422,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 144
+    },
+    "score": null,
+    "bytes": 39080,
+    "targeted": 0,
+    "total": 144,
+    "reasons": [],
+    "differences": []
+  },
+  {
     "project": "sprintf",
     "point": "m-cold",
     "stem": "sprintf.m-cold.1",
@@ -459,6 +1203,720 @@
     "bytes": 171111,
     "targeted": 78,
     "total": 290,
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-warm",
+    "stem": "sprintf.m-warm.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:07.272Z",
+      "end": "2026-12-19T14:22:13.169Z",
+      "ms": 5896.1262289999995,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350065,
+    "slimBytes": 39725,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 4317,
+      "startup": 477,
+      "dryRun": 522,
+      "total": 5316
+    },
+    "cached": 260,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-warm",
+    "stem": "sprintf.m-warm.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:13.265Z",
+      "end": "2026-12-19T14:22:18.437Z",
+      "ms": 5171.175799,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350065,
+    "slimBytes": 39725,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 3922,
+      "startup": 375,
+      "dryRun": 279,
+      "total": 4576
+    },
+    "cached": 260,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-warm",
+    "stem": "sprintf.m-warm.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T14:22:18.520Z",
+      "end": "2026-12-19T14:22:23.765Z",
+      "ms": 5244.211482000001,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350065,
+    "slimBytes": 39725,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 3917,
+      "startup": 467,
+      "dryRun": 314,
+      "total": 4697
+    },
+    "cached": 260,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-edit-inc",
+    "stem": "sprintf.m-edit-inc.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:23:33.001Z",
+      "end": "2026-12-19T14:24:25.752Z",
+      "ms": 52750.267334000004,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355009,
+    "slimBytes": 40882,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 51461,
+      "startup": 363,
+      "dryRun": 284,
+      "total": 52107
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-edit-inc",
+    "stem": "sprintf.m-edit-inc.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:24:25.842Z",
+      "end": "2026-12-19T14:25:18.509Z",
+      "ms": 52666.464284999995,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355011,
+    "slimBytes": 40882,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 51080,
+      "startup": 713,
+      "dryRun": 294,
+      "total": 52087
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-edit-inc",
+    "stem": "sprintf.m-edit-inc.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--incremental"
+      ],
+      "start": "2026-12-19T14:25:18.606Z",
+      "end": "2026-12-19T14:26:11.718Z",
+      "ms": 53110.25309699999,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355011,
+    "slimBytes": 40882,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 51827,
+      "startup": 389,
+      "dryRun": 308,
+      "total": 52524
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-since",
+    "stem": "sprintf.m-since.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:22:45.775Z",
+      "end": "2026-12-19T14:22:48.754Z",
+      "ms": 2977.889972,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 4,
+      "Survived": 1,
+      "NoCoverage": 1
+    },
+    "score": 66.67,
+    "bytes": 50711,
+    "slimBytes": 1480,
+    "targeted": 2,
+    "total": 6,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1659,
+      "startup": 433,
+      "dryRun": 279,
+      "total": 2371
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-since",
+    "stem": "sprintf.m-since.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:22:48.840Z",
+      "end": "2026-12-19T14:22:51.690Z",
+      "ms": 2848.804359,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 4,
+      "Survived": 1,
+      "NoCoverage": 1
+    },
+    "score": 66.67,
+    "bytes": 50711,
+    "slimBytes": 1480,
+    "targeted": 2,
+    "total": 6,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1116,
+      "startup": 414,
+      "dryRun": 683,
+      "total": 2213
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-since",
+    "stem": "sprintf.m-since.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T14:22:51.785Z",
+      "end": "2026-12-19T14:22:54.566Z",
+      "ms": 2780.114052,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 4,
+      "Survived": 1,
+      "NoCoverage": 1
+    },
+    "score": 66.67,
+    "bytes": 50709,
+    "slimBytes": 1480,
+    "targeted": 2,
+    "total": 6,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1042,
+      "startup": 523,
+      "dryRun": 272,
+      "total": 1837
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-one",
+    "stem": "sprintf.m-one.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "start": "2026-12-19T14:23:11.346Z",
+      "end": "2026-12-19T14:23:13.082Z",
+      "ms": 1734.744632,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 24388,
+    "slimBytes": 443,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 302,
+      "startup": 350,
+      "dryRun": 473,
+      "total": 1125
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-one",
+    "stem": "sprintf.m-one.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "start": "2026-12-19T14:23:13.165Z",
+      "end": "2026-12-19T14:23:14.734Z",
+      "ms": 1568.0953279999999,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 24387,
+    "slimBytes": 442,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 305,
+      "startup": 372,
+      "dryRun": 229,
+      "total": 906
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-one",
+    "stem": "sprintf.m-one.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "start": "2026-12-19T14:23:14.858Z",
+      "end": "2026-12-19T14:23:16.367Z",
+      "ms": 1507.9498569999998,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 24387,
+    "slimBytes": 442,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 276,
+      "startup": 385,
+      "dryRun": 231,
+      "total": 892
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "test",
+    "stem": "sprintf.test.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "start": "2026-12-19T14:28:03.976Z",
+      "end": "2026-12-19T14:28:04.152Z",
+      "ms": 174.492973,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "test",
+    "stem": "sprintf.test.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "start": "2026-12-19T14:28:04.230Z",
+      "end": "2026-12-19T14:28:04.645Z",
+      "ms": 414.04446199999995,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "test",
+    "stem": "sprintf.test.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "start": "2026-12-19T14:28:04.809Z",
+      "end": "2026-12-19T14:28:04.982Z",
+      "ms": 171.774063,
+      "exit": 0,
+      "signal": null
+    },
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "list",
+    "stem": "sprintf.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:10.698Z",
+      "end": "2026-12-19T14:28:11.096Z",
+      "ms": 396.350859,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 296
+    },
+    "score": null,
+    "bytes": 106396,
+    "targeted": 0,
+    "total": 296,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "list",
+    "stem": "sprintf.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:11.171Z",
+      "end": "2026-12-19T14:28:11.799Z",
+      "ms": 627.216495,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 296
+    },
+    "score": null,
+    "bytes": 106396,
+    "targeted": 0,
+    "total": 296,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "list",
+    "stem": "sprintf.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "start": "2026-12-19T14:28:11.892Z",
+      "end": "2026-12-19T14:28:12.288Z",
+      "ms": 395.19325,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 296
+    },
+    "score": null,
+    "bytes": 106396,
+    "targeted": 0,
+    "total": 296,
+    "reasons": [],
     "differences": []
   }
 ]
