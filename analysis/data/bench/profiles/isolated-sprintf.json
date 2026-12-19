@@ -1,0 +1,332 @@
+{
+  "project": "sprintf",
+  "runner": "mocha",
+  "version": "12.0.3",
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "src/sprintf.js",
+    "--all",
+    "--json",
+    "--verbose",
+    "--no-cache",
+    "--concurrency",
+    "3",
+    "--mutant",
+    "1d9ysjm9gjmr",
+    "--mutant",
+    "mt2d6qyh8jvv",
+    "--mutant",
+    "e4pd4tctgaja"
+  ],
+  "comparison": "against CPU sample by id, status, file, test, cause",
+  "trials": [
+    {
+      "run": 1,
+      "start": "2026-12-19T14:40:24.678Z",
+      "end": "2026-12-19T14:40:26.722Z",
+      "tests": 28,
+      "same": 3,
+      "differences": [],
+      "score": 66.67,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 3,
+        "loadErrors": 4,
+        "tries": 28,
+        "startupMs": 178,
+        "loadMs": 519,
+        "durationMs": 544,
+        "tryMs": 11.962163000000118
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 57,
+              "loadMs": 90,
+              "durationMs": 91,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 88,
+              "durationMs": 90,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 0,
+              "loadMs": 88,
+              "durationMs": 99,
+              "tries": 25,
+              "tryMs": 7.165494000000109,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 64,
+              "loadMs": 83,
+              "durationMs": 84,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 85,
+              "durationMs": 87,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 57,
+              "loadMs": 85,
+              "durationMs": 93,
+              "tries": 3,
+              "tryMs": 4.7966690000000085,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "start": "2026-12-19T14:40:26.858Z",
+      "end": "2026-12-19T14:40:28.852Z",
+      "tests": 28,
+      "same": 3,
+      "differences": [],
+      "score": 66.67,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 3,
+        "loadErrors": 4,
+        "tries": 28,
+        "startupMs": 185,
+        "loadMs": 489,
+        "durationMs": 511,
+        "tryMs": 10.641749000000004
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 76,
+              "loadMs": 75,
+              "durationMs": 77,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 99,
+              "durationMs": 100,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 0,
+              "loadMs": 79,
+              "durationMs": 89,
+              "tries": 25,
+              "tryMs": 6.561703000000023,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 55,
+              "loadMs": 78,
+              "durationMs": 79,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 77,
+              "durationMs": 78,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 54,
+              "loadMs": 81,
+              "durationMs": 88,
+              "tries": 3,
+              "tryMs": 4.080045999999982,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "start": "2026-12-19T14:40:28.976Z",
+      "end": "2026-12-19T14:40:31.012Z",
+      "tests": 28,
+      "same": 3,
+      "differences": [],
+      "score": 66.67,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 3,
+        "loadErrors": 4,
+        "tries": 28,
+        "startupMs": 187,
+        "loadMs": 483,
+        "durationMs": 508,
+        "tryMs": 11.702262000000133
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 55,
+              "loadMs": 81,
+              "durationMs": 82,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 87,
+              "durationMs": 89,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 0,
+              "loadMs": 83,
+              "durationMs": 93,
+              "tries": 25,
+              "tryMs": 6.931142000000108,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "1d9ysjm9gjmr",
+              "startupMs": 72,
+              "loadMs": 75,
+              "durationMs": 77,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 1,
+              "id": "mt2d6qyh8jvv",
+              "startupMs": 0,
+              "loadMs": 80,
+              "durationMs": 82,
+              "tries": 0,
+              "tryMs": 0,
+              "incomplete": null,
+              "loadError": true
+            },
+            {
+              "index": 2,
+              "id": "e4pd4tctgaja",
+              "startupMs": 60,
+              "loadMs": 77,
+              "durationMs": 85,
+              "tries": 3,
+              "tryMs": 4.771120000000025,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

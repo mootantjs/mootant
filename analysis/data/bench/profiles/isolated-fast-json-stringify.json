@@ -1,0 +1,336 @@
+{
+  "project": "fast-json-stringify",
+  "runner": "node-test",
+  "version": "24.22.3",
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "lib/serializer.js",
+    "lib/validator.js",
+    "lib/standalone.js",
+    "lib/location.js",
+    "lib/merge-schemas.js",
+    "--all",
+    "--json",
+    "--verbose",
+    "--no-cache",
+    "--concurrency",
+    "3",
+    "--mutant",
+    "fby7e2ndeemd",
+    "--mutant",
+    "r6xkr62r1fe9",
+    "--mutant",
+    "w6p671d55ga1"
+  ],
+  "comparison": "against CPU sample by id, status, file, test, cause",
+  "trials": [
+    {
+      "run": 1,
+      "start": "2026-12-19T14:40:51.307Z",
+      "end": "2026-12-19T14:40:59.554Z",
+      "tests": 574,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 2,
+        "loadErrors": 0,
+        "tries": 52,
+        "startupMs": 135,
+        "loadMs": 362.92277400000006,
+        "durationMs": 1225.74353,
+        "tryMs": 584.962577
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 62,
+              "loadMs": 50.598506,
+              "durationMs": 286.447683,
+              "tries": 20,
+              "tryMs": 186.76744499999998,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 2,
+              "loadMs": 75.17510500000003,
+              "durationMs": 128.894385,
+              "tries": 2,
+              "tryMs": 9.215020999999979,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 0,
+              "loadMs": 55.259060000000005,
+              "durationMs": 170.740526,
+              "tries": 4,
+              "tryMs": 70.895014,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 70,
+              "loadMs": 68.76803799999999,
+              "durationMs": 292.513777,
+              "tries": 20,
+              "tryMs": 177.1513910000001,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 1,
+              "loadMs": 55.23858200000001,
+              "durationMs": 103.882878,
+              "tries": 2,
+              "tryMs": 6.248103000000015,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 0,
+              "loadMs": 57.883483,
+              "durationMs": 243.26428099999998,
+              "tries": 4,
+              "tryMs": 134.68560299999996,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "start": "2026-12-19T14:40:59.672Z",
+      "end": "2026-12-19T14:41:07.569Z",
+      "tests": 574,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 2,
+        "loadErrors": 0,
+        "tries": 52,
+        "startupMs": 135,
+        "loadMs": 321.37543300000004,
+        "durationMs": 1089.1535079999999,
+        "tryMs": 499.07239500000003
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 75,
+              "loadMs": 50.989362,
+              "durationMs": 272.28452300000004,
+              "tries": 20,
+              "tryMs": 175.51463800000005,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 0,
+              "loadMs": 54.307334000000026,
+              "durationMs": 105.78303900000003,
+              "tries": 2,
+              "tryMs": 5.63265899999999,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 0,
+              "loadMs": 52.178430000000006,
+              "durationMs": 159.54004000000003,
+              "tries": 4,
+              "tryMs": 64.27075499999998,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 58,
+              "loadMs": 53.785865,
+              "durationMs": 273.495946,
+              "tries": 20,
+              "tryMs": 175.52791,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 1,
+              "loadMs": 53.371114999999975,
+              "durationMs": 103.20169499999997,
+              "tries": 2,
+              "tryMs": 6.228726999999992,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 1,
+              "loadMs": 56.743326999999994,
+              "durationMs": 174.84826499999997,
+              "tries": 4,
+              "tryMs": 71.897706,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "start": "2026-12-19T14:41:07.773Z",
+      "end": "2026-12-19T14:41:15.779Z",
+      "tests": 574,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 2,
+        "loadErrors": 0,
+        "tries": 52,
+        "startupMs": 138,
+        "loadMs": 357.44461800000005,
+        "durationMs": 1137.7666629999999,
+        "tryMs": 499.51673800000015
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 76,
+              "loadMs": 51.367745,
+              "durationMs": 268.721684,
+              "tries": 20,
+              "tryMs": 170.054488,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 1,
+              "loadMs": 63.584524999999985,
+              "durationMs": 117.48101599999995,
+              "tries": 2,
+              "tryMs": 6.339051999999981,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 0,
+              "loadMs": 60.714943000000005,
+              "durationMs": 180.292428,
+              "tries": 4,
+              "tryMs": 72.94421100000002,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "fby7e2ndeemd",
+              "startupMs": 60,
+              "loadMs": 58.950385000000004,
+              "durationMs": 288.666294,
+              "tries": 20,
+              "tryMs": 179.87815500000008,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "r6xkr62r1fe9",
+              "startupMs": 1,
+              "loadMs": 67.36310800000001,
+              "durationMs": 121.55863500000004,
+              "tries": 2,
+              "tryMs": 5.39623000000006,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "w6p671d55ga1",
+              "startupMs": 0,
+              "loadMs": 55.46391200000001,
+              "durationMs": 161.046606,
+              "tries": 4,
+              "tryMs": 64.90460200000001,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+diff --git a/adapters/jest/build-isolated-facts.ts b/adapters/jest/build-isolated-facts.ts
+index 833e294..6e6c059 100644
+--- a/adapters/jest/build-isolated-facts.ts
++++ b/adapters/jest/build-isolated-facts.ts
+@@ -138,6 +138,9 @@ export function buildIsolatedFacts(
+     unit: input.unit,
+     strays: [],
+     incomplete,
++    loadDuration: start ?
++      (records.find(record => record.kind === 'load') ?? records.at(-1)!).time - start.time
++    : undefined,
+     startup,
+     reached,
+     hits,
+diff --git a/adapters/mocha/build-isolated-facts.ts b/adapters/mocha/build-isolated-facts.ts
+index ab2f463..33d3e62 100644
+--- a/adapters/mocha/build-isolated-facts.ts
++++ b/adapters/mocha/build-isolated-facts.ts
+@@ -171,6 +171,10 @@ export function buildIsolatedFacts(
+         counted.find(hook => hook.type !== null) ??
+         counted[0]
+       )?.message ?? null,
++    loadDuration: (records.flatMap(record =>
++      (record.kind === 'spec' || record.kind === 'load-error') &&
++        record.file === input.file ? [record.time] : [],
++    )[0] ?? finish) - start.time,
+     startup: input.spare ? 0 : Math.max(0, start.time - outcome.spawned),
+     timedOut: counted.some(hook => hook.timedOut),
+     duration: finish - start.time,
+diff --git a/adapters/node-test/build-isolated-facts.ts b/adapters/node-test/build-isolated-facts.ts
+index d03f4f7..b0ae0e8 100644
+--- a/adapters/node-test/build-isolated-facts.ts
++++ b/adapters/node-test/build-isolated-facts.ts
+@@ -94,6 +94,7 @@ export function buildIsolatedFacts(
+   return {
+     duration:
+       end?.duration ?? tests.reduce((sum, test) => sum + test.duration, 0),
++    loadDuration: end?.loadDuration,
+     startup:
+       start === undefined ? 0 : Math.max(0, start.time - outcome.spawned),
+     reached: end?.reached ?? tests.some(test => test.reached),
+diff --git a/adapters/vitest/build-isolated-facts.ts b/adapters/vitest/build-isolated-facts.ts
+index 2add267..248f385 100644
+--- a/adapters/vitest/build-isolated-facts.ts
++++ b/adapters/vitest/build-isolated-facts.ts
+@@ -46,6 +46,7 @@ export function buildIsolatedFacts(
+   }
+   let spawned = handle.state.spawns.get(pid!)
+   return {
++    loadDuration: end.loadDuration,
+     startup: spawned === undefined ? 0 : Math.max(0, end.booted - spawned),
+     timedOut: end.hookError !== null && isTimeoutMessage(end.hookError),
+     hookError: end.hookError,
+diff --git a/core/run/run-isolated-rounds.ts b/core/run/run-isolated-rounds.ts
+index 6366f22..7708dd0 100644
+--- a/core/run/run-isolated-rounds.ts
++++ b/core/run/run-isolated-rounds.ts
+@@ -141,6 +141,24 @@ async function runRound(
+     state.live.running = { requests, plan }
+   }
+   let result = await session.runIsolated(plan)
++  // Read the adapter's existing records after a complete round. None of
++  // this output contributes to a unit's internal timer.
++  let probe = {
++    round,
++    planned: plan.units.length,
++    units: result.units.map(facts => ({
++      index: facts.unit,
++      id: plan.units[facts.unit]!.mutant,
++      startupMs: facts.startup ?? null,
++      loadMs: facts.loadDuration ?? null,
++      durationMs: facts.duration,
++      tries: facts.tests.length,
++      tryMs: facts.tests.reduce((sum, test) => sum + test.duration, 0),
++      incomplete: facts.incomplete,
++      loadError: facts.loadError !== null,
++    })),
++  }
++  process.stderr.write(`\nPROFILE-ROUND ${JSON.stringify(probe)}\n`)
+   if (state.live !== null) {
+     state.live.running = null
+     state.live.preview.clear()
+diff --git a/scripts/audit/run-phases.sh b/scripts/audit/run-phases.sh
+new file mode 100644
+index 0000000..16086a8
+--- /dev/null
++++ b/scripts/audit/run-phases.sh
+@@ -0,0 +1,36 @@
++#!/usr/bin/env bash
++# From the disposable, built worktree with this probe applied.
++set -euo pipefail
++root=$PWD
++bench=$(cd "${1:?pass the prepared benchmark directory}" && pwd)
++compare=$(realpath "${2:?pass the compare-verdicts.mjs script}")
++export BENCH_HOME="$bench/harness" BENCH_PROJECTS="$bench/projects"
++. "$BENCH_HOME/lib/env.sh"
++for name in ms sprintf path-to-regexp fast-json-stringify; do
++  bench_project "$name"
++  dest="$root/records/$NAME"
++  test ! -e "$dest"
++  mkdir -p "$dest"
++  cp -a --reflink=auto "$PROJECT_DIR" "$dest/project"
++  cd "$dest/project"
++  mv node_modules/mootant/dist "$dest/original"
++  cp -a "$root/dist" node_modules/mootant/
++  mapfile -t ids < <(node -p "require('$bench/runs/$NAME.list.json').mutants.filter(m=>m.status==='Pending').slice(0,3).map(m=>m.id).join('\n')")
++  extra=()
++  for id in "${ids[@]}"; do extra+=(--mutant "$id"); done
++  for round in 1 2 3; do
++    trial="$dest/$round"
++    mkdir "$trial.tmp"
++    export TMPDIR="$trial.tmp"
++    for cache in .cache .vite; do
++      if test -d node_modules/"$cache"; then
++        mv node_modules/"$cache" "$trial$cache"
++      fi
++    done
++    node "$BENCH_HOME/lib/measure.ts" "$trial" node "$MOOTANT_BIN" run "${MUTATE[@]}" --all --json --verbose --no-cache --concurrency 3 "${extra[@]}"
++    mv "$trial.partial" "$trial.time"
++    mv "$trial.out" "$trial.json"
++    grep '^PROFILE-ROUND ' "$trial.err" | cut -d' ' -f2- > "$trial.jsonl"
++    node "$compare" "$bench/profiles/$NAME/run.json" "$trial.json" --strict --json > "$trial.strict" || test "$?" = 1
++  done
++done
+diff --git a/types/adapter/isolated-result.d.ts b/types/adapter/isolated-result.d.ts
+index 06b6f3a..327fd25 100644
+--- a/types/adapter/isolated-result.d.ts
++++ b/types/adapter/isolated-result.d.ts
+@@ -62,6 +62,9 @@ export interface IsolatedFacts {
+    */
+   startup?: number
+ 
++  /** Research probe only. Same markers as dry runs, when available. */
++  loadDuration?: number
++
+   /**
+    * Site evaluations of the whole unit.
+    */

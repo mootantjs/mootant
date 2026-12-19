@@ -1,0 +1,188 @@
+[
+  {
+    "project": "sprintf",
+    "runner": "mocha",
+    "runnerVersion": "12.0.3",
+    "run": 1,
+    "start": "2026-12-19T12:50:02.272Z",
+    "end": "2026-12-19T12:50:56.525Z",
+    "wallMs": 54251.24621,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 52973,
+      "startup": 418,
+      "dryRun": 258,
+      "total": 53649
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 28,
+    "dry": {
+      "files": 2,
+      "concurrentFiles": 0,
+      "tries": 28,
+      "skipped": 0,
+      "loadMs": 208,
+      "hookMs": 7.952989000000002,
+      "tryMs": 13.047010999999998
+    }
+  },
+  {
+    "project": "sprintf",
+    "runner": "mocha",
+    "runnerVersion": "12.0.3",
+    "run": 2,
+    "start": "2026-12-19T12:50:56.616Z",
+    "end": "2026-12-19T12:51:49.390Z",
+    "wallMs": 52773.309354,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 51334,
+      "startup": 375,
+      "dryRun": 269,
+      "total": 51978
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 28,
+    "dry": {
+      "files": 2,
+      "concurrentFiles": 0,
+      "tries": 28,
+      "skipped": 0,
+      "loadMs": 219,
+      "hookMs": 8.520321000000024,
+      "tryMs": 14.479678999999976
+    }
+  },
+  {
+    "project": "sprintf",
+    "runner": "mocha",
+    "runnerVersion": "12.0.3",
+    "run": 3,
+    "start": "2026-12-19T12:51:49.479Z",
+    "end": "2026-12-19T12:52:44.494Z",
+    "wallMs": 55013.964,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 53520,
+      "startup": 485,
+      "dryRun": 251,
+      "total": 54256
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 28,
+    "dry": {
+      "files": 2,
+      "concurrentFiles": 0,
+      "tries": 28,
+      "skipped": 0,
+      "loadMs": 207,
+      "hookMs": 6.656907999999987,
+      "tryMs": 12.343092000000013
+    }
+  },
+  {
+    "project": "ms",
+    "runner": "jest",
+    "runnerVersion": "30.0.5",
+    "run": 1,
+    "start": "2026-12-19T13:00:34.294Z",
+    "end": "2026-12-19T13:01:13.039Z",
+    "wallMs": 38744.54808,
+    "phasesMs": {
+      "typecheck": 3624,
+      "batch": null,
+      "isolated": 31488,
+      "startup": 1318,
+      "dryRun": 1888,
+      "total": 38318
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 167,
+    "dry": {
+      "files": 4,
+      "concurrentFiles": 0,
+      "tries": 167,
+      "skipped": 0,
+      "loadMs": 3504,
+      "hookMs": 431,
+      "tryMs": 348
+    }
+  },
+  {
+    "project": "ms",
+    "runner": "jest",
+    "runnerVersion": "30.0.5",
+    "run": 2,
+    "start": "2026-12-19T13:01:13.146Z",
+    "end": "2026-12-19T13:01:51.010Z",
+    "wallMs": 37862.710262,
+    "phasesMs": {
+      "typecheck": 3562,
+      "batch": null,
+      "isolated": 31618,
+      "startup": 938,
+      "dryRun": 1318,
+      "total": 37435
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 167,
+    "dry": {
+      "files": 4,
+      "concurrentFiles": 0,
+      "tries": 167,
+      "skipped": 0,
+      "loadMs": 2747,
+      "hookMs": 218,
+      "tryMs": 213
+    }
+  },
+  {
+    "project": "ms",
+    "runner": "jest",
+    "runnerVersion": "30.0.5",
+    "run": 3,
+    "start": "2026-12-19T13:01:51.104Z",
+    "end": "2026-12-19T13:02:29.446Z",
+    "wallMs": 38341.060452,
+    "phasesMs": {
+      "typecheck": 3459,
+      "batch": null,
+      "isolated": 31977,
+      "startup": 1294,
+      "dryRun": 1189,
+      "total": 37920
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "tests": 167,
+    "dry": {
+      "files": 4,
+      "concurrentFiles": 0,
+      "tries": 167,
+      "skipped": 0,
+      "loadMs": 2499,
+      "hookMs": 189,
+      "tryMs": 198
+    }
+  }
+]

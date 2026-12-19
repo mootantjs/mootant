@@ -1,0 +1,332 @@
+{
+  "project": "ms",
+  "runner": "jest",
+  "version": "30.0.5",
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "src/index.ts",
+    "--all",
+    "--json",
+    "--verbose",
+    "--no-cache",
+    "--concurrency",
+    "3",
+    "--mutant",
+    "cw5m7jw9s02k",
+    "--mutant",
+    "xe1g0ex3qx6w",
+    "--mutant",
+    "xkchh0asytyg"
+  ],
+  "comparison": "against CPU sample by id, status, file, test, cause",
+  "trials": [
+    {
+      "run": 1,
+      "start": "2026-12-19T14:40:04.314Z",
+      "end": "2026-12-19T14:40:10.641Z",
+      "tests": 167,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 1,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 4,
+        "loadErrors": 0,
+        "tries": 348,
+        "startupMs": 204,
+        "loadMs": 1395,
+        "durationMs": 2229,
+        "tryMs": 314
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 103,
+              "loadMs": 641,
+              "durationMs": 826,
+              "tries": 58,
+              "tryMs": 76,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 44,
+              "durationMs": 160,
+              "tries": 58,
+              "tryMs": 48,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 61,
+              "durationMs": 154,
+              "tries": 58,
+              "tryMs": 40,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 101,
+              "loadMs": 520,
+              "durationMs": 651,
+              "tries": 58,
+              "tryMs": 49,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 47,
+              "durationMs": 142,
+              "tries": 58,
+              "tryMs": 33,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 82,
+              "durationMs": 296,
+              "tries": 58,
+              "tryMs": 68,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "start": "2026-12-19T14:40:10.794Z",
+      "end": "2026-12-19T14:40:16.109Z",
+      "tests": 167,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 1,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 4,
+        "loadErrors": 0,
+        "tries": 348,
+        "startupMs": 361,
+        "loadMs": 1210,
+        "durationMs": 1931,
+        "tryMs": 278
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 95,
+              "loadMs": 496,
+              "durationMs": 642,
+              "tries": 58,
+              "tryMs": 52,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 42,
+              "durationMs": 144,
+              "tries": 58,
+              "tryMs": 38,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 36,
+              "durationMs": 132,
+              "tries": 58,
+              "tryMs": 34,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 266,
+              "loadMs": 563,
+              "durationMs": 720,
+              "tries": 58,
+              "tryMs": 58,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 38,
+              "durationMs": 165,
+              "tries": 58,
+              "tryMs": 55,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 35,
+              "durationMs": 128,
+              "tries": 58,
+              "tryMs": 41,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "start": "2026-12-19T14:40:16.239Z",
+      "end": "2026-12-19T14:40:21.516Z",
+      "tests": 167,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 1,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 4,
+        "loadErrors": 0,
+        "tries": 348,
+        "startupMs": 195,
+        "loadMs": 1222,
+        "durationMs": 1983,
+        "tryMs": 279
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 100,
+              "loadMs": 500,
+              "durationMs": 638,
+              "tries": 58,
+              "tryMs": 45,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 56,
+              "durationMs": 145,
+              "tries": 58,
+              "tryMs": 27,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 41,
+              "durationMs": 138,
+              "tries": 58,
+              "tryMs": 38,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "cw5m7jw9s02k",
+              "startupMs": 95,
+              "loadMs": 507,
+              "durationMs": 675,
+              "tries": 58,
+              "tryMs": 59,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "xe1g0ex3qx6w",
+              "startupMs": 0,
+              "loadMs": 46,
+              "durationMs": 144,
+              "tries": 58,
+              "tryMs": 35,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "xkchh0asytyg",
+              "startupMs": 0,
+              "loadMs": 72,
+              "durationMs": 243,
+              "tries": 58,
+              "tryMs": 75,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

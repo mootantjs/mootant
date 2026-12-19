@@ -1,0 +1,332 @@
+{
+  "project": "path-to-regexp",
+  "runner": "vitest",
+  "version": "5.0.5",
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "src/index.ts",
+    "--all",
+    "--json",
+    "--verbose",
+    "--no-cache",
+    "--concurrency",
+    "3",
+    "--mutant",
+    "7wsw7exrge3k",
+    "--mutant",
+    "dfjk26rygfd8",
+    "--mutant",
+    "y61sggvahre5"
+  ],
+  "comparison": "against CPU sample by id, status, file, test, cause",
+  "trials": [
+    {
+      "run": 1,
+      "start": "2026-12-19T14:40:37.635Z",
+      "end": "2026-12-19T14:40:40.860Z",
+      "tests": 425,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 0,
+        "loadErrors": 0,
+        "tries": 344,
+        "startupMs": 1061,
+        "loadMs": 356.27899599999995,
+        "durationMs": 724.594357,
+        "tryMs": 241.62727999999987
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 168,
+              "loadMs": 45.01938899999999,
+              "durationMs": 128.57127300000002,
+              "tries": 107,
+              "tryMs": 57.55107999999987,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 174,
+              "loadMs": 87.40103699999997,
+              "durationMs": 145.385445,
+              "tries": 34,
+              "tryMs": 36.828022999999746,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 168,
+              "loadMs": 54.21403700000002,
+              "durationMs": 99.78445300000004,
+              "tries": 31,
+              "tryMs": 26.466451999999776,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 151,
+              "loadMs": 50.77141399999999,
+              "durationMs": 130.81973,
+              "tries": 107,
+              "tryMs": 54.53440400000008,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 176,
+              "loadMs": 49.67997799999995,
+              "durationMs": 107.008107,
+              "tries": 34,
+              "tryMs": 38.25953100000004,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 224,
+              "loadMs": 69.19314100000003,
+              "durationMs": 113.02534899999995,
+              "tries": 31,
+              "tryMs": 27.98779000000036,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "start": "2026-12-19T14:40:40.975Z",
+      "end": "2026-12-19T14:40:43.704Z",
+      "tests": 425,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 0,
+        "loadErrors": 0,
+        "tries": 344,
+        "startupMs": 1123,
+        "loadMs": 326.34978400000006,
+        "durationMs": 691.7860230000001,
+        "tryMs": 228.13447500000004
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 186,
+              "loadMs": 43.61533400000002,
+              "durationMs": 138.771144,
+              "tries": 107,
+              "tryMs": 56.885994000000494,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 193,
+              "loadMs": 43.93469700000003,
+              "durationMs": 99.770805,
+              "tries": 34,
+              "tryMs": 34.15883300000013,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 212,
+              "loadMs": 62.359162000000026,
+              "durationMs": 112.21124700000001,
+              "tries": 31,
+              "tryMs": 27.9301099999999,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 166,
+              "loadMs": 42.516617999999994,
+              "durationMs": 107.31004000000001,
+              "tries": 107,
+              "tryMs": 43.67850899999971,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 184,
+              "loadMs": 74.61789300000004,
+              "durationMs": 133.55334600000003,
+              "tries": 34,
+              "tryMs": 40.662388999999905,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 182,
+              "loadMs": 59.30607999999995,
+              "durationMs": 100.16944099999995,
+              "tries": 31,
+              "tryMs": 24.818639999999903,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "start": "2026-12-19T14:40:43.820Z",
+      "end": "2026-12-19T14:40:46.517Z",
+      "tests": 425,
+      "same": 3,
+      "differences": [],
+      "score": 100,
+      "warnings": 0,
+      "errors": 0,
+      "totals": {
+        "planned": 6,
+        "units": 6,
+        "zeroStart": 0,
+        "loadErrors": 0,
+        "tries": 344,
+        "startupMs": 1077,
+        "loadMs": 324.79484,
+        "durationMs": 691.695878,
+        "tryMs": 234.39171800000034
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 142,
+              "loadMs": 47.40712199999999,
+              "durationMs": 123.29750399999998,
+              "tries": 107,
+              "tryMs": 50.60483000000019,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 191,
+              "loadMs": 77.09655300000003,
+              "durationMs": 144.770379,
+              "tries": 34,
+              "tryMs": 45.41850399999993,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 222,
+              "loadMs": 59.59148699999997,
+              "durationMs": 111.418045,
+              "tries": 31,
+              "tryMs": 27.88399600000031,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "planned": 3,
+          "units": [
+            {
+              "index": 0,
+              "id": "7wsw7exrge3k",
+              "startupMs": 144,
+              "loadMs": 43.13671099999999,
+              "durationMs": 122.97751,
+              "tries": 107,
+              "tryMs": 50.88377400000002,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 1,
+              "id": "dfjk26rygfd8",
+              "startupMs": 187,
+              "loadMs": 49.54666400000002,
+              "durationMs": 101.86381300000005,
+              "tries": 34,
+              "tryMs": 34.87239000000005,
+              "incomplete": null,
+              "loadError": false
+            },
+            {
+              "index": 2,
+              "id": "y61sggvahre5",
+              "startupMs": 191,
+              "loadMs": 48.01630299999999,
+              "durationMs": 87.368627,
+              "tries": 31,
+              "tryMs": 24.72822399999984,
+              "incomplete": null,
+              "loadError": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
