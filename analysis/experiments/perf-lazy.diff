@@ -1,0 +1,42 @@
+diff --git a/cli/index.ts b/cli/index.ts
+index 7ac322b..9d506ad 100644
+--- a/cli/index.ts
++++ b/cli/index.ts
+@@ -1,8 +1,6 @@
+ import { getTextStyle } from './terminal/get-text-style'
+ import { parseArguments } from './parse-arguments'
+-import { runMutation } from './run-mutation'
+ import { version } from '../package.json'
+-import { runList } from './run-list'
+ 
+ export { ensureExit } from './ensure-exit'
+ 
+@@ -11,24 +9,25 @@ export { ensureExit } from './ensure-exit'
+  *
+  * @returns Promise that settles when the command has printed its output.
+  */
+-export function run(): Promise<void> {
++export async function run(): Promise<void> {
+   let parsed = parseArguments(process.argv.slice(2), version)
+ 
+   if (parsed.kind === 'error') {
+     let { colors } = getTextStyle(process.stderr)
+     console.error(`${colors.red('Error:')} ${parsed.message}`)
+     process.exitCode = 1
+-    return Promise.resolve()
++    return
+   }
+ 
+   if (parsed.kind === 'list') {
++    let { runList } = await import('./run-list')
+     return runList(parsed.options)
+   }
+ 
+   if (parsed.kind === 'run') {
++    let { runMutation } = await import('./run-mutation')
+     return runMutation(parsed.options)
+   }
+ 
+   console.info(parsed.text)
+-  return Promise.resolve()
+ }

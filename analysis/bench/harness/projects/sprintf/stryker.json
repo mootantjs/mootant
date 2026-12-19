@@ -1,0 +1,1 @@
+{"testRunner":"mocha","plugins":["@stryker-mutator/mocha-runner"],"mochaOptions":{"spec":["test/*.js"]}}

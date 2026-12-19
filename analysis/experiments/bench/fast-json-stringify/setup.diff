@@ -1,0 +1,238 @@
+diff --git a/package.json b/package.json
+index f5d589f..e3addd0 100644
+--- a/package.json
++++ b/package.json
+@@ -62,12 +62,15 @@
+     }
+   ],
+   "devDependencies": {
++    "@stryker-mutator/core": "10.2.0",
++    "@stryker-mutator/tap-runner": "10.2.0",
+     "c8": "^12.0.0",
+     "cli-select": "^1.1.2",
+     "compile-json-stringify": "^0.1.2",
+     "eslint": "^9.39.2",
+     "fast-json-stringify": ".",
+     "json-accelerator": "^0.1.7",
++    "mootant": "file:../../mootant-0.5.0.tgz",
+     "neostandard": "^0.13.0",
+     "simple-git": "^4.0.2",
+     "tinybench": "^6.0.0",
+diff --git a/stryker.bench.command.json b/stryker.bench.command.json
+new file mode 100644
+index 0000000..d9fd6cd
+--- /dev/null
++++ b/stryker.bench.command.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "off",
++  "testRunner": "command",
++  "plugins": [],
++  "concurrency": 3,
++  "mutate": [
++    "lib/serializer.js",
++    "lib/validator.js",
++    "lib/standalone.js",
++    "lib/location.js",
++    "lib/merge-schemas.js"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info",
++  "commandRunner": {
++    "command": "node --test"
++  }
++}
+diff --git a/stryker.bench.json b/stryker.bench.json
+new file mode 100644
+index 0000000..ef6b49b
+--- /dev/null
++++ b/stryker.bench.json
+@@ -0,0 +1,32 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "tap",
++  "plugins": [
++    "@stryker-mutator/tap-runner"
++  ],
++  "tap": {
++    "testFiles": [
++      "test/**/*.test.js"
++    ]
++  },
++  "concurrency": 3,
++  "mutate": [
++    "lib/serializer.js",
++    "lib/validator.js",
++    "lib/standalone.js",
++    "lib/location.js",
++    "lib/merge-schemas.js"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info"
++}
+diff --git a/stryker.bench.tsc.json b/stryker.bench.tsc.json
+new file mode 100644
+index 0000000..935b472
+--- /dev/null
++++ b/stryker.bench.tsc.json
+@@ -0,0 +1,37 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "tap",
++  "plugins": [
++    "@stryker-mutator/tap-runner",
++    "@stryker-mutator/typescript-checker"
++  ],
++  "tap": {
++    "testFiles": [
++      "test/**/*.test.js"
++    ]
++  },
++  "concurrency": 3,
++  "mutate": [
++    "lib/serializer.js",
++    "lib/validator.js",
++    "lib/standalone.js",
++    "lib/location.js",
++    "lib/merge-schemas.js"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info",
++  "checkers": [
++    "typescript"
++  ],
++  "tsconfigFile": "tsconfig.json"
++}
+diff --git a/test/property-names.test.js b/test/property-names.test.js
+deleted file mode 100644
+index df81e98..0000000
+--- a/test/property-names.test.js
++++ /dev/null
+@@ -1,41 +0,0 @@
+-'use strict'
+-
+-const { test } = require('node:test')
+-const build = require('..')
+-
+-// the schema ref of a property with anyOf, oneOf or if goes into the generated code as a
+-// string and into a JSON pointer, so a name that needs escaping in either broke the build
+-const names = ['new\nline', 'q"uote', 'back\\slash', 'a/b', 'a~b', 'a%b', 'a#b', 'a b', 'tick`', 'dollar$' + '{x}', '\\u', "single'quote"]
+-const branches = {
+-  oneOf: { oneOf: [{ type: 'string' }, { type: 'object', properties: { k: { type: 'integer' } }, required: ['k'] }] },
+-  anyOf: { anyOf: [{ type: 'string' }, { type: 'object', properties: { k: { type: 'integer' } }, required: ['k'] }] },
+-  if: { if: { type: 'string' }, then: { type: 'string' }, else: { type: 'integer' } }
+-}
+-
+-for (const name of names) {
+-  for (const [keyword, subschema] of Object.entries(branches)) {
+-    test(`a property named ${JSON.stringify(name)} with ${keyword}`, (t) => {
+-      t.plan(2)
+-
+-      const stringify = build({ type: 'object', properties: { [name]: subschema } })
+-      t.assert.equal(stringify({ [name]: 'v' }), JSON.stringify({ [name]: 'v' }))
+-      t.assert.throws(() => stringify({ [name]: {} }), keyword === 'if' ? Error : new TypeError(`The value of '#/properties/${name.replace(/~/g, '~0').replace(/\//g, '~1')}' does not match schema definition.`))
+-    })
+-  }
+-}
+-
+-// the ref also goes on a comment line of the generated code, above the function of a nested
+-// object or array, where a line terminator in the name ends the comment early
+-for (const name of ['new' + String.fromCharCode(10) + 'line', 'line' + String.fromCharCode(0x2028) + 'sep', 'para' + String.fromCharCode(0x2029) + 'graph']) {
+-  test(`a property named ${JSON.stringify(name)} with a nested object and array`, (t) => {
+-    t.plan(1)
+-
+-    const stringify = build({
+-      type: 'object',
+-      properties: {
+-        [name]: { type: 'object', properties: { list: { type: 'array', items: { type: 'integer' } } }, nullable: true }
+-      }
+-    })
+-    t.assert.equal(stringify({ [name]: { list: [1] } }), JSON.stringify({ [name]: { list: [1] } }))
+-  })
+-}
+diff --git a/test/webpack.test.js b/test/webpack.test.js
+deleted file mode 100644
+index 6a27c16..0000000
+--- a/test/webpack.test.js
++++ /dev/null
+@@ -1,50 +0,0 @@
+-'use strict'
+-
+-const { test } = require('node:test')
+-const webpack = require('webpack')
+-const path = require('path')
+-
+-test('the library should work with webpack', async (t) => {
+-  t.plan(1)
+-  const targetdir = path.resolve(__dirname, '..', '.cache')
+-  const targetname = path.join(targetdir, 'webpacktest.js')
+-  const wopts = {
+-    entry: path.resolve(__dirname, '..', 'index.js'),
+-    mode: 'production',
+-    target: 'node',
+-    output: {
+-      path: targetdir,
+-      filename: 'webpacktest.js',
+-      library: {
+-        name: 'fastJsonStringify',
+-        type: 'umd'
+-      }
+-    }
+-  }
+-  await new Promise((resolve, reject) => {
+-    webpack(wopts, (err, stats) => {
+-      if (err) { reject(err) } else { resolve(stats) };
+-    })
+-  })
+-  const build = require(targetname)
+-  const stringify = build({
+-    title: 'webpack should not rename code to be executed',
+-    type: 'object',
+-    properties: {
+-      foo: {
+-        type: 'string'
+-      },
+-      bar: {
+-        type: 'boolean'
+-      }
+-    },
+-    patternProperties: {
+-      foo: {
+-        type: 'number'
+-      }
+-    }
+-  })
+-
+-  const obj = { foo: '42', bar: true }
+-  t.assert.equal(stringify(obj), '{"foo":"42","bar":true}')
+-})

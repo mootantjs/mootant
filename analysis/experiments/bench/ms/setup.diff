@@ -1,0 +1,119 @@
+diff --git a/jest.config.ts b/jest.config.ts
+index 354d347..84604b0 100644
+--- a/jest.config.ts
++++ b/jest.config.ts
+@@ -8,7 +8,7 @@ const config: Config = {
+   },
+   testMatch: ['**/src/**/*.test.ts'],
+ 
+-  collectCoverage: true,
++  collectCoverage: false,
+   coverageDirectory: 'coverage',
+   coverageReporters: ['text', 'lcov'],
+   coverageThreshold: {
+diff --git a/package.json b/package.json
+index 3be4010..f4ccddf 100644
+--- a/package.json
++++ b/package.json
+@@ -22,12 +22,12 @@
+   "engines": {
+     "node": ">=20"
+   },
+-	"packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",
++  "packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",
+   "files": [
+     "dist"
+   ],
+   "scripts": {
+-    "test": "pnpm run test:nodejs && pnpm run test:edge",
++    "test": "jest --env node",
+     "test:nodejs": "jest --env node",
+     "test:edge": "jest --env @edge-runtime/jest-environment --no-coverage",
+     "build": "tsdown",
+@@ -43,11 +43,15 @@
+     "@biomejs/biome": "2.1.3",
+     "@edge-runtime/jest-environment": "4.0.0",
+     "@jest/globals": "30.0.5",
++    "@stryker-mutator/core": "10.2.0",
++    "@stryker-mutator/jest-runner": "10.2.0",
+     "@types/node": "^24.1.0",
+     "husky": "9.1.7",
+     "jest": "30.0.5",
+     "lint-staged": "16.1.2",
++    "mootant": "file:../../mootant-0.5.0.tgz",
+     "ts-jest": "29.4.0",
++    "ts-node": "10.9.2",
+     "tsdown": "^0.13.0",
+     "typescript": "5.8.3"
+   }
+diff --git a/stryker.bench.json b/stryker.bench.json
+new file mode 100644
+index 0000000..c75a05a
+--- /dev/null
++++ b/stryker.bench.json
+@@ -0,0 +1,27 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "jest",
++  "plugins": [
++    "@stryker-mutator/jest-runner"
++  ],
++  "jest": {
++    "projectType": "custom",
++    "configFile": "jest.config.ts"
++  },
++  "concurrency": 3,
++  "mutate": [
++    "src/index.ts"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info"
++}
+diff --git a/stryker.bench.tsc.json b/stryker.bench.tsc.json
+new file mode 100644
+index 0000000..40ee64f
+--- /dev/null
++++ b/stryker.bench.tsc.json
+@@ -0,0 +1,32 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "jest",
++  "plugins": [
++    "@stryker-mutator/jest-runner",
++    "@stryker-mutator/typescript-checker"
++  ],
++  "jest": {
++    "projectType": "custom",
++    "configFile": "jest.config.ts"
++  },
++  "concurrency": 3,
++  "mutate": [
++    "src/index.ts"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info",
++  "checkers": [
++    "typescript"
++  ],
++  "tsconfigFile": "tsconfig.json"
++}

@@ -1,0 +1,104 @@
+diff --git a/package.json b/package.json
+index 1d3dcf3..26c3fbb 100644
+--- a/package.json
++++ b/package.json
+@@ -16,20 +16,13 @@
+   },
+   "license": "BSD-3-Clause",
+   "readmeFilename": "README.md",
+-  "devDependencies": {
+-    "benchmark": "^2.1.4",
+-    "eslint": "^5.10.0",
+-    "gulp": "^3.9.1",
+-    "gulp-benchmark": "^1.1.1",
+-    "gulp-eslint": "^5.0.0",
+-    "gulp-header": "^2.0.5",
+-    "gulp-mocha": "^6.0.0",
+-    "gulp-rename": "^1.4.0",
+-    "gulp-sourcemaps": "^2.6.4",
+-    "gulp-uglify": "^3.0.1",
+-    "mocha": "^5.2.0"
+-  },
+   "overrides": {
+     "graceful-fs": "^4.2.11"
++  },
++  "devDependencies": {
++    "@stryker-mutator/core": "10.2.0",
++    "@stryker-mutator/mocha-runner": "10.2.0",
++    "mocha": "12.0.3",
++    "mootant": "file:../../mootant-0.5.0.tgz"
+   }
+ }
+diff --git a/stryker.bench.json b/stryker.bench.json
+new file mode 100644
+index 0000000..cbc5198
+--- /dev/null
++++ b/stryker.bench.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "mocha",
++  "plugins": [
++    "@stryker-mutator/mocha-runner"
++  ],
++  "mochaOptions": {
++    "spec": [
++      "test/*.js"
++    ]
++  },
++  "concurrency": 3,
++  "mutate": [
++    "src/sprintf.js"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info"
++}
+diff --git a/stryker.bench.tsc.json b/stryker.bench.tsc.json
+new file mode 100644
+index 0000000..4d210f2
+--- /dev/null
++++ b/stryker.bench.tsc.json
+@@ -0,0 +1,33 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "mocha",
++  "plugins": [
++    "@stryker-mutator/mocha-runner",
++    "@stryker-mutator/typescript-checker"
++  ],
++  "mochaOptions": {
++    "spec": [
++      "test/*.js"
++    ]
++  },
++  "concurrency": 3,
++  "mutate": [
++    "src/sprintf.js"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info",
++  "checkers": [
++    "typescript"
++  ],
++  "tsconfigFile": "tsconfig.json"
++}

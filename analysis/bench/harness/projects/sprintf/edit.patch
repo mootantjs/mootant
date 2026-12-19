@@ -1,0 +1,13 @@
+diff --git a/src/sprintf.js b/src/sprintf.js
+index 65d6324..7d2ed2b 100644
+--- a/src/sprintf.js
++++ b/src/sprintf.js
+@@ -27,7 +27,7 @@
+     }
+ 
+     function vsprintf(fmt, argv) {
+-        return sprintf.apply(null, [fmt].concat(argv || []))
++        return sprintf.apply(null, [fmt].concat((argv || [])))
+     }
+ 
+     function sprintf_format(parse_tree, argv) {

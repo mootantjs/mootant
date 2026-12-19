@@ -1,0 +1,36 @@
+diff --git a/core/cache/hash-files.ts b/core/cache/hash-files.ts
+index cd3fdeb..6de09d0 100644
+--- a/core/cache/hash-files.ts
++++ b/core/cache/hash-files.ts
+@@ -1,5 +1,5 @@
+ import { readFile, realpath, readdir, stat } from 'node:fs/promises'
+-import { createReadStream } from 'node:fs'
++import { createReadStream, readFileSync } from 'node:fs'
+ import { createHash } from 'node:crypto'
+ 
+ import { compareCodeUnits } from '../compare-code-units'
+@@ -19,6 +19,11 @@ const CHUNK_SIZE = 32
+  */
+ const STREAM_SIZE = 16 * 1024 * 1024
+ 
++/**
++ * Upper bound for reading a small file without scheduling more work.
++ */
++const SMALL_FILE_SIZE = 16 * 1024
++
+ /**
+  * Names that the hash of the project root leaves out: the folder of installed
+  * packages, where mootant keeps its cache and which it makes in a root that has
+@@ -75,9 +80,9 @@ async function hashPath(
+   try {
+     let kind = await stat(file)
+     if (kind.isFile() && kind.size <= STREAM_SIZE) {
+-      return createHash('sha256')
+-        .update(await readFile(file))
+-        .digest('hex')
++      let bytes =
++        kind.size <= SMALL_FILE_SIZE ? readFileSync(file) : await readFile(file)
++      return createHash('sha256').update(bytes).digest('hex')
+     }
+     if (kind.isFile()) {
+       let hash = createHash('sha256')

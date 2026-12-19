@@ -1,0 +1,92 @@
+diff --git a/review/generate.ts b/review/generate.ts
+new file mode 100644
+index 0000000..5603113
+--- /dev/null
++++ b/review/generate.ts
+@@ -0,0 +1,30 @@
++import { mkdirSync, writeFileSync } from 'node:fs'
++import { join } from 'node:path'
++
++let [, , root, count] = process.argv
++mkdirSync(join(root, 'src'), { recursive: true })
++mkdirSync(join(root, 'test'), { recursive: true })
++writeFileSync(join(root, 'package.json'), JSON.stringify({
++  scripts: { test: 'node --test' },
++  private: true,
++  type: 'module',
++}))
++writeFileSync(join(root, 'src/price.js'), 'export function price(total) { return total >= 100 }\n')
++writeFileSync(join(root, 'test/price.test.js'), [
++  "import { strictEqual } from 'node:assert'",
++  "import { test } from 'node:test'",
++  "import { price } from '../src/price.js'",
++  "test('accepts large orders', () => strictEqual(price(200), true))",
++  '',
++].join('\n'))
++for (let index = 0; index < Number(count); index++) {
++  let dir = join(root, 'packages', 'p' + Math.floor(index / 50))
++  mkdirSync(dir, { recursive: true })
++  writeFileSync(join(dir, 'offer' + index + '.js'), [
++    '/** Whether a total qualifies for this offer. */',
++    'export function qualifies' + index + '(total) {',
++    '  return total >= ' + (100 + index),
++    '}',
++    '',
++  ].join('\n'))
++}
+diff --git a/review/rss.mjs b/review/rss.mjs
+new file mode 100644
+index 0000000..6f06941
+--- /dev/null
++++ b/review/rss.mjs
+@@ -0,0 +1,5 @@
++import { writeSync } from 'node:fs'
++
++process.on('exit', () => {
++  writeSync(2, 'peakKiB=' + process.resourceUsage().maxRSS + '\n')
++})
+diff --git a/review/scale.sh b/review/scale.sh
+new file mode 100644
+index 0000000..bf16a1c
+--- /dev/null
++++ b/review/scale.sh
+@@ -0,0 +1,39 @@
++#!/usr/bin/env bash
++# Run from the parent directory of three built checkouts scale, lazy and hash.
++set -euo pipefail
++root=$PWD
++out=$root/scale-data
++mkdir -p "$out"
++measure=$root/bench/harness/lib/measure.ts
++for size in 100 1000 5000; do
++  for v in scale lazy hash; do
++    node scale/review/generate.ts "$v/lab-$size" "$size"
++  done
++  for i in 1 2 3; do
++    order=(scale lazy hash)
++    [[ "$i" != 2 ]] || order=(hash scale lazy)
++    [[ "$i" != 3 ]] || order=(lazy hash scale)
++    for v in "${order[@]}"; do
++      (
++        cd "$v/lab-$size"
++        target="$out/$size-$v"
++        cli=(node --import "$root/scale/review/rss.mjs" ../bin/mootant.js)
++        if [[ $v = scale || $v = lazy ]]; then
++          node "$measure" "$target-list-$i" "${cli[@]}" list packages --json
++          if [[ $size = 100 ]]; then
++            node "$measure" "$target-small-$i" "${cli[@]}" list src --json
++            node "$measure" "$target-help-$i" "${cli[@]}" --help
++          fi
++        fi
++        if [[ $v = scale || $v = hash ]]; then
++          cache=node_modules/.cache/mootant
++          if [[ -d $cache ]]; then mv "$cache" "$target-cache-$i"; fi
++          for mode in cold warm; do
++            node "$measure" "$target-$mode-$i" "${cli[@]}" run src --concurrency 1 --json --all --verbose
++          done
++          du -sb "$cache" > "$target-$i.bytes"
++        fi
++      )
++    done
++  done
++done

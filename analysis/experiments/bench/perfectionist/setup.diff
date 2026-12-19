@@ -1,0 +1,127 @@
+diff --git a/package.json b/package.json
+index e49e6cf..434dd8b 100644
+--- a/package.json
++++ b/package.json
+@@ -86,6 +86,9 @@
+     "@shikijs/langs": "^4.5.0",
+     "@shikijs/magic-move": "4.5.0",
+     "@shikijs/transformers": "^4.5.0",
++    "@stryker-mutator/core": "10.2.0",
++    "@stryker-mutator/typescript-checker": "10.2.0",
++    "@stryker-mutator/vitest-runner": "10.2.0",
+     "@types/mdast": "^4.0.4",
+     "@types/node": "^26.6.5",
+     "@types/unist": "^3.0.3",
+@@ -111,6 +114,7 @@
+     "lightningcss": "^1.33.0",
+     "mdast-util-to-string": "^4.0.0",
+     "minisearch": "^7.2.0",
++    "mootant": "file:../../mootant-0.5.0.tgz",
+     "nanostores": "^1.5.5",
+     "netlify-cli": "^27.13.0",
+     "oxlint": "^1.88.0",
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 1bd4ff0..bcfe1d0 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -3,6 +3,7 @@ configDependencies:
+ 
+ minimumReleaseAge: 1440
+ minimumReleaseAgeExclude:
++  - '@stryker-mutator/*'
+   - '@azat-io/*'
+ 
+ onlyBuiltDependenciesFile: node_modules/.pnpm-config/@pnpm/plugin-trusted-deps/allow.json
+diff --git a/stryker.bench.json b/stryker.bench.json
+new file mode 100644
+index 0000000..7941bc3
+--- /dev/null
++++ b/stryker.bench.json
+@@ -0,0 +1,38 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "vitest",
++  "packageManager": "pnpm",
++  "plugins": [
++    "@stryker-mutator/vitest-runner"
++  ],
++  "concurrency": 3,
++  "mutate": [
++    "rules/sort-switch-case.ts",
++    "rules/sort-switch-case/build-case-block-comparator-by-options-computer.ts",
++    "rules/sort-switch-case/is-condition-expression.ts",
++    "rules/sort-switch-case/types.ts",
++    "utils/compare/build-line-length-comparator.ts",
++    "utils/compare/build-string-formatter.ts",
++    "utils/compare/build-subgroup-order-comparator.ts",
++    "utils/compare/compare-alphabetically.ts",
++    "utils/compare/compare-by-custom-sort.ts",
++    "utils/compare/compare-naturally.ts",
++    "utils/compare/compute-comparators.ts",
++    "utils/compare/compute-ordered-value.ts",
++    "utils/compare/default-comparator-by-options-computer.ts",
++    "utils/compare/name-or-value-comparator-by-options-computer.ts",
++    "utils/compare/unsorted-comparator.ts"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info"
++}
+diff --git a/stryker.bench.tsc.json b/stryker.bench.tsc.json
+new file mode 100644
+index 0000000..795eb46
+--- /dev/null
++++ b/stryker.bench.tsc.json
+@@ -0,0 +1,43 @@
++{
++  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
++  "coverageAnalysis": "perTest",
++  "testRunner": "vitest",
++  "packageManager": "pnpm",
++  "plugins": [
++    "@stryker-mutator/vitest-runner",
++    "@stryker-mutator/typescript-checker"
++  ],
++  "concurrency": 3,
++  "mutate": [
++    "rules/sort-switch-case.ts",
++    "rules/sort-switch-case/build-case-block-comparator-by-options-computer.ts",
++    "rules/sort-switch-case/is-condition-expression.ts",
++    "rules/sort-switch-case/types.ts",
++    "utils/compare/build-line-length-comparator.ts",
++    "utils/compare/build-string-formatter.ts",
++    "utils/compare/build-subgroup-order-comparator.ts",
++    "utils/compare/compare-alphabetically.ts",
++    "utils/compare/compare-by-custom-sort.ts",
++    "utils/compare/compare-naturally.ts",
++    "utils/compare/compute-comparators.ts",
++    "utils/compare/compute-ordered-value.ts",
++    "utils/compare/default-comparator-by-options-computer.ts",
++    "utils/compare/name-or-value-comparator-by-options-computer.ts",
++    "utils/compare/unsorted-comparator.ts"
++  ],
++  "reporters": [
++    "json"
++  ],
++  "jsonReporter": {
++    "fileName": "reports/bench/mutation.json"
++  },
++  "incremental": false,
++  "cleanTempDir": true,
++  "tempDirName": ".stryker-tmp",
++  "fileLogLevel": "off",
++  "logLevel": "info",
++  "checkers": [
++    "typescript"
++  ],
++  "tsconfigFile": "tsconfig.json"
++}
