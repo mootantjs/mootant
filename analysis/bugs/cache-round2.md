@@ -9,6 +9,7 @@
 | [BUG-981](../prompts/BUG-981.md) | Чтение существующего файла после отказа в записи или открытия на добавление пропадает из ключа вердикта | high | подтверждён | `adapters/shared/track-file-reads.ts:299`, `adapters/shared/track-file-inputs.ts:60` | [Патч](../experiments/BUG-981.diff), `node test/repros/BUG-981.ts exclusive node` |
 | [BUG-983](../prompts/BUG-983.md) | `--incremental` оставляет старый результат при правке декларации того же файла, прочитанной через реэкспорт | medium | подтверждён | `core/generate/get-mutant-regions.ts:157`, `core/cache/prepare-run-cache.ts:315` | [Патч](../experiments/BUG-983.diff), `node test/repros/BUG-983.ts barrel` |
 | [BUG-984](../prompts/BUG-984.md) | После переноса корня вместе с кэшем путь проекта меняет поведение теста, но ключ вердикта остаётся прежним | medium | подтверждён | `core/cache/get-environment-key.ts:78`, `core/cache/create-run-cache.ts:236` | [Патч](../experiments/BUG-984.diff), `node test/repros/BUG-984.ts cwd node` |
+| [BUG-985](../prompts/BUG-985.md) | Добавление более близкой копии пакета сохраняет старый граф и вердикт в тёплом запуске | medium | подтверждён | `core/cache/hash-project-tree.ts:80`, `core/cache/check-dry-snapshot.ts:43` | [Патч](../experiments/BUG-985.diff), `node test/repros/BUG-985.ts shadow node` |
 | [BUG-986](../prompts/BUG-986.md) | Чтения пользовательских фильтров glob и cp скрыты от кэша | medium | подтверждён | `adapters/shared/track-file-reads.ts:273`, `adapters/shared/track-file-reads.ts:324` | [Патч](../experiments/BUG-981.diff), `node test/repros/BUG-981.ts glob node` |
 | [BUG-987](../prompts/BUG-987.md) | При чтении файла через openAsBlob кэш повторяет старый Killed | low | подтверждён | `adapters/shared/track-file-reads.ts:15`, `adapters/shared/track-file-reads.ts:230` | [Патч](../experiments/BUG-981.diff), `node test/repros/BUG-981.ts blob node` |
 
@@ -102,3 +103,27 @@ node test/repros/BUG-981.ts blob node
 Снимок сухого запуска учитывает и корень, и `cwd` (`core/cache/get-dry-snapshot-key.ts:66`). А для отдельных вердиктов ключи построены на относительных путях (`core/cache/get-environment-key.ts:78`, `core/cache/list-file-hashes.ts:29`, `core/cache/create-run-cache.ts:236`). Это сознательная переносимость, закреплённая в `test/core/cache/get-environment-key.test.ts:96`. Сайт обещает новый dry run при смене каталога (`website/content/guide/configuration.mdx:398`), и этот этап работает. Неявная предпосылка для отдельных вердиктов — независимость поведения теста от самого абсолютного пути.
 
 [BUG-984](../prompts/BUG-984.md) сопоставляет выигрыш от доверия к перенесённому кэшу и риск ложного прохождения порога. Полная привязка к абсолютному корню обнулит часть попаданий при восстановлении кэша в новом каталоге CI. До выбора политики в чувствительных к пути проектах кэш между разными корнями не переносить. Повтор — `node test/repros/BUG-984.ts cwd node`, затем замени `node` на `vitest`, `mocha`, `jest`. Остальные контроли — `cwd node reverse`, `module node`, `stable node`.
+
+## BUG-985. Новая зависимость расположена ближе к тесту
+
+**Подтверждён, medium.** В проекте установлен `node_modules/price-policy` со ставкой 1. Тест загружает пакет через `import rate from 'price-policy'`. После сохранения вердикта в `test/node_modules/price-policy` появилась вторая копия со ставкой 0. Все прежние файлы остались неизменными. Путь лежит внутри проекта. Тест прямо импортирует пакет, не перечисляет каталоги и не пользуется процессами-помощниками. Исключения на сайте для подобных вспомогательных входов здесь не действуют (`website/content/guide/configuration.mdx:389`, `website/content/guide/configuration.mdx:407`, `website/content/guide/configuration.mdx:410`).
+
+[Прогон node:test](../data/cache-round2/BUG-985.jsonl) в `shadow` вернул для `rvty73fpqf8v` Killed, score 100 и код 0. Запуска без мутаций не было. И `--mutant`, и `--no-cache` дали Survived, 0 и код 1. Тест с физической мутацией проходит. Здесь достаточно повторно построить граф через `--mutant` (`core/run-mutants.ts:445`). Предположение о сбое при обычной правке `exports` в `package.json` не подтвердилось ни в одном из четырёх адаптеров. Прямая правка загруженного файла в node:test тоже обрабатывается верно. Это контроль на отличие от [ноябрьского BUG-410](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/02-bugs.md#L120), для такого изменения в основном проекте есть тест `test/adapters/node-test/index.test.ts:1671`.
+
+В [снимке node:test](../data/cache-round2/BUG-985-inputs.json) по имени `price-policy` видны только корневые `package.json` и `retail.js`. Проверить в созданной сценарием `shadow node` папке можно без вывода переменных окружения тестового проекта.
+
+```sh
+node --input-type=module - <<'JS'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+let snapshot = JSON.parse(readFileSync('node_modules/.cache/mootant/dry-v9.json', 'utf8'))
+for (let [file] of snapshot.files) {
+  if (file.includes('price-policy/')) console.log(path.relative(process.cwd(), file))
+}
+JS
+```
+
+В снимок попадает набор известных зависимостей (`core/cache/create-dry-snapshot.ts:92`). Его проверка ищет изменения прежних входов и дерева (`core/cache/check-dry-snapshot.ts:43`, `core/cache/check-dry-snapshot.ts:56`). Из дерева исключены все `node_modules` (`core/cache/hash-project-tree.ts:20`, `core/cache/hash-project-tree.ts:80`). Сведения об установке ищутся от корня вверх (`core/cache/list-install-states.ts:29`). Граф можно повторить раньше, чем загрузчик узнает о новой зависимости (`core/run-mutants.ts:902`, `core/run-mutants.ts:921`).
+
+[BUG-985](../prompts/BUG-985.md) предлагает проверить ограниченный учёт появления новых имён пакетов. Содержимое всех установленных файлов для этого считывать не требуется. До исправления после такой установки удалить сохранённый снимок dry run (`website/content/guide/configuration.mdx:464`). [Патч](../experiments/BUG-985.diff) воспроизводит `node test/repros/BUG-985.ts shadow node`. Остальные режимы и команды приведены в промпте.
