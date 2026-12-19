@@ -18,6 +18,10 @@ pnpm build
 bash test/repros/BUG-961.sh
 ```
 
+### Контроли выбора Vitest
+
+- В [проверке setupFiles](../experiments/runner-setup.diff) `setup.js` импортирует функцию и присваивает её `globalThis.add`. Сильный тест сам не содержит импорта проверяемого файла. [Два теста, Killed в strong.test.js](../data/runners-round2/runner-setup/control/run.log) совпадают с физической заменой. [Vitest 5.1.2 учитывает зависимости setupFiles](https://unpkg.com/vitest@5.1.2/dist/chunks/cli-api.9v9AxcPO.js#L5739) при построении списка для `getRelevantTestSpecifications` (`adapters/vitest/run-dry.ts:307`). Повторить через `bash test/repros/runner-setup.sh`.
+
 ## Результаты
 
 | ID | Наблюдаемое расхождение | Серьёзность | Статус | Код | Воспроизведение |
