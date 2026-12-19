@@ -1,0 +1,70 @@
+diff --git a/core/git/read-changed-lines.ts b/core/git/read-changed-lines.ts
+index 115b202..500f67e 100644
+--- a/core/git/read-changed-lines.ts
++++ b/core/git/read-changed-lines.ts
+@@ -73,12 +73,18 @@ export async function readChangedLines(
+ ): Promise<ChangedLines> {
+   let gitRoot = await findGitRoot(directory)
+   let base = await getMergeBase(revision, gitRoot)
+-  let diff = await readGit([...DIFF_OPTIONS, base], gitRoot)
+-  let numstat = await readGit([...NUMSTAT_OPTIONS, base], gitRoot)
+-  let untracked = await readGit(
+-    ['ls-files', '--others', '--exclude-standard', '-z'],
+-    gitRoot,
+-  )
++  let [patch, stats, others] = await Promise.allSettled([
++    readGit([...DIFF_OPTIONS, base], gitRoot),
++    readGit([...NUMSTAT_OPTIONS, base], gitRoot),
++    readGit(['ls-files', '--others', '--exclude-standard', '-z'], gitRoot),
++  ])
++  // Keep diagnostic precedence even when two Git commands fail.
++  if (patch.status === 'rejected') throw patch.reason
++  if (stats.status === 'rejected') throw stats.reason
++  if (others.status === 'rejected') throw others.reason
++  let diff = patch.value
++  let numstat = stats.value
++  let untracked = others.value
+   let files: ChangedLines['files'] = new Map()
+   for (let [file, lines] of parseUnifiedDiff(diff)) {
+     files.set(resolveRealPath(gitRoot, file), lines)
+diff --git a/review/paths.mjs b/review/paths.mjs
+new file mode 100644
+index 0000000..8101dfc
+--- /dev/null
++++ b/review/paths.mjs
+@@ -0,0 +1,35 @@
++import { deepStrictEqual } from 'node:assert'
++import { readChangedLines as base } from '../../base/dist/core/git/read-changed-lines.js'
++import { readChangedLines as patch } from '../dist/core/git/read-changed-lines.js'
++import { mkdtempSync, writeFileSync } from 'node:fs'
++import { execFileSync } from 'node:child_process'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++
++for (let size of [100, 5000]) {
++  let root = mkdtempSync(join(tmpdir(), 'mootant-diff-'))
++  let git = (...args) => execFileSync('git', args, { cwd: root })
++  git('init', '-q')
++  for (let i = 0; i < size; i++) {
++    writeFileSync(join(root, i + '.js'), 'export let i = ' + i + '\n')
++  }
++  git('add', '.')
++  git('-c', 'user.name=probe', '-c', 'user.email=probe@localhost', 'commit', '-qm', 'base')
++  for (let i = 0; i < size / 5; i++) {
++    writeFileSync(join(root, i + '.js'), 'export let i = ' + (i + 1) + '\n')
++  }
++  writeFileSync(join(root, 'extra.js'), 'export let x = 0\n')
++  writeFileSync(join(root, '77.js'), '/*\0*/\n')
++  git('mv', '80.js', 'moved 80.js')
++  let control = await base(root, 'HEAD')
++  for (let i = 0; i <= 11; i++) {
++    for (let read of i % 2 ? [patch, base] : [base, patch]) {
++      let start = new Date()
++      let before = performance.now()
++      let value = await read(root, 'HEAD')
++      let ms = performance.now() - before
++      deepStrictEqual(value, control)
++      if (i > 0) console.log(JSON.stringify({ size, files: value.files.size, variant: read === base ? 'base' : 'patch', i, start, end: new Date(), ms }))
++    }
++  }
++}
