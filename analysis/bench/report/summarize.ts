@@ -130,8 +130,8 @@ for (let project of projects) {
 }
 let latest = runs.map(row => row.timer.end).toSorted().at(-1)
 if (latest) {
-  lines.splice(2, 0, 'Собрано ' + runs.length + ' запусков в ' + runs.length / 3 +
-    ' сериях. Последнее измерение завершилось ' + latest.slice(0, 19).replace('T', ' ') +
+  lines.splice(2, 0, 'Завершено серий — ' + runs.length / 3 + ', запусков — ' + runs.length +
+    '. Последнее измерение завершилось ' + latest.slice(0, 19).replace('T', ' ') +
     ' UTC. [Параметры и время](cells.json) · [Сверка замен](comparisons.json) · [Методика](../../04-performance.md).', '')
 }
 writeFileSync(join(out, 'cells.json'), JSON.stringify(runs, null, 2) + '\n')
