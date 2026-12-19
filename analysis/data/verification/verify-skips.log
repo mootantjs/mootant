@@ -1,0 +1,152 @@
+{
+  "results": [
+    {
+      "file": "access.js",
+      "original": "handle()",
+      "replacement": ";",
+      "rule": "O19",
+      "heuristic": false,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    },
+    {
+      "file": "first-local.js",
+      "original": "await use()",
+      "replacement": "use()",
+      "rule": "awaited-by-caller",
+      "heuristic": false,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    },
+    {
+      "file": "first.js",
+      "original": "await use()",
+      "replacement": "use()",
+      "rule": "awaited-by-caller",
+      "heuristic": false,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    },
+    {
+      "file": "iterator.js",
+      "original": "await use()",
+      "replacement": "use()",
+      "rule": "awaited-by-caller",
+      "heuristic": false,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    },
+    {
+      "file": "keys.ts",
+      "original": "'if' as const, ",
+      "replacement": "",
+      "rule": "solitary",
+      "heuristic": true,
+      "skippedStrict": false,
+      "weak": 1,
+      "strong": 1
+    },
+    {
+      "file": "keys.ts",
+      "original": ", 'else' as const",
+      "replacement": "",
+      "rule": "solitary",
+      "heuristic": true,
+      "skippedStrict": false,
+      "weak": 0,
+      "strong": 1
+    },
+    {
+      "file": "lookup.js",
+      "original": "renew(key)",
+      "replacement": ";",
+      "rule": "O19",
+      "heuristic": true,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    }
+  ],
+  "verdicts": [
+    {
+      "file": "access.js",
+      "id": "p6mpv6sf5afe",
+      "status": "Killed"
+    },
+    {
+      "file": "access.js",
+      "id": "1zm2s4cxt8ah",
+      "status": "Killed"
+    },
+    {
+      "file": "first-local.js",
+      "id": "vxapnv38n8nh",
+      "status": "Killed"
+    },
+    {
+      "file": "first.js",
+      "id": "vsq14h02b0yg",
+      "status": "Killed"
+    },
+    {
+      "file": "iterator.js",
+      "id": "xre08h1edzqy",
+      "status": "Killed"
+    },
+    {
+      "file": "keys.ts",
+      "id": "pe0hmxx62jjm",
+      "status": "Killed"
+    },
+    {
+      "file": "keys.ts",
+      "id": "jyqy3amydfrt",
+      "status": "Killed"
+    },
+    {
+      "file": "keys.ts",
+      "id": "z1kya01bc5p4",
+      "status": "Killed"
+    },
+    {
+      "file": "keys.ts",
+      "id": "pr8b2axkeng2",
+      "status": "Killed"
+    },
+    {
+      "file": "lookup.js",
+      "id": "arqpdh8kt0fr",
+      "status": "Killed"
+    },
+    {
+      "file": "lookup.js",
+      "id": "vgwtcqmwchaz",
+      "status": "Killed"
+    }
+  ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+6 !== 0
+
+    at file:///workspace/work/repros/counterexamples/compare.mjs:47:39
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 6,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

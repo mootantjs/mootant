@@ -1,0 +1,73 @@
+/workspace/work/repros/workers-3oAaT0
+[oracle 11:58:33] project /workspace/work/repros/workers-3oAaT0/project
+[oracle 11:58:33] command: jest --runInBand
+[oracle 11:58:33] 4 mutants, 4 left, 1 workers
+[oracle 11:58:36] baseline 2995 ms; timeout 20000 ms
+[oracle 11:58:38] [1/4] dchtnhbv src/settings.js:2 mootant=Pending oracle=killed 2307ms
+[oracle 11:58:41] [2/4] 133k3bg6 src/settings.js:2 mootant=Pending oracle=killed 3084ms
+[oracle 11:58:48] [3/4] 1w5r7cgt src/settings.js:5 mootant=Pending oracle=killed 6432ms
+[oracle 11:58:52] [4/4] zj8tndyv src/settings.js:5 mootant=Pending oracle=survived 3821ms
+✔ dry run  1 test in 3.1s
+✔ testing 4 mutants  4/4 test runs in 5.5s
+✔ retrying 4 mutants  4/4 test runs in 7.1s
+
+### warm
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Killed | 3 | 0 | 0 | 1 | 0 |
+
+Compared 4, agree 3 (75.0%), disagree 1.
+- false-killed: `zj8tndyv` src/settings.js:5 boolean-literal `true` → `false`: mootant Killed (assertion) [isolated], oracle survived
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| warm | 4 | 3 | 1 |
+✔ dry run  1 test in 1.5s
+Reused a cached verdict for 1 of 1 mutants.
+
+### cached
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Killed | 0 | 0 | 0 | 1 | 0 |
+| missing | 3 | 0 | 0 | 0 | 0 |
+
+Compared 1, agree 0 (0.0%), disagree 1.
+- false-killed: `zj8tndyv` src/settings.js:5 boolean-literal `true` → `false`: mootant Killed (assertion) [isolated], oracle survived
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| cached | 1 | 0 | 1 |
+✔ dry run  1 test in 0.8s
+✔ testing 1 mutant  1/1 test runs in 1.4s
+
+### alone
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Survived | 0 | 0 | 0 | 1 | 0 |
+| missing | 3 | 0 | 0 | 0 | 0 |
+
+Compared 1, agree 1 (100.0%), disagree 0.
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| alone | 1 | 1 | 0 |
+Did not reuse the dry run of an earlier run, as a file of the project was added, removed or changed.
+✔ dry run  1 test in 1.9s
+✔ testing 4 mutants  4/4 test runs in 6.1s
+✔ retrying 3 mutants  3/3 test runs in 6.0s
+
+### fresh
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Killed | 3 | 0 | 0 | 0 | 0 |
+| Survived | 0 | 0 | 0 | 1 | 0 |
+
+Compared 4, agree 4 (100.0%), disagree 0.
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| fresh | 4 | 4 | 0 |

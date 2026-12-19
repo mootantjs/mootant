@@ -1,0 +1,107 @@
+/workspace/work/repros/select-unquoted-HPVrM8
+✔ positive (4.160047ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.597779
+✔ zeros (7.539202ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.470618
+✔ dry run  2 tests in 0.7s
+✖ positive (8.503373ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.169551
+
+✖ failing tests:
+
+test at test/strong.js:5:1
+✖ positive (8.503373ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/work/repros/select-unquoted-HPVrM8/project/test/strong.js:5:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ testing 1 mutant  1/1 test runs in 0.3s
+✖ positive (8.024614ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.531944
+
+✖ failing tests:
+
+test at test/strong.js:5:1
+✖ positive (8.024614ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/work/repros/select-unquoted-HPVrM8/project/test/strong.js:5:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.3s
+[oracle 11:55:25] project /workspace/work/repros/select-unquoted-HPVrM8/project
+[oracle 11:55:25] command: node --test test/**/*.js
+[oracle 11:55:25] 1 mutants, 1 left, 1 workers
+[oracle 11:55:25] baseline 340 ms; timeout 20000 ms
+[oracle 11:55:25] [1/1] 8pxe8f2k src/add.js:3 mootant=Killed oracle=survived 367ms
+✔ zeros (6.261512ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 373.837066
+
+### unquoted
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Killed | 0 | 0 | 0 | 1 | 0 |
+
+Compared 1, agree 0 (0.0%), disagree 1.
+- false-killed: `8pxe8f2k` src/add.js:3 arithmetic-operator `left + right` → `left`: mootant Killed (assertion) [isolated], oracle survived
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| unquoted | 1 | 0 | 1 |

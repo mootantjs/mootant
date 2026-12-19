@@ -1,0 +1,39 @@
+/workspace/work/repros/cli-check.VongE04j
+{"key":"invalid","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: --threshold expects a number from 0 to 100."}
+{"key":"unknown","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: Unknown mutant id \"vvvv\"."}
+{"key":"ref","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: --since: unknown git revision \"missing\"."}
+{"key":"missing","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: Path not found: does-not-exist.js."}
+{"key":"pipe","exit":0,"json":false,"bytes":157,"ansi":false}
+{"key":"color","exit":0,"json":false,"bytes":225,"ansi":true}
+{"key":"disabled","exit":0,"json":false,"bytes":157,"ansi":false}
+{"key":"primed","exit":0,"json":true,"bytes":585,"ansi":false,"score":100,"passed":true,"id":"rvty73fpqf8v","status":"Killed"}
+{"key":"clean","exit":1,"json":true,"bytes":864,"ansi":false,"score":0,"passed":false,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Survived"}
+{"key":"copy","exit":0,"json":true,"bytes":5311,"ansi":false,"score":100,"passed":true,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Killed","cached":true}
+{"key":"fixed","exit":0,"json":true,"bytes":5413,"ansi":false,"score":0,"passed":true,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Survived","cached":false}
+{"key":"badsarif","exit":1,"json":true,"bytes":445,"ansi":false,"score":100,"passed":true,"problem":"Error: The SARIF report could not be written to /workspace/work/repros/cli-check.VongE04j/lab/test: EISDIR: illegal operation on a directory, open '/workspace/work/repros/cli-check.VongE04j/lab/test'"}
+{"key":"annotations","exit":1,"json":false,"bytes":964,"ansi":false}
+{"key":"broken","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: baseline"}
+{"key":"syntax","exit":1,"json":true,"bytes":326,"ansi":false,"diagnostic":"parse-error"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /(?:^| )--no-cache(?: |$)/u. Input:
+
+'mootant run src --mutant rvty73fpqf8v'
+
+    at file:///workspace/work/repros/cli-check.VongE04j/lab/[eval1]:5:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'mootant run src --mutant rvty73fpqf8v',
+  expected: /(?:^| )--no-cache(?: |$)/u,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

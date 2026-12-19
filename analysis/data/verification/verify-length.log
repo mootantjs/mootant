@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "file": "size.ts",
+      "original": "data.length || 0",
+      "replacement": "data.length",
+      "rule": "canonical-falsy-default",
+      "heuristic": true,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    }
+  ],
+  "verdicts": [
+    {
+      "file": "size.ts",
+      "id": "p32pcsmyy3cj",
+      "status": "Killed"
+    },
+    {
+      "file": "size.ts",
+      "id": "g4crvnshqf95",
+      "status": "Killed"
+    }
+  ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///workspace/work/repros/numeric/compare.mjs:48:39
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

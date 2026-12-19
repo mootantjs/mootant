@@ -1,0 +1,132 @@
+[
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "direct",
+    "pairs": 405,
+    "changed": 405,
+    "stale": 0
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "presence",
+    "pairs": 405,
+    "changed": 270,
+    "stale": 0
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "spread",
+    "pairs": 405,
+    "changed": 405,
+    "stale": 405
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "entries",
+    "pairs": 405,
+    "changed": 405,
+    "stale": 405
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "json",
+    "pairs": 405,
+    "changed": 405,
+    "stale": 405
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "listedKeys",
+    "pairs": 405,
+    "changed": 270,
+    "stale": 270
+  },
+  {
+    "group": "ci",
+    "names": 135,
+    "pattern": "afterKeys",
+    "pairs": 405,
+    "changed": 405,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "direct",
+    "pairs": 3,
+    "changed": 3,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "presence",
+    "pairs": 3,
+    "changed": 2,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "spread",
+    "pairs": 3,
+    "changed": 3,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "entries",
+    "pairs": 3,
+    "changed": 3,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "json",
+    "pairs": 3,
+    "changed": 3,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "listedKeys",
+    "pairs": 3,
+    "changed": 2,
+    "stale": 0
+  },
+  {
+    "group": "regular",
+    "names": 1,
+    "pattern": "afterKeys",
+    "pairs": 3,
+    "changed": 3,
+    "stale": 0
+  }
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1485 !== 0
+
+    at <anonymous> (/workspace/work/repros/test/repros/BUG-926-properties.ts:115:8) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1485,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

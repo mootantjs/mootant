@@ -1,0 +1,58 @@
+[
+  {
+    "replacement": "fallback",
+    "physical": "Killed",
+    "status": "Killed",
+    "file": "dispatch.js",
+    "id": "zb6tmrzs54xn"
+  },
+  {
+    "replacement": "handlers[name]",
+    "physical": "Killed",
+    "status": "Survived",
+    "file": "dispatch.js",
+    "id": "q8ybezmdh6f3"
+  },
+  {
+    "replacement": "handlers.ping",
+    "physical": "Survived",
+    "status": "Killed",
+    "file": "fallback.js",
+    "id": "3k1653cznccb"
+  },
+  {
+    "replacement": "primary",
+    "physical": "Survived",
+    "status": "Survived",
+    "file": "fallback.js",
+    "id": "n4qxbaz35v7b"
+  }
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'Killed',
++   'Survived',
+    'Killed',
+    'Survived',
+-   'Survived'
+  ]
+
+    at file:///workspace/work/repros/receiver/compare.mjs:43:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 'Killed', 'Survived', 'Killed', 'Survived' ],
+  expected: [ 'Killed', 'Killed', 'Survived', 'Survived' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,49 @@
+strict 0 Config selected [ 'strict.test.js' ]
+quick 0 Config selected [ 'quick.test.js' ]
+fresh 1 Config selected [ 'quick.test.js' ]
+repeat 1 Config selected [ 'quick.test.js' ]
+strict { totalCached: 0, score: 100, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Killed strict.test.js
+6y57cezn0qfn Killed strict.test.js
+6c0vd8cpr0bx Killed strict.test.js
+quick { totalCached: 3, score: 100, runs: {} }
+s0bqt6sffdq5 Killed strict.test.js
+6y57cezn0qfn Killed strict.test.js
+6c0vd8cpr0bx Killed strict.test.js
+fresh { totalCached: null, score: 33.33, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Survived -
+6y57cezn0qfn Killed quick.test.js
+6c0vd8cpr0bx Survived -
+repeat { totalCached: 0, score: 33.33, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Survived -
+6y57cezn0qfn Killed quick.test.js
+6c0vd8cpr0bx Survived -
+physical s0bqt6sffdq5 strict 1
+physical s0bqt6sffdq5 quick 0
+physical 6y57cezn0qfn strict 1
+physical 6y57cezn0qfn quick 1
+physical 6c0vd8cpr0bx strict 1
+physical 6c0vd8cpr0bx quick 0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: quick
+
+100 !== 33.33
+
+    at file:///workspace/work/repros/fixture-zZGjOk7p/[eval1]:34:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 100,
+  expected: 33.33,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

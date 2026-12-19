@@ -1,0 +1,49 @@
+/workspace/work/repros/select-extglob-Iy1dnI
+✔ zeros (8.013316ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.842576
+✔ dry run  1 test in 0.3s
+✔ zeros (5.495849ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.402976
+✔ testing 1 mutant  1/1 test runs in 0.4s
+[oracle 11:55:20] project /workspace/work/repros/select-extglob-Iy1dnI/project
+[oracle 11:55:20] command: node --test test/sub/weak.js 'test/@(strong|other).js'
+[oracle 11:55:20] 1 mutants, 1 left, 1 workers
+[oracle 11:55:20] baseline 425 ms; timeout 20000 ms
+[oracle 11:55:21] [1/1] 8pxe8f2k src/add.js:3 mootant=Survived oracle=killed 583ms
+✔ positive (0.938774ms)
+✔ zeros (14.148027ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 587.82007
+
+### extglob
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Survived | 1 | 0 | 0 | 0 | 0 |
+
+Compared 1, agree 0 (0.0%), disagree 1.
+- false-survived: `8pxe8f2k` src/add.js:3 arithmetic-operator `left + right` → `left`: mootant Survived [isolated], oracle killed
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| extglob | 1 | 0 | 1 |

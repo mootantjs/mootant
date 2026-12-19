@@ -1,0 +1,107 @@
+/workspace/work/repros/select-quoted-Mu6pqu
+✔ positive (1.859273ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.08135
+✔ zeros (3.581582ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.753052
+✔ dry run  2 tests in 0.3s
+✖ positive (4.521166ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.930601
+
+✖ failing tests:
+
+test at test/strong.js:5:1
+✖ positive (4.521166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/work/repros/select-quoted-Mu6pqu/project/test/strong.js:5:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ testing 1 mutant  1/1 test runs in 0.3s
+✖ positive (5.264468ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.558686
+
+✖ failing tests:
+
+test at test/strong.js:5:1
+✖ positive (5.264468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/work/repros/select-quoted-Mu6pqu/project/test/strong.js:5:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.2s
+[oracle 11:55:29] project /workspace/work/repros/select-quoted-Mu6pqu/project
+[oracle 11:55:29] command: node --test 'test/**/*.js'
+[oracle 11:55:29] 1 mutants, 1 left, 1 workers
+[oracle 11:55:30] baseline 650 ms; timeout 20000 ms
+[oracle 11:55:30] [1/1] 8pxe8f2k src/add.js:3 mootant=Killed oracle=killed 509ms
+✔ positive (1.07658ms)
+✔ zeros (0.926881ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 336.283996
+
+### quoted
+
+| Mootant \ oracle | killed | killed-timeout | timeout | survived | invalid |
+|---|---:|---:|---:|---:|---:|
+| Killed | 1 | 0 | 0 | 0 | 0 |
+
+Compared 1, agree 1 (100.0%), disagree 0.
+
+| set | compared | agree | disagree |
+|---|---:|---:|---:|
+| quoted | 1 | 1 | 0 |
