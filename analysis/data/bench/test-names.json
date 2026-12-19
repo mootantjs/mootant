@@ -1,0 +1,1161 @@
+{
+  "start": "2026-12-19T22:49:57.072Z",
+  "end": "2026-12-19T22:50:25.337Z",
+  "unique": 407,
+  "stryker": 407,
+  "duplicates": [
+    [
+      "path-to-regexp > stringify undefined with undefined > should stringify the path",
+      [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    ],
+    [
+      "path-to-regexp > compile /:test with undefined > should compile undefined",
+      [
+        "passed",
+        "passed"
+      ]
+    ],
+    [
+      "path-to-regexp > compile /:test with undefined > should compile {}",
+      [
+        "passed",
+        "passed"
+      ]
+    ],
+    [
+      "path-to-regexp > compile /:test with undefined > should compile { test: '123' }",
+      [
+        "passed",
+        "passed"
+      ]
+    ],
+    [
+      "path-to-regexp > compile /:test with undefined > should compile { test: '123/xyz' }",
+      [
+        "passed",
+        "passed"
+      ]
+    ]
+  ],
+  "output": [
+    {
+      "id": "h74s5g37g6g4",
+      "start": 184,
+      "end": 236,
+      "original": "/^[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "replacement": "/[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "hs4y9rx9nknd",
+      "start": 184,
+      "end": 236,
+      "original": "/^[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "replacement": "/^[^][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "wj4193p6czqx",
+      "start": 184,
+      "end": 236,
+      "original": "/^[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "replacement": "/^[$_\\p{ID_Start}][^]*$/u",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "8ds5nge0v2ea",
+      "start": 184,
+      "end": 236,
+      "original": "/^[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*$/u",
+      "replacement": "/^[$_\\p{ID_Start}][$\\u200c\\u200d\\p{ID_Continue}]*/u",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "tcak6989822d",
+      "start": 1595,
+      "end": 1615,
+      "original": "/[{}()\\[\\]+?!:*\\\\]/g",
+      "replacement": "/[{}()\\[\\]+?!:*\\\\]/",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "tc9r8ahsz8z0",
+      "start": 1595,
+      "end": 1615,
+      "original": "/[{}()\\[\\]+?!:*\\\\]/g",
+      "replacement": "/[^]/g",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "49kpp4kdky0m",
+      "start": 1617,
+      "end": 1623,
+      "original": "\"\\\\$&\"",
+      "replacement": "\"\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "3n0jrr3f6xg9",
+      "start": 7292,
+      "end": 7312,
+      "original": "encode || NOOP_VALUE",
+      "replacement": "NOOP_VALUE",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > compile /:test with undefined > should compile { test: '123/xyz' }",
+        "line": 282
+      },
+      "exit": 1,
+      "size": 2,
+      "statuses": [
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "3ha1ncfce8eg",
+      "start": 14771,
+      "end": 14773,
+      "original": "\"\"",
+      "replacement": "\"mootant\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "z4p4ft79m5s5",
+      "start": 14785,
+      "end": 14806,
+      "original": "index < tokens.length",
+      "replacement": "index <= tokens.length",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "rwkfvq6f335n",
+      "start": 14854,
+      "end": 14875,
+      "original": "token.type === \"text\"",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "v7amzskk74j6",
+      "start": 14885,
+      "end": 14918,
+      "original": "value += escapeText(token.value);",
+      "replacement": ";",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "qa9f8ngp46n0",
+      "start": 14950,
+      "end": 14972,
+      "original": "token.type === \"group\"",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "2zy6qm7csk0r",
+      "start": 14991,
+      "end": 15013,
+      "original": "\"{\" + stringify(token)",
+      "replacement": "\"{\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "np3q6ct2b0mb",
+      "start": 14991,
+      "end": 14994,
+      "original": "\"{\"",
+      "replacement": "\"\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "1k4tvzv8qgd9",
+      "start": 15016,
+      "end": 15019,
+      "original": "\"}\"",
+      "replacement": "\"\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "t7q7m9rxmw02",
+      "start": 15052,
+      "end": 15074,
+      "original": "token.type === \"param\"",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "j0qmw2gans9f",
+      "start": 15093,
+      "end": 15139,
+      "original": "\":\" + stringifyName(token.name, tokens, index)",
+      "replacement": "\":\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "fg4xzkax408z",
+      "start": 15093,
+      "end": 15096,
+      "original": "\":\"",
+      "replacement": "\"\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "failed"
+      ]
+    },
+    {
+      "id": "e5bqy7xz2w55",
+      "start": 15172,
+      "end": 15197,
+      "original": "token.type === \"wildcard\"",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "a9ns5ve3af05",
+      "start": 15216,
+      "end": 15262,
+      "original": "\"*\" + stringifyName(token.name, tokens, index)",
+      "replacement": "\"*\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "91dzhe3qkr76",
+      "start": 15216,
+      "end": 15219,
+      "original": "\"*\"",
+      "replacement": "\"\"",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "m24ftbzv1mst",
+      "start": 15809,
+      "end": 15846,
+      "original": "`\"${name.replace(/[\"\\\\]/g, \"\\\\$&\")}\"`",
+      "replacement": "`${name.replace(/[\"\\\\]/g, \"\\\\$&\")}`",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "8667mn63ws0a",
+      "start": 15826,
+      "end": 15834,
+      "original": "/[\"\\\\]/g",
+      "replacement": "/[^]/g",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "grh8ydpybnae",
+      "start": 16038,
+      "end": 16052,
+      "original": "!ID.test(name)",
+      "replacement": "true",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed"
+      ]
+    },
+    {
+      "id": "wd0awv7vpg96",
+      "start": 16038,
+      "end": 16052,
+      "original": "!ID.test(name)",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "gpjjf89eeztc",
+      "start": 16061,
+      "end": 16076,
+      "original": "quoteName(name)",
+      "replacement": "''",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed"
+      ]
+    },
+    {
+      "id": "semr4t141tm8",
+      "start": 16088,
+      "end": 16109,
+      "original": "index < tokens.length",
+      "replacement": "index <= tokens.length",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "failed"
+      ]
+    },
+    {
+      "id": "pbp7t565v116",
+      "start": 16088,
+      "end": 16109,
+      "original": "index < tokens.length",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "85raf1wa18cj",
+      "start": 16138,
+      "end": 16145,
+      "original": "index++",
+      "replacement": "++index",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "z8f6fsn6nvph",
+      "start": 16156,
+      "end": 16177,
+      "original": "token.type === \"text\"",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "vpj4me63cf7x",
+      "start": 16191,
+      "end": 16203,
+      "original": "!token.value",
+      "replacement": "true",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "pznpqp0vk182",
+      "start": 16580,
+      "end": 16603,
+      "original": "ID_CONTINUE.test(first)",
+      "replacement": "true",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "hebsx8a0xnzd",
+      "start": 16580,
+      "end": 16603,
+      "original": "ID_CONTINUE.test(first)",
+      "replacement": "false",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "9y3zjfhg2red",
+      "start": 16612,
+      "end": 16627,
+      "original": "quoteName(name)",
+      "replacement": "''",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ]
+    },
+    {
+      "id": "9f6e61zvbpjy",
+      "start": 16661,
+      "end": 16665,
+      "original": "name",
+      "replacement": "''",
+      "killedBy": {
+        "file": "src/index.spec.ts",
+        "name": "path-to-regexp > stringify undefined with undefined > should stringify the path",
+        "line": 245
+      },
+      "exit": 1,
+      "size": 15,
+      "statuses": [
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "failed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "failed",
+        "failed",
+        "passed",
+        "failed"
+      ]
+    }
+  ]
+}

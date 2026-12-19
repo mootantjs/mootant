@@ -1,0 +1,93 @@
+diff --git a/review/names.sh b/review/names.sh
+new file mode 100644
+index 0000000..ec84c8b
+--- /dev/null
++++ b/review/names.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++set -euo pipefail
++bench=$(realpath "$1")
++project=$bench/projects/path-to-regexp
++git clone -q --no-hardlinks --single-branch --branch bench/base "$project" sample
++mkdir sample/node_modules
++cp -al "$project/node_modules/"{*,.bin} sample/node_modules/
++if find sample/node_modules -type l -lname '/*' -print -quit | grep -q .; then exit 1; fi
++cd sample
++export CI=1 NO_COLOR=1 FORCE_COLOR=0
++node ../review/names.ts "$bench/runs"
+diff --git a/review/names.ts b/review/names.ts
+new file mode 100644
+index 0000000..e03cb05
+--- /dev/null
++++ b/review/names.ts
+@@ -0,0 +1,70 @@
++import { readFileSync, writeFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import { spawnSync } from 'node:child_process'
++import { join } from 'node:path'
++
++interface Case {
++  ancestorTitles: string[]
++  title: string
++  status: string
++}
++
++/** Execute the whole original suite with one physical replacement. */
++function execute(id: string) {
++  let file = '../' + id + '.json'
++  let result = spawnSync(process.execPath, [
++    'node_modules/vitest/vitest.mjs', 'run', '--reporter=json', '--outputFile', file,
++  ], { timeout: 30000 })
++  assert.ifError(result.error)
++  assert.equal(result.signal, null)
++  let report = JSON.parse(readFileSync(file, 'utf8'))
++  assert.equal(report.testResults.length, 1)
++  let suite = report.testResults[0]
++  assert.ok(suite.name.endsWith('/src/index.spec.ts'))
++  let tests: Case[] = suite.assertionResults
++  assert.equal(tests.length, 425)
++  let names = new Map<string, string[]>()
++  for (let test of tests) {
++    let name = [...test.ancestorTitles, test.title].join(' > ')
++    if (!names.has(name)) names.set(name, [])
++    names.get(name)!.push(test.status)
++  }
++  return { exit: result.status, names }
++}
++
++let prefix = join(process.argv[2]!, 'path-to-regexp.')
++let mootant = JSON.parse(readFileSync(prefix + 'm-cold.1.json', 'utf8'))
++let stryker = JSON.parse(readFileSync(prefix + 's-cold.1.json', 'utf8'))
++let file = 'src/index.spec.ts'
++let strykerNames: string[] = stryker.testFiles[file].tests.map((test: { name: string }) => test.name)
++let source = 'src/index.ts'
++let text = readFileSync(source, 'utf8')
++let start = new Date().toISOString()
++let baseline = execute('original')
++assert.equal(baseline.exit, 0)
++assert.deepEqual(new Set(strykerNames), new Set([...baseline.names.keys()].map(name => name.trim())))
++let duplicates = [...baseline.names].filter(([, states]) => states.length > 1)
++let output = []
++try {
++  for (let mutant of mootant.mutants) {
++    if (mutant.status !== 'Killed' || !mutant.killedBy) continue
++    let { id, start, end, original, replacement, killedBy } = mutant
++    assert.equal(killedBy.file, file)
++    let group = baseline.names.get(killedBy.name)
++    assert.ok(group)
++    if (group.length === 1) continue
++    assert.equal(mutant.file, source)
++    assert.equal(text.slice(start, end), original)
++    writeFileSync(source, text.slice(0, start) + replacement + text.slice(end))
++    let { exit, names } = execute(id)
++    let statuses = names.get(killedBy.name) ?? []
++    output.push({ id, start, end, original, replacement, killedBy, exit, size: group.length, statuses })
++    console.error(id, exit, group.length, statuses.filter(status => status === 'failed').length)
++  }
++} finally {
++  writeFileSync(source, text)
++}
++let end = new Date().toISOString()
++console.log(JSON.stringify({
++  start, end, unique: baseline.names.size, stryker: strykerNames.length, duplicates, output,
++}, null, 2))

@@ -51,3 +51,23 @@ cd ../cheerio-fast-repeat
 git show "$report:analysis/experiments/cheerio-fast.diff" | git apply -
 bash review/class.sh "$BENCH"
 ```
+
+## Почему имени и строки иногда недостаточно даже без fast
+
+В обычном [прогоне path-to-regexp](../data/bench/cells.json) 425 тестов, из которых 23 имеют одно из пяти повторяющихся полных имён. В [таблице stringify](https://github.com/pillarjs/path-to-regexp/blob/32292b9d13239c7fa3ed23e89c59c10264f9fe20/src/index.spec.ts#L242-L249) все 15 случаев получают один заголовок и строку 245. В [таблице compile](https://github.com/pillarjs/path-to-regexp/blob/32292b9d13239c7fa3ed23e89c59c10264f9fe20/src/index.spec.ts#L279-L284) повторяются ещё четыре пары. Публичный тип RunReportTest содержит только файл, строку и имя (`types/report/run-report.d.ts:339`). В отчёте `killedBy` берётся из карты тестов, а `recheck` строится с id мутанта (`cli/report/build-run-report.ts:91`, `cli/report/build-run-report.ts:97`).
+
+В первом холодном отчёте у 36 из 311 Killed имя встречается несколько раз. В [проверке на диске](../data/bench/test-names.json) на каждом из этих 36 id выполнен весь набор из 425 тестов. Оригинал прошёл, все 36 замен обнаружены. Во всех 36 случаях хотя бы один одноимённый тест упал. Для 31 из 36 в одной группе были и успешные тесты, и упавшие. Например, при замене `ID_CONTINUE.test(first)` на `true` (pznpqp0vk182) упал только двенадцатый из 15 тестов с названием «path-to-regexp > stringify undefined with undefined > should stringify the path». Порядковый номер наблюдался в этом прогоне, его стабильность не установлена. Окно 22:49:57–22:50:25 UTC, по одному полному прогону на замену.
+
+У StrykerJS 10.2.0 число исполненных тестов в [журнале](https://unpkg.com/@stryker-mutator/core@10.2.0/dist/src/process/3-dry-run-executor.js) берётся из tests.length (строка 131). [Vitest runner](https://unpkg.com/@stryker-mutator/vitest-runner@10.2.0/dist/src/test-helpers.js) строит id из пути и объединённого названия без индекса (строки 19–22). Далее [карта по id](https://unpkg.com/@stryker-mutator/core@10.2.0/dist/src/mutants/test-coverage.js) (строка 51) и [построение отчёта](https://unpkg.com/@stryker-mutator/core@10.2.0/dist/src/reporters/mutation-test-report-helper.js) (строки 192–199) оставляют 407 записей. В эксперименте после trim множество имён из обычного Vitest в точности совпало с этими 407 именами. Разница с 425 объяснима группировкой. Эти данные не доказывают пропуск 18 тестов.
+
+[Сценарий](../experiments/test-names.diff) использует первые полные отчёты обоих инструментов из [основного стенда](README.md), работает в новой копии исходников, сохраняет все результаты Vitest. Передай тот же абсолютный BENCH, что в предыдущих примерах.
+
+```bash
+set -euo pipefail
+git fetch origin analysis/2026-12
+report=$(git rev-parse FETCH_HEAD)
+git worktree add -b experiment/test-names-repeat ../test-names-repeat 219ac2d3c560f8e768cada9262455506baf9ded0
+cd ../test-names-repeat
+git show "$report:analysis/experiments/test-names.diff" | git apply -
+bash review/names.sh "$BENCH" > cases.json
+```
