@@ -1,0 +1,232 @@
+diff --git a/test/cli/html/client/navigation.review.test.ts b/test/cli/html/client/navigation.review.test.ts
+new file mode 100644
+index 0000000..3b3ce35
+--- /dev/null
++++ b/test/cli/html/client/navigation.review.test.ts
+@@ -0,0 +1,113 @@
++// @vitest-environment happy-dom
++import { writeFileSync } from 'node:fs'
++import { setTimeout as settle } from 'node:timers/promises'
++import { expect, it, vi } from 'vitest'
++
++import { serializeReportData } from '../../../../cli/html/serialize-report-data'
++import { startReport } from '../../../../cli/html/client/start-report'
++import { setMarkup } from '../../../../cli/html/client/set-markup'
++import { createHtmlScale } from '../../../helpers/create-html-scale'
++import { trackListeners } from '../../../helpers/track-listeners'
++
++it(
++  'exercises the offline report controls in a DOM',
++  { timeout: 60_000 },
++  async () => {
++    let report = createHtmlScale(140)
++    let removers: (() => void)[] = []
++    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
++    vi.spyOn(globalThis, 'scrollTo').mockImplementation(() => {})
++    trackListeners(document, removers)
++    trackListeners(globalThis, removers)
++    try {
++      setMarkup(
++        document.body,
++        `<div id="app"></div><script type="application/json" id="report-data">${serializeReportData(report)}</script>`,
++      )
++      startReport(document)
++      location.hash = '#/mutants'
++      await settle(0)
++      let first = document.querySelectorAll('#mutants-table tbody tr').length
++      let more = document.querySelector<HTMLButtonElement>('[data-more]')!
++      more.focus()
++      expect(document.activeElement).toBe(more)
++      more.click()
++      let second = document.querySelectorAll('#mutants-table tbody tr').length
++      let focusAfterMore = document.activeElement?.tagName
++      let survivor = document.querySelector<HTMLButtonElement>(
++        '[data-mutants-filter="Survived"]',
++      )!
++      survivor.focus()
++      survivor.click()
++      let filtered = document.querySelectorAll('#mutants-table tbody tr').length
++      let keptFocus = document.activeElement === survivor
++      expect(survivor.getAttribute('aria-pressed')).toBe('true')
++      expect([first, second, filtered]).toStrictEqual([200, 400, 140])
++      location.hash = '#/tests'
++      await settle(0)
++      let testRows = document.querySelectorAll('#tests-table tbody tr').length
++      let testsMore =
++        document.querySelector<HTMLButtonElement>('[data-tests-more]')!
++      testsMore.focus()
++      expect(document.activeElement).toBe(testsMore)
++      testsMore.click()
++      let added = document.querySelectorAll('#tests-table tbody tr').length
++      let focusAfterTests = document.activeElement?.tagName
++      let label = document.querySelector('#test-1 .test-name')!.textContent
++      document.body.dispatchEvent(
++        new KeyboardEvent('keydown', { key: '/', bubbles: true }),
++      )
++      let input = document.querySelector<HTMLInputElement>(
++        '#search [role="combobox"]',
++      )!
++      let list = document.getElementById(input.getAttribute('aria-controls')!)!
++      expect(list.getAttribute('role')).toBe('listbox')
++      input.dispatchEvent(
++        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
++      )
++      let current = input.getAttribute('aria-activedescendant')!
++      expect(
++        document.getElementById(current)?.getAttribute('aria-selected'),
++      ).toBe('true')
++      input.value = label
++      input.dispatchEvent(new Event('input', { bubbles: true }))
++      let copied = list.childElementCount
++      input.value = report.tests[1]!.name
++      input.dispatchEvent(new Event('input', { bubbles: true }))
++      let raw = list.childElementCount
++      input.value = 'unused-599'
++      input.dispatchEvent(new Event('input', { bubbles: true }))
++      input.dispatchEvent(
++        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
++      )
++      await settle(0)
++      expect(document.querySelector('#test-602')?.className).toBe('is-target')
++      let deep = document.querySelectorAll('#tests-table tbody tr').length
++      expect([testRows, added, deep]).toStrictEqual([300, 600, 603])
++      writeFileSync(
++        'navigation.review.json',
++        JSON.stringify({
++          first,
++          second,
++          filtered,
++          focusAfterMore,
++          keptFocus,
++          testRows,
++          added,
++          focusAfterTests,
++          label,
++          copied,
++          raw,
++          current,
++          deep,
++          target: location.hash,
++        }),
++      )
++    } finally {
++      for (let remove of removers) {
++        remove()
++      }
++      vi.restoreAllMocks()
++    }
++  },
++)
+diff --git a/test/cli/html/client/scale.review.test.ts b/test/cli/html/client/scale.review.test.ts
+new file mode 100644
+index 0000000..a1631f2
+--- /dev/null
++++ b/test/cli/html/client/scale.review.test.ts
+@@ -0,0 +1,55 @@
++import { writeFileSync } from 'node:fs'
++import { expect, it } from 'vitest'
++
++import { findSearchResults } from '../../../../cli/html/client/find-search-results'
++import { renderMutantsTable } from '../../../../cli/html/client/render-mutants-table'
++import { serializeReportData } from '../../../../cli/html/serialize-report-data'
++import { unpackRunReport } from '../../../../cli/html/client/unpack-run-report'
++import { renderOverview } from '../../../../cli/html/client/render-overview'
++import { formatHtmlReport } from '../../../../cli/html/format-html-report'
++import { indexReport } from '../../../../cli/html/client/index-report'
++import { renderTree } from '../../../../cli/html/client/render-tree'
++import { createHtmlScale } from '../../../helpers/create-html-scale'
++
++it.each([100, 1000, 5000])(
++  'records offline bytes and initial view sizes for %i files',
++  { timeout: 60_000 },
++  size => {
++    let report = createHtmlScale(size)
++    let index = indexReport(report)
++    let overview = renderOverview(index)
++    let tree = renderTree(index.files, null, '')
++    let table = renderMutantsTable(index, {
++      mutator: null,
++      filter: 'all',
++      limit: 200,
++      query: '',
++    })
++    let restored = unpackRunReport(report)
++    let broad = findSearchResults(index, 'cart')
++    let last = index.mutants.at(-1)!
++    let exact = findSearchResults(index, last.id)
++    let row = {
++      files: report.files.length,
++      mutants: report.mutants.length,
++      packedBytes: Buffer.byteLength(serializeReportData(report)),
++      htmlBytes: Buffer.byteLength(formatHtmlReport(report)),
++      overviewBytes: Buffer.byteLength(overview),
++      overviewRows: overview.match(/<tr data-href=/gu)?.length,
++      treeLinks: tree.match(/class="tree-file/gu)?.length,
++      mutantRows: table.match(/<tr data-href=/gu)?.length,
++      cartResults: broad.length,
++      cartFileResults: broad.filter(entry => entry.kind === 'file').length,
++      lastFound: exact[0]?.mutant?.id === last.id,
++      restored: restored.mutants.length,
++    }
++    writeFileSync(`scale-${size}.review.json`, JSON.stringify(row))
++    expect(row.overviewRows).toBe(size)
++    expect(row.treeLinks).toBe(size)
++    expect(row.mutantRows).toBe(200)
++    expect(row.lastFound).toBe(true)
++    expect(
++      restored.mutants.map(mutant => [mutant.id, mutant.status]),
++    ).toStrictEqual(report.mutants.map(mutant => [mutant.id, mutant.status]))
++  },
++)
+diff --git a/test/helpers/create-html-scale.ts b/test/helpers/create-html-scale.ts
+new file mode 100644
+index 0000000..b9c35eb
+--- /dev/null
++++ b/test/helpers/create-html-scale.ts
+@@ -0,0 +1,46 @@
++import type { HtmlReport } from '../../types/report/html-report'
++
++import { buildHtmlReport } from '../../cli/html/build-html-report'
++import { createRunResult } from './create-run-result'
++
++/**
++ * Scales the project's own cart fixture, keeping three distinct verdicts per
++ * file and one shared test suite. The run is synthetic. Durations are
++ * fixtures.
++ *
++ * @param size - Number of files in a single directory.
++ * @returns Packed report produced by the normal HTML builder.
++ */
++export function createHtmlScale(size: number): HtmlReport {
++  let result = createRunResult()
++  let template = result.files[0]!
++  let entries = result.results.filter(({ status }) =>
++    ['Survived', 'NoCoverage', 'Killed'].includes(status),
++  )
++  result.results = []
++  result.staticCost = []
++  result.files = Array.from({ length: size }, (_, position) => {
++    let file = `src/cart-${String(position).padStart(4, '0')}.ts`
++    let mutants = entries.map((entry, offset) => {
++      let serial = position * entries.length + offset
++      let id = `${serial.toString(36).padStart(4, '0')}review01`
++      let mutant = { ...entry.mutant, file, id }
++      result.results.push({ ...entry, mutant })
++      return mutant
++    })
++    return { ...template, absolute: `${result.root}/${file}`, mutants, file }
++  })
++  result.listedIds = result.results.map(entry => entry.mutant.id)
++  for (let position = 0; position < 600; position++) {
++    let id = `unused-${position}`
++    result.tests.push({ ...result.tests[2]!, name: id, id, tries: [] })
++  }
++  return buildHtmlReport(result, {
++    command: 'mootant run src --html',
++    date: '2026-12-19T00:00:00.000Z',
++    recheck: 'mootant run src',
++    project: 'cart-review',
++    version: '0.5.0',
++    idLength: 4,
++  })
++}

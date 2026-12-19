@@ -1,0 +1,4 @@
+{"files":100,"mutants":300,"packedBytes":145751,"htmlBytes":490187,"overviewBytes":114929,"overviewRows":100,"treeLinks":100,"mutantRows":200,"cartResults":30,"cartFileResults":30,"lastFound":true,"restored":300}
+{"files":1000,"mutants":3000,"packedBytes":958466,"htmlBytes":1302902,"overviewBytes":941150,"overviewRows":1000,"treeLinks":1000,"mutantRows":200,"cartResults":30,"cartFileResults":30,"lastFound":true,"restored":3000}
+{"files":5000,"mutants":15000,"packedBytes":4582468,"htmlBytes":4926904,"overviewBytes":4613155,"overviewRows":5000,"treeLinks":5000,"mutantRows":200,"cartResults":30,"cartFileResults":30,"lastFound":true,"restored":15000}
+{"first":200,"second":400,"filtered":140,"focusAfterMore":"BODY","keptFocus":true,"testRows":300,"added":600,"focusAfterTests":"BODY","label":"cart › unit","copied":0,"raw":1,"current":"search-result-1","deep":603,"target":"#/tests/602"}
