@@ -1,0 +1,28 @@
+src/check-1gktkrz4vb12.ts(130,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-1gktkrz4vb12.ts(142,17): error TS1360: Type '"second"' does not satisfy the expected type 'never'.
+src/check-20r1akqk3rb4.ts(123,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-20r1akqk3rb4.ts(142,17): error TS1360: Type '"minutes"' does not satisfy the expected type 'never'.
+src/check-8aj538w992ap.ts(114,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-8aj538w992ap.ts(142,17): error TS1360: Type '"day"' does not satisfy the expected type 'never'.
+src/check-8xxbkcpq3sac.ts(136,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-8xxbkcpq3sac.ts(142,17): error TS1360: Type '"millisecond"' does not satisfy the expected type 'never'.
+src/check-9xqy4d786yve.ts(105,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-9xqy4d786yve.ts(142,17): error TS1360: Type '"months"' does not satisfy the expected type 'never'.
+src/check-afccn5cg307m.ts(125,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-afccn5cg307m.ts(142,17): error TS1360: Type '"mins"' does not satisfy the expected type 'never'.
+src/check-cdjn8brkkbff.ts(138,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-cdjn8brkkbff.ts(142,17): error TS1360: Type '"msec"' does not satisfy the expected type 'never'.
+src/check-gwgp3989fj02.ts(129,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-gwgp3989fj02.ts(142,17): error TS1360: Type '"seconds"' does not satisfy the expected type 'never'.
+src/check-n0df0xgxmjpj.ts(102,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-n0df0xgxmjpj.ts(142,17): error TS1360: Type '"yr"' does not satisfy the expected type 'never'.
+src/check-r8yn6bpjhq3x.ts(124,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-r8yn6bpjhq3x.ts(142,17): error TS1360: Type '"minute"' does not satisfy the expected type 'never'.
+src/check-ry05938y4e8z.ts(131,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-ry05938y4e8z.ts(142,17): error TS1360: Type '"secs"' does not satisfy the expected type 'never'.
+src/check-w3p5874njc5e.ts(101,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-w3p5874njc5e.ts(142,17): error TS1360: Type '"yrs"' does not satisfy the expected type 'never'.
+src/check-whja84xdhgby.ts(118,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-whja84xdhgby.ts(142,17): error TS1360: Type '"hour"' does not satisfy the expected type 'never'.
+src/check-ym6t590qpeba.ts(119,10): error TS2678: Type '""' is not comparable to type 'Unit'.
+src/check-ym6t590qpeba.ts(142,17): error TS1360: Type '"hrs"' does not satisfy the expected type 'never'.

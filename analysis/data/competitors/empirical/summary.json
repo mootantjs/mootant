@@ -1,0 +1,791 @@
+{
+ "generated": "2026-12-19T14:15:57.325Z",
+ "oxcParser": {
+  "version": "0.163.0",
+  "from": "Mootant"
+ },
+ "seed": 20261219,
+ "projects": [
+  {
+   "project": "ms",
+   "runs": {
+    "mootant": 3,
+    "stryker": 3
+   },
+   "offsetMismatch": 0,
+   "listVsRun": {
+    "listMutants": 144,
+    "runMutants": 144,
+    "missingInList": 0,
+    "differentEdit": 0
+   },
+   "notes": [],
+   "counts": {
+    "mootant": {
+     "total": 144,
+     "statuses": [
+      {
+       "run": 1,
+       "Killed": 131,
+       "Survived": 12,
+       "NoCoverage": 1
+      },
+      {
+       "run": 2,
+       "Killed": 131,
+       "Survived": 12,
+       "NoCoverage": 1
+      },
+      {
+       "run": 3,
+       "Killed": 131,
+       "Survived": 12,
+       "NoCoverage": 1
+      }
+     ],
+     "byMutator": {
+      "number-literal": 8,
+      "arithmetic-operator": 22,
+      "comparison-operator": 53,
+      "return-value": 5,
+      "statement-removal": 2,
+      "logical-operator": 3,
+      "regex-flag": 1,
+      "regex-pattern": 22,
+      "condition": 6,
+      "optional-chaining": 2,
+      "string-literal": 19,
+      "method-call": 1
+     },
+     "usefulByMutator": {
+      "comparison-operator": 5,
+      "regex-pattern": 7
+     }
+    },
+    "stryker": {
+     "total": 227,
+     "statuses": [
+      {
+       "run": 1,
+       "NoCoverage": 2,
+       "Killed": 194,
+       "Survived": 31
+      },
+      {
+       "run": 2,
+       "NoCoverage": 2,
+       "Killed": 194,
+       "Survived": 31
+      },
+      {
+       "run": 3,
+       "NoCoverage": 2,
+       "Killed": 194,
+       "Survived": 31
+      }
+     ],
+     "byMutator": {
+      "ConditionalExpression": 54,
+      "StringLiteral": 59,
+      "EqualityOperator": 37,
+      "BlockStatement": 26,
+      "LogicalOperator": 3,
+      "Regex": 23,
+      "BooleanLiteral": 2,
+      "OptionalChaining": 2,
+      "ArithmeticOperator": 21
+     },
+     "usefulByMutator": {
+      "ConditionalExpression": 2,
+      "StringLiteral": 17,
+      "EqualityOperator": 4,
+      "Regex": 8
+     },
+     "static": 6
+    },
+    "skipped": {
+     "total": 141,
+     "byCategory": {
+      "owned": 31,
+      "subsumed": 48,
+      "noise": 59,
+      "equivalent": 3
+     },
+     "byRule": {
+      "O1": 22,
+      "O4": 5,
+      "error-message*": 4,
+      "R2": 2,
+      "fixed-operand*": 2,
+      "O3": 7,
+      "lower-bound*": 1,
+      "shifted-literal": 1,
+      "R4": 1,
+      "large-alternation": 21,
+      "case-label": 34,
+      "solitary*": 25,
+      "comparison-region": 14,
+      "R4*": 1,
+      "O19": 1
+     }
+    }
+   },
+   "determinism": {
+    "mootantDiffering": [],
+    "strykerDiffering": []
+   },
+   "parse": {
+    "errors": 0,
+    "strykerIdentity": [],
+    "mootantIdentity": []
+   },
+   "matching": {
+    "strykerMatchedToMootant": {
+     "exact": 89,
+     "approx": 0
+    },
+    "strykerMatchedToSkippedOnly": {
+     "exact": 68,
+     "approx": 0
+    },
+    "strykerUnmatched": 70,
+    "approxRules": {},
+    "mootantMatched": 89,
+    "mootantMatchedApproxOnly": 0,
+    "pairsByMutators": {
+     "ConditionalExpression -> comparison-operator": 19,
+     "EqualityOperator -> comparison-operator": 16,
+     "Regex -> regex-pattern": 18,
+     "ConditionalExpression -> condition": 2,
+     "OptionalChaining -> optional-chaining": 2,
+     "StringLiteral -> string-literal": 10,
+     "ArithmeticOperator -> arithmetic-operator": 21,
+     "ConditionalExpression -> logical-operator": 1
+    },
+    "strykerUnmatchedByMutator": {
+     "ConditionalExpression": 12,
+     "StringLiteral": 3,
+     "EqualityOperator": 21,
+     "BlockStatement": 24,
+     "LogicalOperator": 3,
+     "Regex": 5,
+     "BooleanLiteral": 2
+    },
+    "strykerSkippedByRule": {
+     "subsumed/O4": 4,
+     "owned/O1": 3,
+     "owned/O3": 3,
+     "subsumed/R4": 2,
+     "noise/case-label": 34,
+     "subsumed/comparison-region": 14,
+     "subsumed/solitary": 7,
+     "noise/error-message": 1
+    },
+    "strykerMultiMatch": 0
+   },
+   "strykerUseful": {
+    "total": 31,
+    "byClass": {
+     "a": 12,
+     "c": 3,
+     "b": 16
+    },
+    "a": {
+     "mootantUseful": 12,
+     "mootantKilled": 0,
+     "approx": 0,
+     "mootantStatuses": {
+      "Survived": 12
+     }
+    },
+    "b": {
+     "byCategory": {
+      "noise": 15,
+      "owned": 1
+     },
+     "byRule": {
+      "case-label": 14,
+      "O3": 1,
+      "error-message*": 1
+     },
+     "ownerStatus": {
+      "none": 15,
+      "killed": 1
+     },
+     "gapVisible": 0,
+     "approx": 0
+    },
+    "c": {
+     "byMutator": {
+      "StringLiteral": 2,
+      "Regex": 1
+     },
+     "gapVisible": 1,
+     "gapVisibleByMutator": {
+      "Regex": 1
+     }
+    }
+   },
+   "mootantUseful": {
+    "total": 12,
+    "matched": 12,
+    "only": 0,
+    "onlyByMutator": {},
+    "onlyStrykerSeesRegion": 0,
+    "onlyStrykerUsefulOverlap": 0,
+    "matchedStrykerStatuses": {
+     "Survived": 12
+    }
+   },
+   "skipAudit": {
+    "owned/O1": {
+     "twins": 22,
+     "alsoEmitted": 19,
+     "strykerStatuses": {
+      "Killed": 3
+     }
+    },
+    "subsumed/O4": {
+     "twins": 4,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 4
+     }
+    },
+    "subsumed/R2": {
+     "twins": 1,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 1
+     }
+    },
+    "owned/O3": {
+     "twins": 3,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 2,
+      "Survived": 1
+     }
+    },
+    "subsumed/R4": {
+     "twins": 1,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 1
+     }
+    },
+    "noise/case-label": {
+     "twins": 34,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 20,
+      "Survived": 14
+     }
+    },
+    "subsumed/comparison-region": {
+     "twins": 14,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 14
+     }
+    },
+    "subsumed/solitary*": {
+     "twins": 9,
+     "alsoEmitted": 2,
+     "strykerStatuses": {
+      "Killed": 7
+     }
+    },
+    "subsumed/R4*": {
+     "twins": 1,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 1
+     }
+    },
+    "noise/error-message*": {
+     "twins": 1,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Survived": 1
+     }
+    }
+   },
+   "disagreements": {
+    "total": 0,
+    "strykerUsefulMootantNot": 0,
+    "mootantUsefulStrykerNot": 0
+   },
+   "timing": {
+    "mootant": null,
+    "stryker": null
+   }
+  },
+  {
+   "project": "sprintf",
+   "runs": {
+    "mootant": 3,
+    "stryker": 3
+   },
+   "offsetMismatch": 0,
+   "listVsRun": {
+    "listMutants": 296,
+    "runMutants": 296,
+    "missingInList": 0,
+    "differentEdit": 0
+   },
+   "notes": [],
+   "counts": {
+    "mootant": {
+     "total": 296,
+     "statuses": [
+      {
+       "run": 1,
+       "Killed": 214,
+       "Survived": 63,
+       "NoCoverage": 19
+      },
+      {
+       "run": 2,
+       "Killed": 214,
+       "Survived": 63,
+       "NoCoverage": 19
+      },
+      {
+       "run": 3,
+       "Killed": 214,
+       "Survived": 63,
+       "NoCoverage": 19
+      }
+     ],
+     "byMutator": {
+      "condition": 41,
+      "regex-pattern": 40,
+      "regex-flag": 2,
+      "return-value": 3,
+      "array-element": 5,
+      "logical-operator": 17,
+      "number-literal": 48,
+      "string-literal": 15,
+      "comparison-operator": 40,
+      "statement-removal": 57,
+      "arithmetic-operator": 9,
+      "update-operator": 2,
+      "bitwise-operator": 4,
+      "method-call": 8,
+      "unary-operator": 1,
+      "assignment-operator": 2,
+      "object-property": 2
+     },
+     "usefulByMutator": {
+      "regex-pattern": 18,
+      "regex-flag": 2,
+      "logical-operator": 3,
+      "comparison-operator": 9,
+      "arithmetic-operator": 1,
+      "number-literal": 6,
+      "condition": 12,
+      "statement-removal": 8,
+      "array-element": 2,
+      "assignment-operator": 2
+     }
+    },
+    "stryker": {
+     "total": 290,
+     "statuses": [
+      {
+       "run": 1,
+       "NoCoverage": 25,
+       "Killed": 171,
+       "Survived": 53,
+       "RuntimeError": 40,
+       "Timeout": 1
+      },
+      {
+       "run": 2,
+       "NoCoverage": 25,
+       "Killed": 171,
+       "Survived": 53,
+       "RuntimeError": 40,
+       "Timeout": 1
+      },
+      {
+       "run": 3,
+       "NoCoverage": 25,
+       "Killed": 171,
+       "Survived": 53,
+       "RuntimeError": 40,
+       "Timeout": 1
+      }
+     ],
+     "byMutator": {
+      "ArrayDeclaration": 5,
+      "MethodExpression": 10,
+      "ConditionalExpression": 78,
+      "EqualityOperator": 25,
+      "BlockStatement": 39,
+      "CallExpression": 4,
+      "StringLiteral": 46,
+      "LogicalOperator": 8,
+      "ObjectLiteral": 3,
+      "UpdateOperator": 3,
+      "ArithmeticOperator": 9,
+      "BitwiseOperator": 4,
+      "BooleanLiteral": 4,
+      "UnaryOperator": 1,
+      "AssignmentOperator": 5,
+      "Regex": 46
+     },
+     "usefulByMutator": {
+      "ArithmeticOperator": 1,
+      "ConditionalExpression": 11,
+      "StringLiteral": 7,
+      "EqualityOperator": 5,
+      "BlockStatement": 6,
+      "CallExpression": 3,
+      "MethodExpression": 1,
+      "Regex": 17,
+      "BooleanLiteral": 1,
+      "AssignmentOperator": 1
+     },
+     "static": 153
+    },
+    "skipped": {
+     "total": 144,
+     "byCategory": {
+      "subsumed": 53,
+      "noise": 28,
+      "timeout": 10,
+      "owned": 50,
+      "equivalent": 3
+     },
+     "byRule": {
+      "solitary*": 36,
+      "regex-capturing-group": 2,
+      "nullish-swap*": 1,
+      "loop-running": 5,
+      "comparison-region": 5,
+      "O1": 38,
+      "loop-advance": 5,
+      "unused-result": 2,
+      "O4": 11,
+      "non-numeric-plus*": 3,
+      "O19": 3,
+      "error-message*": 6,
+      "O3": 8,
+      "case-label": 16,
+      "fall-through-break": 1,
+      "R2": 1,
+      "shifted-literal": 1
+     }
+    }
+   },
+   "determinism": {
+    "mootantDiffering": [],
+    "strykerDiffering": []
+   },
+   "parse": {
+    "errors": 0,
+    "strykerIdentity": [],
+    "mootantIdentity": []
+   },
+   "matching": {
+    "strykerMatchedToMootant": {
+     "exact": 102,
+     "approx": 0
+    },
+    "strykerMatchedToSkippedOnly": {
+     "exact": 59,
+     "approx": 0
+    },
+    "strykerUnmatched": 129,
+    "approxRules": {},
+    "mootantMatched": 102,
+    "mootantMatchedApproxOnly": 0,
+    "pairsByMutators": {
+     "MethodExpression -> method-call": 8,
+     "ConditionalExpression -> comparison-operator": 30,
+     "BlockStatement -> statement-removal": 11,
+     "StringLiteral -> string-literal": 10,
+     "ConditionalExpression -> logical-operator": 3,
+     "ArrayDeclaration -> array-element": 1,
+     "EqualityOperator -> comparison-operator": 4,
+     "ArithmeticOperator -> arithmetic-operator": 2,
+     "BitwiseOperator -> bitwise-operator": 4,
+     "AssignmentOperator -> assignment-operator": 2,
+     "Regex -> regex-pattern": 13,
+     "ConditionalExpression -> condition": 13,
+     "UpdateOperator -> update-operator": 1
+    },
+    "strykerUnmatchedByMutator": {
+     "ArrayDeclaration": 4,
+     "EqualityOperator": 21,
+     "BlockStatement": 20,
+     "LogicalOperator": 8,
+     "ObjectLiteral": 3,
+     "ConditionalExpression": 22,
+     "BooleanLiteral": 4,
+     "UnaryOperator": 1,
+     "StringLiteral": 6,
+     "ArithmeticOperator": 7,
+     "Regex": 33
+    },
+    "strykerSkippedByRule": {
+     "subsumed/solitary": 9,
+     "noise/error-message": 6,
+     "owned/O19": 3,
+     "owned/O1": 5,
+     "owned/O3": 2,
+     "subsumed/O4": 8,
+     "timeout/loop-advance": 4,
+     "noise/case-label": 16,
+     "noise/non-numeric-plus": 3,
+     "subsumed/comparison-region": 3
+    },
+    "strykerMultiMatch": 0
+   },
+   "strykerUseful": {
+    "total": 53,
+    "byClass": {
+     "a": 21,
+     "b": 14,
+     "c": 18
+    },
+    "a": {
+     "mootantUseful": 19,
+     "mootantKilled": 2,
+     "approx": 0,
+     "mootantStatuses": {
+      "Survived": 19,
+      "Killed": 2
+     }
+    },
+    "b": {
+     "byCategory": {
+      "owned": 1,
+      "subsumed": 8,
+      "noise": 4,
+      "timeout": 1
+     },
+     "byRule": {
+      "O3": 1,
+      "O4": 2,
+      "error-message*": 1,
+      "case-label": 3,
+      "solitary*": 6,
+      "loop-advance": 1
+     },
+     "ownerStatus": {
+      "useful": 6,
+      "none": 5,
+      "killed": 3
+     },
+     "gapVisible": 6,
+     "approx": 0
+    },
+    "c": {
+     "byMutator": {
+      "BlockStatement": 3,
+      "EqualityOperator": 2,
+      "StringLiteral": 1,
+      "Regex": 11,
+      "BooleanLiteral": 1
+     },
+     "gapVisible": 14,
+     "gapVisibleByMutator": {
+      "BlockStatement": 2,
+      "EqualityOperator": 1,
+      "Regex": 10,
+      "BooleanLiteral": 1
+     }
+    }
+   },
+   "mootantUseful": {
+    "total": 63,
+    "matched": 20,
+    "only": 43,
+    "onlyByMutator": {
+     "regex-pattern": 12,
+     "regex-flag": 2,
+     "logical-operator": 3,
+     "number-literal": 6,
+     "statement-removal": 8,
+     "condition": 9,
+     "array-element": 2,
+     "comparison-operator": 1
+    },
+    "onlyStrykerSeesRegion": 43,
+    "onlyStrykerUsefulOverlap": 43,
+    "matchedStrykerStatuses": {
+     "Survived": 19,
+     "Killed": 1
+    }
+   },
+   "skipAudit": {
+    "owned/O1": {
+     "twins": 38,
+     "alsoEmitted": 33,
+     "strykerStatuses": {
+      "NoCoverage": 1,
+      "RuntimeError": 2,
+      "Killed": 2
+     }
+    },
+    "subsumed/solitary*": {
+     "twins": 6,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "NoCoverage": 1,
+      "Survived": 4,
+      "Killed": 1
+     }
+    },
+    "noise/error-message*": {
+     "twins": 6,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "NoCoverage": 2,
+      "Killed": 3,
+      "Survived": 1
+     }
+    },
+    "owned/O19": {
+     "twins": 3,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "NoCoverage": 2,
+      "Killed": 1
+     }
+    },
+    "owned/O3": {
+     "twins": 2,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "NoCoverage": 1,
+      "Survived": 1
+     }
+    },
+    "subsumed/O4": {
+     "twins": 8,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "NoCoverage": 1,
+      "Survived": 2,
+      "Killed": 4,
+      "RuntimeError": 1
+     }
+    },
+    "timeout/loop-advance": {
+     "twins": 4,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 1,
+      "Survived": 1,
+      "RuntimeError": 2
+     }
+    },
+    "noise/case-label": {
+     "twins": 16,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 13,
+      "Survived": 3
+     }
+    },
+    "noise/non-numeric-plus*": {
+     "twins": 3,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 3
+     }
+    },
+    "subsumed/comparison-region": {
+     "twins": 3,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 2,
+      "RuntimeError": 1
+     }
+    },
+    "subsumed/R2": {
+     "twins": 1,
+     "alsoEmitted": 0,
+     "strykerStatuses": {
+      "Killed": 1
+     }
+    }
+   },
+   "disagreements": {
+    "total": 3,
+    "strykerUsefulMootantNot": 2,
+    "mootantUsefulStrykerNot": 1
+   },
+   "timing": {
+    "mootant": null,
+    "stryker": null
+   }
+  }
+ ],
+ "review": {
+  "reviewed": 36,
+  "sampled": 36,
+  "missingFromReview": [],
+  "stryker": {
+   "all": {
+    "отсев оправдан типами": 14,
+    "эквивалентен": 1,
+    "шум": 2,
+    "нужно решение автора": 3,
+    "полезен": 6,
+    "уже убит": 4
+   },
+   "sampled": {
+    "отсев оправдан типами": 14,
+    "эквивалентен": 1,
+    "шум": 2,
+    "нужно решение автора": 3,
+    "полезен": 6,
+    "уже убит": 4
+   },
+   "byProject": {
+    "ms|отсев оправдан типами": 14,
+    "ms|эквивалентен": 1,
+    "ms|шум": 1,
+    "sprintf|нужно решение автора": 3,
+    "sprintf|шум": 1,
+    "sprintf|полезен": 6,
+    "sprintf|уже убит": 4
+   },
+   "bySet": {
+    "stryker-b|отсев оправдан типами": 14,
+    "stryker-b|эквивалентен": 1,
+    "stryker-b|шум": 2,
+    "stryker-b|нужно решение автора": 3,
+    "stryker-b|полезен": 6,
+    "stryker-b|уже убит": 4
+   }
+  },
+  "mootantOnly": {
+   "all": {
+    "полезен": 4,
+    "эквивалентен": 2
+   },
+   "sampled": {
+    "полезен": 4,
+    "эквивалентен": 2
+   },
+   "byProject": {
+    "sprintf|полезен": 4,
+    "sprintf|эквивалентен": 2
+   },
+   "byMutator": {
+    "regex-flag|полезен": 1,
+    "regex-pattern|полезен": 1,
+    "number-literal|полезен": 1,
+    "array-element|эквивалентен": 1,
+    "condition|полезен": 1,
+    "logical-operator|эквивалентен": 1
+   }
+  }
+ }
+}

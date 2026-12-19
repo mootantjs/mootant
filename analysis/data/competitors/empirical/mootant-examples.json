@@ -1,0 +1,164 @@
+{
+  "ms-mootant-0ad351rsmzxe": {
+    "plural": "2 second"
+  },
+  "ms-mootant-1crrh0xtcq9e": {
+    "hour": "NaN"
+  },
+  "ms-mootant-2ee20kbjfpsd": {
+    "millisecond": "NaN"
+  },
+  "ms-mootant-7tb7d2vtwhj9": {
+    "yr": "NaN"
+  },
+  "ms-mootant-bjrht81ceaas": {
+    "minute": "NaN"
+  },
+  "ms-mootant-bqts7hrxd3sy": {},
+  "ms-mootant-e7ytz8vfqcwy": {
+    "year": "12mo"
+  },
+  "ms-mootant-heewkbww30ws": {
+    "second": "NaN"
+  },
+  "ms-mootant-kyh3b6nm1gp3": {
+    "day": "NaN"
+  },
+  "ms-mootant-ndg41aa12csq": {
+    "msec": "NaN"
+  },
+  "ms-mootant-nt0krh3np4ps": {},
+  "ms-mootant-t4rmft3vt6kp": {
+    "longYear": "12 months"
+  },
+  "ms-original": {},
+  "sprintf-original": {},
+  "sprintf-mootant-1gd0yewcpzmc": {
+    "depth": "undefined"
+  },
+  "sprintf-mootant-1x0estge57qq": {
+    "browser": "ReferenceError: exports is not defined"
+  },
+  "sprintf-mootant-24nmyy9eabbh": {
+    "twoNames": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-mootant-28r2aq0mtjdr": {},
+  "sprintf-mootant-29wx05w3x8fe": {
+    "index": "SyntaxError: [sprintf] failed to parse named argument key",
+    "index10": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-mootant-30d5r2pmjs4c": {
+    "mixed": "accepted"
+  },
+  "sprintf-mootant-36zhew71ap7f": {},
+  "sprintf-mootant-39bze5ef9seq": {
+    "browser": "TypeError: window.sprintf is not a function"
+  },
+  "sprintf-mootant-40kp5yp5dx2g": {},
+  "sprintf-mootant-54f4qaz9hp5a": {},
+  "sprintf-mootant-5ke50x50zzss": {
+    "binary": "1011"
+  },
+  "sprintf-mootant-6rqnk6sy0167": {},
+  "sprintf-mootant-80n7sq4gc8t0": {
+    "nestedUppercase": "[object Object]",
+    "indexPair": "a,b",
+    "nested": "[object Object]",
+    "depth": "[object Object]",
+    "index": "[object Object],[object Object]",
+    "index10": "[object Object]",
+    "nestedDigit": "[object Object]"
+  },
+  "sprintf-mootant-84yk2vegrkep": {
+    "indexPair": "undefined"
+  },
+  "sprintf-mootant-851hp95dpfjn": {},
+  "sprintf-mootant-a8br0snte0yx": {
+    "nestedUppercase": "undefined",
+    "nested": "undefined",
+    "depth": "Error: [sprintf] Cannot access property \"undefined\" of undefined value \"undefined\"",
+    "index": "undefined",
+    "index10": "undefined",
+    "nestedDigit": "undefined"
+  },
+  "sprintf-mootant-ak9jtj6kz9at": {},
+  "sprintf-mootant-b9e9s3ywtb1x": {},
+  "sprintf-mootant-cfwxczarwrhp": {},
+  "sprintf-mootant-cjryb7wnm5pb": {},
+  "sprintf-mootant-cqap8wjwr4br": {
+    "exponent": "1.234e+3"
+  },
+  "sprintf-mootant-cxc522p3jed8": {
+    "mixed": "accepted"
+  },
+  "sprintf-mootant-d9wmw1agm4jn": {
+    "mixed": "accepted"
+  },
+  "sprintf-mootant-df80dq05pghb": {
+    "uppercase": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-mootant-ds2jwjqpe5ah": {
+    "zero": "-0"
+  },
+  "sprintf-mootant-e4pd4tctgaja": {},
+  "sprintf-mootant-evkxppy9hv49": {},
+  "sprintf-mootant-f09v1spcv2ns": {
+    "d": "2.75",
+    "i": "2.75"
+  },
+  "sprintf-mootant-f992bx72vnkd": {},
+  "sprintf-mootant-fcmmp7yvafx7": {
+    "nestedUppercase": "SyntaxError: [sprintf] failed to parse named argument key"
+  },
+  "sprintf-mootant-fyb6jggy6npw": {},
+  "sprintf-mootant-g8c39t2hpp4c": {},
+  "sprintf-mootant-gjqdyt76049r": {},
+  "sprintf-mootant-gmktch6wz8k2": {},
+  "sprintf-mootant-h9f1e4hbvvtv": {},
+  "sprintf-mootant-hq9ebvheamzk": {},
+  "sprintf-mootant-ht3nyn2r4arc": {},
+  "sprintf-mootant-je78qrs7ejj9": {},
+  "sprintf-mootant-jh6nn684ynv6": {},
+  "sprintf-mootant-jpdsmz168hg5": {},
+  "sprintf-mootant-jrww5phs28g1": {},
+  "sprintf-mootant-kbg6jm9tpmya": {},
+  "sprintf-mootant-kbyxrtyqh32x": {
+    "v": "abc"
+  },
+  "sprintf-mootant-mga2kmtg0r5k": {},
+  "sprintf-mootant-nwqrj3636g23": {},
+  "sprintf-mootant-nxng2t52h5km": {},
+  "sprintf-mootant-qyqn41f46tw5": {},
+  "sprintf-mootant-r67bxgmyqhjv": {},
+  "sprintf-mootant-shr5cr12czwe": {
+    "v": "TypeError: arg.substring is not a function"
+  },
+  "sprintf-mootant-skj79by7dhas": {
+    "v": "abc"
+  },
+  "sprintf-mootant-ve85bhyn94k8": {},
+  "sprintf-mootant-vhg7ntdjm39v": {},
+  "sprintf-mootant-vz49exxdp54s": {},
+  "sprintf-mootant-w5r0wcpr1svt": {},
+  "sprintf-mootant-xk2csh3gk8xq": {
+    "nestedUppercase": "undefined",
+    "indexPair": "undefined",
+    "nested": "undefined",
+    "depth": "undefined",
+    "index": "undefined",
+    "index10": "undefined",
+    "nestedDigit": "undefined"
+  },
+  "sprintf-mootant-xswr1rfvad53": {},
+  "sprintf-mootant-yaf77wggg750": {},
+  "sprintf-mootant-ybdg6xzh7qe9": {
+    "octal": "13"
+  },
+  "sprintf-mootant-yda1dq7db7xn": {},
+  "sprintf-mootant-yezgqq4gn9gc": {},
+  "sprintf-mootant-z2de77fhp8r9": {},
+  "sprintf-mootant-zj9rjj346tet": {
+    "mixed": "accepted"
+  },
+  "sprintf-mootant-zp5nn918pyhw": {}
+}

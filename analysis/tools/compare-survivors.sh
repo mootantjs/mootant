@@ -46,7 +46,7 @@ node --input-type=module - "$runs" "$@" > "$OUT/edits.json" <<'JS'
 import { readFileSync } from 'node:fs'
 import { strictEqual } from 'node:assert'
 
-let [, , , folder, ...projects] = process.argv
+let [, , folder, ...projects] = process.argv
 let audit = {}
 for (let name of projects) {
   let path = folder + '/' + name
