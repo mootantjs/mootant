@@ -1,0 +1,178 @@
+diff --git a/check-process.py b/check-process.py
+new file mode 100644
+index 0000000..291a7ac
+--- /dev/null
++++ b/check-process.py
+@@ -0,0 +1,68 @@
++"""Observe the Linux worker and a regular test subprocess after cancellation.
++
++Run from the root of a throwaway worktree with the fixture changes applied.
++Become a subreaper so even a PID 1 that does not reap will see no zombies.
++"""
++import ctypes
++import json
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import tempfile
++import time
++
++root = Path.cwd()
++runner, mode = sys.argv[1:3]
++assert runner in {"node-test", "mocha", "vitest", "jest"}
++assert mode in {"SIGTERM", "SIGHUP", "SIGINT", "watchdog"}
++assert ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) == 0  # PR_SET_CHILD_SUBREAPER
++with tempfile.TemporaryDirectory(dir=root) as temp:
++    directory = Path(temp)
++    log = directory / "pids"
++    command = ["node", root / "bin/mootant.js", "run", "src/pause.js",
++               "--json", "--all", "--no-cache", "--concurrency", "1"]
++    with (directory / "report.json").open("w") as report:
++        proc = subprocess.Popen(command, cwd=root / "test/fixtures/smoke" / runner,
++                                env=dict(os.environ, TMPDIR=temp, PROBE=str(log)),
++                                stdout=report, start_new_session=True)
++        try:
++            if mode != "watchdog":
++                limit = time.monotonic() + 35
++                while proc.poll() is None and not log.exists() and time.monotonic() < limit:
++                    time.sleep(0.02)
++                if log.exists():
++                    proc.send_signal(getattr(signal, mode))
++            result = proc.wait(timeout=40)
++        finally:
++            if proc.poll() is None:
++                proc.terminate()
++                proc.wait(timeout=10)
++    time.sleep(2)
++    states = []
++    if log.exists():
++        for line in log.read_text().splitlines():
++            worker, child = map(int, line.split())
++            state = {"worker": worker, "child": child}
++            for key, pid in [("workerState", worker), ("childState", child)]:
++                try:
++                    info = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
++                    state[key] = info[0]
++                    if key == "childState":
++                        state["reparentedToProbe"] = int(info[1]) == os.getpid()
++                except FileNotFoundError:
++                    state[key] = "gone"
++            states.append(state)
++    report_text = (directory / "report.json").read_text()
++    print(json.dumps(dict(runner=runner, mode=mode, exit=result, states=states,
++                          temps=len(list(directory.glob("mootant-*"))),
++                          statuses=[m["status"] for m in json.loads(report_text)["mutants"]]
++                          if report_text else [])))
++    # All probe children exit on their own within 12 s. Reap only our descendants.
++    while True:
++        try:
++            os.wait()
++        except ChildProcessError:
++            break
++    assert states and all(s["childState"] in {"gone", "Z"} for s in states)
+diff --git a/test/fixtures/smoke/jest/test/pause.test.js b/test/fixtures/smoke/jest/test/pause.test.js
+index 4ae7030..fd0e31f 100644
+--- a/test/fixtures/smoke/jest/test/pause.test.js
++++ b/test/fixtures/smoke/jest/test/pause.test.js
+@@ -1,8 +1,18 @@
++const { spawn } = require('node:child_process')
++const { appendFileSync } = require('node:fs')
+ const { PAUSED } = require('../src/pause.js')
+ 
+ // Loops without reaching a mutant, so only the watchdog of mootant stops it.
+ test('waits while paused', () => {
+-  while (PAUSED) {
+-    // Spin.
++  let job = spawn('sleep', ['12'], { stdio: 'ignore' })
++  try {
++    if (PAUSED) {
++      appendFileSync(process.env.PROBE, `${process.pid} ${job.pid}\n`)
++    }
++    while (PAUSED) {
++      // The worker can no longer get to the finally block.
++    }
++  } finally {
++    job.kill()
+   }
+ })
+diff --git a/test/fixtures/smoke/mocha/test/pause.test.js b/test/fixtures/smoke/mocha/test/pause.test.js
+index e528336..349dc18 100644
+--- a/test/fixtures/smoke/mocha/test/pause.test.js
++++ b/test/fixtures/smoke/mocha/test/pause.test.js
+@@ -1,8 +1,18 @@
++import { spawn } from 'node:child_process'
++import { appendFileSync } from 'node:fs'
+ import { PAUSED } from '../src/pause.js'
+ 
+ // Loops without reaching a mutant, so only the watchdog of mootant stops it.
+ it('waits while paused', () => {
+-  while (PAUSED) {
+-    // Spin.
++  let job = spawn('sleep', ['12'], { stdio: 'ignore' })
++  try {
++    if (PAUSED) {
++      appendFileSync(process.env.PROBE, `${process.pid} ${job.pid}\n`)
++    }
++    while (PAUSED) {
++      // The worker can no longer get to the finally block.
++    }
++  } finally {
++    job.kill()
+   }
+ })
+diff --git a/test/fixtures/smoke/node-test/test/pause.test.js b/test/fixtures/smoke/node-test/test/pause.test.js
+index 659d887..6f936c8 100644
+--- a/test/fixtures/smoke/node-test/test/pause.test.js
++++ b/test/fixtures/smoke/node-test/test/pause.test.js
+@@ -1,10 +1,20 @@
++import { spawn } from 'node:child_process'
++import { appendFileSync } from 'node:fs'
+ import { test } from 'node:test'
+ 
+ import { PAUSED } from '../src/pause.js'
+ 
+ // Loops without reaching a mutant, so only the watchdog of mootant stops it.
+ test('waits while paused', () => {
+-  while (PAUSED) {
+-    // Spin.
++  let job = spawn('sleep', ['12'], { stdio: 'ignore' })
++  try {
++    if (PAUSED) {
++      appendFileSync(process.env.PROBE, `${process.pid} ${job.pid}\n`)
++    }
++    while (PAUSED) {
++      // The worker can no longer get to the finally block.
++    }
++  } finally {
++    job.kill()
+   }
+ })
+diff --git a/test/fixtures/smoke/vitest/test/pause.test.js b/test/fixtures/smoke/vitest/test/pause.test.js
+index fd6cae1..14da084 100644
+--- a/test/fixtures/smoke/vitest/test/pause.test.js
++++ b/test/fixtures/smoke/vitest/test/pause.test.js
+@@ -1,10 +1,20 @@
++import { spawn } from 'node:child_process'
++import { appendFileSync } from 'node:fs'
+ import { test } from 'vitest'
+ 
+ import { PAUSED } from '../src/pause.js'
+ 
+ // Loops without reaching a mutant, so only the watchdog of mootant stops it.
+ test('waits while paused', () => {
+-  while (PAUSED) {
+-    // Spin.
++  let job = spawn('sleep', ['12'], { stdio: 'ignore' })
++  try {
++    if (PAUSED) {
++      appendFileSync(process.env.PROBE, `${process.pid} ${job.pid}\n`)
++    }
++    while (PAUSED) {
++      // The worker can no longer get to the finally block.
++    }
++  } finally {
++    job.kill()
+   }
+ })

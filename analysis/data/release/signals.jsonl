@@ -1,0 +1,4 @@
+{"runner": "node-test", "mode": "SIGTERM", "exit": -15, "states": [{"worker": 11188, "child": 11219, "workerState": "gone", "childState": "Z", "reparentedToProbe": true}], "temps": 0, "statuses": []}
+{"runner": "mocha", "mode": "SIGTERM", "exit": -15, "states": [{"worker": 11588, "child": 11626, "workerState": "gone", "childState": "Z", "reparentedToProbe": true}], "temps": 0, "statuses": []}
+{"runner": "jest", "mode": "SIGTERM", "exit": -15, "states": [{"worker": 12094, "child": 12204, "workerState": "gone", "childState": "Z", "reparentedToProbe": true}], "temps": 0, "statuses": []}
+{"runner": "vitest", "mode": "SIGTERM", "exit": -15, "states": [{"worker": 12618, "child": 12637, "workerState": "gone", "childState": "S", "reparentedToProbe": true}], "temps": 0, "statuses": []}
