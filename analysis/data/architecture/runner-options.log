@@ -1,0 +1,26 @@
+strict 0 Config selected [ 'strict.test.js' ]
+quick 0 Config selected [ 'quick.test.js' ]
+fresh 1 Config selected [ 'quick.test.js' ]
+repeat 1 Config selected [ 'quick.test.js' ]
+strict { totalCached: 0, score: 100, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Killed strict.test.js
+6y57cezn0qfn Killed strict.test.js
+6c0vd8cpr0bx Killed strict.test.js
+quick { totalCached: 3, score: 100, runs: {} }
+s0bqt6sffdq5 Killed strict.test.js
+6y57cezn0qfn Killed strict.test.js
+6c0vd8cpr0bx Killed strict.test.js
+fresh { totalCached: null, score: 33.33, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Survived -
+6y57cezn0qfn Killed quick.test.js
+6c0vd8cpr0bx Survived -
+repeat { totalCached: 0, score: 33.33, runs: { dry: 1, isolated: 2 } }
+s0bqt6sffdq5 Survived -
+6y57cezn0qfn Killed quick.test.js
+6c0vd8cpr0bx Survived -
+physical s0bqt6sffdq5 strict 1
+physical s0bqt6sffdq5 quick 0
+physical 6y57cezn0qfn strict 1
+physical 6y57cezn0qfn quick 1
+physical 6c0vd8cpr0bx strict 1
+physical 6c0vd8cpr0bx quick 0

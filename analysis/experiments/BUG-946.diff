@@ -1,0 +1,136 @@
+diff --git a/test/repros/BUG-946.sh b/test/repros/BUG-946.sh
+new file mode 100644
+index 0000000..72571f7
+--- /dev/null
++++ b/test/repros/BUG-946.sh
+@@ -0,0 +1,130 @@
++#!/usr/bin/env bash
++# Run in a disposable Mootant worktree after pnpm build.
++set -euo pipefail
++package=$PWD
++directory=$(mktemp -d "$PWD/fixture-XXXXXXXX")
++cd "$directory"
++mkdir node_modules
++ln -s "$package" node_modules/mootant
++cat > package.json <<'JSON'
++{
++  "private": true,
++  "type": "module",
++  "scripts": { "test": "node --test" }
++}
++JSON
++cat > mootant.config.js <<'JS'
++import { execFileSync } from 'node:child_process'
++import { nodeTestAdapter } from 'mootant/node-test'
++import { defineConfig } from 'mootant'
++
++let branch = execFileSync('git', ['branch', '--show-current'], {
++  encoding: 'utf8',
++}).trim()
++let files = branch === 'strict' ? ['strict.test.js'] : ['quick.test.js']
++console.error('Config selected', files)
++
++export default defineConfig({
++  run: { runner: nodeTestAdapter({ files }) },
++})
++JS
++cat > price.js <<'JS'
++/**
++ * Checks whether the order qualifies for free delivery.
++ *
++ * @param price - Order total in cents.
++ * @returns Whether delivery is free.
++ */
++export function isFree(price) {
++  return price >= 100
++}
++JS
++cat > quick.test.js <<'JS'
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { isFree } from './price.js'
++
++test('waives delivery on large orders', () => {
++  strictEqual(isFree(200), true)
++})
++JS
++cat > strict.test.js <<'JS'
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { isFree } from './price.js'
++
++test('waives delivery at the threshold', () => {
++  strictEqual(isFree(100), true)
++  strictEqual(isFree(200), true)
++  strictEqual(isFree(99), false)
++})
++JS
++git init -q -b strict
++git add package.json mootant.config.js price.js quick.test.js strict.test.js
++git -c user.name=Fixture -c user.email=example@example.org commit -qm 'test: record fixture'
++node --test strict.test.js quick.test.js > "$directory.original.log"
++for step in strict quick fresh repeat; do
++  if test "$step" = quick; then
++    git switch -qc quick
++  fi
++  args=()
++  if test "$step" = fresh; then
++    args=(--no-cache)
++  fi
++  if test "$step" = repeat; then
++    for snapshot in node_modules/.cache/mootant/dry-v*.json; do
++      if test -f "$snapshot"; then
++        mv "$snapshot" "$directory.snapshot"
++      fi
++    done
++  fi
++  status=0
++  node "$package/bin/mootant.js" run price.js --threshold 80 --all --verbose --json "${args[@]}" > "$directory.$step.json" 2> "$directory.$step.log" || status=$?
++  echo "$step $status $(grep 'Config selected' "$directory.$step.log")"
++  echo "$status" > "$directory.$step.status"
++done
++
++node --input-type=module - "$directory" <<'JS'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { spawnSync } from 'node:child_process'
++import { strictEqual } from 'node:assert'
++
++let directory = process.argv[2]
++let reports = new Map()
++for (let phase of ['strict', 'quick', 'fresh', 'repeat']) {
++  let report = JSON.parse(readFileSync(`${directory}.${phase}.json`, 'utf8'))
++  let { totalCached, score, runs } = report.summary
++  console.log(phase, { totalCached, score, runs })
++  for (let mutant of report.mutants) {
++    console.log(mutant.id, mutant.status, mutant.killedBy?.file ?? '-')
++  }
++  reports.set(phase, report)
++}
++let original = readFileSync('price.js', 'utf8')
++try {
++  for (let mutant of reports.get('fresh').mutants) {
++    strictEqual(mutant.original, 'price >= 100')
++    writeFileSync('price.js', original.replace(mutant.original, mutant.replacement))
++    for (let name of ['strict', 'quick']) {
++      let check = spawnSync(process.execPath, ['--test', `${name}.test.js`])
++      console.log('physical', mutant.id, name, check.status)
++      let expected = name === 'strict' || mutant.replacement === 'price == 100'
++      strictEqual(check.status, expected ? 1 : 0)
++    }
++  }
++} finally {
++  writeFileSync('price.js', original)
++}
++for (let phase of ['strict', 'fresh', 'repeat', 'quick']) {
++  let exit = Number(readFileSync(`${directory}.${phase}.status`, 'utf8'))
++  let report = reports.get(phase)
++  strictEqual(report.summary.score, phase === 'strict' ? 100 : 33.33, phase)
++  strictEqual(exit, phase === 'strict' ? 0 : 1)
++  for (let mutant of report.mutants) {
++    let expected = phase === 'strict' || mutant.replacement === 'price == 100'
++    strictEqual(mutant.status, expected ? 'Killed' : 'Survived')
++  }
++}
++JS
