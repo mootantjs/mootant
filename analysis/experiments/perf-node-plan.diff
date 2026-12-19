@@ -1,0 +1,19 @@
+diff --git a/core/run/run-isolated-rounds.ts b/core/run/run-isolated-rounds.ts
+index 6366f22..4a70279 100644
+--- a/core/run/run-isolated-rounds.ts
++++ b/core/run/run-isolated-rounds.ts
+@@ -140,6 +140,14 @@ async function runRound(
+   if (state.live !== null) {
+     state.live.running = { requests, plan }
+   }
++  process.stderr.write('PLAN ' + JSON.stringify(requests.map(request => [
++    request.mutant,
++    request.file,
++    request.confirming,
++    request.crashed,
++    request.retried,
++    request.kills?.length ?? 0,
++  ])) + '\n')
+   let result = await session.runIsolated(plan)
+   if (state.live !== null) {
+     state.live.running = null

@@ -1,0 +1,48 @@
+diff --git a/adapters/node-test/run-isolated.ts b/adapters/node-test/run-isolated.ts
+index 5e9003b..7114f0c 100644
+--- a/adapters/node-test/run-isolated.ts
++++ b/adapters/node-test/run-isolated.ts
+@@ -66,14 +66,25 @@ export async function runIsolated(
+     context.parallelUnits === true ? String(index) : unit.file,
+   )
+   let lingering = { files: new Set<string>(), jobs: 0 }
++  let entries = plan.units.map((unit, index) => ({ unit, index }))
++  if (context.parallelUnits !== true && handle.workers > 1) {
++    let depths = new Map<string, number>()
++    let remaining: number[] = []
++    for (let { unit, index } of entries.toReversed()) {
++      let depth = (depths.get(unit.file) ?? 0) + 1
++      depths.set(unit.file, depth)
++      remaining[index] = depth
++    }
++    entries.sort((a, b) => remaining[b.index]! - remaining[a.index]!)
++  }
+   let spares = createSpareProcesses(
+     handle,
+-    plan.units.map((unit, index) => ({ key: keys[index]!, file: unit.file })),
++    entries.map(({ unit, index }) => ({ key: keys[index]!, file: unit.file })),
+   )
+   let units: (IsolatedFacts | null)[]
+   try {
+     units = await runInPool(
+-      plan.units.map((unit, index) => ({
++      entries.map(({ unit, index }, position) => ({
+         run: async (): Promise<IsolatedFacts | null> => {
+           let { mutant, limits, file } = unit
+           /**
+@@ -112,7 +123,7 @@ export async function runIsolated(
+           let bail = state.todo.get(file) !== true
+           let fresh = lingering.jobs > 0 || lingering.files.has(file)
+           lingering.jobs = Math.max(0, lingering.jobs - 1)
+-          let spare = spares.take(index, fresh) ?? undefined
++          let spare = spares.take(position, fresh) ?? undefined
+           let outcome = await run(bail, spare)
+           if (
+             spare !== undefined &&
+@@ -155,5 +166,5 @@ export async function runIsolated(
+   } finally {
+     spares.stop()
+   }
+-  return { units: units.flatMap(facts => facts ?? []) }
++  return { units: units.flatMap(facts => facts ?? []).sort((a, b) => a.unit - b.unit) }
+ }

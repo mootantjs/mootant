@@ -1,0 +1,8 @@
+ RUN  v5.1.2 /workspace/work/node-PERF-14-pair
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  14:48:57
+   Duration  596ms (transform 63%, tests 20%, import 16%, worker 2%)
+

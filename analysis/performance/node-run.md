@@ -23,3 +23,47 @@ Linux x64 6.18.64, AMD EPYC 7763, лимит контейнера 4 CPU и 16 Г
 
 Вклад в долгий холодный прогон ограничен. Если много процессов заканчивают работу друг за другом, их таймеры успевают отработать в фоне. Речь об ожидании после последнего тестового процесса. Этот выигрыш нельзя умножать на число мутантов или тестовых файлов. [Задача PERF-13](../prompts/PERF-13.md) включает повтор замеров и контроль четырёх адаптеров.
 
+## Первыми запускать самые длинные очереди файлов
+
+В базовом режиме два задания одного файла идут по порядку плана (`types/adapter/adapter-session.d.ts:14–20`, `adapters/node-test/run-isolated.ts:65–76`). Освободившийся слот получает первую допустимую работу (`adapters/shared/run-in-pool.ts:46–54`). Если длинная последовательность одного файла оказалась в конце очереди, у других слотов может закончиться работа раньше. Ноябрьский [эксперимент с параллельными юнитами](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/04-performance.md#L597) снимал ограничение при явном разрешении. Здесь оно сохранено.
+
+[Патч](../experiments/PERF-14.diff) в адаптере node:test сортирует задания по убыванию числа оставшихся запусков того же файла в текущем раунде. Например, для очереди A, B, C, D, D, D при трёх слотах первый запуск D можно поставить перед A, B, C. Для повторов одного файла исходный порядок остаётся, а для резервного процесса учитывается новая позиция в очереди (`adapters/node-test/run-isolated.ts:115`). Результат и уведомление по-прежнему привязаны к исходному индексу плана (`adapters/node-test/run-isolated.ts:126–148`). Включение параллельных юнитов и один слот отключают перестановку.
+
+Использован [стенд fast-json-stringify](../bench/harness/projects/fast-json-stringify/project.sh) на `ac1723c7073ab4e0ceca074ad214af742fa439fa` с [манифестом и lockfile](../experiments/bench/fast-json-stringify/). Из 316 Pending, полученных штатным `list` по пяти файлам, взят каждый двадцатый с десятого, всего 16 id. Фильтр задан до замера. В обеих сборках тесты из одного стенда с [исключениями двух файлов](../bench/harness/projects/fast-json-stringify/patch.sh). Чтобы сверить объём работы, [малый патч](../experiments/perf-node-plan.diff) в обеих сборках записывает запрошенные раунды с id мутанта, тестовым файлом и признаками повторов. Это запросы ядра к адаптеру (`core/run/run-isolated-rounds.ts:140–144`), не счётчик отдельных системных процессов.
+
+19 декабря 2026 с 14:45:40 до 14:48:57 UTC. [Шесть отчётов](../data/node-run/PERF-14.jsonl) совпали по всем проверенным полям, включая нулевой код выхода, 574 теста, 9 Killed и 7 Survived, score 56,25 и отсутствие диагностик. В каждом запуске один dry run и семь раундов изоляции. Во всех случаях ядро запросило одни и те же [173 задания в исходном порядке](../data/node-run/PERF-14-rounds.jsonl). По раундам 16, 16, 17, 22, 40, 48 и 14. [Прошли 15 штатных тестов](../data/node-run/PERF-14-tests.log).
+
+| Что измерено | База | Прототип | Пар быстрее |
+|---|---:|---:|---:|
+| Весь процесс | 32 937 [32 660–33 984] | 32 032 [31 731–32 681] | 3/3 |
+| Изолированные запуски | 25 947 [25 862–26 865] | 25 283 [24 859–25 674] | 3/3 |
+| Пробный запуск | 6 146 [5 748–6 263] | 6 026 [5 940–6 105] | 2/3 |
+
+Уменьшение медианы всего процесса на 2,75% — слабый положительный сигнал. Внутри затронутой фазы диапазоны разошлись, а для команды целиком слегка пересеклись. Выигрыш wall по парам 905, 929 и 1 303 мс. Число заданий на файл не учитывает время запуска отдельного теста, поэтому на иных распределениях порядок может оказаться хуже. Этот опыт обосновывает [повтор на полном наборе](../prompts/PERF-14.md). Для вывода о превосходстве над Stryker он непригоден. Сопоставимой серии конкурента на 16 id нет.
+
+### Повтор очереди
+
+Подготовь отдельный экземпляр [стенда](../bench/README.md) до шага `bash harness/prepare.sh fast-json-stringify` включительно и сохрани в `FJS` абсолютный путь к полученному каталогу `projects/fast-json-stringify`. Затем в новом чистом дереве Mootant выполни в Bash следующие команды.
+
+```bash
+git fetch origin analysis/2026-12
+lab=$(mktemp -d)
+git show FETCH_HEAD:analysis/experiments/PERF-14.diff > "$lab/change.diff"
+git show FETCH_HEAD:analysis/experiments/perf-node-plan.diff > "$lab/plan.diff"
+git show FETCH_HEAD:analysis/bench/harness/node-timing.sh > "$lab/node-timing.sh"
+git show FETCH_HEAD:analysis/bench/harness/lib/measure.ts > "$lab/measure.ts"
+git show FETCH_HEAD:analysis/bench/harness/lib/summarize-node.ts > "$lab/summarize-node.ts"
+git show FETCH_HEAD:analysis/tools/compare-verdicts.mjs > "$lab/compare-verdicts.mjs"
+pnpm install --frozen-lockfile
+test ! -e baseline && test ! -e variant && test ! -e measure-PERF-14 || exit 1
+git apply "$lab/plan.diff"
+pnpm build
+mv dist baseline
+git apply "$lab/change.diff"
+pnpm build
+mv dist variant
+bash "$lab/node-timing.sh" PERF-14 "$FJS"
+node "$lab/summarize-node.ts" measure-PERF-14 > "$lab/pairs.jsonl"
+mv variant dist
+pnpm exec vitest run test/adapters/node-test/run-isolated.test.ts test/adapters/shared/create-spare-processes.test.ts
+```
