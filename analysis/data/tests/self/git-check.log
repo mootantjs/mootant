@@ -1,0 +1,82 @@
+clean
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 2.3s using pnpm v11.25.0
+
+ RUN  v5.1.2 /workspace/work/git-witness
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:32:47
+   Duration  450ms (tests 48%, transform 37%, import 11%, worker 3%)
+
+0 clean
+svz85n38dq0r
+
+ RUN  v5.1.2 /workspace/work/git-witness
+
+ ❯ |unit| test/core/git/review.test.ts (2 tests | 1 failed) 196ms
+   × keeps a line break inside the repository name 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/core/git/review.test.ts > keeps a line break inside the repository name
+Error: ENOENT: no such file or directory, realpath '/tmp/mootant-git-5yTkvr/designnotes
+'
+ ❯ test/core/git/review.test.ts:15:12
+     13|     await mkdir(root)
+     14|     repository.git('init', '-q', root)
+     15|     expect(await findGitRoot(root)).toBe(root)
+       |            ^
+     16|   } finally {
+     17|     await repository.remove()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:32:49
+   Duration  607ms (tests 66%, transform 20%, import 11%, worker 3%)
+
+1 svz85n38dq0r
+m5mgp0np8yrx
+
+ RUN  v5.1.2 /workspace/work/git-witness
+
+ ❯ |unit| test/core/git/review.test.ts (2 tests | 1 failed) 145ms
+   × keeps the source change even if a text conversion hides it 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/core/git/review.test.ts > keeps the source change even if a text conversion hides it
+AssertionError: expected undefined to strictly equal Set{ 2 }
+
+- Expected:
+Set {
+  2,
+}
+
++ Received:
+undefined
+
+ ❯ test/core/git/review.test.ts:33:57
+     31|     expect(git('diff', '--textconv', 'HEAD')).toBe('')
+     32|     let result = await readChangedLines(root, 'HEAD')
+     33|     expect(result.files.get(path.join(root, 'tax.js'))).toStrictEqual(…
+       |                                                         ^
+     34|   } finally {
+     35|     await repository.remove()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:32:52
+   Duration  473ms (tests 59%, transform 25%, import 12%, worker 3%)
+
+1 m5mgp0np8yrx

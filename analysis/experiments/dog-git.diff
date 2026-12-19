@@ -1,0 +1,43 @@
+diff --git a/test/core/git/review.test.ts b/test/core/git/review.test.ts
+new file mode 100644
+index 0000000..5e092bc
+--- /dev/null
++++ b/test/core/git/review.test.ts
+@@ -0,0 +1,37 @@
++import { expect, it } from 'vitest'
++import { mkdir } from 'node:fs/promises'
++import path from 'node:path'
++
++import { createGitRepository } from '../../helpers/create-git-repository'
++import { readChangedLines } from '../../../core/git/read-changed-lines'
++import { findGitRoot } from '../../../core/git/find-git-root'
++
++it.skipIf(process.platform === 'win32')('keeps a line break inside the repository name', async () => {
++  let repository = await createGitRepository()
++  try {
++    let root = path.join(repository.root, 'design\nnotes')
++    await mkdir(root)
++    repository.git('init', '-q', root)
++    expect(await findGitRoot(root)).toBe(root)
++  } finally {
++    await repository.remove()
++  }
++})
++
++it('keeps the source change even if a text conversion hides it', async () => {
++  let repository = await createGitRepository()
++  let { write, git, root } = repository
++  try {
++    await write('.gitattributes', 'tax.js diff=first\n')
++    await write('tax.js', '// tax rates\nexport let tax = 10\n')
++    git('config', 'diff.first.textconv', 'head -n 1')
++    git('add', '.')
++    git('commit', '-qm', 'base')
++    await write('tax.js', '// tax rates\nexport let tax = 20\n')
++    expect(git('diff', '--textconv', 'HEAD')).toBe('')
++    let result = await readChangedLines(root, 'HEAD')
++    expect(result.files.get(path.join(root, 'tax.js'))).toStrictEqual(new Set([2]))
++  } finally {
++    await repository.remove()
++  }
++})

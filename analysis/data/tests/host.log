@@ -1,0 +1,41 @@
+Sat Dec 19 13:44:45 UTC 2026
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 2.2s using pnpm v11.25.0
+$ pnpm run "/^test:/"
+. test:css$ stylelint "cli/**/*.css"
+. test:format$ prettier --check "**/*.{js,ts,json,md,yml}"
+. test:js$ eslint --concurrency auto .
+. test:packages$ pnpm dedupe --check
+. test:format: Checking formatting...
+. test:css: Done
+. test:spelling: Done
+. test:packages: Done
+. test:unit$ vitest --run --coverage
+. test:unit:       Coverage enabled with v8
+. test:format: Done
+. test:usage: Done
+. test:types: Done
+. test:js: Done
+. test:unit:       Tests  15524 passed | 7 expected fail | 3 skipped (15534)
+. test:unit:    Start at  13:45:11
+. test:unit:    Duration  1842.48s (tests 97%, import 2%, transform 1%)
+. test:unit:  % Coverage report from v8
+. test:unit: No files with missing coverage.
+. test:unit: 952 files fully covered.
+. test:unit: 98 empty files skipped.
+. test:unit: =============================== Coverage summary ===============================
+. test:unit: Statements   : 100% ( 19390/19390 )
+. test:unit: Branches     : 100% ( 14858/14858 )
+. test:unit: Functions    : 100% ( 3868/3868 )
+. test:unit: Lines        : 100% ( 18989/18989 )
+. test:unit: ================================================================================
+. test:unit: Done
+reaped 134 command exit 0
+
+real	31m9.739s
+user	92m29.398s
+sys	21m20.731s
+Sat Dec 19 14:15:55 UTC 2026

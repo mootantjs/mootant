@@ -1,0 +1,315 @@
+id	status	killedIn
+0092cvwnyc05	Killed	test/cli/terminal/strip-ansi.test.ts
+010kfbwqc1m3	Killed	test/cli/terminal/strip-ansi.test.ts
+01sa8jj2pcd3	Killed	test/cli/terminal/create-spinner.test.ts
+032cvczderft	Killed	test/cli/terminal/get-text-style.test.ts
+04pwp13q0805	Killed	test/cli/terminal/create-spinner.test.ts
+09tz2xrkqhm9	Killed	test/cli/terminal/fit-parts.test.ts
+0azfet1x4wt5	Killed	test/cli/terminal/cut-to-width.test.ts
+0dek2d73h2e9	Killed	test/cli/terminal/get-display-width.test.ts
+0gjymvk78a3b	Killed	test/cli/terminal/pad-to-width.test.ts
+0mmrpjrfb85p	Killed	test/cli/terminal/create-spinner.test.ts
+0mt9v8x8sbx8	Killed	test/cli/terminal/is-unicode-supported.test.ts
+0q0rw79081wm	Killed	test/cli/terminal/create-colors.test.ts
+0qtm8zcx5nx7	Killed	test/cli/terminal/create-spinner.test.ts
+0vcj3vz5xcwc	Killed	test/cli/terminal/redirect-stdout.test.ts
+0xdygkzj5147	Killed	test/cli/terminal/measure-parts.test.ts
+0yr6rm2g4xg3	Killed	test/cli/terminal/create-colors.test.ts
+126ssv5zms78	Killed	test/cli/terminal/create-spinner.test.ts
+12m82q669ffn	Killed	test/cli/terminal/fit-parts.test.ts
+19ek58kfryny	Killed	test/cli/terminal/fit-parts.test.ts
+1can9vtebv2a	Killed	test/cli/terminal/get-text-style.test.ts
+1fqxytdbnsvq	Killed	test/cli/terminal/cut-to-width.test.ts
+1kgntnyf4xxv	Killed	test/cli/terminal/create-colors.test.ts
+1narr4jzej42	Survived	
+1ywgpwxqgnb0	Survived	
+1zxbe8nhxdbk	Killed	test/cli/terminal/create-spinner.test.ts
+25ez8z781rc1	Killed	test/cli/terminal/strip-ansi.test.ts
+26w1vjrkzkhe	Survived	
+2a96mcdkgtkx	Survived	
+2k4j0gs39p48	Killed	test/cli/terminal/create-spinner.test.ts
+2kc9t94esfyw	Survived	
+2ph56aad5q6h	Killed	test/cli/terminal/create-spinner.test.ts
+2ypznmqa3zbj	Survived	
+34yxsksz4cw6	Killed	test/cli/terminal/wrap-text.test.ts
+36j6cyxtsbxj	Killed	test/cli/terminal/is-unicode-supported.test.ts
+36k2aw9jd4bw	Killed	test/cli/terminal/cut-to-width.test.ts
+37jfy6bspxex	Killed	test/cli/terminal/get-text-style.test.ts
+3bhy7pdamwa6	Killed	test/cli/terminal/strip-ansi.test.ts
+3d4xa2pz4cmx	Killed	test/cli/terminal/strip-ansi.test.ts
+3hzqyzryfhhr	Survived	
+3sn8p0a6afc3	Killed	test/cli/terminal/format-by-file.test.ts
+415maqa38xn9	Killed	test/cli/terminal/create-colors.test.ts
+41wb1dsn7yv1	Killed	test/cli/terminal/get-symbols.test.ts
+448nhxhwshrt	Killed	test/cli/terminal/get-display-width.test.ts
+45cfqhy80yjr	Killed	test/cli/terminal/create-spinner.test.ts
+4bqmw3gtr9cw	Killed	test/cli/terminal/create-spinner.test.ts
+4by0gnnavpa9	Survived	
+4ckpehcbsx0c	Timeout	test/cli/terminal/fit-parts.test.ts
+4g29v7bjzjvc	Killed	test/cli/terminal/create-colors.test.ts
+4gjwdbe42c3v	Killed	test/cli/terminal/create-spinner.test.ts
+4ky4rrpap5fr	Killed	test/cli/terminal/create-spinner.test.ts
+4md51wjyt07s	Killed	test/cli/terminal/is-unicode-supported.test.ts
+4pkcmd3nvt8f	Killed	test/cli/terminal/create-colors.test.ts
+4qb6xkbvbn3x	Killed	test/cli/terminal/count-terminal-rows.test.ts
+4qdezrgmdjy4	Survived	
+4s45fnceyj2g	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+56haeh161wan	Killed	test/cli/terminal/is-unicode-supported.test.ts
+58rky7jfhv1f	Killed	test/cli/terminal/create-colors.test.ts
+59x6czge641y	Killed	test/cli/terminal/get-symbols.test.ts
+5aqdd8ydc9qn	Killed	test/cli/terminal/wrap-text.test.ts
+5ax69rgr1gh1	Killed	test/cli/terminal/is-unicode-supported.test.ts
+5ay9eaz6xq08	Killed	test/cli/terminal/strip-ansi.test.ts
+5fn0g5far3rw	Killed	test/cli/terminal/count-terminal-rows.test.ts
+5hfq9xaesfe4	Killed	test/cli/terminal/strip-ansi.test.ts
+5p0ykv8gmv0a	Killed	test/cli/terminal/create-spinner.test.ts
+5p23tzezbrmb	Killed	test/cli/terminal/format-by-file.test.ts
+5vjz6ws92kmx	Survived	
+5vz28yd2c6ta	Killed	test/cli/terminal/get-symbols.test.ts
+612rj1jwk42w	Killed	test/cli/terminal/create-colors.test.ts
+63316d5wa8de	Killed	test/cli/terminal/format-by-file.test.ts
+64fbgmatqf2j	Killed	test/cli/terminal/create-spinner.test.ts
+6byqz60vacne	Killed	test/cli/terminal/create-colors.test.ts
+6ce451dnzjw2	Killed	test/cli/terminal/create-colors.test.ts
+6d93js8abpge	Killed	test/cli/terminal/wrap-text.test.ts
+6e4jke9xx5hq	Killed	test/cli/terminal/create-spinner.test.ts
+6gn9tswswhcr	Killed	test/cli/terminal/format-by-file.test.ts
+6janwnwgy8av	Killed	test/cli/terminal/cut-to-width.test.ts
+6kc6jr7kx8zk	Survived	
+6scr4gw8xy2e	Survived	
+6sk75agstznb	Killed	test/cli/terminal/count-terminal-rows.test.ts
+6wmc4bsqw527	Killed	test/cli/terminal/format-by-file.test.ts
+6wn9kt6z1j8c	Killed	test/cli/terminal/create-spinner.test.ts
+6yx52jn2bgn8	Survived	
+7e33te0srhax	Killed	test/cli/terminal/create-spinner.test.ts
+7p8k38vbywds	Killed	test/cli/terminal/is-unicode-supported.test.ts
+7z8r0dv2tfsr	Killed	test/cli/terminal/get-display-width.test.ts
+83ggeqa9zkmb	Killed	test/cli/terminal/is-unicode-supported.test.ts
+84k9zdjmh0c8	Killed	test/cli/terminal/measure-parts.test.ts
+85cpjfrfjesa	Killed	test/cli/terminal/create-colors.test.ts
+86mpam5tyeaj	Killed	test/cli/terminal/create-spinner.test.ts
+8bwn4szxan43	Killed	test/cli/terminal/get-text-style.test.ts
+8mhkxvkgyzrq	Killed	test/cli/terminal/create-spinner.test.ts
+8nprth1c32e8	Killed	test/cli/terminal/strip-ansi.test.ts
+8qexn0g6nb55	Killed	test/cli/terminal/get-symbols.test.ts
+8vxwhsr7d0nh	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+916qkm2jyh2w	Killed	test/cli/terminal/create-spinner.test.ts
+93k05ddxgdyr	Killed	test/cli/terminal/create-colors.test.ts
+98r25q43nh8a	Killed	test/cli/terminal/strip-ansi.test.ts
+99j1qc34sq5g	Killed	test/cli/terminal/get-symbols.test.ts
+9n18vsyv6tjm	Killed	test/cli/terminal/get-display-width.test.ts
+9rfkxjk5vr7x	Killed	test/cli/terminal/wrap-text.test.ts
+9ssbm1wzjze4	Killed	test/cli/terminal/create-colors.test.ts
+9y8xk1dvde5z	Killed	test/cli/terminal/create-colors.test.ts
+a0zj56w08ktf	Killed	test/cli/terminal/get-display-width.test.ts
+aa2avw4thaz8	Survived	
+abr1c7aqawa3	Killed	test/cli/terminal/create-colors.test.ts
+ad1531xjc77n	Killed	test/cli/terminal/strip-ansi.test.ts
+admdbv5v4mmf	Killed	test/cli/terminal/is-unicode-supported.test.ts
+adnxe8tjys4p	Killed	test/cli/terminal/create-colors.test.ts
+ahgdw3y4tw6f	Killed	test/cli/terminal/create-colors.test.ts
+ajj46xm2epnk	Killed	test/cli/terminal/strip-ansi.test.ts
+akxregmyx3qd	Killed	test/cli/terminal/get-text-style.test.ts
+ap4nqqa7aa94	Killed	test/cli/terminal/format-by-file.test.ts
+ayvre8zv1hrk	Survived	
+azcfncv9a8h8	Survived	
+b2c2zev8mfag	Killed	test/cli/terminal/get-text-style.test.ts
+bjcq7f68r3y0	Killed	test/cli/terminal/create-spinner.test.ts
+bk0b82xpmc8f	Killed	test/cli/terminal/create-spinner.test.ts
+bqnbpx8gf65a	Killed	test/cli/terminal/measure-parts.test.ts
+bsy9jzwzcsd7	Killed	test/cli/terminal/create-colors.test.ts
+bt6ht89619rt	Killed	test/cli/terminal/get-display-width.test.ts
+bzp9x6a3jr6w	Killed	test/cli/terminal/is-unicode-supported.test.ts
+c1b7gyfg9aaw	Killed	test/cli/terminal/create-spinner.test.ts
+c6ts2r8cpa1c	Killed	test/cli/terminal/fit-parts.test.ts
+ca77e5zk85gs	Survived	
+cfnvtc5xswa2	Killed	test/cli/terminal/create-spinner.test.ts
+cjnrb81tb32c	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+cksb8rm7txnv	Survived	
+cmnpg0k25sf3	Survived	
+cpbkp1evkqem	Killed	test/cli/terminal/create-spinner.test.ts
+cq6ynz6y0z1p	Killed	test/cli/terminal/measure-parts.test.ts
+ct85egjybpm9	Killed	test/cli/terminal/is-unicode-supported.test.ts
+cw12bczkw4j7	Killed	test/cli/terminal/count-terminal-rows.test.ts
+d2x3k2p3990t	Survived	
+d6jhjkfd02ka	Killed	test/cli/terminal/create-spinner.test.ts
+d7ayzseeep9q	Killed	test/cli/terminal/strip-ansi.test.ts
+ddbpbe8rq9k5	Killed	test/cli/terminal/get-symbols.test.ts
+ddn4xfwd6rsg	Killed	test/cli/terminal/cut-to-width.test.ts
+df25yad0m45m	Killed	test/cli/terminal/cut-to-width.test.ts
+df2t31ms7g0d	Killed	test/cli/terminal/fit-parts.test.ts
+df4t90j5jpj9	Killed	test/cli/terminal/strip-ansi.test.ts
+dfanxxxn9dkg	Killed	test/cli/terminal/create-colors.test.ts
+dfn4ycedftke	Killed	test/cli/terminal/create-spinner.test.ts
+dghqa20etata	Killed	test/cli/terminal/create-spinner.test.ts
+dtjz0x078kmr	Killed	test/cli/terminal/get-display-width.test.ts
+dwhs4d68sjvq	Killed	test/cli/terminal/create-colors.test.ts
+dx3vx9srw670	Killed	test/cli/terminal/create-colors.test.ts
+e22ge0ay6cde	Killed	test/cli/terminal/create-colors.test.ts
+e9wmyekdbdjv	Killed	test/cli/terminal/create-spinner.test.ts
+ea6wj8e6vcbz	Killed	test/cli/terminal/get-symbols.test.ts
+ep4t673skzd0	Killed	test/cli/terminal/count-terminal-rows.test.ts
+erhtf6w8cdjq	Killed	test/cli/terminal/create-colors.test.ts
+erp1cgfqxa06	Killed	test/cli/terminal/get-symbols.test.ts
+ew5extq1mzfp	Killed	test/cli/terminal/get-text-style.test.ts
+extakh4sveyt	Killed	test/cli/terminal/create-spinner.test.ts
+f2wvvrtvkm1m	Killed	test/cli/terminal/get-display-width.test.ts
+f39vd2hdpcq1	Killed	test/cli/terminal/get-symbols.test.ts
+f7txatmt0snm	Killed	test/cli/terminal/format-by-file.test.ts
+fhwzsvrhqztf	Killed	test/cli/terminal/cut-to-width.test.ts
+fm8pq0d7rzzm	Killed	test/cli/terminal/is-unicode-supported.test.ts
+fr0z9xz2hk3e	Killed	test/cli/terminal/get-symbols.test.ts
+frhd3v2nkm7j	Killed	test/cli/terminal/create-colors.test.ts
+fsqwq56rpan0	Survived	
+fsyjzk4d2s8v	Killed	test/cli/terminal/get-symbols.test.ts
+fv2bsaay4m37	Killed	test/cli/terminal/fit-parts.test.ts
+fvq94bdzhmta	Killed	test/cli/terminal/create-spinner.test.ts
+fx6k6wppscme	Killed	test/cli/terminal/strip-ansi.test.ts
+fxvy9e1ars7m	Killed	test/cli/terminal/get-text-style.test.ts
+fy76yp2kp9we	Survived	
+g16chzf22dfv	Killed	test/cli/terminal/format-by-file.test.ts
+g2392t1s5w6z	Killed	test/cli/terminal/create-spinner.test.ts
+g34mcvpqqpyf	Killed	test/cli/terminal/create-spinner.test.ts
+g3jjqam1t3h1	Killed	test/cli/terminal/cut-to-width.test.ts
+g5e6jemy2m20	Killed	test/cli/terminal/is-unicode-supported.test.ts
+g89grdv9pn2n	Killed	test/cli/terminal/format-by-file.test.ts
+gc6mkxfn3wgg	CompileError	
+gd404cqn089h	Killed	test/cli/terminal/measure-parts.test.ts
+ggrxq3abfyym	Killed	test/cli/terminal/create-spinner.test.ts
+gmg4ep4tdkzw	Survived	
+gr8sxn3a85r8	Killed	test/cli/terminal/create-colors.test.ts
+gsjgc3qkescb	Killed	test/cli/terminal/is-unicode-supported.test.ts
+gya94z6jr1kz	Killed	test/cli/terminal/create-colors.test.ts
+h22smymcjtdm	Killed	test/cli/terminal/get-display-width.test.ts
+h56de8pks7p0	Killed	test/cli/terminal/create-spinner.test.ts
+hf9bvkrrn5f4	Killed	test/cli/terminal/cut-to-width.test.ts
+hg88hx4td76q	Killed	test/cli/terminal/cut-to-width.test.ts
+hq6ajd91hd5p	Killed	test/cli/terminal/pad-to-width.test.ts
+hr99qdz3y5fd	Survived	
+hskam1tem5d1	Killed	test/cli/terminal/cut-to-width.test.ts
+j041q84prrd6	Killed	test/cli/terminal/strip-ansi.test.ts
+j5h4jhws58d7	Killed	test/cli/terminal/wrap-text.test.ts
+j79r1q1hmf4g	Killed	test/cli/terminal/create-colors.test.ts
+j7v500zffjd4	Killed	test/cli/terminal/cut-to-width.test.ts
+j86qa8cz7ak4	Killed	test/cli/terminal/fit-parts.test.ts
+ja0ct4kwva04	Killed	test/cli/terminal/create-colors.test.ts
+jd34w84q2gqe	Killed	test/cli/terminal/count-terminal-rows.test.ts
+jgbef4v4seh4	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+jgw5m1yptkqs	Killed	test/cli/terminal/create-spinner.test.ts
+jmxch0eyq7dd	Survived	
+jxbychnzpmz4	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+jzgke5krvyhg	Killed	test/cli/terminal/format-by-file.test.ts
+k505g2gnhapp	Survived	
+k8v1qwe59ntg	Killed	test/cli/terminal/create-spinner.test.ts
+k9h09pa0kt62	CompileError	
+kchqcjpaq269	Killed	test/cli/terminal/get-symbols.test.ts
+kk7b77mpmmrj	Killed	test/cli/terminal/create-colors.test.ts
+km0ddbax4pt9	Killed	test/cli/terminal/create-spinner.test.ts
+ks4qg87ktgd7	Killed	test/cli/terminal/create-spinner.test.ts
+kvd43q8yk5cn	Survived	
+m2k9v3tf5syg	Killed	test/cli/terminal/strip-ansi.test.ts
+m40c8y3d20p3	Killed	test/cli/terminal/create-colors.test.ts
+megnjhpe3h7a	Killed	test/cli/terminal/wrap-text.test.ts
+mmrn1r7sn11m	Killed	test/cli/terminal/create-colors.test.ts
+mpbjs2xmnnye	Killed	test/cli/terminal/create-colors.test.ts
+mzb1b8r2d7tj	Killed	test/cli/terminal/create-colors.test.ts
+mznyz5mk8mpn	Killed	test/cli/terminal/is-unicode-supported.test.ts
+n6cz6vgwde00	Killed	test/cli/terminal/count-terminal-rows.test.ts
+n75g5xaq5z1y	Killed	test/cli/terminal/fit-parts.test.ts
+n7e2dajxzddf	Killed	test/cli/terminal/create-spinner.test.ts
+n9xgrecfdw6z	Killed	test/cli/terminal/fit-parts.test.ts
+ngd6tfnxnddn	Killed	test/cli/terminal/create-spinner.test.ts
+p4w0qsmexpcb	Killed	test/cli/terminal/fit-parts.test.ts
+p5krkeekdedd	Killed	test/cli/terminal/pad-to-width.test.ts
+p9v7n82ervy8	Killed	test/cli/terminal/strip-ansi.test.ts
+pa569eqd8se5	Killed	test/cli/terminal/format-by-file.test.ts
+pjsc2drjnrjd	Killed	test/cli/terminal/create-colors.test.ts
+pkq83hzzdbn4	CompileError	
+psnteekgg2s8	Killed	test/cli/terminal/create-colors.test.ts
+q0cy2ahb5486	Survived	
+q0gcbh80t954	Killed	test/cli/terminal/create-spinner.test.ts
+q3p5p08eyt26	Killed	test/cli/terminal/create-spinner.test.ts
+q5f0x94rw4rx	Killed	test/cli/terminal/is-interactive-terminal.test.ts
+q8bre6xa99va	Killed	test/cli/terminal/measure-parts.test.ts
+qeakzwnfemw3	Survived	
+qtcnmyd4ycw3	Killed	test/cli/terminal/get-display-width.test.ts
+qvpv0nms24vz	Survived	
+qyw28z0gwp2d	Survived	
+r0neakhv4p15	Killed	test/cli/terminal/cut-to-width.test.ts
+r2nvh6qwz0sf	Killed	test/cli/terminal/create-spinner.test.ts
+r5a4c12scjr9	Killed	test/cli/terminal/create-colors.test.ts
+ra4brjfdvv54	Killed	test/cli/terminal/create-colors.test.ts
+rb0dsq1a4206	Killed	test/cli/terminal/format-by-file.test.ts
+rfc3bpjy81a0	Killed	test/cli/terminal/create-colors.test.ts
+rgb9fybcd326	Killed	test/cli/terminal/count-terminal-rows.test.ts
+rhhbkc6wtbgt	Killed	test/cli/terminal/cut-to-width.test.ts
+rj3nf5k3q1hd	Killed	test/cli/terminal/get-symbols.test.ts
+rp0c4nm5whpa	Killed	test/cli/terminal/is-unicode-supported.test.ts
+rswk0ww6d9cs	Survived	
+rwfbpbe30gh8	Killed	test/cli/terminal/redirect-stdout.test.ts
+ry09yssf6xz1	Killed	test/cli/terminal/get-text-style.test.ts
+rygvjpv3nvre	Survived	
+rynsrfcaj0mg	Killed	test/cli/terminal/create-spinner.test.ts
+s18nrs4c2g0e	Killed	test/cli/terminal/get-text-style.test.ts
+s7yzvncc6p18	Killed	test/cli/terminal/create-spinner.test.ts
+sbygdncx83pv	Killed	test/cli/terminal/create-spinner.test.ts
+sjhqqg0pr11d	Killed	test/cli/terminal/strip-ansi.test.ts
+spqydpkr4nya	Killed	test/cli/terminal/create-spinner.test.ts
+st6bqkd3xwfb	Killed	test/cli/terminal/fit-parts.test.ts
+sttawx2f4h20	Survived	
+swcbt29wkcde	Killed	test/cli/terminal/create-spinner.test.ts
+sycyadbbda3g	Killed	test/cli/terminal/get-display-width.test.ts
+synea4x9r1t3	Survived	
+sz5tvg20fzy5	Survived	
+t3ajwy3kdnmk	Killed	test/cli/terminal/create-colors.test.ts
+t4eaap1tspqv	Killed	test/cli/terminal/get-display-width.test.ts
+t6167c88vmzc	Killed	test/cli/terminal/create-colors.test.ts
+td20hd1jg8q0	Killed	test/cli/terminal/cut-to-width.test.ts
+tfjpgyyaheta	Killed	test/cli/terminal/get-display-width.test.ts
+tfz6zvp6yzbw	Killed	test/cli/terminal/strip-ansi.test.ts
+thr9xxhvkptq	Killed	test/cli/terminal/redirect-stdout.test.ts
+tk0cwmt8bv6n	Killed	test/cli/terminal/get-max-display-width.test.ts
+tq4wgg8b4x2j	Killed	test/cli/terminal/wrap-text.test.ts
+tx880v59mx4d	Killed	test/cli/terminal/wrap-text.test.ts
+tzbfs35dc0bk	Survived	
+tzq4mshhtgf7	Killed	test/cli/terminal/create-spinner.test.ts
+v2p2x0tyh0ht	Killed	test/cli/terminal/create-spinner.test.ts
+v4aqa9v6b3r6	Killed	test/cli/terminal/wrap-text.test.ts
+v4kkecxf93bw	Killed	test/cli/terminal/get-display-width.test.ts
+vk2q1a2brymm	Killed	test/cli/terminal/cut-to-width.test.ts
+vnxyhvbgt6k0	Killed	test/cli/terminal/pad-to-width.test.ts
+vpap1drh8xk8	Killed	test/cli/terminal/create-spinner.test.ts
+vqzdt2r5c2zb	Killed	test/cli/terminal/create-spinner.test.ts
+vvvwgdvmwfxq	Killed	test/cli/terminal/is-unicode-supported.test.ts
+vycpm7rxz0hz	Killed	test/cli/terminal/create-spinner.test.ts
+w21t8qx0de2a	Killed	test/cli/terminal/redirect-stdout.test.ts
+w8gz2tna862a	Killed	test/cli/terminal/get-display-width.test.ts
+wcm834fjptg1	Killed	test/cli/terminal/is-unicode-supported.test.ts
+wnkp1xawjq22	Killed	test/cli/terminal/create-colors.test.ts
+wrq7zdfg4gj6	Killed	test/cli/terminal/create-spinner.test.ts
+wyqfpwd152w1	Killed	test/cli/terminal/wrap-text.test.ts
+x72kaz7h6v0k	Killed	test/cli/terminal/count-terminal-rows.test.ts
+xbh3701gh2df	Killed	test/cli/terminal/measure-parts.test.ts
+xfs42gzast7y	Killed	test/cli/terminal/create-colors.test.ts
+xk35y48g75kk	Killed	test/cli/terminal/strip-ansi.test.ts
+xpa0m4qz36t9	Killed	test/cli/terminal/get-symbols.test.ts
+xv1yfq8jx2dp	Killed	test/cli/terminal/wrap-text.test.ts
+xz5hhcg71vmb	Killed	test/cli/terminal/create-colors.test.ts
+y0d0a454kwq1	Killed	test/cli/terminal/strip-ansi.test.ts
+y0gc4k74d6nh	Killed	test/cli/terminal/count-terminal-rows.test.ts
+y3vssa4sndvq	Killed	test/cli/terminal/create-spinner.test.ts
+y7b0qmg574y8	Killed	test/cli/terminal/fit-parts.test.ts
+y7qshk806fbd	Killed	test/cli/terminal/create-spinner.test.ts
+y8ajzh7gp74e	Killed	test/cli/terminal/is-unicode-supported.test.ts
+y8y0nzjyjne6	Killed	test/cli/terminal/create-spinner.test.ts
+yg5z6hkdpabs	Killed	test/cli/terminal/create-colors.test.ts
+yk8950agzpy5	Survived	
+ymkrednf27yn	Killed	test/cli/terminal/create-spinner.test.ts
+ynp450h4k6xd	Killed	test/cli/terminal/create-spinner.test.ts
+z179ygjgz25a	Survived	
+z2gry0wp7b1h	Survived	
+z6av5nq035rq	Killed	test/cli/terminal/get-display-width.test.ts
+zjbrd03p35sg	Killed	test/cli/terminal/cut-to-width.test.ts
+zksk21f2crqt	Killed	test/cli/terminal/get-max-display-width.test.ts
+znr02hkmrxne	Killed	test/cli/terminal/count-terminal-rows.test.ts
+zysgpd1ywa5z	Killed	test/cli/terminal/wrap-text.test.ts
