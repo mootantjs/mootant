@@ -20535,6 +20535,163 @@
   },
   {
     "project": "fast-json-stringify",
+    "point": "m-parallel",
+    "stem": "fast-json-stringify.m-parallel.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:36:02.683Z",
+      "end": "2026-12-19T22:40:40.885Z",
+      "ms": 278201.09352299996,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 244,
+      "Survived": 72
+    },
+    "score": 77.22,
+    "bytes": 999532,
+    "slimBytes": 48716,
+    "targeted": 72,
+    "total": 316,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 271111,
+      "startup": 517,
+      "dryRun": 6099,
+      "total": 277728
+    },
+    "cached": 0,
+    "reasons": [
+      "unconfirmed-kill"
+    ],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "m-parallel",
+    "stem": "fast-json-stringify.m-parallel.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:40:40.968Z",
+      "end": "2026-12-19T22:45:13.137Z",
+      "ms": 272167.950066,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 244,
+      "Survived": 72
+    },
+    "score": 77.22,
+    "bytes": 999084,
+    "slimBytes": 48275,
+    "targeted": 72,
+    "total": 316,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 265258,
+      "startup": 239,
+      "dryRun": 6188,
+      "total": 271684
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "m-parallel",
+    "stem": "fast-json-stringify.m-parallel.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:45:13.236Z",
+      "end": "2026-12-19T22:49:47.865Z",
+      "ms": 274627.930943,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 244,
+      "Survived": 72
+    },
+    "score": 77.22,
+    "bytes": 999472,
+    "slimBytes": 48663,
+    "targeted": 72,
+    "total": 316,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 267600,
+      "startup": 367,
+      "dryRun": 6140,
+      "total": 274106
+    },
+    "cached": 0,
+    "reasons": [
+      "unconfirmed-kill"
+    ],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
     "point": "test",
     "stem": "fast-json-stringify.test.1",
     "timer": {

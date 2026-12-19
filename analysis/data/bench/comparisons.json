@@ -40212,6 +40212,30 @@
     "changed": []
   },
   {
+    "stem": "fast-json-stringify.m-parallel.1",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "bdf3cde4ae9e7ee9a1dcfc66c0df40f144de22ee3e4f9fa4142a49fcdb5c4ae9",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-parallel.2",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "bdf3cde4ae9e7ee9a1dcfc66c0df40f144de22ee3e4f9fa4142a49fcdb5c4ae9",
+    "changed": []
+  },
+  {
+    "stem": "fast-json-stringify.m-parallel.3",
+    "control": "fast-json-stringify.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "bdf3cde4ae9e7ee9a1dcfc66c0df40f144de22ee3e4f9fa4142a49fcdb5c4ae9",
+    "changed": []
+  },
+  {
     "stem": "perfectionist.m-cold.1",
     "control": "perfectionist.m-cold.1",
     "subset": false,
