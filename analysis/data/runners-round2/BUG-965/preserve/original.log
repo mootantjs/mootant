@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /workspace/work/runner-r2-965/runner-case-l7W0O5kK
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  13:18:35
+   Duration  317ms (transform 47%, import 30%, worker 13%, tests 10%)
+
