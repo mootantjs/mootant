@@ -1,0 +1,286 @@
+{
+  "files": 1227,
+  "byLayerFiles": {
+    "adapters": 391,
+    "cli": 173,
+    "core": 486,
+    "types": 177
+  },
+  "localEdges": 4120,
+  "valueEdges": 2314,
+  "singleImporterFiles": 473,
+  "singleImporterSameDir": 318,
+  "singleImporterNonDts": 452,
+  "noImporters": [
+    "adapters/jest/types/inline-cjs.d.ts",
+    "adapters/mocha/preload/preload.ts",
+    "adapters/node-test/preload/preload.ts",
+    "adapters/node-test/preload/reporter.ts",
+    "adapters/shared/preload/hooks.ts",
+    "adapters/vitest/runner.ts",
+    "cli/index.ts",
+    "core/index.ts",
+    "core/runtime/index.ts",
+    "core/testing/index.ts",
+    "types/html/inline-script.d.ts"
+  ],
+  "sccValue": [
+    12,
+    5
+  ],
+  "sccAll": [
+    12,
+    5,
+    2,
+    2
+  ],
+  "topFanOut": [
+    "core/run-mutants.ts value=47 type=15 areas=15",
+    "core/syntax/create-syntax-helpers.ts value=40 type=6 areas=3",
+    "core/generate/generate-file-mutants.ts value=29 type=20 areas=13",
+    "adapters/vitest/runner.ts value=28 type=5 areas=6",
+    "cli/html/client/start-report.ts value=26 type=7 areas=3",
+    "cli/run-mutation.ts value=25 type=6 areas=9",
+    "core/generate/collect-candidates.ts value=25 type=22 areas=14",
+    "adapters/node-test/start-node-test-session.ts value=24 type=4 areas=3",
+    "adapters/jest/start-jest-session.ts value=23 type=6 areas=3",
+    "adapters/mocha/start-mocha-session.ts value=22 type=4 areas=3",
+    "core/mutators/shared/get-comparison-plan.ts value=22 type=5 areas=5",
+    "core/plugins/core-plugin.ts value=22 type=1 areas=3",
+    "core/mutators/shared/get-condition-constants.ts value=20 type=3 areas=3",
+    "adapters/jest/worker/boot-worker.ts value=16 type=7 areas=3",
+    "adapters/mocha/run-dry.ts value=16 type=6 areas=6",
+    "adapters/vitest/start-vitest-session.ts value=16 type=4 areas=4",
+    "cli/html/client/start-live.ts value=15 type=6 areas=2",
+    "core/mutators/shared/get-toward-mutant.ts value=15 type=2 areas=2",
+    "adapters/vitest/run-dry.ts value=14 type=6 areas=5",
+    "cli/html/client/render-mutant-panel.ts value=14 type=3 areas=3",
+    "cli/ui/start-ui.ts value=14 type=5 areas=6",
+    "core/cache/prepare-run-cache.ts value=14 type=11 areas=7",
+    "core/mutators/return-value.ts value=14 type=5 areas=5",
+    "adapters/node-test/run-dry.ts value=13 type=5 areas=4",
+    "cli/html/client/render-overview.ts value=13 type=2 areas=3"
+  ],
+  "topFanInValue": [
+    "core/compare-code-units.ts in_value=56 in_type=0",
+    "core/tree/unwrap-expression.ts in_value=53 in_type=0",
+    "cli/html/client/escape-html.ts in_value=31 in_type=0",
+    "core/tree/get-context-slot.ts in_value=28 in_type=0",
+    "cli/html/client/html.ts in_value=27 in_type=0",
+    "core/mutators/shared/get-literal-value.ts in_value=25 in_type=4",
+    "core/tree/unwrap-parentheses.ts in_value=23 in_type=0",
+    "core/text/pluralize.ts in_value=22 in_type=0",
+    "core/run/get-display-path.ts in_value=18 in_type=0",
+    "core/tree/walk-tree.ts in_value=18 in_type=0",
+    "core/mutators/shared/get-type-view.ts in_value=17 in_type=2",
+    "adapters/shared/get-error-message.ts in_value=16 in_type=0",
+    "cli/terminal/get-display-width.ts in_value=16 in_type=0",
+    "core/run/get-test-file-key.ts in_value=16 in_type=0",
+    "core/text/get-source-position.ts in_value=16 in_type=0",
+    "core/parser/get-component-framework.ts in_value=15 in_type=0",
+    "core/mutators/shared/is-and-or.ts in_value=14 in_type=0",
+    "cli/terminal/get-symbols.ts in_value=12 in_type=0",
+    "core/cache/create-digest.ts in_value=12 in_type=0",
+    "core/syntax/is-function.ts in_value=12 in_type=0",
+    "core/tree/get-slot.ts in_value=12 in_type=0",
+    "cli/html/client/describe-status.ts in_value=11 in_type=0",
+    "core/syntax/get-member-path.ts in_value=11 in_type=0",
+    "core/text/get-line-starts.ts in_value=11 in_type=0",
+    "adapters/shared/stop-process-group.ts in_value=10 in_type=0"
+  ],
+  "topFanInType": [
+    "types/mutator/mutator-context.d.ts in_type=64",
+    "types/syntax/tree-index.d.ts in_type=59",
+    "types/mutant/diagnostic.d.ts in_type=54",
+    "types/mutant/core-note.d.ts in_type=34",
+    "types/run/run-state.d.ts in_type=30",
+    "types/hints/inferred-type.d.ts in_type=27",
+    "types/run/run-status.d.ts in_type=26",
+    "types/mutator/replacement.d.ts in_type=24",
+    "types/source/source-range.d.ts in_type=24",
+    "types/mutator/mutator.d.ts in_type=23",
+    "types/source/parsed-file.d.ts in_type=22",
+    "types/syntax/node-slot.d.ts in_type=22",
+    "types/html/report-index.d.ts in_type=21",
+    "types/mutant/mutant.d.ts in_type=21",
+    "types/source/text-edit.d.ts in_type=21"
+  ],
+  "topForeignAreas": [
+    "core/run-mutants.ts foreign_areas=15 out=62",
+    "core/generate/collect-candidates.ts foreign_areas=14 out=47",
+    "core/generate/generate-file-mutants.ts foreign_areas=13 out=49",
+    "core/index.ts foreign_areas=11 out=49",
+    "cli/run-mutation.ts foreign_areas=9 out=31",
+    "core/cache/prepare-run-cache.ts foreign_areas=7 out=25",
+    "core/typecheck/check-survivor-types.ts foreign_areas=7 out=17",
+    "adapters/mocha/preload/create-mocha-ending.ts foreign_areas=6 out=7",
+    "adapters/mocha/run-dry.ts foreign_areas=6 out=22",
+    "adapters/vitest/runner.ts foreign_areas=6 out=33",
+    "cli/html/client/index-report.ts foreign_areas=6 out=12",
+    "cli/report/build-list-report.ts foreign_areas=6 out=12",
+    "cli/report/format-run-text-report.ts foreign_areas=6 out=16",
+    "cli/ui/start-ui.ts foreign_areas=6 out=19",
+    "core/files/list-file-mutants.ts foreign_areas=6 out=8"
+  ],
+  "reach": [
+    {
+      "entry": "adapters/jest/index.ts",
+      "all": 183,
+      "value": 120,
+      "byLayer": {
+        "adapters": 106,
+        "core": 14
+      }
+    },
+    {
+      "entry": "adapters/mocha/index.ts",
+      "all": 141,
+      "value": 101,
+      "byLayer": {
+        "adapters": 92,
+        "core": 9
+      }
+    },
+    {
+      "entry": "core/testing/index.ts",
+      "all": 469,
+      "value": 360,
+      "byLayer": {
+        "core": 360
+      }
+    },
+    {
+      "entry": "adapters/shared/preload/hooks.ts",
+      "all": 13,
+      "value": 8,
+      "byLayer": {
+        "adapters": 7,
+        "core": 1
+      }
+    },
+    {
+      "entry": "adapters/mocha/preload/preload.ts",
+      "all": 74,
+      "value": 45,
+      "byLayer": {
+        "adapters": 36,
+        "core": 9
+      }
+    },
+    {
+      "entry": "cli/get-built-in-adapters.ts",
+      "all": 362,
+      "value": 266,
+      "byLayer": {
+        "cli": 1,
+        "adapters": 243,
+        "core": 22
+      }
+    },
+    {
+      "entry": "core/index.ts",
+      "all": 54,
+      "value": 4,
+      "byLayer": {
+        "core": 4
+      }
+    },
+    {
+      "entry": "core/runtime/index.ts",
+      "all": 7,
+      "value": 6,
+      "byLayer": {
+        "core": 6
+      }
+    },
+    {
+      "entry": "core/run-mutants.ts",
+      "all": 598,
+      "value": 467,
+      "byLayer": {
+        "core": 467
+      }
+    },
+    {
+      "entry": "core/list-mutants.ts",
+      "all": 462,
+      "value": 360,
+      "byLayer": {
+        "core": 360
+      }
+    },
+    {
+      "entry": "cli/index.ts",
+      "all": 1136,
+      "value": 892,
+      "byLayer": {
+        "cli": 173,
+        "core": 476,
+        "adapters": 243
+      }
+    },
+    {
+      "entry": "cli/run-mutation.ts",
+      "all": 1132,
+      "value": 882,
+      "byLayer": {
+        "cli": 164,
+        "core": 475,
+        "adapters": 243
+      }
+    },
+    {
+      "entry": "cli/run-list.ts",
+      "all": 511,
+      "value": 397,
+      "byLayer": {
+        "cli": 35,
+        "core": 362
+      }
+    },
+    {
+      "entry": "adapters/vitest/index.ts",
+      "all": 107,
+      "value": 81,
+      "byLayer": {
+        "adapters": 64,
+        "core": 17
+      }
+    },
+    {
+      "entry": "adapters/vitest/runner.ts",
+      "all": 56,
+      "value": 44,
+      "byLayer": {
+        "adapters": 39,
+        "core": 5
+      }
+    },
+    {
+      "entry": "adapters/node-test/index.ts",
+      "all": 128,
+      "value": 95,
+      "byLayer": {
+        "adapters": 87,
+        "core": 8
+      }
+    },
+    {
+      "entry": "adapters/node-test/preload/preload.ts",
+      "all": 57,
+      "value": 39,
+      "byLayer": {
+        "adapters": 31,
+        "core": 8
+      }
+    },
+    {
+      "entry": "adapters/node-test/preload/reporter.ts",
+      "all": 8,
+      "value": 4,
+      "byLayer": {
+        "adapters": 4
+      }
+    }
+  ]
+}

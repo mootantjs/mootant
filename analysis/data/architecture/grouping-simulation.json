@@ -1,0 +1,150 @@
+{
+  "g1Limit": 40,
+  "sourceFilesBefore": 955,
+  "sourceFilesAfter": 811,
+  "mergedByG1": 93,
+  "mergedByGroups": 64,
+  "testFilesBefore": 921,
+  "testFilesAfter": 782,
+  "localImportEdgesBefore": 2353,
+  "localImportEdgesAfter": 2167,
+  "biggestMergedModules": [
+    "core/generate/collect-candidates.ts code=535",
+    "core/mutators/plans/logical.ts code=503",
+    "core/generate/generate-file-mutants.ts code=376",
+    "adapters/jest/run-dry.ts code=335",
+    "core/regex/collect-pattern-changes.ts code=318",
+    "core/syntax/logging.ts code=294",
+    "adapters/jest/worker/create-transformer-factory.ts code=289",
+    "cli/run-mutation.ts code=275",
+    "core/typecheck/check-survivor-types.ts code=267",
+    "core/syntax/loops.ts code=252",
+    "adapters/vitest/create-forks-pool.ts code=247",
+    "core/mutators/plans/condition.ts code=245",
+    "core/mutators/plans/literal.ts code=243",
+    "core/syntax/find-compiler-pins.ts code=240",
+    "adapters/node-test/preload/create-try-tracker.ts code=227"
+  ],
+  "mutatorClosures": {
+    "arithmetic-operator": {
+      "files": 5,
+      "modules": 4,
+      "filesWithFacade": 19,
+      "modulesWithFacade": 18
+    },
+    "array-element": {
+      "files": 3,
+      "modules": 3,
+      "filesWithFacade": 12,
+      "modulesWithFacade": 12
+    },
+    "assignment-operator": {
+      "files": 18,
+      "modules": 9,
+      "filesWithFacade": 39,
+      "modulesWithFacade": 28
+    },
+    "bitwise-operator": {
+      "files": 2,
+      "modules": 2,
+      "filesWithFacade": 2,
+      "modulesWithFacade": 2
+    },
+    "boolean-literal": {
+      "files": 90,
+      "modules": 64,
+      "filesWithFacade": 126,
+      "modulesWithFacade": 97
+    },
+    "comparison-operator": {
+      "files": 51,
+      "modules": 44,
+      "filesWithFacade": 69,
+      "modulesWithFacade": 61
+    },
+    "condition": {
+      "files": 90,
+      "modules": 64,
+      "filesWithFacade": 126,
+      "modulesWithFacade": 97
+    },
+    "logical-operator": {
+      "files": 90,
+      "modules": 64,
+      "filesWithFacade": 126,
+      "modulesWithFacade": 97
+    },
+    "method-call": {
+      "files": 26,
+      "modules": 25,
+      "filesWithFacade": 38,
+      "modulesWithFacade": 37
+    },
+    "missing-await": {
+      "files": 21,
+      "modules": 20,
+      "filesWithFacade": 46,
+      "modulesWithFacade": 41
+    },
+    "number-literal": {
+      "files": 92,
+      "modules": 66,
+      "filesWithFacade": 132,
+      "modulesWithFacade": 102
+    },
+    "object-property": {
+      "files": 3,
+      "modules": 3,
+      "filesWithFacade": 9,
+      "modulesWithFacade": 9
+    },
+    "optional-chaining": {
+      "files": 5,
+      "modules": 4,
+      "filesWithFacade": 36,
+      "modulesWithFacade": 28
+    },
+    "regex-flag": {
+      "files": 22,
+      "modules": 18,
+      "filesWithFacade": 43,
+      "modulesWithFacade": 38
+    },
+    "regex-pattern": {
+      "files": 25,
+      "modules": 18,
+      "filesWithFacade": 39,
+      "modulesWithFacade": 32
+    },
+    "return-value": {
+      "files": 92,
+      "modules": 65,
+      "filesWithFacade": 132,
+      "modulesWithFacade": 99
+    },
+    "statement-removal": {
+      "files": 93,
+      "modules": 67,
+      "filesWithFacade": 134,
+      "modulesWithFacade": 104
+    },
+    "string-literal": {
+      "files": 103,
+      "modules": 75,
+      "filesWithFacade": 138,
+      "modulesWithFacade": 106
+    },
+    "unary-operator": {
+      "files": 6,
+      "modules": 6,
+      "filesWithFacade": 12,
+      "modulesWithFacade": 12
+    },
+    "update-operator": {
+      "files": 0,
+      "modules": 0,
+      "filesWithFacade": 16,
+      "modulesWithFacade": 14
+    }
+  }
+}

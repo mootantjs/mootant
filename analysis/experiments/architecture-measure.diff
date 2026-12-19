@@ -1,0 +1,178 @@
+diff --git a/analysis/architecture/compare.ts b/analysis/architecture/compare.ts
+new file mode 100644
+index 0000000..90ca882
+--- /dev/null
++++ b/analysis/architecture/compare.ts
+@@ -0,0 +1,130 @@
++import { readFileSync, writeFileSync } from 'node:fs'
++import { gunzipSync } from 'node:zlib'
++import path from 'node:path'
++
++/** One local or external dependency as reported by dependency-cruiser. */
++interface Dependency {
++  dependencyTypes: string[]
++  couldNotResolve: boolean
++  resolved: string
++  dynamic: boolean
++  module: string
++}
++
++/** Source and direct imports as reported by dependency-cruiser. */
++interface Module {
++  dependencies: Dependency[]
++  source: string
++}
++
++let directory = process.argv[2]!
++let report: Record<string, object> = {}
++let candidates = readFileSync(
++  path.join(directory, 'november-grouping-map.tsv'),
++  'utf8',
++).trim().split('\n').slice(1).map(row => row.split('\t')[0]!)
++for (let [revision, text] of [
++  ['november', gunzipSync(readFileSync(
++    path.join(directory, 'november-depcruise.json.gz'),
++  )).toString()],
++  ['december', readFileSync(path.join(directory, 'depcruise.json'), 'utf8')],
++] as const) {
++  let modules: Module[] = JSON.parse(text).modules
++  let local = new Map(modules
++    .filter(item => /^(adapters|cli|core|types)\//u.test(item.source))
++    .map(item => [item.source, item.dependencies]))
++  let inputs = new Map<string, Set<string>>()
++  let assets: string[] = []
++  let unresolved: string[] = []
++  let typesBack: string[] = []
++  let boundaries: string[] = []
++  let adapterImports: string[] = []
++  let runnerSizes: Record<string, number> = {}
++  let dynamic: string[] = []
++  for (let [file, dependencies] of local) {
++    if (!file.endsWith('.ts')) {
++      assets.push(file)
++    }
++    let [area, runner] = file.split('/')
++    if (area === 'adapters' && !file.endsWith('.d.ts')) {
++      runnerSizes[runner!] = (runnerSizes[runner!] ?? 0) + 1
++    }
++    for (let dependency of dependencies) {
++      let target = dependency.resolved
++      if (dependency.couldNotResolve) {
++        unresolved.push(`${file} → ${dependency.module}`)
++      }
++      if (!local.has(target)) {
++        continue
++      }
++      if (!inputs.has(target)) {
++        inputs.set(target, new Set())
++      }
++      inputs.get(target)!.add(file)
++      let [destination, other] = target.split('/')
++      let type = dependency.dependencyTypes.includes('type-only')
++      let edge = `${file} → ${target} (${type ? 'type' : 'value'})`
++      if (dependency.dynamic) {
++        dynamic.push(edge)
++      }
++      if (area === 'types' && destination !== 'types') {
++        typesBack.push(edge)
++      }
++      if (area === 'adapters' && destination === 'core' && !type) {
++        adapterImports.push(edge)
++      }
++      if (
++        (area === 'core' && ['cli', 'adapters'].includes(destination!)) ||
++        (area === 'adapters' && destination === 'cli') ||
++        (area === 'adapters' && destination === 'adapters' &&
++          other !== runner && other !== 'shared')
++      ) {
++        boundaries.push(edge)
++      }
++    }
++  }
++  let reach: Record<string, number> = {}
++  for (let entry of ['cli/index.ts', 'cli/run-list.ts', 'cli/run-mutation.ts']) {
++    let pending = [entry]
++    let visited = new Set<string>()
++    while (pending.length > 0) {
++      let source = pending.pop()!
++      if (visited.has(source)) {
++        continue
++      }
++      visited.add(source)
++      for (let dependency of local.get(source)!) {
++        if (
++          !dependency.dynamic &&
++          !dependency.dependencyTypes.includes('type-only') &&
++          local.has(dependency.resolved)
++        ) {
++          pending.push(dependency.resolved)
++        }
++      }
++    }
++    reach[entry] = visited.size
++  }
++  let absent = candidates.filter(file => !local.has(file))
++  report[revision] = {
++    typescriptWithOneImporter: [...inputs].filter(([file, sources]) =>
++      file.endsWith('.ts') && !file.endsWith('.d.ts') && sources.size === 1,
++    ).length,
++    assets,
++    runnerSizes,
++    dynamic,
++    staticValueReachIncludingEntry: reach,
++    boundaries,
++    typesBack,
++    unresolved,
++    adapterImports,
++    absentGroupedPaths: absent,
++    stillSeparateInShared: absent.filter(file =>
++      local.has(file.replace('adapters/node-test/', 'adapters/shared/')),
++    ),
++  }
++}
++writeFileSync(
++  path.join(directory, 'comparison.json'),
++  JSON.stringify(report, null, 2) + '\n',
++)
+diff --git a/analysis/architecture/measure.sh b/analysis/architecture/measure.sh
+new file mode 100644
+index 0000000..e87be8f
+--- /dev/null
++++ b/analysis/architecture/measure.sh
+@@ -0,0 +1,36 @@
++#!/usr/bin/env bash
++# Run at the review baseline in a separate worktree with frozen dependencies.
++set -euo pipefail
++
++target=${1:-analysis/architecture/out}
++scripts="$target/scripts"
++mkdir -p "$scripts"
++revision=380804aa3b96bcc3bc01e9851e77b35e185bdc3f
++for script in depcruise.config.cjs analyze-graph.mjs code-style-metrics.mjs mermaid-views.mjs simulate-grouping.mjs madge-tsconfig.json; do
++  git show "$revision:analysis/architecture/scripts/$script" > "$scripts/$script"
++done
++
++sed -i 's/vitest|node-test/vitest|node-test|jest|mocha/g' "$scripts/depcruise.config.cjs"
++sed -i 's#^let require = .*#let require = createRequire(path.resolve("package.json"))#' "$scripts/code-style-metrics.mjs"
++sed -i '/let entries = \[/a\  "adapters/jest/index.ts", "adapters/mocha/index.ts", "core/testing/index.ts", "adapters/shared/preload/hooks.ts", "adapters/mocha/preload/preload.ts", "cli/get-built-in-adapters.ts",' "$scripts/analyze-graph.mjs"
++sed -i '/let group = area => {/a\  if (area.startsWith("adapters/")) return area.split("/").slice(0,2).join("/")' "$scripts/mermaid-views.mjs"
++
++# Three private preload key constants moved to shared. Keep worker boundaries apart.
++sed -i 's#adapters/node-test/preload/#adapters/shared/preload/#g' "$scripts/simulate-grouping.mjs"
++sed -i '/let isEntry = file =>/a\  /^(adapters\\/[^/]+\\/(preload\\/(hooks|preload|reporter)|runner|worker)|cli\\/get-built-in-adapters)\\.ts$/u.test(file) ||' "$scripts/simulate-grouping.mjs"
++
++npm exec --yes --package=dependency-cruiser@18.7.2 --package=typescript@5.9.3 -- \
++  depcruise --config "$scripts/depcruise.config.cjs" --output-type json \
++  core adapters cli types > "$target/depcruise.json" || test -s "$target/depcruise.json"
++node "$scripts/analyze-graph.mjs" "$target/depcruise.json" "$target"
++node "$scripts/code-style-metrics.mjs" "$target"
++node "$scripts/mermaid-views.mjs" "$target"
++node "$scripts/simulate-grouping.mjs" "$target"
++npm exec --yes --package=madge@8.0.0 --package=typescript@5.9.3 -- \
++  madge --circular --extensions ts --ts-config "$scripts/madge-tsconfig.json" \
++  --warning --no-spinner --no-color core adapters cli types > "$target/madge.txt" 2>&1 || grep 'circular' "$target/madge.txt"
++
++for file in grouping-map.tsv depcruise.json.gz; do
++  git show "$revision:analysis/architecture/data/$file" > "$target/november-$file"
++done
++node analysis/architecture/compare.ts "$target"
