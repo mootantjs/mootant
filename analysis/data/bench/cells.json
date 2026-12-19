@@ -10893,6 +10893,96 @@
     "differences": []
   },
   {
+    "project": "cheerio",
+    "point": "list",
+    "stem": "cheerio.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:16.235Z",
+      "end": "2026-12-19T22:01:16.703Z",
+      "ms": 467.324331,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 524
+    },
+    "score": null,
+    "bytes": 133316,
+    "targeted": 0,
+    "total": 524,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "list",
+    "stem": "cheerio.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:16.790Z",
+      "end": "2026-12-19T22:01:17.281Z",
+      "ms": 490.35856900000005,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 524
+    },
+    "score": null,
+    "bytes": 133316,
+    "targeted": 0,
+    "total": 524,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "list",
+    "stem": "cheerio.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:17.357Z",
+      "end": "2026-12-19T22:01:18.229Z",
+      "ms": 870.762949,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 524
+    },
+    "score": null,
+    "bytes": 133316,
+    "targeted": 0,
+    "total": 524,
+    "reasons": [],
+    "differences": []
+  },
+  {
     "project": "path-to-regexp",
     "point": "m-cold",
     "stem": "path-to-regexp.m-cold.1",
@@ -19087,6 +19177,159 @@
   },
   {
     "project": "path-to-regexp",
+    "point": "m-parallel",
+    "stem": "path-to-regexp.m-parallel.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:01:23.432Z",
+      "end": "2026-12-19T22:02:43.065Z",
+      "ms": 79632.525716,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 862377,
+    "slimBytes": 17020,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 2,
+      "batch": null,
+      "isolated": 77653,
+      "startup": 487,
+      "dryRun": 1068,
+      "total": 79210
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-parallel",
+    "stem": "path-to-regexp.m-parallel.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:02:43.146Z",
+      "end": "2026-12-19T22:04:05.819Z",
+      "ms": 82671.897308,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 862375,
+    "slimBytes": 17020,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 1,
+      "batch": null,
+      "isolated": 80569,
+      "startup": 474,
+      "dryRun": 716,
+      "total": 81760
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-parallel",
+    "stem": "path-to-regexp.m-parallel.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:04:05.906Z",
+      "end": "2026-12-19T22:05:26.507Z",
+      "ms": 80599.520953,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 862375,
+    "slimBytes": 17020,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 1,
+      "batch": null,
+      "isolated": 78449,
+      "startup": 876,
+      "dryRun": 796,
+      "total": 80123
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
     "point": "test",
     "stem": "path-to-regexp.test.1",
     "timer": {
@@ -19137,6 +19380,90 @@
       "exit": 0,
       "signal": null
     },
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "list",
+    "stem": "path-to-regexp.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:13.763Z",
+      "end": "2026-12-19T22:01:14.183Z",
+      "ms": 419.26779799999997,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 346
+    },
+    "score": null,
+    "bytes": 85533,
+    "targeted": 0,
+    "total": 346,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "list",
+    "stem": "path-to-regexp.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:14.266Z",
+      "end": "2026-12-19T22:01:14.697Z",
+      "ms": 429.251566,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 346
+    },
+    "score": null,
+    "bytes": 85533,
+    "targeted": 0,
+    "total": 346,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "list",
+    "stem": "path-to-regexp.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:14.776Z",
+      "end": "2026-12-19T22:01:15.495Z",
+      "ms": 718.3943039999999,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 346
+    },
+    "score": null,
+    "bytes": 85533,
+    "targeted": 0,
+    "total": 346,
+    "reasons": [],
     "differences": []
   },
   {
@@ -20099,6 +20426,102 @@
       "exit": 0,
       "signal": null
     },
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "list",
+    "stem": "fast-json-stringify.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:18.764Z",
+      "end": "2026-12-19T22:01:19.168Z",
+      "ms": 402.351974,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 92224,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "list",
+    "stem": "fast-json-stringify.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:19.254Z",
+      "end": "2026-12-19T22:01:19.673Z",
+      "ms": 417.532623,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 92224,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "list",
+    "stem": "fast-json-stringify.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:19.749Z",
+      "end": "2026-12-19T22:01:20.137Z",
+      "ms": 387.160164,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 92224,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
     "differences": []
   },
   {
@@ -25009,6 +25432,96 @@
       "exit": 0,
       "signal": null
     },
+    "differences": []
+  },
+  {
+    "project": "perfectionist",
+    "point": "list",
+    "stem": "perfectionist.list.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:21.002Z",
+      "end": "2026-12-19T22:01:21.450Z",
+      "ms": 446.644593,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 95358,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "perfectionist",
+    "point": "list",
+    "stem": "perfectionist.list.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:21.529Z",
+      "end": "2026-12-19T22:01:21.979Z",
+      "ms": 448.86069800000007,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 95358,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
+    "differences": []
+  },
+  {
+    "project": "perfectionist",
+    "point": "list",
+    "stem": "perfectionist.list.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--json"
+      ],
+      "start": "2026-12-19T22:01:22.064Z",
+      "end": "2026-12-19T22:01:22.515Z",
+      "ms": 449.76353500000005,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Pending": 316
+    },
+    "score": null,
+    "bytes": 95358,
+    "targeted": 0,
+    "total": 316,
+    "reasons": [],
     "differences": []
   },
   {

@@ -40038,6 +40038,30 @@
     ]
   },
   {
+    "stem": "path-to-regexp.m-parallel.1",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": false,
+    "total": 346,
+    "fingerprint": "0b7af9ecff4b16f83df68805a276e336c0ab47832f22588c5f211b3e57383fb6",
+    "changed": []
+  },
+  {
+    "stem": "path-to-regexp.m-parallel.2",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": false,
+    "total": 346,
+    "fingerprint": "0b7af9ecff4b16f83df68805a276e336c0ab47832f22588c5f211b3e57383fb6",
+    "changed": []
+  },
+  {
+    "stem": "path-to-regexp.m-parallel.3",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": false,
+    "total": 346,
+    "fingerprint": "0b7af9ecff4b16f83df68805a276e336c0ab47832f22588c5f211b3e57383fb6",
+    "changed": []
+  },
+  {
     "stem": "fast-json-stringify.m-cold.1",
     "control": "fast-json-stringify.m-cold.1",
     "subset": false,
