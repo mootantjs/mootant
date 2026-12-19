@@ -132,6 +132,7 @@
 
 - [`check-stryker.ts`](bench/report/check-stryker.ts)
 - [`clean-types.py`](bench/report/clean-types.py)
+- [`compare-inputs.ts`](bench/report/compare-inputs.ts)
 - [`development.py`](bench/report/development.py)
 - [`dynamic-test.py`](bench/report/dynamic-test.py)
 - [`missing-killed-by.py`](bench/report/missing-killed-by.py)
@@ -200,6 +201,7 @@
 ## data/bench
 
 - [`cells.json`](data/bench/cells.json)
+- [`comparisons.json`](data/bench/comparisons.json)
 - [`footprint.json`](data/bench/footprint.json)
 - [`heap.jsonl`](data/bench/heap.jsonl)
 - [`list-bytes.log`](data/bench/list-bytes.log)

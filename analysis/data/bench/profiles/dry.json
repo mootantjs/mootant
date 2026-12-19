@@ -525,5 +525,36 @@
       "hookMs": 1325.005871000027,
       "tryMs": 82250.51344500002
     }
+  },
+  {
+    "project": "perfectionist",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 3,
+    "start": "2026-12-19T18:53:26.969Z",
+    "end": "2026-12-19T19:10:10.499Z",
+    "wallMs": 1003529.059196,
+    "phasesMs": {
+      "typecheck": 8674,
+      "batch": null,
+      "isolated": 948286,
+      "startup": 1553,
+      "dryRun": 44346,
+      "total": 1002860
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 5100,
+    "dry": {
+      "files": 38,
+      "concurrentFiles": 0,
+      "tries": 5100,
+      "skipped": 0,
+      "loadMs": 22038.909347000004,
+      "hookMs": 1473.4713229999986,
+      "tryMs": 91839.62875000003
+    }
   }
 ]
