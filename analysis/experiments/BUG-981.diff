@@ -1,0 +1,296 @@
+diff --git a/test/repros/BUG-981-reads.ts b/test/repros/BUG-981-reads.ts
+new file mode 100644
+index 0000000..c972516
+--- /dev/null
++++ b/test/repros/BUG-981-reads.ts
+@@ -0,0 +1,91 @@
++import {
++  appendFileSync,
++  closeSync,
++  cpSync,
++  globSync,
++  mkdirSync,
++  mkdtempSync,
++  openAsBlob,
++  openSync,
++  readFileSync,
++  writeFileSync,
++} from 'node:fs'
++import { strict as assert } from 'node:assert'
++import { writeFile } from 'node:fs/promises'
++import path from 'node:path'
++
++import { trackFileInputs } from '../../adapters/shared/track-file-inputs'
++
++let groups: Record<string, string[]> = {
++  writes: ['exclusive', 'exclusive-async', 'append', 'open'],
++  filters: ['glob', 'copy-filter'],
++  blob: ['blob'],
++}
++let group = process.argv[2]
++let trials = group ? groups[group] : Object.values(groups).flat()
++assert.ok(trials)
++let missed = []
++for (let scenario of ['direct', ...trials, 'generated']) {
++  let folder = mkdtempSync(path.resolve('read-case-'))
++  let input = path.join(folder, 'input')
++  let items = path.join(folder, 'items')
++  mkdirSync(items)
++  writeFileSync(path.join(items, 'item.txt'), 'item')
++  writeFileSync(input, 'existing')
++  let tracking = trackFileInputs(file => file === input)
++  let observed = ''
++  try {
++    if (scenario === 'exclusive' || scenario === 'exclusive-async') {
++      try {
++        if (scenario === 'exclusive') {
++          writeFileSync(input, 'default', { flag: 'wx' })
++        } else {
++          await writeFile(input, 'default', { flag: 'wx' })
++        }
++      } catch (error) {
++        assert.equal((error as NodeJS.ErrnoException).code, 'EEXIST')
++      }
++    }
++    if (scenario === 'append') {
++      appendFileSync(input, '')
++    }
++    if (scenario === 'open') {
++      closeSync(openSync(input, 'a+'))
++    }
++    if (scenario === 'generated') {
++      writeFileSync(input, 'output')
++    }
++    if (scenario === 'blob') {
++      observed = await (await openAsBlob(input)).text()
++    } else if (scenario === 'glob') {
++      globSync('items/*.txt', {
++        cwd: folder,
++        exclude: () => {
++          observed = readFileSync(input, 'utf8')
++          return false
++        },
++      })
++    } else if (scenario === 'copy-filter') {
++      cpSync(items, path.join(folder, 'destination'), {
++        recursive: true,
++        filter: () => {
++          observed = readFileSync(input, 'utf8')
++          return false
++        },
++      })
++    } else {
++      observed = readFileSync(input, 'utf8')
++    }
++  } finally {
++    tracking.stop()
++  }
++  let read = tracking.files.has(input)
++  let owned = tracking.owns(input)
++  let expected = scenario !== 'generated'
++  assert.equal(observed, expected ? 'existing' : 'output')
++  if (expected && !read) {
++    missed.push(scenario)
++  }
++  console.log(JSON.stringify({ scenario, observed, read, owned }))
++}
++assert.deepEqual(missed, [], 'a read of existing bytes disappeared')
+diff --git a/test/repros/BUG-981.ts b/test/repros/BUG-981.ts
+new file mode 100644
+index 0000000..a652e04
+--- /dev/null
++++ b/test/repros/BUG-981.ts
+@@ -0,0 +1,193 @@
++import { spawnSync } from 'node:child_process'
++import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import path from 'node:path'
++
++let [, , scenario, runner = 'node', reverse] = process.argv
++let options: Record<string, string> = {
++  exclusive:
++    "try { writeFileSync('input', 'default', { flag: 'wx' }) } catch (error) { if (error.code !== 'EEXIST') { throw error } }",
++  append: "appendFileSync('input', '')",
++  open: "closeSync(openSync('input', 'a+'))",
++  blob: '',
++  glob: '',
++  direct: '',
++}
++let scripts: Record<string, string> = {
++  node: 'node --test',
++  vitest: 'vitest run',
++  mocha: 'mocha',
++  jest: 'jest',
++}
++assert.ok(
++  scenario &&
++    Object.hasOwn(options, scenario) &&
++    Object.hasOwn(scripts, runner),
++)
++let root = process.cwd()
++let folder = mkdtempSync(path.join(root, 'cache-case-'))
++let file = path.join(folder, 'src/check.js')
++let alternate = reverse === 'reverse'
++let jest = runner === 'jest'
++let checks: Record<string, string> = {
++  node: "import { test } from 'node:test'",
++  vitest: "import { test } from 'vitest'",
++  mocha: 'let test = it',
++  jest: '',
++}
++let env = { ...process.env }
++mkdirSync(path.join(folder, 'src'))
++mkdirSync(path.join(folder, 'test'))
++mkdirSync(path.join(folder, 'node_modules'))
++if (runner !== 'node') {
++  let name = runner
++  symlinkSync(
++    path.resolve(root, 'node_modules', name),
++    path.join(folder, 'node_modules', name),
++    'dir',
++  )
++}
++writeFileSync(
++  path.join(folder, 'package.json'),
++  JSON.stringify({
++    type: jest ? 'commonjs' : 'module',
++    scripts: { test: scripts[runner] },
++    private: true,
++  }),
++)
++writeFileSync(path.join(folder, 'input'), 'a')
++mkdirSync(path.join(folder, 'items'))
++writeFileSync(path.join(folder, 'items/item.txt'), 'data')
++let source =
++  jest ?
++    'function diff(a, b) { return a - b }\nexports.diff = diff\n'
++  : 'export function diff(a, b) { return a - b }\n'
++let read = "readFileSync('input', 'utf8') === 'a'"
++if (scenario === 'blob') {
++  read = "(await (await openAsBlob('input')).text()) === 'a'"
++}
++if (scenario === 'glob') {
++  read =
++    "globSync('items/*.txt', { exclude: () => readFileSync('input', 'utf8') !== 'a' }).length > 0"
++}
++writeFileSync(file, source)
++writeFileSync(
++  path.join(folder, 'test/check.test.js'),
++  [
++    jest ?
++      "let assert = require('node:assert/strict')"
++    : "import assert from 'node:assert/strict'",
++    jest ?
++      "let { appendFileSync, closeSync, globSync, openAsBlob, openSync, readFileSync, writeFileSync } = require('node:fs')"
++    : "import { appendFileSync, closeSync, globSync, openAsBlob, openSync, readFileSync, writeFileSync } from 'node:fs'",
++    checks[runner],
++    jest ?
++      "let { diff } = require('../src/check.js')"
++    : "import { diff } from '../src/check.js'",
++    "test('subtracts the fee', async () => {",
++    options[scenario],
++    '  let boundary = ' + read,
++    '  let fee = boundary ? ' + (alternate ? '0 : 1' : '1 : 0'),
++    '  assert.equal(diff(10, fee), 10 - fee)',
++    '})',
++    '',
++  ].join('\n'),
++)
++
++interface Report {
++  summary: { runs: { dry?: number }; totalErrors: number; score: number | null }
++  mutants: {
++    original: string
++    replacement: string
++    killedIn?: unknown
++    status: string
++    cached: boolean
++    id: string
++  }[]
++  diagnostics: { code: string }[]
++}
++
++/**
++ * Compares a CLI verdict or a physical run against the precondition of the
++ * case.
++ */
++function inspect(tag: string, args: string[], physical = false) {
++  let result = spawnSync(process.execPath, args, {
++    encoding: 'utf8',
++    timeout: 90_000,
++    cwd: folder,
++    env,
++  })
++  if (result.error) {
++    throw result.error
++  }
++  if (physical) {
++    let expected = tag === 'physical' && alternate ? 1 : 0
++    assert.equal(result.status, expected, result.stderr + result.stdout)
++    if (expected === 1) {
++      assert.match(result.stderr + result.stdout, /11/u)
++      assert.match(result.stderr + result.stdout, /9/u)
++    }
++    return { tag, exit: result.status }
++  }
++  if (!result.stdout.trim()) {
++    throw new Error(result.stderr)
++  }
++  let { summary, mutants, diagnostics } = JSON.parse(result.stdout) as Report
++  assert.equal(summary.totalErrors, 0, result.stderr)
++  let target = mutants.find(mutant => mutant.original === 'a - b')
++  assert.ok(target, result.stdout)
++  assert.equal(target.replacement, 'a + b')
++  return {
++    tag,
++    exit: result.status,
++    score: summary.score,
++    id: target.id,
++    status: target.status,
++    killedIn: target.killedIn,
++    cached: target.cached,
++    dry: summary.runs.dry ?? 0,
++    diagnostics: diagnostics.map(item => item.code),
++  }
++}
++
++let command = [
++  path.join(root, 'bin/mootant.js'),
++  'run',
++  'src',
++  '--json',
++  '--all',
++  '--verbose',
++  '--threshold',
++  '100',
++  '--concurrency',
++  '1',
++]
++let ordinary: Record<string, string[]> = {
++  node: ['--test'],
++  vitest: [path.join(folder, 'node_modules/vitest/vitest.mjs'), 'run'],
++  mocha: [path.join(folder, 'node_modules/mocha/bin/mocha.js')],
++  jest: [path.join(folder, 'node_modules/jest/bin/jest.js'), '--runInBand'],
++}
++let normal = ordinary[runner]!
++let cold = inspect('cold', command)
++assert.equal(cold.status, alternate ? 'Survived' : 'Killed')
++writeFileSync(path.join(folder, 'input'), 'b')
++let warm = inspect('warm', command)
++let selected = inspect('selected', [...command, '--mutant', warm.id!])
++let fresh = inspect('fresh', [...command, '--no-cache'])
++assert.equal(fresh.status, alternate ? 'Killed' : 'Survived')
++let output = [cold, warm, selected, fresh, inspect('normal', normal, true)]
++writeFileSync(file, source.replace('a - b', 'a + b'))
++try {
++  output.push(inspect('physical', normal, true))
++} finally {
++  writeFileSync(file, source)
++}
++console.log(JSON.stringify({ scenario, runner, alternate, output }))
++for (let observed of [warm, selected]) {
++  assert.equal(observed.id, fresh.id)
++  assert.equal(observed.status, fresh.status, 'stale verdict')
++  assert.deepEqual(observed.killedIn, fresh.killedIn)
++}
++assert.equal(warm.exit, fresh.exit)
