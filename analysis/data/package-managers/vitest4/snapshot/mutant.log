@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 /workspace/work/vitest-snapshot/v4/probe
+
+ ❯ test/positive.test.js (1 test | 1 failed) 135ms
+   × checks the input file only for values accepted by the predicate 111ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/positive.test.js > checks the input file only for values accepted by the predicate
+Error: Snapshot `checks the input file only for values accepted by the predicate 1` mismatched
+
+Expected: "other"
+Received: "first"
+
+ ❯ test/positive.test.js:9:5
+      7|   expect(isPositive(-1)).toBe(false)
+      8|   if (isPositive(0)) {
+      9|     await expect('first').toMatchFileSnapshot('./edge.txt')
+       |     ^
+     10|   }
+     11| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:25:30
+   Duration  623ms (transform 135ms, setup 0ms, import 206ms, tests 135ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/work/vitest-snapshot/v4/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:25:31
+   Duration  967ms (transform 447ms, setup 0ms, import 609ms, tests 56ms, environment 0ms)

@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 /workspace/work/vitest-snapshot/v5/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:25:38
+   Duration  1.62s (transform 69%, worker 16%, import 13%, tests 1%)
+
+
+ RUN  v5.1.2 /workspace/work/vitest-snapshot/v5/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:26:00
+   Duration  1.08s (import 33%, transform 32%, worker 30%, tests 5%)

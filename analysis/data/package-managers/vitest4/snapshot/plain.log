@@ -1,0 +1,17 @@
+
+ RUN  v4.1.12 /workspace/work/vitest-snapshot/v4/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:25:11
+   Duration  689ms (transform 248ms, setup 0ms, import 403ms, tests 18ms, environment 0ms)
+
+
+ RUN  v4.1.12 /workspace/work/vitest-snapshot/v4/probe
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:25:29
+   Duration  352ms (transform 43ms, setup 0ms, import 60ms, tests 20ms, environment 0ms)

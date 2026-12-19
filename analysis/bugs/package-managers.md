@@ -103,7 +103,7 @@ Vite-конфигурации с `resolve.tsconfigPaths: true`. Внутри к�
 (`package.json:148`, `package.json:169`). Обычный `npm install --dry-run
 --ignore-scripts --no-audit --no-fund --prefer-offline` завершился
 [ERESOLVE](../data/package-managers/vitest4/peer.log), [код 1](../data/package-managers/vitest4/peer.code).
-Для изучения API только в этой фикстуре использован `--legacy-peer-deps`.
+Для изучения API только с Vitest 4 использован `--legacy-peer-deps`.
 
 В [ноябре, M11](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/data/compat-experiments.md#L175)
 снятие ограничения приводило к ошибке `logger`. Теперь первая ошибка другая.
@@ -129,12 +129,10 @@ Vite-конфигурации с `resolve.tsconfigPaths: true`. Внутри к�
 У 4.1.12 обработчик очистки обращается к `this.workerState`
 [в методе](https://unpkg.com/vitest@4.1.12/dist/chunks/test.DNmyFkvJ.js#L4299),
 у 5.1.2 — [в стрелочной функции](https://unpkg.com/vitest@5.1.2/dist/chunks/index.D5jWOaqm.js#L8324).
-На шаге 5 сам путь обычного snapshot ещё собирается. Пропускаются
-дополнительные пути, в том числе `toMatchFileSnapshot`
+На шаге 5 сам путь обычного snapshot ещё собирается. Перечень
+дополнительных путей `toMatchFileSnapshot` из состояния Vitest теряется
 (`adapters/vitest/worker/list-dependencies.ts:5–9`,
 `adapters/vitest/worker/list-dependencies.ts:42–44`).
-Риск устаревания кэша в таком прототипе — гипотеза. Для проверки нужно
-изменить только внешний файл снимка и сравнить прогретый запуск с `--no-cache`.
 
 | Режим | Vitest 4.1.12 после шага 5 | Vitest 5.1.2 без изменений |
 | --- | --- | --- |
@@ -148,6 +146,30 @@ Vite-конфигурации с `resolve.tsconfigPaths: true`. Внутри к�
 Из этого результата нельзя вывести причину сомнительных попыток.
 Сам пул смог обслужить такую фикстуру без отдельной реализации.
 Сохранение изоляции при тайм-аутах и повторных попытках тут не проверялось.
+
+### Отрицательный результат по внешним снимкам
+
+Потеря перечня дополнительных путей ещё не доказывает ошибку кэша.
+В [отдельном опыте](../experiments/package-managers/snapshot.diff)
+`toMatchFileSnapshot` читает `test/edge.txt` только при физической или
+активной замене `> 0` на `>= 0`, id `st4y8cfe1d89`. При `--mutant`
+dry run запускается каждый раз (`website/content/guide/configuration.mdx:399`),
+но оригинал до чтения не доходит. После первого прогона с `first`
+в кэше есть Survived. Повтор без изменений даёт `cached: true`.
+Затем заменён только текст снимка на `other`. В обеих версиях получен Killed
+с `cached: false`. Причина, тест и статус совпадают с `--no-cache`.
+Вручную изменённый исходник падает на несовпадении снимка с `other` и
+проходит после возврата `first`.
+
+| Вариант | Холодный и тёплый | После правки и без кэша | Подтверждение |
+| --- | --- | --- | --- |
+| 4.1.12, шаг 5 | [Холодный](../data/package-managers/vitest4/snapshot/cold.json), [тёплый](../data/package-managers/vitest4/snapshot/warm.json) | [После правки](../data/package-managers/vitest4/snapshot/edited.json), [без кэша](../data/package-managers/vitest4/snapshot/forced.json) | [Сохранённый путь](../data/package-managers/vitest4/snapshot/run-v9.json), [физический тест](../data/package-managers/vitest4/snapshot/mutant.log) |
+| 5.1.2, без изменений | [Холодный](../data/package-managers/vitest5/snapshot/cold.json), [тёплый](../data/package-managers/vitest5/snapshot/warm.json) | [После правки](../data/package-managers/vitest5/snapshot/edited.json), [без кэша](../data/package-managers/vitest5/snapshot/forced.json) | [Сохранённый путь](../data/package-managers/vitest5/snapshot/run-v9.json), [физический тест](../data/package-managers/vitest5/snapshot/mutant.log) |
+
+В обеих записях кэша есть `test/edge.txt`. Раннер отдельно добавляет
+прочитанные через файловую систему пути (`adapters/vitest/runner.ts:1314–1321`).
+Здесь этого хватило. Другой обработчик снимков, создание отсутствующего
+снимка и пути за пределами корня этим примером не проверены.
 
 **Решение для автора.** [REL-02](../prompts/REL-02.md) ограничивает пробу
 веткой 4.1, двумя реальными потребителями и общим набором контрактных
@@ -210,6 +232,13 @@ for variant in pnp local remote vitest4 vitest5; do
     bash run.sh
   )
 done
+materials="$source_dir/experiments/package-managers"
+git worktree add --no-track -b "experiment/compat-snapshot-$$" "$scratch/snapshot" "$base"
+(
+  cd "$scratch/snapshot"
+  git apply "$materials/snapshot.diff"
+  bash snapshot.sh "$materials"
+)
 ```
 
 [Манифесты, lock-файлы и патчи](../experiments/package-managers/).
@@ -229,4 +258,3 @@ node "$compare" vitest5/single.json vitest4/withoutSnapshots.json --strict
 node "$compare" vitest5/batch.json vitest4/batch.json --strict
 node "$compare" vitest5/single.json vitest5/projects.json --strict
 ```
-

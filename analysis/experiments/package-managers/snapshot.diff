@@ -1,0 +1,94 @@
+diff --git a/fixture/mootant.config.js b/fixture/mootant.config.js
+new file mode 100644
+index 0000000..430a682
+--- /dev/null
++++ b/fixture/mootant.config.js
+@@ -0,0 +1,3 @@
++import { vitestAdapter } from 'mootant/vitest'
++
++export default { run: { runner: vitestAdapter() } }
+diff --git a/fixture/src/is-positive.js b/fixture/src/is-positive.js
+new file mode 100644
+index 0000000..d02a795
+--- /dev/null
++++ b/fixture/src/is-positive.js
+@@ -0,0 +1,9 @@
++/**
++ * Checks whether a value is positive.
++ *
++ * @param value - Value to check.
++ * @returns Whether the value is greater than zero.
++ */
++export function isPositive(value) {
++  return value > 0
++}
+diff --git a/fixture/test/positive.test.js b/fixture/test/positive.test.js
+new file mode 100644
+index 0000000..155f1e1
+--- /dev/null
++++ b/fixture/test/positive.test.js
+@@ -0,0 +1,11 @@
++import { expect, test } from 'vitest'
++
++import { isPositive } from '../src/is-positive.js'
++
++test('checks the input file only for values accepted by the predicate', async () => {
++  expect(isPositive(1)).toBe(true)
++  expect(isPositive(-1)).toBe(false)
++  if (isPositive(0)) {
++    await expect('first').toMatchFileSnapshot('./edge.txt')
++  }
++})
+diff --git a/fixture/vitest.config.js b/fixture/vitest.config.js
+new file mode 100644
+index 0000000..b1c6ea4
+--- /dev/null
++++ b/fixture/vitest.config.js
+@@ -0,0 +1 @@
++export default {}
+diff --git a/snapshot.sh b/snapshot.sh
+new file mode 100644
+index 0000000..0ea9f1e
+--- /dev/null
++++ b/snapshot.sh
+@@ -0,0 +1,40 @@
++#!/usr/bin/env bash
++# Use in a clean worktree. Pass the absolute path of experiments/package-managers.
++set -euo pipefail
++materials=${1:?pass a path to manifests and the experimental patch}
++for major in 4 5; do
++  root=$PWD/v$major
++  test ! -e "$root"
++  mkdir -p "$root/results"
++  cp -R fixture "$root/probe"
++  cp "$materials/vitest$major/"package*.json "$root/probe/"
++  flags=()
++  if [[ $major == 4 ]]; then flags=(--legacy-peer-deps); fi
++  (cd "$root/probe" && npm ci --ignore-scripts --no-audit --no-fund "${flags[@]}")
++  if [[ $major == 4 ]]; then
++    git apply --directory="v$major" "$materials/vitest4/package.diff"
++  fi
++  (
++    cd "$root/probe"
++    cli=(./node_modules/.bin/mootant run src --json --all --verbose --concurrency 1 --mutant st4y8cfe1d89)
++    printf first > test/edge.txt
++    ./node_modules/.bin/vitest run >../results/plain.log 2>&1
++    for phase in cold warm edited forced; do
++      flags=()
++      if [[ $phase == edited ]]; then printf other > test/edge.txt; fi
++      if [[ $phase == forced ]]; then flags=(--no-cache); fi
++      "${cli[@]}" "${flags[@]}" >"../results/$phase.json" 2>"../results/$phase.stderr"
++    done
++    cp node_modules/.cache/mootant/run-v9.json ../results/run-v9.json
++    ./node_modules/.bin/vitest run >>../results/plain.log 2>&1
++    cp src/is-positive.js ../original.js
++    trap 'cp ../original.js src/is-positive.js' EXIT
++    sed -i 's/return value > 0/return value >= 0/' src/is-positive.js
++    status=0
++    ./node_modules/.bin/vitest run >../results/mutant.log 2>&1 || status=$?
++    test "$status" -eq 1
++    grep -E 'Snapshot .+ mismatched' ../results/mutant.log
++    printf first > test/edge.txt
++    ./node_modules/.bin/vitest run >>../results/mutant.log 2>&1
++  )
++done

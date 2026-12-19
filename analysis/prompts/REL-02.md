@@ -46,6 +46,12 @@ Mootant 0.5.0. Обычный npm сообщает ERESOLVE. При обходе
 два получены в batch. [Дочерний проект](../data/package-managers/vitest4/full.log)
 по-прежнему недоступен плагину. Это результат пробного изменения пакета.
 
+Потеря `getSnapshotFiles` не обязательно оставляет устаревший кэш.
+В [контроле с `toMatchFileSnapshot`](../experiments/package-managers/snapshot.diff)
+обе версии переиспользовали Survived до изменения файла и пересчитали
+Killed после правки только снимка. Обычные чтения файлов попадают также
+в `adapters/vitest/runner.ts:1314–1321`.
+
 Получить материалы и повторить опыт можно из корня чистой рабочей копии
 в одной сессии Bash с GNU coreutils. `stages.sh` временно меняет только
 установленный пакет в каталоге эксперимента и восстанавливает его при выходе.
@@ -82,6 +88,13 @@ for major in 4 5; do
 done
 node "$checks/compare.mjs" "$checks/v5/results/single.json" \
   "$checks/v4/results/withoutSnapshots.json" --strict
+(
+  materials="$checks/analysis/experiments/package-managers"
+  mkdir "$checks/snapshot"
+  cd "$checks/snapshot"
+  git apply "$materials/snapshot.diff"
+  bash snapshot.sh "$materials"
+)
 pnpm install --frozen-lockfile
 pnpm build
 bash "$checks/check.sh" "$checks/before"
@@ -111,8 +124,10 @@ Vitest в `test/adapters/vitest/index.contract.test.ts:8–15`.
    проектов до dry run. Для положительного решения добейся работы обоих
    проектов на фикстуре `local` и отдельного `child` на фикстуре `vitest4`.
    Не снимай проверку неполного набора проектов ради зелёного теста.
-3. Докажи полноту зависимостей снимков. Добавь `toMatchFileSnapshot`.
-   Измени только внешний файл между прогонами. Обычный запуск с прогретым
+3. Проверь зависимости снимков. Повтори сценарий `snapshot.sh` на кандидате
+   с подстановкой его `dist` вместо правки `package.diff` и добавь вариант
+   с пользовательским окружением снимков. Измени только внешний файл
+   между прогонами. Обычный запуск с прогретым
    кэшем и `--no-cache` должны одинаково отвергнуть устаревший снимок или
    дать одинаковые новые вердикты. Зафиксируй, что происходит с внешним
    путём и созданием отсутствующего файла. Если надёжное отслеживание
@@ -215,4 +230,3 @@ TypeScript, ESM, одна функция на файл, JSDoc, `let`, зерка
 `test/`, строгий ESLint, knip, cspell. Сайт меняется отдельно в
 mootantjs/website. Не правь changelog вручную. Не создавай коммитов,
 веток и PR. Предложи Conventional Commit с `!` для breaking change.
-
