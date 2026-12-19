@@ -28,7 +28,9 @@ def read_mootant(path, project, mode):
             reference = entries
         diff = {k: [reference.get(k), entries.get(k)] for k in sorted(set(reference) | set(entries))
                 if entries.get(k) != reference.get(k)}
-        data.append(dict(start=time['start'], end=time['end'], ms=round(time['ms'], 3),
+        notes = [line for line in (path / (label + '.err')).read_text().splitlines()
+                 if 'dry run of an earlier run' in line]
+        data.append(dict(start=time['start'], end=time['end'], ms=round(time['ms'], 3), notes=notes,
                          statuses=Counter(v[0] for v in entries.values()),
                          reused=report['summary']['totalCached'],
                          duration=report['summary']['duration'], runs=report['summary']['runs'],

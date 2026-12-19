@@ -27,6 +27,8 @@ for project in ms sprintf; do
   git worktree add -b "experiment/stryker-incremental-$project" "$lab/$project" 219ac2d
   (cd "$lab/$project" && bash "$home/harness/stryker-incremental.sh" "$BENCH" "$project")
   (cd "$lab/$project" && bash "$home/harness/mootant-edit-fresh.sh" "$BENCH" "$project")
+  (cd "$lab/$project" && bash "$home/harness/mootant-steady.sh" "$project")
+  python3 "$home/report/steady.py" "$lab/$project/runs" "$project" "$lab/data/$project-steady.json"
   python3 "$home/report/stryker-incremental.py" "$lab/$project/runs" "$lab/data/$project.json"
 done
 python3 "$home/report/development.py" "$BENCH/runs" "$lab/data"
@@ -37,6 +39,12 @@ python3 "$home/report/development.py" "$BENCH/runs" "$lab/data"
 - **Edit.** Применяется один и тот же edit.patch. У Mootant добавлен `--incremental`. У Stryker восстановление прежнего seed и команда те же, что для warm. В конце отдельная свежая команда без incremental на изменённом исходнике проверяет статусы Stryker. Времена одиночных контролей seed и fresh в сравнении скоростей не участвуют.
 
 [Проверка отчётов](../bench/report/stryker-incremental.py) сопоставляет id по каждой паре запусков одного инструмента. В [коде Stryker 10.2.0](https://unpkg.com/@stryker-mutator/core@10.2.0/dist/src/mutants/incremental-differ.js) строки 16–29 описывают локальность id в рамках одного отчёта. Поэтому для равного исходника дополнительно проверяются файл, диапазон, мутатор и замена. Тесты из killedBy разрешаются через testFiles в том же JSON и сверяются по файлу, имени и координатам, если они есть. Неразрешённая ссылка учитывается отдельно. Число повторно использованных результатов берётся из отчёта самого Stryker в stdout, строки 160–167 того же модуля. [Сборка таблицы](../bench/report/development.py) для Mootant отдельно сравнивает полный id, статус, killedIn, cause и killedBy внутри каждой тройки. Дополнительно в [отдельном сценарии](../bench/harness/mootant-edit-fresh.sh) для Mootant на том же изменённом исходнике выполняется один `--no-cache`, сохраняется отчёт и применяется [строгое сравнение](../tools/compare-verdicts.mjs) с каждым из трёх m-edit-inc. Для m-warm сверка идёт с m-cold.1. Результаты этих сравнений сохраняются как mootantControls. Время одиночного `--no-cache` в оценке скорости не используется.
+
+### Что означает «тёплый»
+
+Снимок результатов отдельных мутаций и снимок dry run допускают повтор по разным условиям. Во всех трёх измерениях m-warm и всех трёх m-edit-inc на двух проектах в первом окне из общего стенда получено `Did not reuse the dry run of an earlier run, as an environment variable changed.` В тёплом кэше остались вердикты, но пришлось запустить раннер. Условие проверяется в `core/cache/check-dry-snapshot.ts:36`. В `core/cache/list-variable-hashes.ts:45` участвует всё окружение, кроме явно исключённых имён (`core/cache/volatile-variables.ts:7`). По логу нельзя определить, какая именно переменная изменилась. Имена и значения окружения в отчёт не собирались.
+
+Для сравнения при неизменных входах [дополнительный сценарий](../bench/harness/mootant-steady.sh) заполняет кэш и сразу без разрыва сессии выполняет ещё три серии упражнений с теми же настройками. Попеременно запускаются warm и env. В первом случае файлы и переменные не трогают, во втором только на вызов дочернего процесса добавляется `REVIEW_DRY_MEASURE=changed`. Затем выполняется edit с той же правкой и `--incremental`, переменная вновь отсутствует. Порядок warm/env меняется во втором круге, перед каждым вызовом возвращается одна и та же копия исходного кэша. Строгое сравнение первых двух серий идёт с результатом заполнения кэша, последней — с `m-fresh`. [Сводка](../bench/report/steady.py) сохраняет объяснения CLI и расхождения.
 
 ## Стабильность отчётов Stryker
 
