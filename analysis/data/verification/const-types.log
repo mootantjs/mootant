@@ -1,0 +1,118 @@
+✔ exports two flags (0.976634ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.360458
+✔ exports two flags (1.81474ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.559054
+✔ dry run  1 test in 0.1s
+✔ exports two flags (1.679078ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.779843
+✔ exports two flags (1.676954ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.125815
+✔ testing 2 mutants  2/2 test runs in 0.4s
+✔ exports two flags (1.202353ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.956703
+flags.ts(1,14): error TS2322: Type 'false' is not assignable to type 'true'.
+✔ exports two flags (0.992554ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.368505
+flags.ts(2,12): error TS2322: Type 'false' is not assignable to type 'true'.
+{
+  duration: {
+    typecheck: 989,
+    batch: null,
+    isolated: 114,
+    startup: 147,
+    dryRun: 138,
+    total: 1388
+  },
+  passed: true,
+  staticCost: [ { file: 'flags.ts', duration: 99, mutants: 2, units: 2 } ],
+  totalCached: null,
+  totalUnrepeatableTests: null,
+  totalCompileError: 1,
+  totalBatch: null,
+  totalNoCoverage: 0,
+  totalMutants: 2,
+  totalErrorMutants: 0,
+  totalTests: 1,
+  totalSurvived: 1,
+  totalIgnored: 0,
+  totalTimeout: 0,
+  threshold: null,
+  coveredScore: 0,
+  totalKilled: 0,
+  score: 0,
+  runs: { dry: 1, isolated: 1 },
+  totalIsolated: 2,
+  totalWarnings: 0,
+  totalErrors: 0,
+  totalStatic: 2,
+  totalFiles: 1
+} []
+46r3ems3vk59 1 true false Survived null
+z7xjdsbp7zye 2 true false CompileError TS2322: Type 'false' is not assignable to type 'true'.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Survived'
+- 'CompileError'
+
+    at file:///workspace/work/const-types/typed/[eval1]:9:31
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Survived',
+  expected: 'CompileError',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
