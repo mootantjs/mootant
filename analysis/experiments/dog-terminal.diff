@@ -1,0 +1,54 @@
+diff --git a/review/dog-terminal.sh b/review/dog-terminal.sh
+new file mode 100644
+index 0000000..3e13409
+--- /dev/null
++++ b/review/dog-terminal.sh
+@@ -0,0 +1,29 @@
++#!/usr/bin/env bash
++# Run in an isolated worktree after applying dog-terminal.diff.
++set -euo pipefail
++report=$1
++source=cli/terminal/wrap-text.ts
++before=$(mktemp)
++cp "$source" "$before"
++trap 'cp "$before" "$source"; rm -f "$before"' EXIT
++for id in clean 4qdezrgmdjy4 k505g2gnhapp; do
++  cp "$before" "$source"
++  if [[ $id != clean ]]; then
++    node --input-type=module - "$id" "$report" "$source" <<'JS'
++import { strict as assert } from 'node:assert'
++import { readFileSync, writeFileSync } from 'node:fs'
++
++let [, , id, report, file] = process.argv
++let mutant = JSON.parse(readFileSync(report, 'utf8')).mutants.find(row => row.id === id)
++let text = readFileSync(file, 'utf8')
++assert.equal(mutant.file, file)
++assert.equal(mutant.status, 'Survived')
++assert.equal(text.slice(mutant.start, mutant.end), mutant.original)
++writeFileSync(file, text.slice(0, mutant.start) + mutant.replacement + text.slice(mutant.end))
++JS
++  fi
++  code=0
++  node node_modules/vitest/vitest.mjs run test/cli/terminal/wrap-text.test.ts test/cli/terminal/review.test.ts || code=$?
++  echo "$id exit=$code"
++  if [[ $id == clean ]]; then test "$code" = 0; else test "$code" = 1; fi
++done
+diff --git a/test/cli/terminal/review.test.ts b/test/cli/terminal/review.test.ts
+new file mode 100644
+index 0000000..477c929
+--- /dev/null
++++ b/test/cli/terminal/review.test.ts
+@@ -0,0 +1,13 @@
++import { expect, it } from 'vitest'
++
++import { wrapText } from '../../../cli/terminal/wrap-text'
++
++it('keeps exactly fitting words on one line, even at the first boundary', () => {
++  expect(wrapText('one two', 7)).toStrictEqual(['one two'])
++  expect(wrapText('one two', 6)).toStrictEqual(['one', 'two'])
++  expect(wrapText('one two', 8)).toStrictEqual(['one two'])
++})
++
++it('does not insert an empty line before a long first word', () => {
++  expect(wrapText('long day', 3)).toStrictEqual(['long', 'day'])
++})

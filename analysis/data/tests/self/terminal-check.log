@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 /workspace/work/dog-terminal
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  15:19:39
+   Duration  249ms (transform 59%, import 29%, tests 6%, worker 5%)
+
+clean exit=0
+
+ RUN  v5.1.2 /workspace/work/dog-terminal
+
+ ❯ |unit| test/cli/terminal/review.test.ts (2 tests | 1 failed) 13ms
+   × keeps exactly fitting words on one line, even at the first boundary 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/cli/terminal/review.test.ts > keeps exactly fitting words on one line, even at the first boundary
+AssertionError: expected [ 'one', 'two' ] to strictly equal [ 'one two' ]
+
+- Expected
++ Received
+
+  [
+-   "one two",
++   "one",
++   "two",
+  ]
+
+ ❯ test/cli/terminal/review.test.ts:6:34
+      4|
+      5| it('keeps exactly fitting words on one line, even at the first boundar…
+      6|   expect(wrapText('one two', 7)).toStrictEqual(['one two'])
+       |                                  ^
+      7|   expect(wrapText('one two', 6)).toStrictEqual(['one', 'two'])
+      8|   expect(wrapText('one two', 8)).toStrictEqual(['one two'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:19:40
+   Duration  223ms (transform 44%, import 36%, tests 12%, worker 7%)
+
+4qdezrgmdjy4 exit=1
+
+ RUN  v5.1.2 /workspace/work/dog-terminal
+
+ ❯ |unit| test/cli/terminal/review.test.ts (2 tests | 1 failed) 13ms
+   × does not insert an empty line before a long first word 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/cli/terminal/review.test.ts > does not insert an empty line before a long first word
+AssertionError: expected [ '', 'long', 'day' ] to strictly equal [ 'long', 'day' ]
+
+- Expected
++ Received
+
+  [
++   "",
+    "long",
+    "day",
+  ]
+
+ ❯ test/cli/terminal/review.test.ts:12:35
+     10|
+     11| it('does not insert an empty line before a long first word', () => {
+     12|   expect(wrapText('long day', 3)).toStrictEqual(['long', 'day'])
+       |                                   ^
+     13| })
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:19:41
+   Duration  256ms (transform 47%, import 34%, tests 12%, worker 6%)
+
+k505g2gnhapp exit=1
