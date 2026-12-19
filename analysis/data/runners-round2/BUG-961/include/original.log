@@ -1,0 +1,10 @@
+NODE_ENV test VITEST= true
+
+ RUN  v5.1.2 /workspace/work/runner-r2-961/runner-case-XYs77Ivf
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  12:58:56
+   Duration  336ms (transform 44%, import 32%, worker 13%, tests 11%, environment 1%)
+
