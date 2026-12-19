@@ -1,0 +1,772 @@
+[
+  {
+    "point": "small",
+    "variant": "control",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:37.498Z",
+      "end": "2026-12-19T12:41:38.148Z",
+      "ms": 649.524118,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "control",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:03.456Z",
+      "end": "2026-12-19T12:42:03.872Z",
+      "ms": 415.30999299999996,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "control",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:12.691Z",
+      "end": "2026-12-19T12:42:13.113Z",
+      "ms": 420.40872,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "control",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:38.081Z",
+      "end": "2026-12-19T12:42:38.520Z",
+      "ms": 438.231685,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "control",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:46.385Z",
+      "end": "2026-12-19T12:42:46.802Z",
+      "ms": 415.751187,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "lazy",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:50.823Z",
+      "end": "2026-12-19T12:41:51.153Z",
+      "ms": 329.359628,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "lazy",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:54.250Z",
+      "end": "2026-12-19T12:41:54.580Z",
+      "ms": 328.925029,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "lazy",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:25.821Z",
+      "end": "2026-12-19T12:42:26.148Z",
+      "ms": 326.125185,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "lazy",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:29.535Z",
+      "end": "2026-12-19T12:42:29.859Z",
+      "ms": 322.99479299999996,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "small",
+    "variant": "lazy",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core/git",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:59.464Z",
+      "end": "2026-12-19T12:42:59.794Z",
+      "ms": 329.43788199999995,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 280,
+    "fingerprint": "50fc4723f91387afb77376dd61570ac0c6d99525d202893bd5015690b78ea660"
+  },
+  {
+    "point": "list",
+    "variant": "control",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:34.304Z",
+      "end": "2026-12-19T12:41:37.412Z",
+      "ms": 3107.142142,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "control",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:59.789Z",
+      "end": "2026-12-19T12:42:03.371Z",
+      "ms": 3580.326317,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "control",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:09.068Z",
+      "end": "2026-12-19T12:42:12.608Z",
+      "ms": 3538.673565,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "control",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:34.719Z",
+      "end": "2026-12-19T12:42:37.995Z",
+      "ms": 3274.647082,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "control",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:43.101Z",
+      "end": "2026-12-19T12:42:46.304Z",
+      "ms": 3201.905439,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "lazy",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:47.926Z",
+      "end": "2026-12-19T12:41:50.744Z",
+      "ms": 2817.1584669999997,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "lazy",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:41:51.254Z",
+      "end": "2026-12-19T12:41:54.169Z",
+      "ms": 2913.738563,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "lazy",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:22.777Z",
+      "end": "2026-12-19T12:42:25.732Z",
+      "ms": 2953.032268,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "lazy",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:26.228Z",
+      "end": "2026-12-19T12:42:29.458Z",
+      "ms": 3229.3811309999996,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "list",
+    "variant": "lazy",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "list",
+        "core",
+        "--json"
+      ],
+      "start": "2026-12-19T12:42:56.390Z",
+      "end": "2026-12-19T12:42:59.377Z",
+      "ms": 2986.065425,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 21957,
+    "fingerprint": "3bb803dbad33bc949fac926afb1bd18d267bcbc19b5e7c8d0a74eeff9d29a901"
+  },
+  {
+    "point": "warm",
+    "variant": "control",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:41:38.309Z",
+      "end": "2026-12-19T12:41:42.859Z",
+      "ms": 4548.175962,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "control",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:03.978Z",
+      "end": "2026-12-19T12:42:08.993Z",
+      "ms": 5014.049538,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "control",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:13.238Z",
+      "end": "2026-12-19T12:42:17.840Z",
+      "ms": 4600.452493,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "control",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:38.634Z",
+      "end": "2026-12-19T12:42:43.020Z",
+      "ms": 4385.415838,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "control",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:46.910Z",
+      "end": "2026-12-19T12:42:51.666Z",
+      "ms": 4754.543418,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "hash",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:41:42.967Z",
+      "end": "2026-12-19T12:41:47.848Z",
+      "ms": 4880.313836,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "hash",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:41:54.694Z",
+      "end": "2026-12-19T12:41:59.708Z",
+      "ms": 5012.48968,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "hash",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:17.949Z",
+      "end": "2026-12-19T12:42:22.682Z",
+      "ms": 4732.723206,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "hash",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:29.971Z",
+      "end": "2026-12-19T12:42:34.640Z",
+      "ms": 4668.651241,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  },
+  {
+    "point": "warm",
+    "variant": "hash",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/git",
+        "--config",
+        "mootant.git.config.ts",
+        "--mutant",
+        "zay390m55yyg",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:42:51.779Z",
+      "end": "2026-12-19T12:42:56.316Z",
+      "ms": 4535.536528,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 1,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "9905a9ac307a7acf7b7275225a7948584299cb88340b8e1a538e437796b7b9dd"
+  }
+]

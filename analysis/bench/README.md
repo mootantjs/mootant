@@ -30,3 +30,25 @@ done
 Сценарий очереди сериализует команды через flock. Для повтора одной точки используй `bash window.sh ms:m-cold` из каталога bench. Успешную точку с файлом .time он пропускает, неуспешная оставляет .partial и stderr. Соблюдай порядок cold → warm и cold → edit-inc, при перезапуске критично сохранить снимок холодного кэша первой попытки. Временные каталоги старого кэша под runs/old-* не участвуют в обходе дерева тестового проекта. Не запускай параллельно две копии window.
 
 Ноябрьские файлы env.sh, project.sh, конфигурации, поправки к Vitest и Node Test, генератор Stryker и классификатор CPU взяты из [старой ветки](https://github.com/mootantjs/mootant/tree/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bench). Исторические комментарии в patch.sh описывают причины исключений в ноябрьском стенде. Новые абсолютные времена из этих комментариев не выводятся. Выборка текущего сравнения и ограничения приведены в [разделе 4](../04-performance.md).
+
+## Сводка и сравнение с ноябрём
+
+Для отчёта извлеки `analysis/data/bench` и `analysis/data/competitors/lists` ноябрьского коммита в отдельный каталог. Из корня ветки анализа, подставив путь к каталогу runs своего стенда, передай скрипту каталог внутри ноябрьского архива с именем analysis и пустой выходной каталог.
+
+```sh
+git fetch origin analysis/2026-11
+old=$(mktemp -d)
+dest=$(mktemp -d)
+git archive 380804aa3b96bcc3bc01e9851e77b35e185bdc3f analysis/data/bench analysis/data/competitors/lists | tar -x -C "$old"
+node analysis/bench/report/summarize.ts /path/to/bench/runs "$old/analysis" "$dest"
+```
+
+В cells.json сохраняются полные параметры и UTC каждого прогона, счётчики, фазы, объём и изменения строк по id. В verdicts.json базовая строка имеет поля id, status, killedIn, killedBy.name, killedBy.line, cause. У Stryker используется file:id и сопоставляется статус в пределах серии. Внутри режима сравнение с его первым запуском, для m-fast, m-parallel и m-warm — с первым m-cold. Не применять к m-edit-inc сравнение по номеру позиции массива. В нём меняется исходник. Для повторной независимой проверки двух полных JSON можно выполнить `node analysis/tools/compare-verdicts.mjs base.json after.json --strict`.
+
+Полный файл измерен напрямую. Для оценки размера компактного run по умолчанию оставлены только ACTIONABLE_STATUSES и listed=actionable из `cli/report/build-run-report.ts:79`, `cli/report/build-run-report.ts:180` и вызван настоящий slimRunReport из установленного пакета (`cli/report/format-run-report.ts:16`). Добавлен LF. Эта проекция не входит в таймер и позволяет получить размер при тех же временах и вердиктах.
+
+## Масштаб и два прототипа
+
+В одной родительской папке нужны каталог bench с harness/lib/measure.ts из этого стенда и отдельные чистые checkout scale, lazy, hash на временных ветках от базового SHA. В scale примени [scale.diff](../experiments/scale.diff), в lazy — [lazy](../experiments/perf-lazy.diff), в hash — [hash](../experiments/perf-hash.diff). В каждом установи зависимости и собери dist. Из родителя запусти скрипт [variants.sh](variants.sh) по его пути в ветке анализа, затем `bash scale/review/scale.sh` без других тяжёлых задач. Для таблицы используй `node /path/to/analysis/bench/report/summarize-scale.ts scale-data scale.json`. Расширение .partial в этом отдельном опыте — запись таймера, проверяй exit внутри. Дополнительное измерение с меняющимся числом выбранных файлов — [tree-footprint.diff](../experiments/tree-footprint.diff) в новом дереве и `bash review/footprint.sh /path/to/measure.ts`, затем `node /path/to/analysis/bench/report/summarize-footprint.ts footprint footprint.json`.
+
+Для [пяти повторов на реальном проекте](repeat-real.sh) создай аналогичные собранные деревья real-control, real-lazy и real-hash, но без генератора и его данных. В каждое примени [конфиг догфудинга](../experiments/dogfood.diff). Запускай сценарий из родителя. Для проверки вывода — `node /path/to/analysis/bench/report/summarize-real.ts repeat-real real.json`. Отдельно для полного догфудинга нужен checkout dog с тем же конфигом и папкой dog-runs рядом. Из dog запускай [dogfood.sh](dogfood.sh) с аргументами по одному — json, text, skipped, git, identity, terminal. Затем `node /path/to/analysis/bench/report/summarize-dog.ts ../dog-runs /existing/output/folder`.

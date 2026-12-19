@@ -1,0 +1,5 @@
+formats/full---format_agent.txt	chars=3687	o200k=1155	cl100k=1091
+formats/full---format_agent_--all.txt	chars=9777	o200k=3549	cl100k=3332
+formats/full---json.txt	chars=7451	o200k=2273	cl100k=2169
+formats/full---json_--all.txt	chars=20869	o200k=6650	cl100k=6594
+formats/full---json_--all_--verbose.txt	chars=119166	o200k=34065	cl100k=33334

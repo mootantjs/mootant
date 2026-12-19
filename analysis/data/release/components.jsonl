@@ -1,0 +1,3 @@
+{"label":"vue","version":"v24.22.3","exit":0,"runner":"vitest","score":40,"warnings":[],"mutants":[["hn52wb27ej76","Survived"],["tqx760x6rxag","Survived"],["wv9b011axbnq","Killed"],["67cyme2rtw5q","Killed"],["ekd62834djc9","NoCoverage"]]}
+{"label":"svelte","version":"v24.22.3","exit":0,"runner":"vitest","score":60,"warnings":[],"mutants":[["hd8a1pnbwcyk","NoCoverage"],["y5rxrv3kr6ga","Survived"],["qrthhat1bv0v","Killed"],["gkj8sngbcns8","Killed"],["w53gqz06f6d3","Killed"]]}
+{"label":"projects","version":"v24.22.3","exit":0,"runner":"vitest","score":71.43,"warnings":[],"mutants":[["v1q8xf3e3b0j","Survived"],["gq9w2ky5fdx2","Killed"],["yhzarnd89spz","Survived"],["41djb1hxsx9f","Killed"],["0gvdhenrgeap","Killed"],["saaf965r946m","Killed"],["bnbpk544zxnm","Killed"]]}
