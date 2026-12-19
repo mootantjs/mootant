@@ -88,7 +88,7 @@ pnpm build
 | BUG-916 | Независимый повтор в двух деревьях, [четыре замены и два расхождения](data/verification/verify-receiver.log). Для [эвристик](data/verification/verify-skips.log) подтверждены шесть нарушений и [один отдельный случай length](data/verification/verify-length.log) |
 | BUG-926 и BUG-927 | [Повтор spread, mode и direct](data/verification/verify-cache.log) отличает перечисление среды от точечного чтения. Отдельное [свойство](data/verification/verify-properties.log) воспроизводит 1 485 пропусков на 2 565 изменениях наблюдаемого значения |
 | BUG-946 | [Повтор смены параметров](data/verification/verify-options.log) и независимое воспроизведение из чистого дерева. 100 ≠ 33,33. Самостоятельно проверены [команда перепроверки](data/verification/verify-947.log) и [смена типа Git](data/verification/verify-since.log) |
-| BUG-981 | [Независимое воспроизведение](data/verification/cache-review.md) на четырёх адаптерах, проверка обратного направления и прямого чтения в node:test. |
+| BUG-981 | [Независимое воспроизведение](data/verification/cache-review.md) на node:test и Mocha, проверка обратного направления и прямого чтения в node:test. |
 
 Для high и ARCH отдельно проверены команды и достижимость критериев. Выявлены и исправлены неполная фикстура внешнего адаптера, смешение ожидаемого процента для одиночного id и полного набора Jest и неверное предположение об общем FETCH_HEAD двух worktree. После исправления [внешний адаптер и 12 контрольных вердиктов](data/architecture/review.md) перепроверены.
 
