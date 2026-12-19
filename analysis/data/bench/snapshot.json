@@ -1,0 +1,368 @@
+[
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 0,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:42.797Z",
+      "end": "2026-12-19T12:48:48.962Z",
+      "ms": 6164.438391,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:49.044Z",
+      "end": "2026-12-19T12:48:50.131Z",
+      "ms": 1085.353906,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:51.910Z",
+      "end": "2026-12-19T12:48:52.871Z",
+      "ms": 958.4218220000001,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:52.950Z",
+      "end": "2026-12-19T12:48:53.810Z",
+      "ms": 858.931932,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:55.632Z",
+      "end": "2026-12-19T12:48:56.649Z",
+      "ms": 1015.697136,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "control",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:56.735Z",
+      "end": "2026-12-19T12:48:57.598Z",
+      "ms": 862.3985299999999,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 0,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:37.157Z",
+      "end": "2026-12-19T12:48:42.719Z",
+      "ms": 5560.51771,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 0,
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 1,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:50.221Z",
+      "end": "2026-12-19T12:48:50.965Z",
+      "ms": 742.7229070000001,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 2,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:51.044Z",
+      "end": "2026-12-19T12:48:51.733Z",
+      "ms": 687.887641,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 3,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:53.888Z",
+      "end": "2026-12-19T12:48:54.792Z",
+      "ms": 902.498693,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 4,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:54.871Z",
+      "end": "2026-12-19T12:48:55.556Z",
+      "ms": 684.077951,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  },
+  {
+    "point": "run",
+    "variant": "hash",
+    "i": 5,
+    "timer": {
+      "command": "node",
+      "args": [
+        "bin/mootant.js",
+        "run",
+        "core/identity/assert-unique-ids.ts",
+        "--config",
+        "mootant.git.config.ts",
+        "--concurrency",
+        "1",
+        "--json",
+        "--verbose",
+        "--all"
+      ],
+      "start": "2026-12-19T12:48:57.691Z",
+      "end": "2026-12-19T12:48:58.575Z",
+      "ms": 883.1070910000001,
+      "exit": 0,
+      "signal": null
+    },
+    "totalMutants": 7,
+    "totalCached": 7,
+    "runs": {},
+    "score": 100,
+    "fingerprint": "ef8650d543400774d43f5532077366855334fd3fb4b78272d54a70eca0685744"
+  }
+]

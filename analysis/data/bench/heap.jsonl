@@ -1,0 +1,6 @@
+{"command":"node","args":["--max-old-space-size=64","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:41:12.314Z","end":"2026-12-19T12:41:14.933Z","ms":2618.595601,"exit":0,"signal":null}
+{"command":"node","args":["--max-old-space-size=32","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:47:59.721Z","end":"2026-12-19T12:48:04.579Z","ms":4857.023011,"exit":0,"signal":null}
+{"command":"node","args":["--max-old-space-size=64","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:41:15.020Z","end":"2026-12-19T12:41:17.738Z","ms":2716.6953000000003,"exit":0,"signal":null}
+{"command":"node","args":["--max-old-space-size=32","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:48:04.680Z","end":"2026-12-19T12:48:08.360Z","ms":3678.590823,"exit":0,"signal":null}
+{"command":"node","args":["--max-old-space-size=64","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:41:17.830Z","end":"2026-12-19T12:41:21.149Z","ms":3317.48211,"exit":0,"signal":null}
+{"command":"node","args":["--max-old-space-size=32","../bin/mootant.js","list","packages","--json"],"start":"2026-12-19T12:48:08.458Z","end":"2026-12-19T12:48:09.663Z","ms":1203.482591,"exit":null,"signal":"SIGABRT"}
