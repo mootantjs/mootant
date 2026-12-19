@@ -110,12 +110,13 @@ function summarize(files: string[], project: string) {
           locations.resultQuickSort++
         }
       }
-      let delta = timeDeltas[index + 1] ?? 0
-      let prior = index === 0 ? 0 : timeDeltas[index]!
-      if (delta < 0) {
+      let raw = timeDeltas[index + 1] ?? 0
+      let delta = Math.max(0, raw)
+      let prior = index === 0 ? 0 : Math.max(0, timeDeltas[index]!)
+      if (raw < 0) {
         gaps.negative++
       }
-      if (delta >= 0 && delta < 100 && index + 1 < samples.length) {
+      if (raw >= 0 && delta < 100 && index + 1 < samples.length) {
         gaps.short++
         if (frame.quickSort) {
           gaps.quickSortShort++

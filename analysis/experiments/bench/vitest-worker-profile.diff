@@ -1,0 +1,56 @@
+diff --git a/scripts/audit/profile-vitest.sh b/scripts/audit/profile-vitest.sh
+new file mode 100644
+index 0000000..7f6cb49
+--- /dev/null
++++ b/scripts/audit/profile-vitest.sh
+@@ -0,0 +1,50 @@
++#!/usr/bin/env bash
++# Repeat the three-mutant run in a separate checkout, passing profile flags
++# in execArgv as well as NODE_OPTIONS. Vitest can filter the latter.
++set -euo pipefail
++bench=$(cd "${1:?pass the prepared benchmark directory}" && pwd)
++root=$PWD
++export BENCH_HOME="$bench/harness" BENCH_PROJECTS="$bench/projects"
++. "$BENCH_HOME/lib/env.sh"
++bench_project path-to-regexp
++out="$root/profiles/$NAME"
++test ! -e "$root/projects/$NAME"
++test ! -e "$out"
++mkdir -p projects runs "$out/main" "$out/workers" temporary
++cp -a --reflink=auto "$PROJECT_DIR" "projects/$NAME"
++cp "$bench/runs/$NAME.list.json" runs/
++export TMPDIR="$root/temporary"
++cd "$root/projects/$NAME"
++mapfile -t ids < <(node -p "require('$root/runs/$NAME.list.json').mutants.filter(m=>m.status==='Pending').slice(0,3).map(m=>m.id).join('\n')")
++extra=()
++for id in "${ids[@]}"; do extra+=(--mutant "$id"); done
++NODE_OPTIONS="--cpu-prof --cpu-prof-dir=$out" \
++  node --cpu-prof --cpu-prof-dir="$out" "$MOOTANT_BIN" run "${MUTATE[@]}" --all --json --verbose --no-cache --concurrency 3 "${extra[@]}" > "$out/run.json" 2> "$out/run.err" &
++pid=$!
++wait "$pid"
++for file in "$out"/CPU.*.cpuprofile; do
++  if [[ $file = *."$pid".0.* ]]; then
++    mv "$file" "$out/main/"
++  else
++    mv "$file" "$out/workers/"
++  fi
++done
++node --input-type=module - "$bench/profiles/$NAME/run.json" "$out/run.json" <<'JS'
++import { deepStrictEqual } from 'node:assert'
++import { readFileSync } from 'node:fs'
++
++let [baseline, sampled] = process.argv.slice(2).map(file => {
++  let { summary, mutants } = JSON.parse(readFileSync(file, 'utf8'))
++  return [
++    summary.totalTests,
++    summary.score,
++    summary.runs,
++    mutants.map(({ id, status, killedIn, killedBy, cause }) => [
++      id, status, killedIn, killedBy?.name, killedBy?.line, cause,
++    ]),
++  ]
++})
++deepStrictEqual(sampled, baseline)
++console.log(JSON.stringify(sampled))
++JS
++test -s "$(find "$out/workers" -name '*.cpuprofile' -print -quit)"

@@ -106,7 +106,7 @@
         ],
         "self.runner": [
           10.42,
-          10.45
+          10.44
         ],
         "self.testFile": [
           0.13,
@@ -875,7 +875,7 @@
         "long": 31,
         "quickSortShort": 731
       },
-      "beforeFirstTestFramePercent": 69.84,
+      "beforeFirstTestFramePercent": 69.83,
       "percent": {
         "quickSort": [
           0.8,

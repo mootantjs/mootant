@@ -39,10 +39,10 @@ export function classifyFrame(frame: Runtime.CallFrame, project: string) {
     (file === 'node:internal/deps/amaro/dist/index' &&
       name === 'transformSync') ||
     (dependency &&
-      /^(?:vite|rolldown|@vitejs|ts-jest|ts-node|typescript|@jest\/transform|@babel|esbuild|@swc)\//u.test(
+      /^(?:vite|vitest|@vitest|rolldown|@vitejs|ts-jest|ts-node|typescript|@jest\/transform|@babel|esbuild|@swc)\//u.test(
         file,
       ) &&
-      /^(?:transform(?:Async|Sync|Source|SourceAsync|WithOxc|WithEsbuild|Script|Request)?|ssrTransform(?:Script)?|loadAndTransform|transpileModule|processWithTs|getCompiledOutput|transpileOnly|emit)$/u.test(
+      /^(?:transform(?:Async|Sync|Source|SourceAsync|WithOxc|WithEsbuild|Script|Request)?|ssrTransform(?:Script)?|doTransform|loadAndTransform|transpileModule|processWithTs|getCompiledOutput|transpileOnly|emit)$/u.test(
         name,
       ))
   let runner =
@@ -50,6 +50,9 @@ export function classifyFrame(frame: Runtime.CallFrame, project: string) {
       file === 'mocha/lib/runnable.js') &&
       name === 'callFn') ||
     (file.startsWith('node:internal/test_runner/test') && name === 'run') ||
+    // Vitest 5 inlines the runner. Its withCancel wrapper is installed on
+    // the task handler. The separate runWithSuite also covers collection.
+    (file.startsWith('vitest/dist/chunks/run.') && name === 'runWithCancel') ||
     (file.startsWith('@vitest/runner/') &&
       /^(?:runTest|runTask)$/u.test(name)) ||
     (file.startsWith('jest-circus/') &&
