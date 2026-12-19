@@ -1,0 +1,6361 @@
+{
+  "comparison": "Stryker versus first Stryker run. Changed test witnesses are separate.",
+  "minMs": 26742.405861000003,
+  "medianMs": 26924.965665,
+  "maxMs": 28043.370412,
+  "trials": [
+    {
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T15:21:51.392Z",
+        "end": "2026-12-19T15:22:19.436Z",
+        "ms": 28043.370412,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 25,
+        "Killed": 171,
+        "Survived": 53,
+        "RuntimeError": 40,
+        "Timeout": 1
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/sprintf.js"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 28,
+      "total": 290,
+      "changed": [],
+      "changedKills": []
+    },
+    {
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T15:22:45.382Z",
+        "end": "2026-12-19T15:23:12.308Z",
+        "ms": 26924.965665,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 25,
+        "Killed": 171,
+        "Survived": 53,
+        "RuntimeError": 40,
+        "Timeout": 1
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/sprintf.js"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 28,
+      "total": 290,
+      "changed": [],
+      "changedKills": []
+    },
+    {
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "node_modules/@stryker-mutator/core/bin/stryker.js",
+          "run",
+          "stryker.bench.json"
+        ],
+        "start": "2026-12-19T15:23:45.994Z",
+        "end": "2026-12-19T15:24:12.737Z",
+        "ms": 26742.405861000003,
+        "exit": 0,
+        "signal": null
+      },
+      "statuses": {
+        "NoCoverage": 25,
+        "Killed": 171,
+        "Survived": 53,
+        "RuntimeError": 40,
+        "Timeout": 1
+      },
+      "name": "StrykerJS",
+      "version": "10.2.0",
+      "files": [
+        "src/sprintf.js"
+      ],
+      "coverageAnalysis": "perTest",
+      "concurrency": 3,
+      "incremental": false,
+      "tests": 28,
+      "total": 290,
+      "changed": [],
+      "changedKills": []
+    }
+  ],
+  "first": [
+    {
+      "file": "src/sprintf.js",
+      "id": "55",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 59,
+          "line": 30
+        },
+        "start": {
+          "column": 57,
+          "line": 30
+        }
+      },
+      "replacement": "[\"Stryker was here\"]",
+      "mutator": "ArrayDeclaration",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "149",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 105
+        },
+        "start": {
+          "column": 47,
+          "line": 105
+        }
+      },
+      "replacement": "arg",
+      "mutator": "MethodExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "155",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 112
+        },
+        "start": {
+          "column": 47,
+          "line": 112
+        }
+      },
+      "replacement": "arg",
+      "mutator": "MethodExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "249",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 102,
+          "line": 167
+        },
+        "start": {
+          "column": 38,
+          "line": 167
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "250",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 102,
+          "line": 167
+        },
+        "start": {
+          "column": 38,
+          "line": 167
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "251",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 102,
+          "line": 167
+        },
+        "start": {
+          "column": 38,
+          "line": 167
+        }
+      },
+      "replacement": "(field_match = re.index_access.exec(replacement_field)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "252",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 169
+        },
+        "start": {
+          "column": 104,
+          "line": 167
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "253",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 64,
+          "line": 168
+        },
+        "start": {
+          "column": 33,
+          "line": 168
+        }
+      },
+      "replacement": ";",
+      "mutator": "CallExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "254",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 172
+        },
+        "start": {
+          "column": 34,
+          "line": 170
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "256",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 101,
+          "line": 171
+        },
+        "start": {
+          "column": 55,
+          "line": 171
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "265",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 185
+        },
+        "start": {
+          "column": 38,
+          "line": 183
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "267",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 184
+        },
+        "start": {
+          "column": 37,
+          "line": 184
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "285",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 229
+        },
+        "start": {
+          "column": 40,
+          "line": 217
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "286",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 218
+        },
+        "start": {
+          "column": 16,
+          "line": 218
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "287",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 219
+        },
+        "start": {
+          "column": 16,
+          "line": 219
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "288",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 58,
+          "line": 221
+        },
+        "start": {
+          "column": 13,
+          "line": 221
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "289",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 58,
+          "line": 221
+        },
+        "start": {
+          "column": 13,
+          "line": 221
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "290",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 58,
+          "line": 221
+        },
+        "start": {
+          "column": 13,
+          "line": 221
+        }
+      },
+      "replacement": "typeof define === 'function' || define['amd']",
+      "mutator": "LogicalOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "291",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 221
+        },
+        "start": {
+          "column": 13,
+          "line": 221
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "292",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 221
+        },
+        "start": {
+          "column": 13,
+          "line": 221
+        }
+      },
+      "replacement": "typeof define !== 'function'",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "293",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 221
+        },
+        "start": {
+          "column": 31,
+          "line": 221
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "294",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 57,
+          "line": 221
+        },
+        "start": {
+          "column": 52,
+          "line": 221
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "295",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 10,
+          "line": 228
+        },
+        "start": {
+          "column": 60,
+          "line": 221
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "297",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 227
+        },
+        "start": {
+          "column": 31,
+          "line": 222
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "298",
+      "status": "NoCoverage",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 226
+        },
+        "start": {
+          "column": 24,
+          "line": 223
+        }
+      },
+      "replacement": "{}",
+      "mutator": "ObjectLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "50",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 31
+        },
+        "start": {
+          "column": 34,
+          "line": 29
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "51",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 30
+        },
+        "start": {
+          "column": 36,
+          "line": 30
+        }
+      },
+      "replacement": "[]",
+      "mutator": "ArrayDeclaration",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "52",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 59,
+          "line": 30
+        },
+        "start": {
+          "column": 49,
+          "line": 30
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should throw TypeError for invalid numbers",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "53",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 59,
+          "line": 30
+        },
+        "start": {
+          "column": 49,
+          "line": 30
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should throw TypeError for invalid numbers",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "54",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 59,
+          "line": 30
+        },
+        "start": {
+          "column": 49,
+          "line": 30
+        }
+      },
+      "replacement": "argv && []",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should not throw TypeError for something implicitly castable to number",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "76",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 49
+        },
+        "start": {
+          "column": 30,
+          "line": 41
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "77",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 43
+        },
+        "start": {
+          "column": 33,
+          "line": 43
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "78",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 43
+        },
+        "start": {
+          "column": 33,
+          "line": 43
+        }
+      },
+      "replacement": "k <= ph.keys.length",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "79",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 43
+        },
+        "start": {
+          "column": 33,
+          "line": 43
+        }
+      },
+      "replacement": "k >= ph.keys.length",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "80",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 56,
+          "line": 43
+        },
+        "start": {
+          "column": 53,
+          "line": 43
+        }
+      },
+      "replacement": "k--",
+      "mutator": "UpdateOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "81",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 48
+        },
+        "start": {
+          "column": 58,
+          "line": 43
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "82",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 45,
+          "line": 44
+        },
+        "start": {
+          "column": 29,
+          "line": 44
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "83",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 45,
+          "line": 44
+        },
+        "start": {
+          "column": 29,
+          "line": 44
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw own Error when expression evaluation would raise TypeError",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "84",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 45,
+          "line": 44
+        },
+        "start": {
+          "column": 29,
+          "line": 44
+        }
+      },
+      "replacement": "arg != undefined",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "85",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 46
+        },
+        "start": {
+          "column": 47,
+          "line": 44
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw own Error when expression evaluation would raise TypeError",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "87",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 116,
+          "line": 45
+        },
+        "start": {
+          "column": 53,
+          "line": 45
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw own Error when expression evaluation would raise TypeError",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "88",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 141,
+          "line": 45
+        },
+        "start": {
+          "column": 138,
+          "line": 45
+        }
+      },
+      "replacement": "k + 1",
+      "mutator": "ArithmeticOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "91",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 52
+        },
+        "start": {
+          "column": 39,
+          "line": 50
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "99",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 59
+        },
+        "start": {
+          "column": 109,
+          "line": 57
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for callbacks",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "103",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 91,
+          "line": 61
+        },
+        "start": {
+          "column": 54,
+          "line": 61
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should not throw TypeError for something implicitly castable to number",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "104",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 91,
+          "line": 61
+        },
+        "start": {
+          "column": 54,
+          "line": 61
+        }
+      },
+      "replacement": "typeof arg !== 'number' || isNaN(arg)",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should not throw TypeError for something implicitly castable to number",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "105",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 61
+        },
+        "start": {
+          "column": 54,
+          "line": 61
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "106",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 61
+        },
+        "start": {
+          "column": 54,
+          "line": 61
+        }
+      },
+      "replacement": "typeof arg === 'number'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should throw TypeError for invalid numbers",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "107",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 61
+        },
+        "start": {
+          "column": 69,
+          "line": 61
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "108",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 63
+        },
+        "start": {
+          "column": 94,
+          "line": 61
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should throw TypeError for invalid numbers",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "110",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 90,
+          "line": 62
+        },
+        "start": {
+          "column": 49,
+          "line": 62
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "113",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 67
+        },
+        "start": {
+          "column": 46,
+          "line": 65
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "114",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 66
+        },
+        "start": {
+          "column": 35,
+          "line": 66
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "115",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 66
+        },
+        "start": {
+          "column": 35,
+          "line": 66
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "116",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 66
+        },
+        "start": {
+          "column": 35,
+          "line": 66
+        }
+      },
+      "replacement": "arg > 0",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "117",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 66
+        },
+        "start": {
+          "column": 35,
+          "line": 66
+        }
+      },
+      "replacement": "arg < 0",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "118",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 72
+        },
+        "start": {
+          "column": 21,
+          "line": 70
+        }
+      },
+      "replacement": "case 'b':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "120",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 75
+        },
+        "start": {
+          "column": 21,
+          "line": 73
+        }
+      },
+      "replacement": "case 'c':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "123",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 79
+        },
+        "start": {
+          "column": 21,
+          "line": 77
+        }
+      },
+      "replacement": "case 'i':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "125",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 82
+        },
+        "start": {
+          "column": 21,
+          "line": 80
+        }
+      },
+      "replacement": "case 'j':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "127",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 85
+        },
+        "start": {
+          "column": 21,
+          "line": 83
+        }
+      },
+      "replacement": "case 'e':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "129",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 88
+        },
+        "start": {
+          "column": 21,
+          "line": 86
+        }
+      },
+      "replacement": "case 'f':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "131",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 91
+        },
+        "start": {
+          "column": 21,
+          "line": 89
+        }
+      },
+      "replacement": "case 'g':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "133",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 94
+        },
+        "start": {
+          "column": 21,
+          "line": 92
+        }
+      },
+      "replacement": "case 'o':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "135",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 93
+        },
+        "start": {
+          "column": 32,
+          "line": 93
+        }
+      },
+      "replacement": "parseInt(arg, 10) >> 0",
+      "mutator": "BitwiseOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "138",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 97
+        },
+        "start": {
+          "column": 47,
+          "line": 97
+        }
+      },
+      "replacement": "arg",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "139",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 102
+        },
+        "start": {
+          "column": 21,
+          "line": 99
+        }
+      },
+      "replacement": "case 't':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "140",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 99
+        },
+        "start": {
+          "column": 26,
+          "line": 99
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "141",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 100
+        },
+        "start": {
+          "column": 38,
+          "line": 100
+        }
+      },
+      "replacement": "!arg",
+      "mutator": "BooleanLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "142",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 43,
+          "line": 100
+        },
+        "start": {
+          "column": 39,
+          "line": 100
+        }
+      },
+      "replacement": "arg",
+      "mutator": "BooleanLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "143",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 101
+        },
+        "start": {
+          "column": 47,
+          "line": 101
+        }
+      },
+      "replacement": "arg",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "144",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 106
+        },
+        "start": {
+          "column": 21,
+          "line": 103
+        }
+      },
+      "replacement": "case 'T':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "145",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 103
+        },
+        "start": {
+          "column": 26,
+          "line": 103
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "146",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 93,
+          "line": 104
+        },
+        "start": {
+          "column": 31,
+          "line": 104
+        }
+      },
+      "replacement": "Object.prototype.toString.call(arg).slice(8, -1).toUpperCase()",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "147",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 79,
+          "line": 104
+        },
+        "start": {
+          "column": 31,
+          "line": 104
+        }
+      },
+      "replacement": "Object.prototype.toString.call(arg)",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "148",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 78,
+          "line": 104
+        },
+        "start": {
+          "column": 76,
+          "line": 104
+        }
+      },
+      "replacement": "+1",
+      "mutator": "UnaryOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "150",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 109
+        },
+        "start": {
+          "column": 21,
+          "line": 107
+        }
+      },
+      "replacement": "case 'u':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %u should not throw TypeError for something implicitly castable to number",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "151",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 107
+        },
+        "start": {
+          "column": 26,
+          "line": 107
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "152",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 54,
+          "line": 108
+        },
+        "start": {
+          "column": 31,
+          "line": 108
+        }
+      },
+      "replacement": "parseInt(arg, 10) >> 0",
+      "mutator": "BitwiseOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "153",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 113
+        },
+        "start": {
+          "column": 21,
+          "line": 110
+        }
+      },
+      "replacement": "case 'v':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "154",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 110
+        },
+        "start": {
+          "column": 26,
+          "line": 110
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "156",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 116
+        },
+        "start": {
+          "column": 21,
+          "line": 114
+        }
+      },
+      "replacement": "case 'x':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "157",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 114
+        },
+        "start": {
+          "column": 26,
+          "line": 114
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "158",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 115
+        },
+        "start": {
+          "column": 32,
+          "line": 115
+        }
+      },
+      "replacement": "parseInt(arg, 10) >> 0",
+      "mutator": "BitwiseOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "159",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 119
+        },
+        "start": {
+          "column": 21,
+          "line": 117
+        }
+      },
+      "replacement": "case 'X':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "160",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 117
+        },
+        "start": {
+          "column": 26,
+          "line": 117
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "161",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 118
+        },
+        "start": {
+          "column": 31,
+          "line": 118
+        }
+      },
+      "replacement": "(parseInt(arg, 10) >>> 0).toString(16).toLowerCase()",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "162",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 118
+        },
+        "start": {
+          "column": 32,
+          "line": 118
+        }
+      },
+      "replacement": "parseInt(arg, 10) >> 0",
+      "mutator": "BitwiseOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "165",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 123
+        },
+        "start": {
+          "column": 44,
+          "line": 121
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "166",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 34,
+          "line": 122
+        },
+        "start": {
+          "column": 21,
+          "line": 122
+        }
+      },
+      "replacement": "output -= arg",
+      "mutator": "AssignmentOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "171",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 76,
+          "line": 125
+        },
+        "start": {
+          "column": 53,
+          "line": 125
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "172",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 76,
+          "line": 125
+        },
+        "start": {
+          "column": 53,
+          "line": 125
+        }
+      },
+      "replacement": "!is_positive && ph.sign",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "173",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 125
+        },
+        "start": {
+          "column": 53,
+          "line": 125
+        }
+      },
+      "replacement": "is_positive",
+      "mutator": "BooleanLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "174",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 128
+        },
+        "start": {
+          "column": 79,
+          "line": 125
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "175",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 49,
+          "line": 126
+        },
+        "start": {
+          "column": 46,
+          "line": 126
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "176",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 126
+        },
+        "start": {
+          "column": 52,
+          "line": 126
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "177",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 127
+        },
+        "start": {
+          "column": 63,
+          "line": 127
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "180",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 132
+        },
+        "start": {
+          "column": 51,
+          "line": 132
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "181",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 132
+        },
+        "start": {
+          "column": 51,
+          "line": 132
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "182",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 132
+        },
+        "start": {
+          "column": 51,
+          "line": 132
+        }
+      },
+      "replacement": "ph.pad_char !== '0'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "183",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 70,
+          "line": 132
+        },
+        "start": {
+          "column": 67,
+          "line": 132
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "184",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 76,
+          "line": 132
+        },
+        "start": {
+          "column": 73,
+          "line": 132
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "185",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 100,
+          "line": 132
+        },
+        "start": {
+          "column": 79,
+          "line": 132
+        }
+      },
+      "replacement": "ph.pad_char",
+      "mutator": "MethodExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "189",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 134
+        },
+        "start": {
+          "column": 39,
+          "line": 134
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "190",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 134
+        },
+        "start": {
+          "column": 39,
+          "line": 134
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "191",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 134
+        },
+        "start": {
+          "column": 39,
+          "line": 134
+        }
+      },
+      "replacement": "pad_length >= 0",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "192",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 53,
+          "line": 134
+        },
+        "start": {
+          "column": 39,
+          "line": 134
+        }
+      },
+      "replacement": "pad_length <= 0",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "193",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 93,
+          "line": 134
+        },
+        "start": {
+          "column": 91,
+          "line": 134
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "196",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 58,
+          "line": 135
+        },
+        "start": {
+          "column": 42,
+          "line": 135
+        }
+      },
+      "replacement": "sign + arg - pad",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "197",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 52,
+          "line": 135
+        },
+        "start": {
+          "column": 42,
+          "line": 135
+        }
+      },
+      "replacement": "sign - arg",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "202",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 102,
+          "line": 135
+        },
+        "start": {
+          "column": 86,
+          "line": 135
+        }
+      },
+      "replacement": "sign + pad - arg",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "203",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 96,
+          "line": 135
+        },
+        "start": {
+          "column": 86,
+          "line": 135
+        }
+      },
+      "replacement": "sign - pad",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "216",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 153
+        },
+        "start": {
+          "column": 56,
+          "line": 151
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "217",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 152
+        },
+        "start": {
+          "column": 17,
+          "line": 152
+        }
+      },
+      "replacement": ";",
+      "mutator": "CallExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "230",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 179
+        },
+        "start": {
+          "column": 31,
+          "line": 158
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "231",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 159
+        },
+        "start": {
+          "column": 21,
+          "line": 159
+        }
+      },
+      "replacement": "arg_names &= 1",
+      "mutator": "AssignmentOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "232",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 40,
+          "line": 160
+        },
+        "start": {
+          "column": 38,
+          "line": 160
+        }
+      },
+      "replacement": "[\"Stryker was here\"]",
+      "mutator": "ArrayDeclaration",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "233",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 88,
+          "line": 160
+        },
+        "start": {
+          "column": 86,
+          "line": 160
+        }
+      },
+      "replacement": "[\"Stryker was here\"]",
+      "mutator": "ArrayDeclaration",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "234",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 161
+        },
+        "start": {
+          "column": 25,
+          "line": 161
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "235",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 161
+        },
+        "start": {
+          "column": 25,
+          "line": 161
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "236",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 161
+        },
+        "start": {
+          "column": 25,
+          "line": 161
+        }
+      },
+      "replacement": "(field_match = re.key.exec(replacement_field)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "237",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 174
+        },
+        "start": {
+          "column": 82,
+          "line": 161
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "238",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 56,
+          "line": 162
+        },
+        "start": {
+          "column": 25,
+          "line": 162
+        }
+      },
+      "replacement": ";",
+      "mutator": "CallExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "239",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 111,
+          "line": 163
+        },
+        "start": {
+          "column": 32,
+          "line": 163
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "240",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 111,
+          "line": 163
+        },
+        "start": {
+          "column": 32,
+          "line": 163
+        }
+      },
+      "replacement": "(replacement_field = replacement_field.substring(field_match[0].length)) === ''",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "241",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 103,
+          "line": 163
+        },
+        "start": {
+          "column": 53,
+          "line": 163
+        }
+      },
+      "replacement": "replacement_field",
+      "mutator": "MethodExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "242",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 111,
+          "line": 163
+        },
+        "start": {
+          "column": 109,
+          "line": 163
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "243",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 173
+        },
+        "start": {
+          "column": 113,
+          "line": 163
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "244",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 95,
+          "line": 164
+        },
+        "start": {
+          "column": 33,
+          "line": 164
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "245",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 95,
+          "line": 164
+        },
+        "start": {
+          "column": 33,
+          "line": 164
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "246",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 95,
+          "line": 164
+        },
+        "start": {
+          "column": 33,
+          "line": 164
+        }
+      },
+      "replacement": "(field_match = re.key_access.exec(replacement_field)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "247",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 166
+        },
+        "start": {
+          "column": 97,
+          "line": 164
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "248",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 64,
+          "line": 165
+        },
+        "start": {
+          "column": 33,
+          "line": 165
+        }
+      },
+      "replacement": ";",
+      "mutator": "CallExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "257",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 177
+        },
+        "start": {
+          "column": 26,
+          "line": 175
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "259",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 93,
+          "line": 176
+        },
+        "start": {
+          "column": 47,
+          "line": 176
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "270",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 203
+        },
+        "start": {
+          "column": 18,
+          "line": 201
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "272",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 73,
+          "line": 202
+        },
+        "start": {
+          "column": 39,
+          "line": 202
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "1",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 2,
+          "line": 231
+        },
+        "start": {
+          "column": 13,
+          "line": 3
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "3",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 7
+        },
+        "start": {
+          "column": 21,
+          "line": 7
+        }
+      },
+      "replacement": "/[s]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "2",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 22
+        },
+        "start": {
+          "column": 14,
+          "line": 6
+        }
+      },
+      "replacement": "{}",
+      "mutator": "ObjectLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "0",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 4,
+          "line": 231
+        },
+        "start": {
+          "column": 1,
+          "line": 3
+        }
+      },
+      "replacement": "function () {\n  'use strict';\n\n  var re = {\n    not_string: /[^s]/,\n    not_bool: /[^t]/,\n    not_type: /[^T]/,\n    not_primitive: /[^v]/,\n    number: /[diefg]/,\n    numeric_arg: /[bcdiefguxX]/,\n    json: /[j]/,\n    not_json: /[^j]/,\n    text: /^[^\\x25]+/,\n    modulo: /^\\x25{2}/,\n    placeholder: /^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/,\n    key: /^([a-z_][a-z_\\d]*)/i,\n    key_access: /^\\.([a-z_][a-z_\\d]*)/i,\n    index_access: /^\\[(\\d+)\\]/,\n    sign: /^[+-]/\n  };\n  function sprintf(key) {\n    // `arguments` is not an array, but should be fine for this call\n    return sprintf_format(sprintf_parse(key), arguments);\n  }\n  function vsprintf(fmt, argv) {\n    return sprintf.apply(null, [fmt].concat(argv || []));\n  }\n  function sprintf_format(parse_tree, argv) {\n    var cursor = 1,\n      tree_length = parse_tree.length,\n      arg,\n      output = '',\n      i,\n      k,\n      ph,\n      pad,\n      pad_character,\n      pad_length,\n      is_positive,\n      sign;\n    for (i = 0; i < tree_length; i++) {\n      if (typeof parse_tree[i] === 'string') {\n        output += parse_tree[i];\n      } else if (typeof parse_tree[i] === 'object') {\n        ph = parse_tree[i]; // convenience purposes only\n        if (ph.keys) {\n          // keyword argument\n          arg = argv[cursor];\n          for (k = 0; k < ph.keys.length; k++) {\n            if (arg == undefined) {\n              throw new Error(sprintf('[sprintf] Cannot access property \"%s\" of undefined value \"%s\"', ph.keys[k], ph.keys[k - 1]));\n            }\n            arg = arg[ph.keys[k]];\n          }\n        } else if (ph.param_no) {\n          // positional argument (explicit)\n          arg = argv[ph.param_no];\n        } else {\n          // positional argument (implicit)\n          arg = argv[cursor++];\n        }\n        if (re.not_type.test(ph.type) && re.not_primitive.test(ph.type) && arg instanceof Function) {\n          arg = arg();\n        }\n        if (re.numeric_arg.test(ph.type) && typeof arg !== 'number' && isNaN(arg)) {\n          throw new TypeError(sprintf('[sprintf] expecting number but found %T', arg));\n        }\n        if (re.number.test(ph.type)) {\n          is_positive = arg >= 0;\n        }\n        switch (ph.type) {\n          case 'b':\n            arg = parseInt(arg, 10).toString(2);\n            break;\n          case 'c':\n            arg = String.fromCharCode(parseInt(arg, 10));\n            break;\n          case 'd':\n          case 'i':\n            arg = parseInt(arg, 10);\n            break;\n          case 'j':\n            arg = JSON.stringify(arg, null, ph.width ? parseInt(ph.width) : 0);\n            break;\n          case 'e':\n            arg = ph.precision ? parseFloat(arg).toExponential(ph.precision) : parseFloat(arg).toExponential();\n            break;\n          case 'f':\n            arg = ph.precision ? parseFloat(arg).toFixed(ph.precision) : parseFloat(arg);\n            break;\n          case 'g':\n            arg = ph.precision ? String(Number(arg.toPrecision(ph.precision))) : parseFloat(arg);\n            break;\n          case 'o':\n            arg = (parseInt(arg, 10) >>> 0).toString(8);\n            break;\n          case 's':\n            arg = String(arg);\n            arg = ph.precision ? arg.substring(0, ph.precision) : arg;\n            break;\n          case 't':\n            arg = String(!!arg);\n            arg = ph.precision ? arg.substring(0, ph.precision) : arg;\n            break;\n          case 'T':\n            arg = Object.prototype.toString.call(arg).slice(8, -1).toLowerCase();\n            arg = ph.precision ? arg.substring(0, ph.precision) : arg;\n            break;\n          case 'u':\n            arg = parseInt(arg, 10) >>> 0;\n            break;\n          case 'v':\n            arg = arg.valueOf();\n            arg = ph.precision ? arg.substring(0, ph.precision) : arg;\n            break;\n          case 'x':\n            arg = (parseInt(arg, 10) >>> 0).toString(16);\n            break;\n          case 'X':\n            arg = (parseInt(arg, 10) >>> 0).toString(16).toUpperCase();\n            break;\n        }\n        if (re.json.test(ph.type)) {\n          output += arg;\n        } else {\n          if (re.number.test(ph.type) && (!is_positive || ph.sign)) {\n            sign = is_positive ? '+' : '-';\n            arg = arg.toString().replace(re.sign, '');\n          } else {\n            sign = '';\n          }\n          pad_character = ph.pad_char ? ph.pad_char === '0' ? '0' : ph.pad_char.charAt(1) : ' ';\n          pad_length = ph.width - (sign + arg).length;\n          pad = ph.width ? pad_length > 0 ? pad_character.repeat(pad_length) : '' : '';\n          output += ph.align ? sign + arg + pad : pad_character === '0' ? sign + pad + arg : pad + sign + arg;\n        }\n      }\n    }\n    return output;\n  }\n  var sprintf_cache = Object.create(null);\n  function sprintf_parse(fmt) {\n    if (sprintf_cache[fmt]) {\n      return sprintf_cache[fmt];\n    }\n    var _fmt = fmt,\n      match,\n      parse_tree = [],\n      arg_names = 0;\n    while (_fmt) {\n      if ((match = re.text.exec(_fmt)) !== null) {\n        parse_tree.push(match[0]);\n      } else if ((match = re.modulo.exec(_fmt)) !== null) {\n        parse_tree.push('%');\n      } else if ((match = re.placeholder.exec(_fmt)) !== null) {\n        if (match[2]) {\n          arg_names |= 1;\n          var field_list = [],\n            replacement_field = match[2],\n            field_match = [];\n          if ((field_match = re.key.exec(replacement_field)) !== null) {\n            field_list.push(field_match[1]);\n            while ((replacement_field = replacement_field.substring(field_match[0].length)) !== '') {\n              if ((field_match = re.key_access.exec(replacement_field)) !== null) {\n                field_list.push(field_match[1]);\n              } else if ((field_match = re.index_access.exec(replacement_field)) !== null) {\n                field_list.push(field_match[1]);\n              } else {\n                throw new SyntaxError('[sprintf] failed to parse named argument key');\n              }\n            }\n          } else {\n            throw new SyntaxError('[sprintf] failed to parse named argument key');\n          }\n          match[2] = field_list;\n        } else {\n          arg_names |= 2;\n        }\n        if (arg_names === 3) {\n          throw new Error('[sprintf] mixing positional and named placeholders is not (yet) supported');\n        }\n        parse_tree.push({\n          placeholder: match[0],\n          param_no: match[1],\n          keys: match[2],\n          sign: match[3],\n          pad_char: match[4],\n          align: match[5],\n          width: match[6],\n          precision: match[7],\n          type: match[8]\n        });\n      } else {\n        throw new SyntaxError('[sprintf] unexpected placeholder');\n      }\n      _fmt = _fmt.substring(match[0].length);\n    }\n    return sprintf_cache[fmt] = parse_tree;\n  }\n\n  /**\n   * export to either browser or node.js\n   */\n  /* eslint-disable quote-props */\n  if (typeof exports !== 'undefined') {\n    exports['sprintf'] = sprintf;\n    exports['vsprintf'] = vsprintf;\n  }\n  if (typeof window !== 'undefined') {\n    window['sprintf'] = sprintf;\n    window['vsprintf'] = vsprintf;\n    if (typeof define === 'function' && define['amd']) {\n      define(function () {\n        return {\n          'sprintf': sprintf,\n          'vsprintf': vsprintf\n        };\n      });\n    }\n  }\n  /* eslint-enable quote-props */\n}()",
+      "mutator": "BooleanLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "4",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 8
+        },
+        "start": {
+          "column": 19,
+          "line": 8
+        }
+      },
+      "replacement": "/[t]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "5",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 9
+        },
+        "start": {
+          "column": 19,
+          "line": 9
+        }
+      },
+      "replacement": "/[T]/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "6",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 10
+        },
+        "start": {
+          "column": 24,
+          "line": 10
+        }
+      },
+      "replacement": "/[v]/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for callbacks",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "7",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 11
+        },
+        "start": {
+          "column": 17,
+          "line": 11
+        }
+      },
+      "replacement": "/[^diefg]/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "9",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 13
+        },
+        "start": {
+          "column": 15,
+          "line": 13
+        }
+      },
+      "replacement": "/[^j]/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "8",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 12
+        },
+        "start": {
+          "column": 22,
+          "line": 12
+        }
+      },
+      "replacement": "/[^bcdiefguxX]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "10",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 25,
+          "line": 14
+        },
+        "start": {
+          "column": 19,
+          "line": 14
+        }
+      },
+      "replacement": "/[j]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "11",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 15
+        },
+        "start": {
+          "column": 15,
+          "line": 15
+        }
+      },
+      "replacement": "/[^\\x25]+/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "12",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 15
+        },
+        "start": {
+          "column": 15,
+          "line": 15
+        }
+      },
+      "replacement": "/^[^\\x25]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "13",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 15
+        },
+        "start": {
+          "column": 15,
+          "line": 15
+        }
+      },
+      "replacement": "/^[\\x25]+/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "14",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 16
+        },
+        "start": {
+          "column": 17,
+          "line": 16
+        }
+      },
+      "replacement": "/\\x25{2}/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "15",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 16
+        },
+        "start": {
+          "column": 17,
+          "line": 16
+        }
+      },
+      "replacement": "/^\\x25/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "16",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "17",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "18",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([^1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "19",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "20",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\D*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "21",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)])\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "22",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "23",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "24",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "25",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "26",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "27",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "28",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "29",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\D+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "30",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "31",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "32",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\D+))?([b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "33",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 112,
+          "line": 17
+        },
+        "start": {
+          "column": 22,
+          "line": 17
+        }
+      },
+      "replacement": "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([^b-gijostTuvxX])/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "35",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 18
+        },
+        "start": {
+          "column": 14,
+          "line": 18
+        }
+      },
+      "replacement": "/^([^a-z_][a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "34",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 18
+        },
+        "start": {
+          "column": 14,
+          "line": 18
+        }
+      },
+      "replacement": "/([a-z_][a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "36",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 18
+        },
+        "start": {
+          "column": 14,
+          "line": 18
+        }
+      },
+      "replacement": "/^([a-z_][a-z_\\d])/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "37",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 18
+        },
+        "start": {
+          "column": 14,
+          "line": 18
+        }
+      },
+      "replacement": "/^([a-z_][^a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "38",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 18
+        },
+        "start": {
+          "column": 14,
+          "line": 18
+        }
+      },
+      "replacement": "/^([a-z_][a-z_\\D]*)/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "39",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 19
+        },
+        "start": {
+          "column": 21,
+          "line": 19
+        }
+      },
+      "replacement": "/\\.([a-z_][a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "41",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 19
+        },
+        "start": {
+          "column": 21,
+          "line": 19
+        }
+      },
+      "replacement": "/^\\.([a-z_][a-z_\\d])/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "40",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 19
+        },
+        "start": {
+          "column": 21,
+          "line": 19
+        }
+      },
+      "replacement": "/^\\.([^a-z_][a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should not throw Error for expression which evaluates to undefined",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "42",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 19
+        },
+        "start": {
+          "column": 21,
+          "line": 19
+        }
+      },
+      "replacement": "/^\\.([a-z_][^a-z_\\d]*)/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "44",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 20
+        },
+        "start": {
+          "column": 23,
+          "line": 20
+        }
+      },
+      "replacement": "/\\[(\\d+)\\]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "43",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 19
+        },
+        "start": {
+          "column": 21,
+          "line": 19
+        }
+      },
+      "replacement": "/^\\.([a-z_][a-z_\\D]*)/i",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "45",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 20
+        },
+        "start": {
+          "column": 23,
+          "line": 20
+        }
+      },
+      "replacement": "/^\\[(\\d)\\]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "46",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 20
+        },
+        "start": {
+          "column": 23,
+          "line": 20
+        }
+      },
+      "replacement": "/^\\[(\\D+)\\]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "47",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 21
+        },
+        "start": {
+          "column": 15,
+          "line": 21
+        }
+      },
+      "replacement": "/[+-]/",
+      "mutator": "Regex",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "48",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 21
+        },
+        "start": {
+          "column": 15,
+          "line": 21
+        }
+      },
+      "replacement": "/^[^+-]/",
+      "mutator": "Regex",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "49",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 27
+        },
+        "start": {
+          "column": 27,
+          "line": 24
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "56",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 140
+        },
+        "start": {
+          "column": 47,
+          "line": 33
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs undefined should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "57",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 74,
+          "line": 34
+        },
+        "start": {
+          "column": 72,
+          "line": 34
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "58",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 35
+        },
+        "start": {
+          "column": 21,
+          "line": 35
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs  should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "59",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 35
+        },
+        "start": {
+          "column": 21,
+          "line": 35
+        }
+      },
+      "replacement": "i <= tree_length",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "60",
+      "status": "Timeout",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 35
+        },
+        "start": {
+          "column": 21,
+          "line": 35
+        }
+      },
+      "replacement": "i >= tree_length",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "61",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 35
+        },
+        "start": {
+          "column": 38,
+          "line": 35
+        }
+      },
+      "replacement": "i--",
+      "mutator": "UpdateOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "62",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 10,
+          "line": 138
+        },
+        "start": {
+          "column": 43,
+          "line": 35
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs  should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "63",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 36
+        },
+        "start": {
+          "column": 17,
+          "line": 36
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs %[object Object] should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "64",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 36
+        },
+        "start": {
+          "column": 17,
+          "line": 36
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "65",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 36
+        },
+        "start": {
+          "column": 17,
+          "line": 36
+        }
+      },
+      "replacement": "typeof parse_tree[i] !== 'string'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "name": "sprintfjs [object Object] should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "66",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 50,
+          "line": 36
+        },
+        "start": {
+          "column": 42,
+          "line": 36
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "name": "sprintfjs b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "67",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 38
+        },
+        "start": {
+          "column": 52,
+          "line": 36
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "68",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 40,
+          "line": 37
+        },
+        "start": {
+          "column": 17,
+          "line": 37
+        }
+      },
+      "replacement": "output -= parse_tree[i]",
+      "mutator": "AssignmentOperator",
+      "killedBy": [
+        {
+          "name": "sprintfjs NaNb should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "69",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 39
+        },
+        "start": {
+          "column": 22,
+          "line": 39
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "70",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 39
+        },
+        "start": {
+          "column": 22,
+          "line": 39
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs % should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "71",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 39
+        },
+        "start": {
+          "column": 22,
+          "line": 39
+        }
+      },
+      "replacement": "typeof parse_tree[i] !== 'object'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "name": "sprintfjs % should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "72",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 55,
+          "line": 39
+        },
+        "start": {
+          "column": 47,
+          "line": 39
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "name": "sprintfjs % should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "74",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 41
+        },
+        "start": {
+          "column": 21,
+          "line": 41
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "73",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 137
+        },
+        "start": {
+          "column": 57,
+          "line": 39
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs % should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "75",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 41
+        },
+        "start": {
+          "column": 21,
+          "line": 41
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "89",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 50
+        },
+        "start": {
+          "column": 26,
+          "line": 50
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs %undefined should not throw TypeError for something implicitly castable to number",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "90",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 37,
+          "line": 50
+        },
+        "start": {
+          "column": 26,
+          "line": 50
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "92",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 55
+        },
+        "start": {
+          "column": 22,
+          "line": 53
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs %undefined should not throw TypeError for something implicitly castable to number",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "93",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 40,
+          "line": 54
+        },
+        "start": {
+          "column": 32,
+          "line": 54
+        }
+      },
+      "replacement": "cursor--",
+      "mutator": "UpdateOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "94",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 107,
+          "line": 57
+        },
+        "start": {
+          "column": 21,
+          "line": 57
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "95",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 107,
+          "line": 57
+        },
+        "start": {
+          "column": 21,
+          "line": 57
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for callbacks",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "96",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 107,
+          "line": 57
+        },
+        "start": {
+          "column": 21,
+          "line": 57
+        }
+      },
+      "replacement": "re.not_type.test(ph.type) && re.not_primitive.test(ph.type) || arg instanceof Function",
+      "mutator": "LogicalOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "97",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 57
+        },
+        "start": {
+          "column": 21,
+          "line": 57
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "98",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 80,
+          "line": 57
+        },
+        "start": {
+          "column": 21,
+          "line": 57
+        }
+      },
+      "replacement": "re.not_type.test(ph.type) || re.not_primitive.test(ph.type)",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "100",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 92,
+          "line": 61
+        },
+        "start": {
+          "column": 21,
+          "line": 61
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "101",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 92,
+          "line": 61
+        },
+        "start": {
+          "column": 21,
+          "line": 61
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs %b should throw TypeError for invalid numbers",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "102",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 92,
+          "line": 61
+        },
+        "start": {
+          "column": 21,
+          "line": 61
+        }
+      },
+      "replacement": "re.numeric_arg.test(ph.type) || typeof arg !== 'number' && isNaN(arg)",
+      "mutator": "LogicalOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "111",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 65
+        },
+        "start": {
+          "column": 21,
+          "line": 65
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "112",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 44,
+          "line": 65
+        },
+        "start": {
+          "column": 21,
+          "line": 65
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "121",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 73
+        },
+        "start": {
+          "column": 26,
+          "line": 73
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "119",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 70
+        },
+        "start": {
+          "column": 26,
+          "line": 70
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "122",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 76
+        },
+        "start": {
+          "column": 26,
+          "line": 76
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "124",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 77
+        },
+        "start": {
+          "column": 26,
+          "line": 77
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "126",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 80
+        },
+        "start": {
+          "column": 26,
+          "line": 80
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "128",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 83
+        },
+        "start": {
+          "column": 26,
+          "line": 83
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "130",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 86
+        },
+        "start": {
+          "column": 26,
+          "line": 86
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "132",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 89
+        },
+        "start": {
+          "column": 26,
+          "line": 89
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "134",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 92
+        },
+        "start": {
+          "column": 26,
+          "line": 92
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "136",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 30,
+          "line": 98
+        },
+        "start": {
+          "column": 21,
+          "line": 95
+        }
+      },
+      "replacement": "case 's':",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "name": "sprintfjs %true should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "137",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 95
+        },
+        "start": {
+          "column": 26,
+          "line": 95
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "163",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 121
+        },
+        "start": {
+          "column": 21,
+          "line": 121
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "167",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 136
+        },
+        "start": {
+          "column": 22,
+          "line": 124
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs % should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "164",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 42,
+          "line": 121
+        },
+        "start": {
+          "column": 21,
+          "line": 121
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "168",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 125
+        },
+        "start": {
+          "column": 25,
+          "line": 125
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "169",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 125
+        },
+        "start": {
+          "column": 25,
+          "line": 125
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "170",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 77,
+          "line": 125
+        },
+        "start": {
+          "column": 25,
+          "line": 125
+        }
+      },
+      "replacement": "re.number.test(ph.type) || !is_positive || ph.sign",
+      "mutator": "LogicalOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "178",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 131
+        },
+        "start": {
+          "column": 26,
+          "line": 129
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "179",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 34,
+          "line": 130
+        },
+        "start": {
+          "column": 32,
+          "line": 130
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "name": "sprintfjs %Stryker was here!b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "186",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 106,
+          "line": 132
+        },
+        "start": {
+          "column": 103,
+          "line": 132
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "187",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 64,
+          "line": 133
+        },
+        "start": {
+          "column": 34,
+          "line": 133
+        }
+      },
+      "replacement": "ph.width + (sign + arg).length",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "188",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 56,
+          "line": 133
+        },
+        "start": {
+          "column": 46,
+          "line": 133
+        }
+      },
+      "replacement": "sign - arg",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "194",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 99,
+          "line": 134
+        },
+        "start": {
+          "column": 97,
+          "line": 134
+        }
+      },
+      "replacement": "\"Stryker was here!\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "name": "sprintfjs %Stryker was here!b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "195",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 122,
+          "line": 135
+        },
+        "start": {
+          "column": 21,
+          "line": 135
+        }
+      },
+      "replacement": "output -= ph.align ? sign + arg + pad : pad_character === '0' ? sign + pad + arg : pad + sign + arg",
+      "mutator": "AssignmentOperator",
+      "killedBy": [
+        {
+          "name": "sprintfjs NaN should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "198",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 135
+        },
+        "start": {
+          "column": 62,
+          "line": 135
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "199",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 135
+        },
+        "start": {
+          "column": 62,
+          "line": 135
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "200",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 135
+        },
+        "start": {
+          "column": 62,
+          "line": 135
+        }
+      },
+      "replacement": "pad_character !== '0'",
+      "mutator": "EqualityOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "201",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 83,
+          "line": 135
+        },
+        "start": {
+          "column": 80,
+          "line": 135
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for complex placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "204",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 121,
+          "line": 135
+        },
+        "start": {
+          "column": 105,
+          "line": 135
+        }
+      },
+      "replacement": "pad + sign - arg",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "name": "sprintfjs %NaN should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "205",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 115,
+          "line": 135
+        },
+        "start": {
+          "column": 105,
+          "line": 135
+        }
+      },
+      "replacement": "pad - sign",
+      "mutator": "ArithmeticOperator",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "206",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 207
+        },
+        "start": {
+          "column": 33,
+          "line": 144
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "207",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 31,
+          "line": 145
+        },
+        "start": {
+          "column": 13,
+          "line": 145
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "208",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 31,
+          "line": 145
+        },
+        "start": {
+          "column": 13,
+          "line": 145
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "209",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 10,
+          "line": 147
+        },
+        "start": {
+          "column": 33,
+          "line": 145
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "210",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 47,
+          "line": 149
+        },
+        "start": {
+          "column": 45,
+          "line": 149
+        }
+      },
+      "replacement": "[\"Stryker was here\"]",
+      "mutator": "ArrayDeclaration",
+      "killedBy": [
+        {
+          "file": "test/test.js",
+          "name": "sprintfjs should return formated strings for simple placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "211",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 20,
+          "line": 150
+        },
+        "start": {
+          "column": 16,
+          "line": 150
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "212",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 10,
+          "line": 205
+        },
+        "start": {
+          "column": 22,
+          "line": 150
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "213",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 54,
+          "line": 151
+        },
+        "start": {
+          "column": 17,
+          "line": 151
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "214",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 54,
+          "line": 151
+        },
+        "start": {
+          "column": 17,
+          "line": 151
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs cache should not throw Error (cache consistency)",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "215",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 54,
+          "line": 151
+        },
+        "start": {
+          "column": 17,
+          "line": 151
+        }
+      },
+      "replacement": "(match = re.text.exec(_fmt)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "218",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 154
+        },
+        "start": {
+          "column": 22,
+          "line": 154
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "219",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 154
+        },
+        "start": {
+          "column": 22,
+          "line": 154
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "220",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 61,
+          "line": 154
+        },
+        "start": {
+          "column": 22,
+          "line": 154
+        }
+      },
+      "replacement": "(match = re.modulo.exec(_fmt)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "221",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 156
+        },
+        "start": {
+          "column": 63,
+          "line": 154
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "name": "sprintfjs b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "223",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 155
+        },
+        "start": {
+          "column": 33,
+          "line": 155
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "name": "sprintfjs b should throw TypeError for invalid numbers",
+          "file": null,
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "224",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 66,
+          "line": 157
+        },
+        "start": {
+          "column": 22,
+          "line": 157
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "225",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 66,
+          "line": 157
+        },
+        "start": {
+          "column": 22,
+          "line": 157
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "226",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 66,
+          "line": 157
+        },
+        "start": {
+          "column": 22,
+          "line": 157
+        }
+      },
+      "replacement": "(match = re.placeholder.exec(_fmt)) === null",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "227",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 14,
+          "line": 200
+        },
+        "start": {
+          "column": 68,
+          "line": 157
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "228",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 158
+        },
+        "start": {
+          "column": 21,
+          "line": 158
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "229",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 29,
+          "line": 158
+        },
+        "start": {
+          "column": 21,
+          "line": 158
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs should throw SyntaxError for placeholders",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "260",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 18,
+          "line": 182
+        },
+        "start": {
+          "column": 22,
+          "line": 180
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "261",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 35,
+          "line": 181
+        },
+        "start": {
+          "column": 21,
+          "line": 181
+        }
+      },
+      "replacement": "arg_names &= 2",
+      "mutator": "AssignmentOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "262",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 183
+        },
+        "start": {
+          "column": 21,
+          "line": 183
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "263",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 183
+        },
+        "start": {
+          "column": 21,
+          "line": 183
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "264",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 36,
+          "line": 183
+        },
+        "start": {
+          "column": 21,
+          "line": 183
+        }
+      },
+      "replacement": "arg_names !== 3",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "269",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 22,
+          "line": 198
+        },
+        "start": {
+          "column": 21,
+          "line": 188
+        }
+      },
+      "replacement": "{}",
+      "mutator": "ObjectLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "273",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 51,
+          "line": 204
+        },
+        "start": {
+          "column": 20,
+          "line": 204
+        }
+      },
+      "replacement": "_fmt",
+      "mutator": "MethodExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "274",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 213
+        },
+        "start": {
+          "column": 9,
+          "line": 213
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "275",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 213
+        },
+        "start": {
+          "column": 9,
+          "line": 213
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "276",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 213
+        },
+        "start": {
+          "column": 9,
+          "line": 213
+        }
+      },
+      "replacement": "typeof exports === 'undefined'",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "277",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 39,
+          "line": 213
+        },
+        "start": {
+          "column": 28,
+          "line": 213
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "279",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 26,
+          "line": 214
+        },
+        "start": {
+          "column": 17,
+          "line": 214
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "278",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 6,
+          "line": 216
+        },
+        "start": {
+          "column": 41,
+          "line": 213
+        }
+      },
+      "replacement": "{}",
+      "mutator": "BlockStatement",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "282",
+      "status": "Survived",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 217
+        },
+        "start": {
+          "column": 9,
+          "line": 217
+        }
+      },
+      "replacement": "false",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "281",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 217
+        },
+        "start": {
+          "column": 9,
+          "line": 217
+        }
+      },
+      "replacement": "true",
+      "mutator": "ConditionalExpression",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "280",
+      "status": "Killed",
+      "location": {
+        "end": {
+          "column": 27,
+          "line": 215
+        },
+        "start": {
+          "column": 17,
+          "line": 215
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": [
+        {
+          "file": "test/test_validation.js",
+          "name": "sprintfjs cache should not throw Error (cache consistency)",
+          "line": null
+        }
+      ]
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "283",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 217
+        },
+        "start": {
+          "column": 9,
+          "line": 217
+        }
+      },
+      "replacement": "typeof window === 'undefined'",
+      "mutator": "EqualityOperator",
+      "killedBy": []
+    },
+    {
+      "file": "src/sprintf.js",
+      "id": "284",
+      "status": "RuntimeError",
+      "location": {
+        "end": {
+          "column": 38,
+          "line": 217
+        },
+        "start": {
+          "column": 27,
+          "line": 217
+        }
+      },
+      "replacement": "\"\"",
+      "mutator": "StringLiteral",
+      "killedBy": []
+    }
+  ]
+}

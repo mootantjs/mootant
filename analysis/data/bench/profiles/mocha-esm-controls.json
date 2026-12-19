@@ -1,0 +1,551 @@
+{
+  "controls": [
+    {
+      "name": "entry",
+      "variant": "base",
+      "ordinaryPassed": true,
+      "exit": 0,
+      "usesESM": false,
+      "score": 50,
+      "same": 4,
+      "differences": [],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "isFree is not a function"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "variant": "cjs",
+      "ordinaryPassed": true,
+      "exit": 0,
+      "usesESM": false,
+      "score": 100,
+      "same": 2,
+      "differences": [
+        {
+          "location": "price.js:1:27",
+          "mutator": "comparison-operator",
+          "base": {
+            "file": null,
+            "test": null,
+            "status": "Survived",
+            "cause": null
+          },
+          "proto": {
+            "file": "test/price.test.js",
+            "test": "waives delivery on large orders:?",
+            "status": "Killed",
+            "cause": "assertion"
+          },
+          "fields": [
+            "status",
+            "file",
+            "test",
+            "cause"
+          ],
+          "id": "5mam8rd3f3pj"
+        },
+        {
+          "location": "price.js:1:27",
+          "mutator": "comparison-operator",
+          "base": {
+            "file": null,
+            "test": null,
+            "status": "Survived",
+            "cause": null
+          },
+          "proto": {
+            "file": "test/price.test.js",
+            "test": "waives delivery on large orders:?",
+            "status": "Killed",
+            "cause": "assertion"
+          },
+          "fields": [
+            "status",
+            "file",
+            "test",
+            "cause"
+          ],
+          "id": "am1cvvkr6bev"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "isFree is not a function"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "variant": "esm",
+      "ordinaryPassed": true,
+      "exit": 0,
+      "usesESM": true,
+      "score": 50,
+      "same": 4,
+      "differences": [],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "isFree is not a function"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        }
+      ]
+    },
+    {
+      "name": "tdd",
+      "variant": "base",
+      "ordinaryPassed": true,
+      "exit": 0,
+      "usesESM": false,
+      "score": 50,
+      "same": 4,
+      "differences": [],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "isFree is not a function"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        }
+      ]
+    },
+    {
+      "name": "tdd",
+      "variant": "cjs",
+      "ordinaryPassed": true,
+      "exit": 1,
+      "usesESM": false,
+      "score": 100,
+      "same": 0,
+      "differences": [
+        {
+          "location": "price.js:1:27",
+          "mutator": "comparison-operator",
+          "base": {
+            "file": "test/price.test.js",
+            "test": "waives delivery on large orders:?",
+            "status": "Killed",
+            "cause": "assertion"
+          },
+          "proto": {
+            "file": null,
+            "test": null,
+            "status": "Error",
+            "cause": null
+          },
+          "fields": [
+            "status",
+            "file",
+            "test",
+            "cause"
+          ],
+          "id": "177pb4ahpmm7"
+        },
+        {
+          "location": "price.js:1:27",
+          "mutator": "comparison-operator",
+          "base": {
+            "file": null,
+            "test": null,
+            "status": "Survived",
+            "cause": null
+          },
+          "proto": {
+            "file": null,
+            "test": null,
+            "status": "Error",
+            "cause": null
+          },
+          "fields": [
+            "status"
+          ],
+          "id": "5mam8rd3f3pj"
+        },
+        {
+          "location": "price.js:1:27",
+          "mutator": "comparison-operator",
+          "base": {
+            "file": null,
+            "test": null,
+            "status": "Survived",
+            "cause": null
+          },
+          "proto": {
+            "file": null,
+            "test": null,
+            "status": "Error",
+            "cause": null
+          },
+          "fields": [
+            "status"
+          ],
+          "id": "am1cvvkr6bev"
+        },
+        {
+          "location": "price.js:1:1",
+          "mutator": "statement-removal",
+          "base": {
+            "file": "test/price.test.js",
+            "test": "waives delivery on large orders:?",
+            "status": "Killed",
+            "cause": "assertion"
+          },
+          "proto": {
+            "file": "test/price.test.js",
+            "test": null,
+            "status": "Killed",
+            "cause": "load-error"
+          },
+          "fields": [
+            "test",
+            "cause"
+          ],
+          "id": "q46qkd397rbq"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": null,
+          "cause": "load-error",
+          "message": "test is not defined"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Error",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": "test/price.test.js failed to load before it reached this mutant: test is not defined"
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Error",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": "test/price.test.js failed to load before it reached this mutant: test is not defined"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Error",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": "test/price.test.js failed to load before it reached this mutant: test is not defined"
+        }
+      ]
+    },
+    {
+      "name": "tdd",
+      "variant": "esm",
+      "ordinaryPassed": true,
+      "exit": 0,
+      "usesESM": false,
+      "score": 50,
+      "same": 4,
+      "differences": [],
+      "outcomes": [
+        {
+          "id": "q46qkd397rbq",
+          "replacement": ";",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "isFree is not a function"
+        },
+        {
+          "id": "am1cvvkr6bev",
+          "replacement": "price > 100",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        },
+        {
+          "id": "177pb4ahpmm7",
+          "replacement": "price == 100",
+          "status": "Killed",
+          "file": "test/price.test.js",
+          "test": {
+            "file": "test/price.test.js",
+            "name": "waives delivery on large orders",
+            "line": null
+          },
+          "cause": "assertion",
+          "message": "Expected values to be strictly equal:"
+        },
+        {
+          "id": "5mam8rd3f3pj",
+          "replacement": "price >= 99",
+          "status": "Survived",
+          "file": null,
+          "test": null,
+          "cause": null,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "esm": [
+    true,
+    true,
+    true
+  ],
+  "matrix": [
+    {
+      "variant": "base",
+      "runner": "node-test",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "runner": "vitest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "runner": "jest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "runner": "mocha",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "cjs",
+      "runner": "node-test",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "cjs",
+      "runner": "vitest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "cjs",
+      "runner": "jest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "cjs",
+      "runner": "mocha",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "esm",
+      "runner": "node-test",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "esm",
+      "runner": "vitest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "esm",
+      "runner": "jest",
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "esm",
+      "runner": "mocha",
+      "same": 3,
+      "differences": []
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+diff --git a/adapters/mocha/start-mocha-session.ts b/adapters/mocha/start-mocha-session.ts
+index bbab470..bc0d62e 100644
+--- a/adapters/mocha/start-mocha-session.ts
++++ b/adapters/mocha/start-mocha-session.ts
+@@ -1,4 +1,4 @@
+-import { writeFile, realpath, mkdir } from 'node:fs/promises'
++import { readFile, writeFile, realpath, mkdir } from 'node:fs/promises'
+ import { availableParallelism } from 'node:os'
+ import path from 'node:path'
+ 
+@@ -169,6 +169,44 @@ export async function startMochaSession(
+     reporter,
+     preload,
+   })
++  // Experimental opt-in path, pinned to the measured version. All other
++  // cases use the real CLI. The preload still narrows and tracks test files.
++  let isolated = unit.args
++  if (
++    process.env['MOOTANT_AUDIT_MOCHA'] === '1' &&
++    mocha.version === '12.0.3' &&
++    loaders.length === 0 &&
++    inspect.setup.length === 0 &&
++    inspect.config === null &&
++    inspect.plugins.length === 0 &&
++    inspect.child === null &&
++    inspect.node.length === 0 &&
++    inspect.timeouts &&
++    command.nodeFlags.length === 0 &&
++    !command.args.some(arg => arg.startsWith('-')) &&
++    !environment['MOCHA_OPTIONS'] &&
++    !environment['NODE_OPTIONS']
++  ) {
++    let manifest = await readFile(path.join(root, 'package.json'), 'utf8').then(
++      (raw): unknown => JSON.parse(raw),
++    ).catch(() => null)
++    if (manifest && typeof manifest === 'object' && !('mocha' in manifest)) {
++      let cli = path.join(mocha.directory, 'lib', 'cli', 'cli.js')
++      let launcher = path.join(path.dirname(reporter), 'direct.mjs')
++      await writeFile(launcher, [
++        "import { createRequire } from 'node:module'",
++        'const Mocha = createRequire(import.meta.url)(' + JSON.stringify(mocha.modules.mocha) + ')',
++        'process.argv[1] = ' + JSON.stringify(cli),
++        'const suite = new Mocha({ bail: false, parallel: false, reporter: globalThis[Symbol.for("mootant.mocha")].Reporter })',
++        'suite.addFile(process.argv.at(-1))',
++        'await suite.loadFilesAsync()',
++        'suite.run(failures => { process.exitCode = Math.min(failures, 255) })',
++      ].join('\n'))
++      isolated = unit.args.map(arg => arg === cli ? launcher : arg)
++      if (!isolated.includes(launcher)) throw new Error('Unrecognized entry')
++      process.stderr.write('AUDIT-MOCHA: ESM\n')
++    }
++  }
+   let workers = Math.max(1, context.concurrency ?? availableParallelism() - 1)
+   let pipe = process.platform !== 'win32'
+   let handle: MochaHandle = {
+@@ -227,7 +265,7 @@ export async function startMochaSession(
+     runBatch: () =>
+       Promise.reject(new Error('The mocha adapter has no batch mode.')),
+     diagnostics: [...command.diagnostics, ...warnings, ...unit.diagnostics],
+-    runIsolated: plan => runIsolated(handle, plan),
++    runIsolated: plan => runIsolated({ ...handle, args: isolated }, plan),
+     dryRun: request => runDry(handle, request),
+     workers: handle.workers,
+     version: mocha.version,
