@@ -1,0 +1,43 @@
+diff --git a/cli/html/client/find-search-results.ts b/cli/html/client/find-search-results.ts
+index eb4bfeb..4186437 100644
+--- a/cli/html/client/find-search-results.ts
++++ b/cli/html/client/find-search-results.ts
+@@ -55,13 +55,19 @@ export function findSearchResults(
+       .slice(0, MAX_RESULTS)
+       .map(mutant => describe(index, mutant))
+   }
+-  let files = index.files
+-    .filter(file => file.path.toLowerCase().includes(text))
+-    .map(file => ({
+-      href: getFileHref(file.path),
+-      text: file.path,
+-      kind: 'file',
+-    }))
++  let files: SearchResult[] = []
++  for (let file of index.files) {
++    if (file.path.toLowerCase().includes(text)) {
++      files.push({
++        href: getFileHref(file.path),
++        text: file.path,
++        kind: 'file',
++      })
++      if (files.length === MAX_RESULTS) {
++        return files
++      }
++    }
++  }
+   let mutants = index.mutants
+     .filter(mutant =>
+       [
+@@ -76,7 +82,11 @@ export function findSearchResults(
+       (first, second) =>
+         describeStatus(second.status).rank - describeStatus(first.status).rank,
+     )
++    .slice(0, MAX_RESULTS - files.length)
+     .map(mutant => describe(index, mutant))
++  if (files.length + mutants.length === MAX_RESULTS) {
++    return [...files, ...mutants]
++  }
+   let tests = report.tests
+     .map((test, position) => ({ position, test }))
+     .filter(({ test }) => test.name.toLowerCase().includes(text))

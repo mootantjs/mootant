@@ -1,0 +1,216 @@
+diff --git a/test/cli/html/client/html-profile.review.test.ts b/test/cli/html/client/html-profile.review.test.ts
+new file mode 100644
+index 0000000..fe12ea2
+--- /dev/null
++++ b/test/cli/html/client/html-profile.review.test.ts
+@@ -0,0 +1,165 @@
++import { deepStrictEqual, strictEqual } from 'node:assert'
++import { writeFileSync } from 'node:fs'
++import { it } from 'vitest'
++
++import { renderMutantsTable as baseTable } from '../../../../cli/html/client/render-mutants-table.reference'
++import { findSearchResults as baseSearch } from '../../../../cli/html/client/find-search-results.reference'
++import { renderTree as baseTree } from '../../../../cli/html/client/render-tree.reference'
++import { renderMutantsTable } from '../../../../cli/html/client/render-mutants-table'
++import { findSearchResults } from '../../../../cli/html/client/find-search-results'
++import { unpackRunReport } from '../../../../cli/html/client/unpack-run-report'
++import { indexReport } from '../../../../cli/html/client/index-report'
++import { renderTree } from '../../../../cli/html/client/render-tree'
++import { compareHtmlOutput } from '../../../helpers/compare-html-output'
++import { createHtmlScale } from '../../../helpers/create-html-scale'
++import { createHtmlReport } from '../../../helpers/create-html-report'
++
++it(
++  'checks matching HTML content before and after profiling',
++  { timeout: 90_000 },
++  () => {
++    let id = process.env['HTML_REVIEW']
++    let started = new Date().toISOString()
++    let rows: ReturnType<typeof compareHtmlOutput>[] = []
++    let checked = 0
++    let inputs = [
++      createHtmlReport(),
++      createHtmlScale(100),
++      createHtmlScale(5000),
++    ]
++    for (let report of inputs) {
++      let initial = unpackRunReport(report)
++      let index = indexReport(report)
++      let files = report.files.length
++      let many = files === 5000
++      let last = index.mutants.at(-1)!.id
++      let current = index.files.at(-1)!
++      let queries = [
++        '',
++        'car',
++        'CART',
++        'cart-4999',
++        'cm',
++        'size',
++        'unit',
++        'none!',
++        last,
++      ]
++      for (let query of queries) {
++        strictEqual(
++          renderTree(index.files, current, query),
++          baseTree(index.files, current, query),
++        )
++        deepStrictEqual(
++          findSearchResults(index, query),
++          baseSearch(index, query),
++        )
++        for (let filter of [
++          'all',
++          'Survived',
++          'Killed',
++          'NoCoverage',
++        ] as const) {
++          let shown = { mutator: null, limit: 200, filter, query }
++          strictEqual(renderMutantsTable(index, shown), baseTable(index, shown))
++        }
++      }
++      if (files > 1) {
++        if (id === '10') {
++          let spread = index.files.map((entry, position) => {
++            let directory = 'src/' + String(position % 50)
++            return { ...entry, path: directory + '/' + entry.name, directory }
++          })
++          for (let [layout, group] of [
++            ['flat', index.files],
++            ['spread', spread],
++          ] as const) {
++            rows.push(
++              compareHtmlOutput(
++                `${layout}-${files}`,
++                candidate =>
++                  (candidate ? renderTree : baseTree)(group, group.at(-1)!, ''),
++                many ? 1 : 20,
++              ),
++            )
++          }
++        }
++        if (id === '11') {
++          for (let [action, input] of [
++            ['first', ['']],
++            [
++              'typing',
++              [
++                '',
++                'c',
++                'ca',
++                'car',
++                'cart',
++                'cart-',
++                'cart-0',
++                'cart-00',
++                'cart-000',
++                'cart-0001',
++              ],
++            ],
++          ] as const) {
++            rows.push(
++              compareHtmlOutput(`${action}-${files}`, candidate => {
++                let fresh = { ...index }
++                let render = candidate ? renderMutantsTable : baseTable
++                return input.map(query =>
++                  render(fresh, {
++                    filter: 'all',
++                    mutator: null,
++                    limit: 200,
++                    query,
++                  }),
++                )
++              }),
++            )
++          }
++        }
++        if (id === '12') {
++          for (let [action, input] of [
++            [
++              'path',
++              [
++                'c',
++                'ca',
++                'car',
++                'cart',
++                'cart-',
++                'cart-0',
++                'cart-00',
++                'cart-000',
++                'cart-0001',
++              ],
++            ],
++            ['code', ['size']],
++            ['exact', [last]],
++          ] as const) {
++            rows.push(
++              compareHtmlOutput(
++                `${action}-${files}`,
++                candidate =>
++                  input.map(query =>
++                    (candidate ? findSearchResults : baseSearch)(index, query),
++                  ),
++                many ? 1 : 10,
++              ),
++            )
++          }
++        }
++      }
++      deepStrictEqual(unpackRunReport(report), initial)
++      checked += initial.mutants.length
++    }
++    strictEqual(checked, 15307)
++    strictEqual(rows.length > 0, true)
++    let ended = new Date().toISOString()
++    writeFileSync(
++      `html-perf-${id}.json`,
++      JSON.stringify({ started, ended, checked, id, rows }, null, 2) + '\n',
++    )
++  },
++)
+diff --git a/test/helpers/compare-html-output.ts b/test/helpers/compare-html-output.ts
+new file mode 100644
+index 0000000..85719a6
+--- /dev/null
++++ b/test/helpers/compare-html-output.ts
+@@ -0,0 +1,39 @@
++import { deepStrictEqual } from 'node:assert'
++
++/**
++ * Warms up both renderers, alternates execution order and compares the
++ * materialized output after each pair, outside both timing intervals.
++ *
++ * @param name - Operation and input.
++ * @param run - Render with the candidate when true, with the baseline
++ *   otherwise.
++ * @param repeats - Render calls per sample.
++ * @returns Milliseconds per call in measurement order.
++ */
++export function compareHtmlOutput(
++  name: string,
++  run: (candidate: boolean) => unknown,
++  repeats = 1,
++): { before: number[]; after: number[]; repeats: number; name: string } {
++  let before: number[] = []
++  let after: number[] = []
++  for (let pair = -2; pair < 8; pair++) {
++    let outputs: unknown[] = []
++    let order = pair % 2 === 0 ? [false, true] : [true, false]
++    for (let candidate of order) {
++      let output: unknown
++      let start = performance.now()
++      for (let iteration = 0; iteration < repeats; iteration++) {
++        output = run(candidate)
++      }
++      let elapsed = (performance.now() - start) / repeats
++      outputs.push(output)
++      if (pair >= 0) {
++        let times = candidate ? after : before
++        times.push(elapsed)
++      }
++    }
++    deepStrictEqual(outputs[0], outputs[1], name)
++  }
++  return { repeats, before, after, name }
++}

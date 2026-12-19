@@ -1,0 +1,31 @@
+{
+ "summary": {
+  "base": {
+   "file": "/workspace/work/html-perf-before/vitest.json",
+   "statuses": {
+    "Survived": 2,
+    "Killed": 1
+   },
+   "mutants": 3,
+   "score": 33.33
+  },
+  "proto": {
+   "file": "/workspace/work/html-perf-after/vitest.json",
+   "statuses": {
+    "Survived": 2,
+    "Killed": 1
+   },
+   "mutants": 3,
+   "score": 33.33
+  },
+  "compared": "status, file, test, cause",
+  "differences": 0,
+  "equivalent": true,
+  "same": 3
+ },
+ "transitions": {
+  "Killed → Killed": 1,
+  "Survived → Survived": 2
+ },
+ "differences": []
+}

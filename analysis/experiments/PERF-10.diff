@@ -1,0 +1,25 @@
+diff --git a/cli/html/client/render-tree.ts b/cli/html/client/render-tree.ts
+index 88a861d..9a79d39 100644
+--- a/cli/html/client/render-tree.ts
++++ b/cli/html/client/render-tree.ts
+@@ -21,12 +21,15 @@ export function renderTree(
+   query: string,
+ ): string {
+   let directories = new Map<string, IndexedFile[]>()
++  let text = query.toLowerCase()
+   for (let file of files) {
+-    if (file.path.toLowerCase().includes(query.toLowerCase())) {
+-      directories.set(file.directory, [
+-        ...(directories.get(file.directory) ?? []),
+-        file,
+-      ])
++    if (file.path.toLowerCase().includes(text)) {
++      let group = directories.get(file.directory)
++      if (group === undefined) {
++        directories.set(file.directory, [file])
++      } else {
++        group.push(file)
++      }
+     }
+   }
+   if (directories.size === 0) {

@@ -1,0 +1,96 @@
+diff --git a/cli/html/client/render-mutants-table.ts b/cli/html/client/render-mutants-table.ts
+index 4ef8004..5159371 100644
+--- a/cli/html/client/render-mutants-table.ts
++++ b/cli/html/client/render-mutants-table.ts
+@@ -30,6 +30,12 @@ const MIN_CHANGE = 24
+  */
+ const DOT = 3
+ 
++/**
++ * Column widths depend on the immutable report index, not on the visible subset
++ * of rows. Each newly opened report has an index of its own.
++ */
++let layouts = new WeakMap<ReportIndex, ReturnType<typeof getTableLayout>>()
++
+ /**
+  * Renders the table of the mutants that match a status, a mutator and a text:
+  * an id or its start, a mutator, a `file:line` or a piece of the change. A row
+@@ -91,41 +97,45 @@ export function renderMutantsTable(
+       <td class="dim">${mutant.id.slice(0, report.meta.idLength)}</td>
+     </tr>`
+   })
+-  let widths = [
+-    measureColumn(
+-      index.mutants.map(
+-        mutant =>
+-          `${index.files[mutant.file]!.path}:${mutant.line}:${mutant.column}`,
++  let layout = layouts.get(index)
++  if (layout === undefined) {
++    let widths = [
++      measureColumn(
++        index.mutants.map(
++          mutant =>
++            `${index.files[mutant.file]!.path}:${mutant.line}:${mutant.column}`,
++        ),
++        'Location',
++        MAX_LOCATION,
++      ),
++      measureColumn(
++        index.mutants.map(mutant => describeStatus(mutant.status).label),
++        'Status',
++      ) + DOT,
++      measureColumn(
++        index.mutants.map(mutant => report.mutators[mutant.mutator]!.id),
++        'Mutator',
++        MAX_MUTATOR,
+       ),
+-      'Location',
+-      MAX_LOCATION,
+-    ),
+-    measureColumn(
+-      index.mutants.map(mutant => describeStatus(mutant.status).label),
+-      'Status',
+-    ) + DOT,
+-    measureColumn(
+-      index.mutants.map(mutant => report.mutators[mutant.mutator]!.id),
+-      'Mutator',
+-      MAX_MUTATOR,
+-    ),
+-    null,
+-    measureColumn(
+-      index.mutants.map(mutant =>
+-        String(mutant.coveredBy?.length ?? mutant.reach!),
++      null,
++      measureColumn(
++        index.mutants.map(mutant =>
++          String(mutant.coveredBy?.length ?? mutant.reach!),
++        ),
++        'Tests',
+       ),
+-      'Tests',
+-    ),
+-    measureColumn(
+-      index.mutants.map(mutant => formatTime(mutant.duration)),
+-      'Time',
+-    ),
+-    measureColumn(
+-      index.mutants.map(mutant => mutant.id.slice(0, report.meta.idLength)),
+-      'Id',
+-    ),
+-  ]
+-  let layout = getTableLayout(widths, MIN_CHANGE)
++      measureColumn(
++        index.mutants.map(mutant => formatTime(mutant.duration)),
++        'Time',
++      ),
++      measureColumn(
++        index.mutants.map(mutant => mutant.id.slice(0, report.meta.idLength)),
++        'Id',
++      ),
++    ]
++    layout = getTableLayout(widths, MIN_CHANGE)
++    layouts.set(index, layout)
++  }
+   let rest = matched.length - Math.min(limit, matched.length)
+   let more =
+     rest > 0 ?
