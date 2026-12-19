@@ -27,7 +27,7 @@ bash test/repros/BUG-961.sh
 | ID | Наблюдаемое расхождение | Серьёзность | Статус | Код | Воспроизведение |
 |---|---|---|---|---|---|
 | [BUG-960](../prompts/BUG-960.md) | Vitest запускает оба теста, но JS с `?instance=fresh` остаётся исходным. Ложный Survived | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/query/run.log) |
-| [BUG-961](../prompts/BUG-961.md) | Конфигурация Vitest получает другое окружение и отбрасывает сильный тест | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/include/run.log) |
+| [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
 
 ## BUG-960. Два экземпляра JavaScript у Vite
 
@@ -44,5 +44,14 @@ Vite-хук сначала проверяет идентификатор (`adapt
 Обычный [запуск Vitest 5.1.2](https://unpkg.com/vitest@5.1.2/dist/chunks/cli-api.9v9AxcPO.js#L14901) выставляет `TEST="true"`, `VITEST="true"`, `NODE_ENV ??= "test"` до вызова `createVitest`. В Mootant точка входа — сам `createVitest` (`adapters/vitest/start-vitest-session.ts:114`). Уже первый выбор путей использует прочитанный конфиг (`adapters/vitest/start-vitest-session.ts:150`). Переменные скриптов явно исключены документацией (`website/content/guide/compatibility.mdx:112`). Здесь команда проекта — просто `vitest run`, без переменных.
 
 Конфиг при `NODE_ENV=test` включает все тесты, в остальных случаях только `weak.test.js`. [Обычный Vitest](../data/runners-round2/BUG-961/include/original.log) видит `test` и `VITEST=true`, выполняет два теста. [Через Mootant](../data/runners-round2/BUG-961/include/report.log) конфиг видит `development` и `VITEST=undefined`. Один тест даёт [Survived, score 0, предупреждений нет](../data/runners-round2/BUG-961/include/report.json). [Физическая замена](../data/runners-round2/BUG-961/include/mutant.log) падает в `strong.test.js`, ожидается Killed и 100.
+
+Ещё два входа показывают **ложный Killed**. По два теста в каждом, нет исключённых путей и предупреждений. Установка `NODE_ENV=test TEST=true VITEST=true` только для запуска Mootant возвращает оба правильных вердикта.
+
+| Скрипт в `test/repros/` | Где используется условие | Обычный Mootant | С явным окружением CLI | Физическая замена |
+|---|---|---|---|---|
+| [BUG-961-alias.sh](../data/runners-round2/BUG-961/alias/run.log) | `resolve.alias` отправляет `@charges` на тестовую копию при `VITEST`, иначе на мутируемый файл | [Killed, 100](../data/runners-round2/BUG-961/alias/report.json) | [Survived, 0](../data/runners-round2/BUG-961/alias/control.json) | [оба теста проходят](../data/runners-round2/BUG-961/alias/mutant.log) |
+| [BUG-961-worker.sh](../data/runners-round2/BUG-961/worker/run.log) | Даже с безусловным `export default {}` тест задаёт доставку 0 при `NODE_ENV=test`, иначе 3, и сравнивает с `2 + shipping` | [Killed, 100](../data/runners-round2/BUG-961/worker/report.json) | [Survived, 0](../data/runners-round2/BUG-961/worker/control.json) | [оба теста проходят](../data/runners-round2/BUG-961/worker/mutant.log) |
+
+Для повтора используй `bash test/repros/BUG-961-alias.sh` и `bash test/repros/BUG-961-worker.sh` после применения того же патча. При создании окружения [пул Vitest 5.1.2](https://unpkg.com/vitest@5.1.2/dist/chunks/index.6pLw0FLK.js#L6318) выбирает `process.env.NODE_ENV || "test"`. Непустое `development` сохраняется. Выбор по умолчанию в конфиге через `??=` и в пуле через `||` различаются для пустой строки. Это важно проверить отдельно при исправлении.
 
 Исправлению нужна инициализация, эквивалентная CLI, до чтения конфигурации. Сохранить явно заданное `NODE_ENV` пользователя и восстановить окружение вызывающего процесса даже при сбое. Проверить пересекающиеся сессии API и старый кэш. Установка переменных внутри теста не вернёт исключённые файлы.

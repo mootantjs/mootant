@@ -1,0 +1,3 @@
+NODE_ENV test VITEST= true TEST= true
+✔ dry run  1 test in 0.5s
+✔ testing 1 mutant  1/1 test runs in 0.3s
