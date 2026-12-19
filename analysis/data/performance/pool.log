@@ -1,0 +1,1086 @@
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 2s using pnpm v11.25.0
+$ vite build
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 882 modules transformed.
+rendering chunks...
+
+[unplugin:dts] Start generate declaration files...
+[unplugin:dts] Declaration files built in 11810ms.
+
+computing gzip size...
+dist/adapters/mocha/end-grace.js                             0.04 kB │ gzip:  0.06 kB
+dist/adapters/mocha/kept-output.js                           0.04 kB │ gzip:  0.06 kB
+dist/core/testing/index.js                                   0.04 kB │ gzip:  0.06 kB
+dist/core/cache/unknown-hash.js                              0.05 kB │ gzip:  0.07 kB
+dist/core/runtime/runtime-global.js                          0.05 kB │ gzip:  0.07 kB
+dist/adapters/shared/preload/loaded-key.js                   0.05 kB │ gzip:  0.07 kB
+dist/adapters/shared/preload/served-key.js                   0.05 kB │ gzip:  0.07 kB
+dist/adapters/shared/assignment.js                           0.05 kB │ gzip:  0.07 kB
+dist/core/runtime/runtime-symbol-key.js                      0.05 kB │ gzip:  0.07 kB
+dist/adapters/jest/results-mark.js                           0.05 kB │ gzip:  0.07 kB
+dist/core/config/define-config.js                            0.05 kB │ gzip:  0.07 kB
+dist/adapters/shared/preload/reported-key.js                 0.06 kB │ gzip:  0.07 kB
+dist/adapters/shared/packages-pattern.js                     0.07 kB │ gzip:  0.08 kB
+dist/adapters/shared/live-process-groups.js                  0.07 kB │ gzip:  0.09 kB
+dist/core/run/live-work-directories.js                       0.07 kB │ gzip:  0.09 kB
+dist/adapters/shared/environment-slot.js                     0.07 kB │ gzip:  0.09 kB
+dist/adapters/vitest/worker/vitest-variables.js              0.08 kB │ gzip:  0.09 kB
+dist/core/generate/get-mutant-site.js                        0.08 kB │ gzip:  0.09 kB
+dist/adapters/jest/ts-jest-path.js                           0.08 kB │ gzip:  0.10 kB
+dist/core/compare-code-units.js                              0.08 kB │ gzip:  0.10 kB
+dist/package.json.js                                         0.08 kB │ gzip:  0.09 kB
+dist/core/generate/pick-focus.js                             0.08 kB │ gzip:  0.09 kB
+dist/cli/report/actionable-statuses.js                       0.08 kB │ gzip:  0.10 kB
+dist/core/hints/object-kinds.js                              0.09 kB │ gzip:  0.10 kB
+dist/core/text/pluralize.js                                  0.09 kB │ gzip:  0.10 kB
+dist/adapters/shared/wrappers.js                             0.09 kB │ gzip:  0.10 kB
+dist/core/regex/print-regex-literal.js                       0.09 kB │ gzip:  0.11 kB
+dist/cli/html/client/is-project-path.js                      0.09 kB │ gzip:  0.11 kB
+dist/core/presets/default-loggers.js                         0.10 kB │ gzip:  0.10 kB
+dist/adapters/shared/babel-worker-variable.js                0.10 kB │ gzip:  0.10 kB
+dist/core/plugins/is-record.js                               0.10 kB │ gzip:  0.10 kB
+dist/core/cache/build-hash.js                                0.10 kB │ gzip:  0.12 kB
+dist/core/regex/reads-regex-statics.js                       0.10 kB │ gzip:  0.11 kB
+dist/core/mutators/shared/is-negation.js                     0.10 kB │ gzip:  0.11 kB
+dist/core/text/strip-byte-order-mark.js                      0.10 kB │ gzip:  0.12 kB
+dist/adapters/vitest/get-vite-path.js                        0.10 kB │ gzip:  0.11 kB
+dist/core/mutators/shared/create-static-run-context.js       0.10 kB │ gzip:  0.11 kB
+dist/adapters/vitest/worker/list-tests.js                    0.11 kB │ gzip:  0.12 kB
+dist/adapters/vitest/worker/value-prefixes.js                0.11 kB │ gzip:  0.10 kB
+dist/core/syntax/is-statement.js                             0.11 kB │ gzip:  0.11 kB
+dist/core/generate/get-target.js                             0.11 kB │ gzip:  0.11 kB
+dist/core/run/get-test-file-key.js                           0.11 kB │ gzip:  0.12 kB
+dist/core/plugins/is-kebab-case-name.js                      0.11 kB │ gzip:  0.12 kB
+dist/cli/html/serialize-report-data.js                       0.11 kB │ gzip:  0.13 kB
+dist/adapters/vitest/get-project-label.js                    0.12 kB │ gzip:  0.12 kB
+dist/adapters/shared/includes-tsx.js                         0.12 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/may-be-nullish.js                  0.12 kB │ gzip:  0.12 kB
+dist/cli/ui/is-inside.js                                     0.12 kB │ gzip:  0.12 kB
+dist/core/parser/get-template-language.js                    0.12 kB │ gzip:  0.12 kB
+dist/adapters/vitest/worker/write-out-record.js              0.12 kB │ gzip:  0.13 kB
+dist/core/cache/get-portable-path.js                         0.12 kB │ gzip:  0.13 kB
+dist/core/parser/is-declaration-file.js                      0.12 kB │ gzip:  0.13 kB
+dist/core/run/get-display-path.js                            0.12 kB │ gzip:  0.13 kB
+dist/core/regex/compiles-regex.js                            0.13 kB │ gzip:  0.12 kB
+dist/adapters/shared/verdict-variable-pattern.js             0.13 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/is-and-or.js                       0.13 kB │ gzip:  0.12 kB
+dist/adapters/shared/read-flag-name.js                       0.13 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/get-call-target.js                 0.13 kB │ gzip:  0.13 kB
+dist/core/cache/is-dry-reuse-miss.js                         0.13 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/is-always-nullish.js               0.13 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/empties-callback.js                0.14 kB │ gzip:  0.13 kB
+dist/core/runtime/is-hit-limit-error.js                      0.14 kB │ gzip:  0.13 kB
+dist/core/tree/unwrap-parentheses.js                         0.14 kB │ gzip:  0.13 kB
+dist/adapters/shared/loader-flags.js                         0.14 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/get-loop-running-skip.js           0.14 kB │ gzip:  0.13 kB
+dist/core/plugins/resolve-relative-id.js                     0.14 kB │ gzip:  0.14 kB
+dist/core/config/import-config.js                            0.14 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/is-non-number-type.js              0.14 kB │ gzip:  0.13 kB
+dist/adapters/shared/get-spare-limit.js                      0.14 kB │ gzip:  0.14 kB
+dist/core/cache/get-cache-path.js                            0.14 kB │ gzip:  0.14 kB
+dist/adapters/jest/get-jest-cache-directory.js               0.14 kB │ gzip:  0.14 kB
+dist/cli/report/slim-focus.js                                0.14 kB │ gzip:  0.12 kB
+dist/core/mutators/shared/is-global-identifier.js            0.14 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/is-non-nullable.js                 0.14 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/leave-now-skip.js                  0.15 kB │ gzip:  0.14 kB
+dist/core/hints/non-nullish-kinds.js                         0.15 kB │ gzip:  0.13 kB
+dist/core/mutators/shared/no-op-callback-skip.js             0.15 kB │ gzip:  0.15 kB
+dist/core/cache/get-dry-snapshot-path.js                     0.15 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/get-call-top.js                    0.15 kB │ gzip:  0.14 kB
+dist/adapters/mocha/loads-babel-register.js                  0.15 kB │ gzip:  0.14 kB
+dist/core/syntax/never-empty-methods.js                      0.15 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/is-boolean-result.js               0.15 kB │ gzip:  0.14 kB
+dist/adapters/shared/read-prefork-switch.js                  0.15 kB │ gzip:  0.14 kB
+dist/core/cache/create-digest.js                             0.15 kB │ gzip:  0.15 kB
+dist/adapters/shared/stop-group-leftovers.js                 0.15 kB │ gzip:  0.14 kB
+dist/cli/report/collapse-line-breaks.js                      0.15 kB │ gzip:  0.15 kB
+dist/core/tree/get-raw-slot.js                               0.16 kB │ gzip:  0.14 kB
+dist/adapters/shared/node-file-flags.js                      0.16 kB │ gzip:  0.14 kB
+dist/adapters/vitest/get-module-file.js                      0.16 kB │ gzip:  0.15 kB
+dist/adapters/shared/get-unit-deadline.js                    0.16 kB │ gzip:  0.15 kB
+dist/core/text/is-plain-attribute-string.js                  0.16 kB │ gzip:  0.15 kB
+dist/adapters/jest/insert-jest-flags.js                      0.16 kB │ gzip:  0.15 kB
+dist/cli/terminal/pad-to-width.js                            0.16 kB │ gzip:  0.15 kB
+dist/adapters/vitest/index-switched-files.js                 0.16 kB │ gzip:  0.15 kB
+dist/cli/html/client/escape-html.js                          0.16 kB │ gzip:  0.13 kB
+dist/core/parser/get-component-framework.js                  0.16 kB │ gzip:  0.15 kB
+dist/adapters/vitest/worker/get-file-hash.js                 0.16 kB │ gzip:  0.15 kB
+dist/adapters/vitest/worker/write-heartbeat.js               0.16 kB │ gzip:  0.15 kB
+dist/cli/terminal/get-max-display-width.js                   0.16 kB │ gzip:  0.15 kB
+dist/cli/terminal/is-interactive-terminal.js                 0.16 kB │ gzip:  0.15 kB
+dist/core/run/number-chains.js                               0.16 kB │ gzip:  0.15 kB
+dist/core/generate/compare-candidates.js                     0.16 kB │ gzip:  0.13 kB
+dist/cli/diff/is-joined.js                                   0.16 kB │ gzip:  0.15 kB
+dist/adapters/vitest/worker/is-process-alive.js              0.17 kB │ gzip:  0.15 kB
+dist/adapters/shared/create-warning.js                       0.17 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/may-be-boolean.js                  0.17 kB │ gzip:  0.15 kB
+dist/core/syntax/get-lower-bound.js                          0.17 kB │ gzip:  0.15 kB
+dist/adapters/shared/preload/create-file-recorder.js         0.17 kB │ gzip:  0.16 kB
+dist/core/regex/load-regexpp.js                              0.17 kB │ gzip:  0.15 kB
+dist/core/files/get-display-path.js                          0.17 kB │ gzip:  0.16 kB
+dist/core/run/compare-dry-entries.js                         0.17 kB │ gzip:  0.15 kB
+dist/core/syntax/is-logical-operand.js                       0.17 kB │ gzip:  0.15 kB
+dist/core/syntax/is-tested-loop.js                           0.17 kB │ gzip:  0.16 kB
+dist/core/tree/unwrap-expression.js                          0.17 kB │ gzip:  0.14 kB
+dist/adapters/node-test/check-node-support.js                0.18 kB │ gzip:  0.16 kB
+dist/adapters/node-test/check-todo-bail.js                   0.18 kB │ gzip:  0.15 kB
+dist/core/plugins/is-mutator-id.js                           0.18 kB │ gzip:  0.16 kB
+dist/core/syntax/is-function.js                              0.18 kB │ gzip:  0.15 kB
+dist/adapters/shared/is-group-alive.js                       0.18 kB │ gzip:  0.16 kB
+dist/cli/html/client/unpack-replacement.js                   0.18 kB │ gzip:  0.14 kB
+dist/core/mutators/shared/is-number-literal.js               0.18 kB │ gzip:  0.15 kB
+dist/core/cache/volatile-variables.js                        0.18 kB │ gzip:  0.15 kB
+dist/core/mutators/shared/get-canonical-falsy.js             0.18 kB │ gzip:  0.16 kB
+dist/core/text/find-last-start.js                            0.18 kB │ gzip:  0.16 kB
+dist/core/cache/create-dry-reuse-miss.js                     0.18 kB │ gzip:  0.16 kB
+dist/core/mutators/shared/is-comparison.js                   0.18 kB │ gzip:  0.15 kB
+dist/core/syntax/is-comparison-operator.js                   0.18 kB │ gzip:  0.16 kB
+dist/core/text/count-list-elements.js                        0.18 kB │ gzip:  0.14 kB
+dist/core/text/get-git-line-starts.js                        0.18 kB │ gzip:  0.16 kB
+dist/core/syntax/get-truth-only-name.js                      0.19 kB │ gzip:  0.15 kB
+dist/adapters/shared/preload/create-record-writer.js         0.19 kB │ gzip:  0.17 kB
+dist/adapters/vitest/worker/is-timeout-message.js            0.19 kB │ gzip:  0.17 kB
+dist/core/mutators/shared/has-defined-falsy-value.js         0.19 kB │ gzip:  0.17 kB
+dist/core/syntax/get-chain-end.js                            0.19 kB │ gzip:  0.16 kB
+dist/adapters/node-test/drop-todo-errors.js                  0.19 kB │ gzip:  0.16 kB
+dist/adapters/shared/select-dry-files.js                     0.19 kB │ gzip:  0.16 kB
+dist/core/hints/remove-nullish.js                            0.19 kB │ gzip:  0.16 kB
+dist/core/regex/has-backreference.js                         0.19 kB │ gzip:  0.16 kB
+dist/adapters/jest/keep-late-transforms.js                   0.19 kB │ gzip:  0.15 kB
+dist/core/regex/has-capturing-group.js                       0.19 kB │ gzip:  0.16 kB
+dist/adapters/node-test/get-dry-deadline.js                  0.19 kB │ gzip:  0.17 kB
+dist/core/hints/get-asserted-type.js                         0.19 kB │ gzip:  0.15 kB
+dist/adapters/mocha/find-open-try.js                         0.20 kB │ gzip:  0.15 kB
+dist/core/plugins/is-mutator-setting.js                      0.20 kB │ gzip:  0.16 kB
+dist/adapters/shared/enable-compile-cache.js                 0.20 kB │ gzip:  0.15 kB
+dist/core/text/get-line-starts.js                            0.20 kB │ gzip:  0.18 kB
+dist/core/tree/get-slot.js                                   0.20 kB │ gzip:  0.16 kB
+dist/core/mutators/shared/is-timer-wait.js                   0.20 kB │ gzip:  0.17 kB
+dist/cli/html/format-html-report.js                          0.20 kB │ gzip:  0.16 kB
+dist/cli/ui/listen-on-free-port.js                           0.20 kB │ gzip:  0.17 kB
+dist/adapters/node-test/list-running-tries.js                0.20 kB │ gzip:  0.18 kB
+dist/cli/write-report-file.js                                0.20 kB │ gzip:  0.16 kB
+dist/core/text/get-source-position.js                        0.20 kB │ gzip:  0.18 kB
+dist/core/syntax/is-console-path.js                          0.20 kB │ gzip:  0.17 kB
+dist/core/regex/has-named-group.js                           0.21 kB │ gzip:  0.18 kB
+dist/adapters/node-test/describe-hook-failure.js             0.21 kB │ gzip:  0.17 kB
+dist/core/syntax/is-logger-name.js                           0.21 kB │ gzip:  0.17 kB
+dist/adapters/shared/read-out-file.js                        0.21 kB │ gzip:  0.18 kB
+dist/cli/report/describe-mutant.js                           0.21 kB │ gzip:  0.18 kB
+dist/core/run/count-statuses.js                              0.21 kB │ gzip:  0.17 kB
+dist/core/mutators/shared/is-numeric-pair.js                 0.21 kB │ gzip:  0.15 kB
+dist/adapters/node-test/preload/create-bail-error.js         0.21 kB │ gzip:  0.17 kB
+dist/core/mutators/shared/get-next-literal-value.js          0.21 kB │ gzip:  0.16 kB
+dist/core/run/get-file-cost.js                               0.21 kB │ gzip:  0.17 kB
+dist/adapters/vitest/create-output-reporter.js               0.21 kB │ gzip:  0.18 kB
+dist/adapters/vitest/get-runner-path.js                      0.21 kB │ gzip:  0.16 kB
+dist/cli/report/get-github-path.js                           0.21 kB │ gzip:  0.18 kB
+dist/adapters/shared/list-loaded-files.js                    0.21 kB │ gzip:  0.17 kB
+dist/core/run/get-try-limits.js                              0.21 kB │ gzip:  0.17 kB
+dist/core/run/sort-tests.js                                  0.21 kB │ gzip:  0.17 kB
+dist/adapters/vitest/is-virtual-module.js                    0.22 kB │ gzip:  0.18 kB
+dist/core/run/get-html-path.js                               0.22 kB │ gzip:  0.19 kB
+dist/core/cache/get-build-id.js                              0.22 kB │ gzip:  0.19 kB
+dist/adapters/jest/get-jest-console.js                       0.22 kB │ gzip:  0.18 kB
+dist/adapters/shared/stop-live-process-groups.js             0.22 kB │ gzip:  0.17 kB
+dist/core/syntax/is-log-message.js                           0.22 kB │ gzip:  0.16 kB
+dist/cli/terminal/measure-parts.js                           0.22 kB │ gzip:  0.18 kB
+dist/core/cache/prune-cache-entries.js                       0.22 kB │ gzip:  0.19 kB
+dist/core/mutators/shared/create-run-context.js              0.23 kB │ gzip:  0.17 kB
+dist/core/mutators/shared/is-always-truthy.js                0.23 kB │ gzip:  0.19 kB
+dist/cli/report/format-covering-test.js                      0.23 kB │ gzip:  0.19 kB
+dist/core/instrument/resolve-switched-text.js                0.23 kB │ gzip:  0.17 kB
+dist/core/text/find-token-start.js                           0.23 kB │ gzip:  0.19 kB
+dist/core/mutators/shared/is-void-operand.js                 0.23 kB │ gzip:  0.19 kB
+dist/core/generate/compare-targets.js                        0.24 kB │ gzip:  0.17 kB
+dist/core/hints/create-inferred-type.js                      0.24 kB │ gzip:  0.19 kB
+dist/core/syntax/is-loop-test.js                             0.24 kB │ gzip:  0.18 kB
+dist/adapters/mocha/get-preload-path.js                      0.24 kB │ gzip:  0.17 kB
+dist/adapters/node-test/get-preload-path.js                  0.24 kB │ gzip:  0.17 kB
+dist/cli/report/slim-diff.js                                 0.24 kB │ gzip:  0.20 kB
+dist/core/run/compute-score.js                               0.24 kB │ gzip:  0.19 kB
+dist/core/tree/get-callee-name.js                            0.24 kB │ gzip:  0.18 kB
+dist/core/mutators/shared/is-number-type.js                  0.24 kB │ gzip:  0.17 kB
+dist/adapters/vitest/worker/install-try-hook.js              0.24 kB │ gzip:  0.21 kB
+dist/cli/report/format-agent-diagnostic.js                   0.24 kB │ gzip:  0.20 kB
+dist/core/files/is-source-file.js                            0.24 kB │ gzip:  0.17 kB
+dist/core/mutators/shared/get-literal-truth.js               0.24 kB │ gzip:  0.18 kB
+dist/core/mutators/shared/is-whole-body.js                   0.24 kB │ gzip:  0.17 kB
+dist/adapters/node-test/list-file-errors.js                  0.24 kB │ gzip:  0.19 kB
+dist/cli/terminal/count-terminal-rows.js                     0.24 kB │ gzip:  0.21 kB
+dist/core/syntax/read-rune-path.js                           0.25 kB │ gzip:  0.17 kB
+dist/adapters/shared/remove-redirects.js                     0.25 kB │ gzip:  0.21 kB
+dist/core/files/get-package-manifest.js                      0.25 kB │ gzip:  0.21 kB
+dist/adapters/jest/index.js                                  0.25 kB │ gzip:  0.18 kB
+dist/adapters/vitest/worker/order-tests.js                   0.25 kB │ gzip:  0.18 kB
+dist/cli/terminal/redirect-stdout.js                         0.25 kB │ gzip:  0.17 kB
+dist/core/cache/run-in-chunks.js                             0.25 kB │ gzip:  0.19 kB
+dist/adapters/shared/replace-root.js                         0.25 kB │ gzip:  0.18 kB
+dist/adapters/vitest/get-file-key.js                         0.25 kB │ gzip:  0.18 kB
+dist/core/syntax/get-enclosing-function.js                   0.25 kB │ gzip:  0.18 kB
+dist/cli/terminal/get-symbols.js                             0.25 kB │ gzip:  0.18 kB
+dist/core/run/sort-test-files.js                             0.25 kB │ gzip:  0.19 kB
+dist/core/tree/get-context-slot.js                           0.26 kB │ gzip:  0.18 kB
+dist/core/text/parse-expression.js                           0.26 kB │ gzip:  0.18 kB
+dist/core/tree/is-expression-wrapper.js                      0.26 kB │ gzip:  0.19 kB
+dist/cli/html/format-ui-page.js                              0.26 kB │ gzip:  0.18 kB
+dist/core/syntax/get-result-slot.js                          0.26 kB │ gzip:  0.19 kB
+dist/core/run/remove-live-work-directories.js                0.26 kB │ gzip:  0.21 kB
+dist/adapters/shared/preload/patch-module-compile.js         0.26 kB │ gzip:  0.19 kB
+dist/adapters/vitest/worker/list-dependencies.js             0.26 kB │ gzip:  0.20 kB
+dist/core/regex/map-pattern-offsets.js                       0.27 kB │ gzip:  0.22 kB
+dist/core/run/get-package-directory.js                       0.27 kB │ gzip:  0.20 kB
+dist/core/syntax/is-condition-test.js                        0.27 kB │ gzip:  0.22 kB
+dist/adapters/mocha/preload/watch-runtime.js                 0.27 kB │ gzip:  0.19 kB
+dist/adapters/mocha/index.js                                 0.27 kB │ gzip:  0.20 kB
+dist/core/index.js                                           0.27 kB │ gzip:  0.16 kB
+dist/core/mutators/shared/get-innermost.js                   0.27 kB │ gzip:  0.19 kB
+dist/adapters/vitest/get-switchable-path.js                  0.27 kB │ gzip:  0.21 kB
+dist/cli/terminal/wrap-text.js                               0.27 kB │ gzip:  0.21 kB
+dist/core/mutators/shared/get-negation-top.js                0.28 kB │ gzip:  0.19 kB
+dist/core/run/decide-evidence.js                             0.28 kB │ gzip:  0.19 kB
+dist/core/syntax/get-member-root.js                          0.28 kB │ gzip:  0.18 kB
+dist/adapters/vitest/index.js                                0.28 kB │ gzip:  0.20 kB
+dist/adapters/node-test/resolve-tsx.js                       0.28 kB │ gzip:  0.20 kB
+dist/adapters/vitest/worker/read-worker-plan.js              0.28 kB │ gzip:  0.22 kB
+dist/adapters/mocha/filter-mocha-arguments.js                0.28 kB │ gzip:  0.20 kB
+dist/adapters/node-test/read-test-timeout.js                 0.28 kB │ gzip:  0.21 kB
+dist/core/parser/find-vue-template.js                        0.28 kB │ gzip:  0.21 kB
+dist/adapters/shared/capture-clock.js                        0.28 kB │ gzip:  0.19 kB
+dist/core/generate/pick-host.js                              0.28 kB │ gzip:  0.19 kB
+dist/cli/terminal/is-unicode-supported.js                    0.28 kB │ gzip:  0.23 kB
+dist/adapters/vitest/worker/encode-stray.js                  0.28 kB │ gzip:  0.22 kB
+dist/core/text/separate-replacement.js                       0.29 kB │ gzip:  0.20 kB
+dist/adapters/node-test/index.js                             0.29 kB │ gzip:  0.21 kB
+dist/core/mutators/shared/is-comparison-operand.js           0.29 kB │ gzip:  0.21 kB
+dist/core/syntax/is-global-name.js                           0.29 kB │ gzip:  0.24 kB
+dist/adapters/shared/hash-environment.js                     0.29 kB │ gzip:  0.22 kB
+dist/core/regex/is-raw-template-text.js                      0.29 kB │ gzip:  0.20 kB
+dist/adapters/shared/describe-exit.js                        0.29 kB │ gzip:  0.19 kB
+dist/core/files/list-package-files.js                        0.29 kB │ gzip:  0.22 kB
+dist/core/instrument/check-svelte-compile.js                 0.29 kB │ gzip:  0.20 kB
+dist/adapters/shared/list-flag-values.js                     0.29 kB │ gzip:  0.23 kB
+dist/core/syntax/is-vue-macro-call.js                        0.29 kB │ gzip:  0.21 kB
+dist/core/git/parse-binary-paths.js                          0.30 kB │ gzip:  0.21 kB
+dist/core/mutators/shared/get-returned-value.js              0.30 kB │ gzip:  0.21 kB
+dist/cli/report/sort-by-location.js                          0.30 kB │ gzip:  0.22 kB
+dist/core/mutators/shared/get-function-returns.js            0.30 kB │ gzip:  0.21 kB
+dist/core/mutators/shared/is-truth-flipping-literal.js       0.30 kB │ gzip:  0.21 kB
+dist/core/syntax/get-fixed-initializer.js                    0.30 kB │ gzip:  0.22 kB
+dist/adapters/shared/read-node-options.js                    0.30 kB │ gzip:  0.20 kB
+dist/cli/format-recheck-command.js                           0.30 kB │ gzip:  0.20 kB
+dist/core/run/route-isolated.js                              0.30 kB │ gzip:  0.22 kB
+dist/core/mutators/shared/is-canonical-falsy.js              0.31 kB │ gzip:  0.20 kB
+dist/core/syntax/is-property-key.js                          0.31 kB │ gzip:  0.23 kB
+dist/core/mutators/shared/is-boolean-mode-operand.js         0.31 kB │ gzip:  0.21 kB
+dist/core/runtime/create-hit-limit-error.js                  0.31 kB │ gzip:  0.22 kB
+dist/core/text/reads-as-list.js                              0.31 kB │ gzip:  0.20 kB
+dist/adapters/vitest/drop-signal-listeners.js                0.31 kB │ gzip:  0.23 kB
+dist/core/files/read-package-type.js                         0.31 kB │ gzip:  0.24 kB
+dist/adapters/shared/describe-early-end.js                   0.31 kB │ gzip:  0.23 kB
+dist/core/text/remove-list-element.js                        0.31 kB │ gzip:  0.20 kB
+dist/core/run/index-module-tests.js                          0.32 kB │ gzip:  0.23 kB
+dist/adapters/shared/get-test-id.js                          0.32 kB │ gzip:  0.24 kB
+dist/adapters/shared/preload/read-unit.js                    0.32 kB │ gzip:  0.23 kB
+dist/adapters/vitest/read-environment-hashes.js              0.32 kB │ gzip:  0.24 kB
+dist/adapters/vitest/score-vitest.js                         0.32 kB │ gzip:  0.23 kB
+dist/cli/report/format-workflow-command.js                   0.32 kB │ gzip:  0.21 kB
+dist/adapters/jest/is-transform-input.js                     0.32 kB │ gzip:  0.24 kB
+dist/adapters/shared/get-error-message.js                    0.32 kB │ gzip:  0.23 kB
+dist/cli/terminal/fit-parts.js                               0.32 kB │ gzip:  0.23 kB
+dist/adapters/shared/remove-debug-flags.js                   0.32 kB │ gzip:  0.25 kB
+dist/core/parser/get-shared-scopes.js                        0.32 kB │ gzip:  0.24 kB
+dist/core/syntax/get-logical-chain.js                        0.33 kB │ gzip:  0.23 kB
+dist/adapters/vitest/reset-run-directory.js                  0.33 kB │ gzip:  0.23 kB
+dist/core/hints/union-inferred-types.js                      0.33 kB │ gzip:  0.22 kB
+dist/cli/html/pack-replacement.js                            0.33 kB │ gzip:  0.21 kB
+dist/core/syntax/passes-truthiness.js                        0.33 kB │ gzip:  0.22 kB
+dist/cli/report/list-mutants-to-act-on.js                    0.33 kB │ gzip:  0.24 kB
+dist/adapters/jest/get-unit-deadline.js                      0.33 kB │ gzip:  0.21 kB
+dist/core/text/blank-outside.js                              0.33 kB │ gzip:  0.25 kB
+dist/adapters/shared/find-tsconfig-property.js               0.33 kB │ gzip:  0.22 kB
+dist/core/syntax/read-number-literal.js                      0.33 kB │ gzip:  0.23 kB
+dist/adapters/node-test/collect-node-test-dependencies.js    0.33 kB │ gzip:  0.24 kB
+dist/core/regex/parse-regex-pattern.js                       0.33 kB │ gzip:  0.23 kB
+dist/cli/report/get-short-id-length.js                       0.34 kB │ gzip:  0.23 kB
+dist/adapters/vitest/read-out-files.js                       0.34 kB │ gzip:  0.24 kB
+dist/core/syntax/resolve-closed-expression.js                0.34 kB │ gzip:  0.23 kB
+dist/adapters/vitest/worker/import-vitest.js                 0.34 kB │ gzip:  0.23 kB
+dist/cli/ui/read-command-paths.js                            0.34 kB │ gzip:  0.23 kB
+dist/core/config/import-jiti.js                              0.34 kB │ gzip:  0.23 kB
+dist/adapters/vitest/create-output-stream.js                 0.34 kB │ gzip:  0.23 kB
+dist/core/instrument/get-site-syntax.js                      0.35 kB │ gzip:  0.24 kB
+dist/core/syntax/is-written-member.js                        0.35 kB │ gzip:  0.23 kB
+dist/adapters/node-test/get-default-patterns.js              0.35 kB │ gzip:  0.23 kB
+dist/core/regex/is-mandatory-group.js                        0.35 kB │ gzip:  0.22 kB
+dist/adapters/shared/collect-switch-records.js               0.35 kB │ gzip:  0.21 kB
+dist/core/plugins/get-unknown-id-hint.js                     0.35 kB │ gzip:  0.27 kB
+dist/adapters/shared/preload/count-late.js                   0.35 kB │ gzip:  0.25 kB
+dist/cli/report/format-duration.js                           0.35 kB │ gzip:  0.22 kB
+dist/core/run/get-final-status.js                            0.35 kB │ gzip:  0.21 kB
+dist/adapters/mocha/check-loader-hooks.js                    0.35 kB │ gzip:  0.26 kB
+dist/cli/report/format-report.js                             0.35 kB │ gzip:  0.22 kB
+dist/cli/terminal/strip-ansi.js                              0.35 kB │ gzip:  0.25 kB
+dist/core/regex/get-regex-usage.js                           0.36 kB │ gzip:  0.26 kB
+dist/adapters/shared/transform-config-names.js               0.36 kB │ gzip:  0.17 kB
+dist/adapters/vitest/worker/find-hook-error.js               0.36 kB │ gzip:  0.26 kB
+dist/adapters/vitest/worker/intercept-strays.js              0.36 kB │ gzip:  0.24 kB
+dist/core/syntax/get-statement-list.js                       0.36 kB │ gzip:  0.24 kB
+dist/core/syntax/is-module-call.js                           0.36 kB │ gzip:  0.26 kB
+dist/cli/report/format-run-report.js                         0.37 kB │ gzip:  0.22 kB
+dist/core/runtime/index.js                                   0.37 kB │ gzip:  0.19 kB
+dist/core/syntax/is-plain-message.js                         0.37 kB │ gzip:  0.25 kB
+dist/cli/html/read-project-name.js                           0.37 kB │ gzip:  0.28 kB
+dist/adapters/vitest/worker/claim-unit.js                    0.38 kB │ gzip:  0.27 kB
+dist/adapters/jest/check-jest-support.js                     0.38 kB │ gzip:  0.25 kB
+dist/core/run/get-test-file-limits.js                        0.38 kB │ gzip:  0.26 kB
+dist/adapters/shared/list-required-esm.js                    0.38 kB │ gzip:  0.28 kB
+dist/cli/get-repository-path.js                              0.38 kB │ gzip:  0.24 kB
+dist/cli/report/format-time-left.js                          0.38 kB │ gzip:  0.23 kB
+dist/core/syntax/is-format-free.js                           0.38 kB │ gzip:  0.25 kB
+dist/adapters/vitest/worker/race-try-timeout.js              0.38 kB │ gzip:  0.24 kB
+dist/adapters/shared/write-main-thread-preload.js            0.38 kB │ gzip:  0.27 kB
+dist/adapters/shared/get-process-cache-inputs.js             0.38 kB │ gzip:  0.29 kB
+dist/adapters/vitest/watch-unit-ends.js                      0.39 kB │ gzip:  0.27 kB
+dist/cli/html/styles/sizes.css.js                            0.39 kB │ gzip:  0.21 kB
+dist/core/cache/list-install-states.js                       0.39 kB │ gzip:  0.25 kB
+dist/adapters/shared/remove-shell-words.js                   0.39 kB │ gzip:  0.28 kB
+dist/core/regex/is-valid-regex-literal.js                    0.39 kB │ gzip:  0.26 kB
+dist/core/compare-diagnostics.js                             0.39 kB │ gzip:  0.22 kB
+dist/core/cache/find-lockfile.js                             0.39 kB │ gzip:  0.25 kB
+dist/adapters/node-test/preload/reporter.js                  0.40 kB │ gzip:  0.29 kB
+dist/adapters/vitest/read-unit-inputs.js                     0.40 kB │ gzip:  0.26 kB
+dist/core/parser/parse-component-template.js                 0.40 kB │ gzip:  0.23 kB
+dist/adapters/vitest/add-plugin-to-projects.js               0.40 kB │ gzip:  0.27 kB
+dist/adapters/vitest/worker/wait-for-turn.js                 0.40 kB │ gzip:  0.28 kB
+dist/core/mutators/shared/is-nullish-constant.js             0.40 kB │ gzip:  0.26 kB
+dist/cli/ui/read-json-body.js                                0.40 kB │ gzip:  0.28 kB
+dist/adapters/jest/get-dry-deadline.js                       0.41 kB │ gzip:  0.28 kB
+dist/adapters/vitest/find-computed-imports.js                0.41 kB │ gzip:  0.29 kB
+dist/adapters/jest/create-heap-cap.js                        0.41 kB │ gzip:  0.31 kB
+dist/core/mutators/shared/is-no-op-callback-constant.js      0.41 kB │ gzip:  0.26 kB
+dist/core/syntax/create-declaration-check.js                 0.41 kB │ gzip:  0.28 kB
+dist/adapters/shared/write-switch-plan.js                    0.41 kB │ gzip:  0.28 kB
+dist/adapters/vitest/check-projects-reached.js               0.41 kB │ gzip:  0.29 kB
+dist/core/run/count-run.js                                   0.42 kB │ gzip:  0.26 kB
+dist/core/mutators/shared/is-falsy-constant.js               0.42 kB │ gzip:  0.25 kB
+dist/core/cache/list-file-hashes.js                          0.42 kB │ gzip:  0.30 kB
+dist/core/mutators/shared/get-literal-mutator.js             0.42 kB │ gzip:  0.24 kB
+dist/cli/ui/open-browser.js                                  0.42 kB │ gzip:  0.30 kB
+dist/core/syntax/find-message-texts.js                       0.42 kB │ gzip:  0.27 kB
+dist/adapters/shared/preload/install-marker-receivers.js     0.43 kB │ gzip:  0.28 kB
+dist/core/hints/create-type-hints.js                         0.43 kB │ gzip:  0.22 kB
+dist/core/run/create-work-directory.js                       0.43 kB │ gzip:  0.29 kB
+dist/core/files/locate-package.js                            0.43 kB │ gzip:  0.27 kB
+dist/cli/terminal/get-text-style.js                          0.43 kB │ gzip:  0.28 kB
+dist/core/syntax/get-root-name.js                            0.43 kB │ gzip:  0.24 kB
+dist/core/mutators/shared/is-boolean-mode.js                 0.44 kB │ gzip:  0.26 kB
+dist/core/run/plan-isolated.js                               0.44 kB │ gzip:  0.28 kB
+dist/core/regex/find-string-match-call.js                    0.44 kB │ gzip:  0.30 kB
+dist/core/git/find-git-root.js                               0.44 kB │ gzip:  0.30 kB
+dist/core/syntax/is-write-target.js                          0.44 kB │ gzip:  0.28 kB
+dist/adapters/jest/list-unserved-files.js                    0.45 kB │ gzip:  0.30 kB
+dist/adapters/vitest/list-script-defines.js                  0.46 kB │ gzip:  0.31 kB
+dist/adapters/mocha/preload/create-mocha-reporter.js         0.46 kB │ gzip:  0.29 kB
+dist/adapters/shared/list-setup-files.js                     0.46 kB │ gzip:  0.32 kB
+dist/cli/terminal/cut-to-width.js                            0.46 kB │ gzip:  0.31 kB
+dist/core/ignore/find-ignore-rule.js                         0.46 kB │ gzip:  0.28 kB
+dist/core/syntax/get-checked-name.js                         0.46 kB │ gzip:  0.30 kB
+dist/cli/report/slim-list-mutant.js                          0.46 kB │ gzip:  0.25 kB
+dist/core/mutators/shared/get-canonical-falsy-default.js     0.46 kB │ gzip:  0.29 kB
+dist/adapters/shared/parse-tsconfig.js                       0.47 kB │ gzip:  0.33 kB
+dist/adapters/vitest/worker/track-failed-imports.js          0.47 kB │ gzip:  0.33 kB
+dist/core/syntax/is-result-unused.js                         0.48 kB │ gzip:  0.30 kB
+dist/core/mutators/object-property.js                        0.48 kB │ gzip:  0.31 kB
+dist/core/mutators/shared/is-plain-return-value.js           0.48 kB │ gzip:  0.27 kB
+dist/core/run/order-covering-tests.js                        0.48 kB │ gzip:  0.31 kB
+dist/adapters/jest/read-host-config.js                       0.48 kB │ gzip:  0.30 kB
+dist/core/mutators/shared/get-typeof-name.js                 0.48 kB │ gzip:  0.29 kB
+dist/core/run/read-test-imports.js                           0.48 kB │ gzip:  0.31 kB
+dist/core/regex/create-regex-visitors.js                     0.48 kB │ gzip:  0.27 kB
+dist/core/mutators/shared/is-comparator-result.js            0.48 kB │ gzip:  0.30 kB
+dist/core/mutators/shared/is-lookup-position.js              0.49 kB │ gzip:  0.25 kB
+dist/cli/html/build-page-report.js                           0.49 kB │ gzip:  0.31 kB
+dist/core/syntax/is-inside-try-block.js                      0.49 kB │ gzip:  0.33 kB
+dist/adapters/shared/preload/hooks.js                        0.49 kB │ gzip:  0.27 kB
+dist/cli/terminal/format-by-file.js                          0.49 kB │ gzip:  0.35 kB
+dist/adapters/mocha/get-dry-deadline.js                      0.50 kB │ gzip:  0.34 kB
+dist/core/mutators/shared/get-nullish-swap-skip.js           0.50 kB │ gzip:  0.31 kB
+dist/adapters/shared/allows-spares.js                        0.50 kB │ gzip:  0.31 kB
+dist/adapters/shared/preload/create-load-hook.js             0.50 kB │ gzip:  0.33 kB
+dist/core/text/parse-statement.js                            0.50 kB │ gzip:  0.32 kB
+dist/core/instrument/check-switched-parse.js                 0.50 kB │ gzip:  0.31 kB
+dist/core/mutators/shared/get-shifted-literal.js             0.50 kB │ gzip:  0.32 kB
+dist/core/text/find-closest-name.js                          0.50 kB │ gzip:  0.30 kB
+dist/core/mutators/shared/get-literal-flip.js                0.51 kB │ gzip:  0.30 kB
+dist/core/cache/read-dry-snapshot.js                         0.51 kB │ gzip:  0.30 kB
+dist/core/syntax/get-chain-root.js                           0.51 kB │ gzip:  0.29 kB
+dist/core/syntax/is-truth-test.js                            0.51 kB │ gzip:  0.30 kB
+dist/core/parser/parse-vue-template.js                       0.51 kB │ gzip:  0.30 kB
+dist/core/run/get-batch-unit-cost.js                         0.51 kB │ gzip:  0.36 kB
+dist/adapters/shared/index-environment-hashes.js             0.52 kB │ gzip:  0.31 kB
+dist/core/syntax/is-global-type-name.js                      0.52 kB │ gzip:  0.32 kB
+dist/cli/report/format-agent-change.js                       0.52 kB │ gzip:  0.35 kB
+dist/core/syntax/is-read-chain.js                            0.53 kB │ gzip:  0.28 kB
+dist/adapters/shared/start-test-process.js                   0.53 kB │ gzip:  0.34 kB
+dist/core/syntax/is-effect-free.js                           0.53 kB │ gzip:  0.31 kB
+dist/core/tree/is-name-position.js                           0.53 kB │ gzip:  0.24 kB
+dist/core/text/edit-text.js                                  0.53 kB │ gzip:  0.32 kB
+dist/core/config/prepare-run.js                              0.53 kB │ gzip:  0.33 kB
+dist/core/run/compute-static-cost.js                         0.53 kB │ gzip:  0.34 kB
+dist/cli/report/format-agent-groups.js                       0.53 kB │ gzip:  0.32 kB
+dist/cli/report/format-fields.js                             0.53 kB │ gzip:  0.33 kB
+dist/cli/report/print-diagnostics.js                         0.53 kB │ gzip:  0.36 kB
+dist/core/regex/is-edge-wildcard.js                          0.53 kB │ gzip:  0.33 kB
+dist/core/syntax/is-logger-label.js                          0.54 kB │ gzip:  0.33 kB
+dist/cli/report/get-changed-region.js                        0.54 kB │ gzip:  0.30 kB
+dist/adapters/vitest/write-plan-files.js                     0.54 kB │ gzip:  0.37 kB
+dist/adapters/shared/read-tsconfig-references.js             0.54 kB │ gzip:  0.33 kB
+dist/adapters/jest/create-record-reader.js                   0.54 kB │ gzip:  0.34 kB
+dist/core/cache/get-environment-key.js                       0.54 kB │ gzip:  0.34 kB
+dist/core/instrument/find-attribute-values.js                0.54 kB │ gzip:  0.35 kB
+dist/core/parser/parse-svelte-template.js                    0.55 kB │ gzip:  0.33 kB
+dist/core/git/unquote-git-path.js                            0.55 kB │ gzip:  0.37 kB
+dist/adapters/jest/get-jest-base-arguments.js                0.55 kB │ gzip:  0.35 kB
+dist/adapters/shared/list-assignments.js                     0.55 kB │ gzip:  0.37 kB
+dist/core/regex/find-open-repeat-scope.js                    0.55 kB │ gzip:  0.33 kB
+dist/core/typecheck/write-checked-texts.js                   0.55 kB │ gzip:  0.32 kB
+dist/core/identity/create-mutant-id.js                       0.55 kB │ gzip:  0.40 kB
+dist/core/parser/create-template-failure.js                  0.55 kB │ gzip:  0.36 kB
+dist/adapters/shared/preload/create-commonjs-route.js        0.56 kB │ gzip:  0.36 kB
+dist/core/syntax/is-caught-in-loop.js                        0.56 kB │ gzip:  0.36 kB
+dist/cli/report/slim-list-report.js                          0.56 kB │ gzip:  0.32 kB
+dist/core/cache/create-snapshot-session.js                   0.56 kB │ gzip:  0.33 kB
+dist/core/generate/fit-template-text.js                      0.56 kB │ gzip:  0.35 kB
+dist/core/regex/read-regex-literal.js                        0.57 kB │ gzip:  0.34 kB
+dist/adapters/vitest/create-interleaved-sequencer.js         0.57 kB │ gzip:  0.36 kB
+dist/core/cache/find-changed-files.js                        0.57 kB │ gzip:  0.34 kB
+dist/core/syntax/get-closed-initializer.js                   0.57 kB │ gzip:  0.35 kB
+dist/adapters/mocha/fold-tries.js                            0.57 kB │ gzip:  0.37 kB
+dist/core/text/get-operator-range.js                         0.57 kB │ gzip:  0.31 kB
+dist/core/mutators/boolean-literal.js                        0.57 kB │ gzip:  0.33 kB
+dist/adapters/vitest/get-spare-key.js                        0.58 kB │ gzip:  0.37 kB
+dist/core/run/classify-try.js                                0.58 kB │ gzip:  0.26 kB
+dist/core/testing/list-mutants.js                            0.58 kB │ gzip:  0.32 kB
+dist/adapters/shared/stop-process-group.js                   0.58 kB │ gzip:  0.36 kB
+dist/adapters/jest/list-jest-test-files.js                   0.59 kB │ gzip:  0.37 kB
+dist/core/parser/get-source-blocks.js                        0.59 kB │ gzip:  0.34 kB
+dist/core/run/get-unit-evidence.js                           0.59 kB │ gzip:  0.32 kB
+dist/adapters/vitest/worker/read-try-facts.js                0.59 kB │ gzip:  0.36 kB
+dist/cli/html/styles/scrollbar.css.js                        0.60 kB │ gzip:  0.27 kB
+dist/core/config/resolve-run-settings.js                     0.60 kB │ gzip:  0.28 kB
+dist/adapters/shared/read-simple-command.js                  0.61 kB │ gzip:  0.36 kB
+dist/core/mutators/shared/distinguishes-nullish-swap.js      0.61 kB │ gzip:  0.34 kB
+dist/core/parser/load-svelte-compiler.js                     0.61 kB │ gzip:  0.38 kB
+dist/core/mutators/comparison-operator.js                    0.61 kB │ gzip:  0.37 kB
+dist/core/identity/resolve-mutant-ids.js                     0.61 kB │ gzip:  0.36 kB
+dist/core/syntax/is-for-each-result.js                       0.61 kB │ gzip:  0.33 kB
+dist/core/cache/apply-cached-units.js                        0.62 kB │ gzip:  0.35 kB
+dist/core/hints/find-this-class.js                           0.62 kB │ gzip:  0.32 kB
+dist/core/mutators/shared/get-callback-owner.js              0.62 kB │ gzip:  0.37 kB
+dist/core/identity/assert-unique-ids.js                      0.62 kB │ gzip:  0.38 kB
+dist/adapters/shared/find-script-command.js                  0.62 kB │ gzip:  0.39 kB
+dist/adapters/jest/fold-attempts.js                          0.63 kB │ gzip:  0.38 kB
+dist/core/run/guard-session.js                               0.63 kB │ gzip:  0.29 kB
+dist/cli/report/get-file-scores.js                           0.63 kB │ gzip:  0.38 kB
+dist/core/cache/list-variable-hashes.js                      0.64 kB │ gzip:  0.40 kB
+dist/core/mutators/shared/get-forced-test-justifier.js       0.64 kB │ gzip:  0.35 kB
+dist/adapters/shared/list-tsconfig-files.js                  0.64 kB │ gzip:  0.37 kB
+dist/adapters/shared/track-process-group.js                  0.65 kB │ gzip:  0.36 kB
+dist/adapters/vitest/check-project-config.js                 0.65 kB │ gzip:  0.37 kB
+dist/core/identity/assign-mutant-ids.js                      0.65 kB │ gzip:  0.42 kB
+dist/core/mutators/shared/get-running-value.js               0.66 kB │ gzip:  0.37 kB
+dist/adapters/jest/write-worker-session.js                   0.66 kB │ gzip:  0.41 kB
+dist/adapters/shared/preload/read-line-sync.js               0.67 kB │ gzip:  0.43 kB
+dist/core/git/run-git.js                                     0.67 kB │ gzip:  0.44 kB
+dist/core/syntax/is-non-thenable.js                          0.67 kB │ gzip:  0.36 kB
+dist/cli/html/styles/spaces.css.js                           0.67 kB │ gzip:  0.26 kB
+dist/core/instrument/check-vue-compile.js                    0.67 kB │ gzip:  0.41 kB
+dist/adapters/vitest/watch-heartbeats.js                     0.67 kB │ gzip:  0.42 kB
+dist/core/mutators/shared/get-type-view.js                   0.67 kB │ gzip:  0.39 kB
+dist/core/run/preview-isolated-unit.js                       0.67 kB │ gzip:  0.38 kB
+dist/adapters/mocha/check-mocha-support.js                   0.68 kB │ gzip:  0.36 kB
+dist/adapters/shared/preload/install-module-hooks.js         0.68 kB │ gzip:  0.37 kB
+dist/adapters/vitest/worker/watch-property.js                0.68 kB │ gzip:  0.32 kB
+dist/core/syntax/is-presence-test.js                         0.68 kB │ gzip:  0.38 kB
+dist/adapters/jest/wait-for-jest-exit.js                     0.68 kB │ gzip:  0.38 kB
+dist/core/mutators/shared/get-literal-value.js               0.68 kB │ gzip:  0.37 kB
+dist/core/syntax/is-logger-factory-call.js                   0.68 kB │ gzip:  0.40 kB
+dist/core/syntax/is-regex-only-tested.js                     0.68 kB │ gzip:  0.38 kB
+dist/cli/report/create-git-locator.js                        0.68 kB │ gzip:  0.39 kB
+dist/core/parser/create-comment-program.js                   0.68 kB │ gzip:  0.39 kB
+dist/adapters/vitest/worker/watch-worker-close.js            0.68 kB │ gzip:  0.41 kB
+dist/core/regex/can-match-empty.js                           0.69 kB │ gzip:  0.32 kB
+dist/cli/report/format-header.js                             0.69 kB │ gzip:  0.40 kB
+dist/core/regex/matches-any-character.js                     0.70 kB │ gzip:  0.36 kB
+dist/core/plugins/get-options-problem.js                     0.70 kB │ gzip:  0.44 kB
+dist/core/instrument/create-switched-files.js                0.70 kB │ gzip:  0.40 kB
+dist/core/mutators/shared/is-constant-eligible-group.js      0.70 kB │ gzip:  0.40 kB
+dist/core/mutators/shared/is-no-op-callback-literal.js       0.70 kB │ gzip:  0.38 kB
+dist/core/regex/print-flags-edit.js                          0.70 kB │ gzip:  0.36 kB
+dist/core/testing/generate-listing.js                        0.70 kB │ gzip:  0.42 kB
+dist/core/text/needs-separator.js                            0.70 kB │ gzip:  0.41 kB
+dist/adapters/vitest/detect-vitest.js                        0.70 kB │ gzip:  0.38 kB
+dist/core/syntax/is-loop-advance-value.js                    0.71 kB │ gzip:  0.41 kB
+dist/cli/index.js                                            0.71 kB │ gzip:  0.37 kB
+dist/adapters/jest/list-jest-config-paths.js                 0.71 kB │ gzip:  0.43 kB
+dist/core/regex/has-cased-character.js                       0.71 kB │ gzip:  0.38 kB
+dist/core/run/rank-module-files.js                           0.72 kB │ gzip:  0.41 kB
+dist/core/syntax/get-binding-closure.js                      0.72 kB │ gzip:  0.40 kB
+dist/cli/terminal/get-display-width.js                       0.72 kB │ gzip:  0.43 kB
+dist/core/mutators/shared/is-boolean-result-source.js        0.73 kB │ gzip:  0.41 kB
+dist/adapters/shared/run-in-pool.js                          0.73 kB │ gzip:  0.42 kB
+dist/adapters/vitest/run-isolated.js                         0.73 kB │ gzip:  0.44 kB
+dist/core/syntax/is-spread-safe-member.js                    0.74 kB │ gzip:  0.41 kB
+dist/adapters/jest/score-jest.js                             0.74 kB │ gzip:  0.45 kB
+dist/core/mutators/shared/is-tail-position.js                0.75 kB │ gzip:  0.39 kB
+dist/core/mutators/shared/get-callback-result.js             0.75 kB │ gzip:  0.41 kB
+dist/adapters/shared/place-test-preload.js                   0.75 kB │ gzip:  0.43 kB
+dist/core/parser/get-parser-options.js                       0.75 kB │ gzip:  0.34 kB
+dist/core/run/validate-adapter.js                            0.76 kB │ gzip:  0.39 kB
+dist/adapters/jest/collect-jest-dependencies.js              0.77 kB │ gzip:  0.44 kB
+dist/core/presets/strict.js                                  0.77 kB │ gzip:  0.38 kB
+dist/core/mutators/shared/get-return-switch.js               0.77 kB │ gzip:  0.40 kB
+dist/adapters/shared/place-preload.js                        0.78 kB │ gzip:  0.41 kB
+dist/adapters/shared/read-environment-file-options.js        0.78 kB │ gzip:  0.47 kB
+dist/cli/ui/create-event-hub.js                              0.78 kB │ gzip:  0.47 kB
+dist/core/syntax/is-logging-call.js                          0.78 kB │ gzip:  0.44 kB
+dist/adapters/shared/preload/patch-module-read.js            0.79 kB │ gzip:  0.49 kB
+dist/adapters/shared/track-file-inputs.js                    0.79 kB │ gzip:  0.43 kB
+dist/cli/terminal/create-colors.js                           0.79 kB │ gzip:  0.47 kB
+dist/core/hints/infer-this-type.js                           0.79 kB │ gzip:  0.42 kB
+dist/adapters/shared/fold-late-records.js                    0.79 kB │ gzip:  0.42 kB
+dist/adapters/vitest/read-out-records.js                     0.80 kB │ gzip:  0.42 kB
+dist/core/presets/recommended.js                             0.80 kB │ gzip:  0.39 kB
+dist/adapters/mocha/preload/skip-cli-reads.js                0.80 kB │ gzip:  0.44 kB
+dist/core/cache/write-run-cache.js                           0.80 kB │ gzip:  0.45 kB
+dist/core/syntax/read-import.js                              0.81 kB │ gzip:  0.41 kB
+dist/core/text/swap-string-quotes.js                         0.81 kB │ gzip:  0.48 kB
+dist/adapters/vitest/stop-hung-worker.js                     0.81 kB │ gzip:  0.46 kB
+dist/adapters/vitest/run-specifications.js                   0.82 kB │ gzip:  0.46 kB
+dist/core/mutators/shared/get-number-text.js                 0.82 kB │ gzip:  0.54 kB
+dist/core/run/rank-mutant-files.js                           0.82 kB │ gzip:  0.43 kB
+dist/core/run/count-verdicts.js                              0.82 kB │ gzip:  0.48 kB
+dist/core/syntax/read-literal-type.js                        0.82 kB │ gzip:  0.37 kB
+dist/adapters/node-test/find-test-command.js                 0.82 kB │ gzip:  0.45 kB
+dist/core/tree/walk-tree.js                                  0.82 kB │ gzip:  0.42 kB
+dist/core/cache/check-dry-snapshot.js                        0.83 kB │ gzip:  0.45 kB
+dist/core/mutators/shared/is-boolean-valued.js               0.83 kB │ gzip:  0.41 kB
+dist/core/regex/keeps-neighbor-tokens.js                     0.84 kB │ gzip:  0.49 kB
+dist/core/list-mutants.js                                    0.84 kB │ gzip:  0.43 kB
+dist/adapters/shared/create-glob-pattern.js                  0.84 kB │ gzip:  0.46 kB
+dist/core/instrument/group-mutant-ranges.js                  0.84 kB │ gzip:  0.49 kB
+dist/adapters/vitest/worker/get-hook-budget.js               0.84 kB │ gzip:  0.46 kB
+dist/cli/report/slim-run-mutant.js                           0.84 kB │ gzip:  0.40 kB
+dist/adapters/mocha/score-mocha.js                           0.84 kB │ gzip:  0.48 kB
+dist/core/parser/load-vue-compiler.js                        0.85 kB │ gzip:  0.50 kB
+dist/core/git/parse-unified-diff.js                          0.85 kB │ gzip:  0.48 kB
+dist/core/run/read-import-specifiers.js                      0.85 kB │ gzip:  0.47 kB
+dist/core/generate/read-replacement-text.js                  0.86 kB │ gzip:  0.44 kB
+dist/core/mutators/shared/get-nullish-directions.js          0.86 kB │ gzip:  0.45 kB
+dist/adapters/node-test/preload/create-report-reader.js      0.86 kB │ gzip:  0.43 kB
+dist/core/syntax/get-shared-imports.js                       0.87 kB │ gzip:  0.45 kB
+dist/adapters/node-test/get-node-cache-inputs.js             0.87 kB │ gzip:  0.48 kB
+dist/cli/ensure-exit.js                                      0.87 kB │ gzip:  0.50 kB
+dist/adapters/shared/read-command-prefix.js                  0.88 kB │ gzip:  0.52 kB
+dist/cli/watch-interrupts.js                                 0.88 kB │ gzip:  0.47 kB
+dist/core/mutators/shared/get-fixed-truth.js                 0.88 kB │ gzip:  0.43 kB
+dist/core/mutators/shared/get-proven-comparison-value.js     0.89 kB │ gzip:  0.47 kB
+dist/adapters/shared/track-inputs.js                         0.89 kB │ gzip:  0.43 kB
+dist/adapters/vitest/build-isolated-facts.js                 0.89 kB │ gzip:  0.46 kB
+dist/core/syntax/get-member-path.js                          0.90 kB │ gzip:  0.45 kB
+dist/adapters/mocha/get-unit-command.js                      0.90 kB │ gzip:  0.49 kB
+dist/adapters/mocha/collect-mocha-dependencies.js            0.91 kB │ gzip:  0.53 kB
+dist/core/regex/encode-pattern-text.js                       0.92 kB │ gzip:  0.51 kB
+dist/core/parser/read-template-program.js                    0.92 kB │ gzip:  0.43 kB
+dist/adapters/shared/read-tsconfig-extends.js                0.92 kB │ gzip:  0.52 kB
+dist/cli/diff/get-diff-lines.js                              0.92 kB │ gzip:  0.52 kB
+dist/core/cache/get-test-file-keys.js                        0.92 kB │ gzip:  0.51 kB
+dist/core/git/get-merge-base.js                              0.92 kB │ gzip:  0.42 kB
+dist/adapters/node-test/read-tries.js                        0.92 kB │ gzip:  0.51 kB
+dist/core/syntax/is-timer-delay.js                           0.93 kB │ gzip:  0.46 kB
+dist/core/parser/load-template-compilers.js                  0.94 kB │ gzip:  0.51 kB
+dist/core/generate/deduplicate-candidates.js                 0.94 kB │ gzip:  0.51 kB
+dist/core/instrument/switch-file.js                          0.94 kB │ gzip:  0.41 kB
+dist/core/plugins/get-settings-problem.js                    0.94 kB │ gzip:  0.55 kB
+dist/core/testing/assert-hosted-mutants.js                   0.94 kB │ gzip:  0.52 kB
+dist/core/run/resolve-adapter.js                             0.95 kB │ gzip:  0.52 kB
+dist/core/mutators/shared/is-typed-by-method-name.js         0.95 kB │ gzip:  0.54 kB
+dist/core/typecheck/load-typescript.js                       0.95 kB │ gzip:  0.51 kB
+dist/core/mutators/shared/get-leave-now-value.js             0.95 kB │ gzip:  0.48 kB
+dist/core/cache/get-dry-snapshot-key.js                      0.96 kB │ gzip:  0.50 kB
+dist/adapters/jest/keep-transform-reads.js                   0.96 kB │ gzip:  0.55 kB
+dist/core/run/mark-outside-mutants.js                        0.98 kB │ gzip:  0.51 kB
+dist/cli/get-built-in-adapters.js                            0.98 kB │ gzip:  0.32 kB
+dist/core/cache/create-dry-snapshot.js                       0.99 kB │ gzip:  0.52 kB
+dist/adapters/vitest/worker/track-meta-defines.js            0.99 kB │ gzip:  0.57 kB
+dist/adapters/shared/preload/create-source-switcher.js       1.00 kB │ gzip:  0.56 kB
+dist/adapters/shared/parse-command.js                        1.01 kB │ gzip:  0.45 kB
+dist/cli/report/format-command.js                            1.01 kB │ gzip:  0.44 kB
+dist/adapters/vitest/configure-project.js                    1.01 kB │ gzip:  0.53 kB
+dist/core/run/classify-mutants.js                            1.02 kB │ gzip:  0.49 kB
+dist/core/text/group-joined-elements.js                      1.02 kB │ gzip:  0.56 kB
+dist/adapters/jest/list-jest-config-files.js                 1.02 kB │ gzip:  0.55 kB
+dist/adapters/jest/create-worker-pool.js                     1.02 kB │ gzip:  0.54 kB
+dist/core/run/select-run-files.js                            1.02 kB │ gzip:  0.58 kB
+dist/adapters/shared/find-wrapped.js                         1.03 kB │ gzip:  0.53 kB
+dist/adapters/shared/run-test-file.js                        1.03 kB │ gzip:  0.58 kB
+dist/adapters/vitest/create-mootant-plugin.js                1.04 kB │ gzip:  0.50 kB
+dist/adapters/jest/runner.js                                 1.04 kB │ gzip:  0.48 kB
+dist/core/mutators/shared/is-expected-boolean.js             1.05 kB │ gzip:  0.48 kB
+dist/adapters/shared/track-environment.js                    1.06 kB │ gzip:  0.60 kB
+dist/adapters/mocha/list-mocha-test-files.js                 1.06 kB │ gzip:  0.58 kB
+dist/core/parser/parse-file.js                               1.07 kB │ gzip:  0.54 kB
+dist/adapters/mocha/preload/create-mocha-ending.js           1.08 kB │ gzip:  0.58 kB
+dist/cli/terminal/create-spinner.js                          1.09 kB │ gzip:  0.59 kB
+dist/core/instrument/instrument-file.js                      1.09 kB │ gzip:  0.55 kB
+dist/adapters/jest/list-jest-projects.js                     1.09 kB │ gzip:  0.59 kB
+dist/core/mutators/update-operator.js                        1.10 kB │ gzip:  0.56 kB
+dist/core/generate/get-replacement-kind.js                   1.11 kB │ gzip:  0.47 kB
+dist/cli/run-list.js                                         1.12 kB │ gzip:  0.54 kB
+dist/core/runtime/install-mutant-runtime.js                  1.14 kB │ gzip:  0.61 kB
+dist/core/mutators/shared/has-other-exit.js                  1.15 kB │ gzip:  0.60 kB
+dist/adapters/vitest/wait-for-workers.js                     1.15 kB │ gzip:  0.63 kB
+dist/core/mutators/shared/get-or-default-skip.js             1.16 kB │ gzip:  0.57 kB
+dist/core/text/get-list-removal-range.js                     1.16 kB │ gzip:  0.56 kB
+dist/core/mutators/shared/is-loop-exit.js                    1.16 kB │ gzip:  0.50 kB
+dist/cli/report/slim-run-report.js                           1.17 kB │ gzip:  0.48 kB
+dist/core/syntax/is-error-message.js                         1.17 kB │ gzip:  0.57 kB
+dist/core/parser/parse-program.js                            1.18 kB │ gzip:  0.64 kB
+dist/core/regex/read-regex-call.js                           1.18 kB │ gzip:  0.55 kB
+dist/cli/diff/narrow-change.js                               1.18 kB │ gzip:  0.53 kB
+dist/adapters/node-test/score-node-test.js                   1.18 kB │ gzip:  0.60 kB
+dist/core/mutators/shared/get-endless-value.js               1.18 kB │ gzip:  0.60 kB
+dist/cli/report/format-github-body.js                        1.19 kB │ gzip:  0.61 kB
+dist/core/syntax/is-rune-call.js                             1.19 kB │ gzip:  0.58 kB
+dist/adapters/mocha/expand-glob.js                           1.19 kB │ gzip:  0.63 kB
+dist/core/generate/find-list-removal.js                      1.19 kB │ gzip:  0.59 kB
+dist/core/run/rank-test-file.js                              1.19 kB │ gzip:  0.56 kB
+dist/adapters/shared/split-node-arguments.js                 1.20 kB │ gzip:  0.62 kB
+dist/core/cache/hash-files.js                                1.20 kB │ gzip:  0.62 kB
+dist/core/mutators/array-element.js                          1.20 kB │ gzip:  0.66 kB
+dist/core/syntax/is-brace-sensitive-attribute.js             1.23 kB │ gzip:  0.65 kB
+dist/core/syntax/get-exited-loops.js                         1.24 kB │ gzip:  0.58 kB
+dist/core/cache/read-run-cache.js                            1.25 kB │ gzip:  0.60 kB
+dist/core/syntax/get-collection-class.js                     1.25 kB │ gzip:  0.61 kB
+dist/core/run/decide-results.js                              1.26 kB │ gzip:  0.59 kB
+dist/adapters/jest/read-jest-config.js                       1.27 kB │ gzip:  0.68 kB
+dist/adapters/mocha/resolve-mocha.js                         1.29 kB │ gzip:  0.65 kB
+dist/adapters/shared/collect-node-dependencies.js            1.30 kB │ gzip:  0.68 kB
+dist/core/syntax/is-joined-array.js                          1.30 kB │ gzip:  0.60 kB
+dist/core/mutators/condition.js                              1.30 kB │ gzip:  0.63 kB
+dist/adapters/jest/resolve-jest-packages.js                  1.31 kB │ gzip:  0.72 kB
+dist/core/config/prepare-mutators.js                         1.32 kB │ gzip:  0.66 kB
+dist/core/mutators/bitwise-operator.js                       1.33 kB │ gzip:  0.67 kB
+dist/core/mutators/shared/has-polar-mutant.js                1.33 kB │ gzip:  0.62 kB
+dist/core/text/create-source-code.js                         1.33 kB │ gzip:  0.61 kB
+dist/adapters/mocha/preload/patch-mocha.js                   1.33 kB │ gzip:  0.55 kB
+dist/adapters/node-test/check-typescript.js                  1.34 kB │ gzip:  0.69 kB
+dist/core/mutators/shared/get-branch-pair.js                 1.34 kB │ gzip:  0.59 kB
+dist/adapters/shared/create-input-filter.js                  1.34 kB │ gzip:  0.66 kB
+dist/core/text/needs-grouping.js                             1.35 kB │ gzip:  0.56 kB
+dist/core/regex/print-pattern-edit.js                        1.36 kB │ gzip:  0.66 kB
+dist/core/syntax/get-match-result-use.js                     1.36 kB │ gzip:  0.63 kB
+dist/adapters/shared/expand-variables.js                     1.37 kB │ gzip:  0.73 kB
+dist/core/syntax/is-boolean-context.js                       1.37 kB │ gzip:  0.64 kB
+dist/core/files/list-file-mutants.js                         1.37 kB │ gzip:  0.65 kB
+dist/core/syntax/get-never-falsy-fact.js                     1.38 kB │ gzip:  0.64 kB
+dist/core/cache/apply-cached-batch.js                        1.38 kB │ gzip:  0.67 kB
+dist/core/instrument/find-statement-starts.js                1.39 kB │ gzip:  0.65 kB
+dist/adapters/mocha/inspect-mocha.js                         1.39 kB │ gzip:  0.80 kB
+dist/cli/diff/mark-diff.js                                   1.40 kB │ gzip:  0.65 kB
+dist/core/syntax/get-count-map.js                            1.40 kB │ gzip:  0.67 kB
+dist/adapters/vitest/worker/track-values.js                  1.40 kB │ gzip:  0.72 kB
+dist/adapters/jest/read-teardown.js                          1.41 kB │ gzip:  0.63 kB
+dist/adapters/node-test/preload/preload.js                   1.42 kB │ gzip:  0.71 kB
+dist/adapters/vitest/read-strays.js                          1.44 kB │ gzip:  0.73 kB
+dist/adapters/jest/write-worker-files.js                     1.45 kB │ gzip:  0.63 kB
+dist/adapters/shared/preload/start-unit.js                   1.45 kB │ gzip:  0.69 kB
+dist/cli/describe-run.js                                     1.46 kB │ gzip:  0.52 kB
+dist/core/git/read-changed-lines.js                          1.46 kB │ gzip:  0.67 kB
+dist/core/cache/save-dry-snapshot.js                         1.46 kB │ gzip:  0.71 kB
+dist/core/files/select-changed-mutants.js                    1.46 kB │ gzip:  0.71 kB
+dist/adapters/node-test/list-node-test-files.js              1.49 kB │ gzip:  0.76 kB
+dist/adapters/jest/start-worker.js                           1.49 kB │ gzip:  0.82 kB
+dist/core/config/load-config.js                              1.50 kB │ gzip:  0.70 kB
+dist/core/mutators/logical-operator.js                       1.51 kB │ gzip:  0.66 kB
+dist/core/regex/create-regex-replacement.js                  1.51 kB │ gzip:  0.70 kB
+dist/adapters/node-test/build-isolated-facts.js              1.52 kB │ gzip:  0.70 kB
+dist/core/instrument/find-type-argument-ends.js              1.52 kB │ gzip:  0.70 kB
+dist/adapters/jest/find-jest-command.js                      1.52 kB │ gzip:  0.69 kB
+dist/adapters/node-test/filter-exec-argv.js                  1.52 kB │ gzip:  0.73 kB
+dist/core/syntax/get-match-regex.js                          1.53 kB │ gzip:  0.68 kB
+dist/core/regex/map-string-units.js                          1.53 kB │ gzip:  0.70 kB
+dist/core/mutators/shared/get-owned-constants.js             1.55 kB │ gzip:  0.70 kB
+dist/core/mutators/shared/get-owner-constant.js              1.55 kB │ gzip:  0.65 kB
+dist/core/regex/read-regex-argument.js                       1.56 kB │ gzip:  0.72 kB
+dist/cli/diff/format-diff-groups.js                          1.56 kB │ gzip:  0.69 kB
+dist/core/run/create-run-state.js                            1.57 kB │ gzip:  0.72 kB
+dist/core/parser/collect-vue-expressions.js                  1.58 kB │ gzip:  0.78 kB
+dist/core/generate/apply-solitary-rule.js                    1.60 kB │ gzip:  0.74 kB
+dist/core/testing/create-listing-result.js                   1.62 kB │ gzip:  0.65 kB
+dist/core/files/resolve-export.js                            1.62 kB │ gzip:  0.81 kB
+dist/core/hints/create-syntactic-type-provider.js            1.62 kB │ gzip:  0.70 kB
+dist/core/cache/hash-project-tree.js                         1.64 kB │ gzip:  0.80 kB
+dist/core/run/plan-batch.js                                  1.64 kB │ gzip:  0.79 kB
+dist/adapters/shared/create-spare-processes.js               1.66 kB │ gzip:  0.82 kB
+dist/core/mutators/shared/get-group-constant.js              1.67 kB │ gzip:  0.73 kB
+dist/core/text/replace-operator.js                           1.69 kB │ gzip:  0.74 kB
+dist/core/plugins/resolve-preset.js                          1.74 kB │ gzip:  0.83 kB
+dist/core/mutators/shared/get-branch-copy-skip.js            1.74 kB │ gzip:  0.78 kB
+dist/adapters/vitest/collect-dependencies.js                 1.75 kB │ gzip:  0.83 kB
+dist/core/mutators/unary-operator.js                         1.75 kB │ gzip:  0.79 kB
+dist/core/tree/index-tree.js                                 1.76 kB │ gzip:  0.76 kB
+dist/core/instrument/render-branch.js                        1.76 kB │ gzip:  0.70 kB
+dist/cli/ui/resolve-run-scope.js                             1.77 kB │ gzip:  0.83 kB
+dist/core/mutators/regex-pattern.js                          1.78 kB │ gzip:  0.90 kB
+dist/adapters/vitest/run-batch.js                            1.79 kB │ gzip:  0.82 kB
+dist/core/run/read-dry-run.js                                1.81 kB │ gzip:  0.68 kB
+dist/cli/report/format-file-groups.js                        1.83 kB │ gzip:  0.85 kB
+dist/adapters/shared/run-test-process.js                     1.84 kB │ gzip:  0.92 kB
+dist/adapters/mocha/read-mocha-call.js                       1.85 kB │ gzip:  0.93 kB
+dist/cli/create-time-estimator.js                            1.86 kB │ gzip:  0.87 kB
+dist/core/plugins/create-mutator-registry.js                 1.86 kB │ gzip:  0.79 kB
+dist/core/typecheck/find-constant-places.js                  1.86 kB │ gzip:  0.83 kB
+dist/adapters/mocha/preload/preload.js                       1.86 kB │ gzip:  0.89 kB
+dist/adapters/node-test/build-dry-file.js                    1.88 kB │ gzip:  0.83 kB
+dist/adapters/shared/track-spawners.js                       1.91 kB │ gzip:  0.92 kB
+dist/core/ignore/create-ignore-rules.js                      1.91 kB │ gzip:  0.82 kB
+dist/adapters/mocha/preload/inspect-options.js               1.92 kB │ gzip:  1.00 kB
+dist/adapters/jest/run-on-worker.js                          1.93 kB │ gzip:  0.92 kB
+dist/core/syntax/get-named-groups-fact.js                    1.95 kB │ gzip:  0.79 kB
+dist/cli/report/format-agent-report.js                       1.95 kB │ gzip:  0.91 kB
+dist/core/generate/validate-replacement.js                   1.95 kB │ gzip:  0.83 kB
+dist/cli/report/format-github-annotations.js                 1.96 kB │ gzip:  0.89 kB
+dist/adapters/jest/build-isolated-facts.js                   1.97 kB │ gzip:  0.93 kB
+dist/cli/report/format-text-report.js                        1.99 kB │ gzip:  0.88 kB
+dist/adapters/jest/get-jest-cache-inputs.js                  1.99 kB │ gzip:  0.98 kB
+dist/core/testing/prepare-listing.js                         2.01 kB │ gzip:  0.92 kB
+dist/core/config/load-typescript-config.js                   2.02 kB │ gzip:  0.97 kB
+dist/core/plugins/core-plugin.js                             2.06 kB │ gzip:  0.62 kB
+dist/cli/html/format-report-page.js                          2.07 kB │ gzip:  0.99 kB
+dist/core/mutators/shared/get-return-value-kind.js           2.07 kB │ gzip:  0.90 kB
+dist/adapters/mocha/build-isolated-facts.js                  2.09 kB │ gzip:  0.85 kB
+dist/core/instrument/render-mutant-range.js                  2.13 kB │ gzip:  0.95 kB
+dist/core/generate/get-mutant-regions.js                     2.16 kB │ gzip:  0.92 kB
+dist/cli/ui/create-ui-server.js                              2.16 kB │ gzip:  0.95 kB
+dist/core/mutators/shared/is-read-only.js                    2.16 kB │ gzip:  1.00 kB
+dist/core/ignore/parse-ignore-directives.js                  2.17 kB │ gzip:  1.05 kB
+dist/core/mutators/shared/get-literal-skip.js                2.19 kB │ gzip:  0.91 kB
+dist/core/run/run-isolated-rounds.js                         2.20 kB │ gzip:  0.92 kB
+dist/cli/report/format-github-summary.js                     2.22 kB │ gzip:  1.07 kB
+dist/core/cache/save-run-cache.js                            2.23 kB │ gzip:  0.97 kB
+dist/adapters/vitest/run-plan.js                             2.23 kB │ gzip:  1.00 kB
+dist/adapters/mocha/find-script-shell.js                     2.23 kB │ gzip:  1.07 kB
+dist/core/syntax/advances-loop.js                            2.27 kB │ gzip:  0.93 kB
+dist/core/syntax/find-logging-calls.js                       2.27 kB │ gzip:  0.96 kB
+dist/cli/ui/create-run-controller.js                         2.31 kB │ gzip:  1.01 kB
+dist/adapters/mocha/get-mocha-cache-inputs.js                2.33 kB │ gzip:  1.07 kB
+dist/core/syntax/get-guard-bound.js                          2.35 kB │ gzip:  0.98 kB
+dist/core/syntax/is-value-position.js                        2.36 kB │ gzip:  0.87 kB
+dist/core/identity/get-scope-path.js                         2.40 kB │ gzip:  0.90 kB
+dist/adapters/jest/check-repeatable.js                       2.41 kB │ gzip:  1.19 kB
+dist/core/mutators/shared/get-default-option-skip.js         2.43 kB │ gzip:  1.01 kB
+dist/adapters/jest/build-dry-file.js                         2.46 kB │ gzip:  1.13 kB
+dist/adapters/shared/create-environment-proxy.js             2.48 kB │ gzip:  1.00 kB
+dist/core/mutators/arithmetic-operator.js                    2.49 kB │ gzip:  1.07 kB
+dist/cli/html/styles/fonts.css.js                            2.53 kB │ gzip:  0.64 kB
+dist/core/run/run-batch-phases.js                            2.53 kB │ gzip:  1.10 kB
+dist/adapters/node-test/run-isolated.js                      2.56 kB │ gzip:  1.14 kB
+dist/adapters/mocha/find-mocha-command.js                    2.56 kB │ gzip:  1.09 kB
+dist/adapters/node-test/resolve-command.js                   2.64 kB │ gzip:  1.08 kB
+dist/cli/ui/merge-run-result.js                              2.65 kB │ gzip:  1.05 kB
+dist/core/syntax/read-timer-call.js                          2.66 kB │ gzip:  1.00 kB
+dist/adapters/mocha/build-dry-file.js                        2.69 kB │ gzip:  1.22 kB
+dist/adapters/jest/start-jest-host.js                        2.70 kB │ gzip:  1.37 kB
+dist/core/typecheck/create-type-checker.js                   2.74 kB │ gzip:  1.23 kB
+dist/adapters/mocha/run-isolated.js                          2.77 kB │ gzip:  1.21 kB
+dist/cli/report/format-sarif-report.js                       2.78 kB │ gzip:  1.35 kB
+dist/core/mutators/shared/get-toward-mutant.js               2.79 kB │ gzip:  1.10 kB
+dist/cli/ui/start-ui.js                                      2.83 kB │ gzip:  1.26 kB
+dist/core/files/expand-paths.js                              2.88 kB │ gzip:  1.27 kB
+dist/adapters/shared/read-node-runtime.js                    2.89 kB │ gzip:  1.31 kB
+dist/core/mutators/optional-chaining.js                      2.92 kB │ gzip:  1.28 kB
+dist/cli/report/build-list-report.js                         2.94 kB │ gzip:  1.20 kB
+dist/core/mutators/regex-flag.js                             2.94 kB │ gzip:  1.31 kB
+dist/adapters/vitest/get-cache-inputs.js                     2.94 kB │ gzip:  1.31 kB
+dist/core/hints/infer-operator-type.js                       2.98 kB │ gzip:  1.04 kB
+dist/core/hints/well-known-calls.js                          2.98 kB │ gzip:  0.80 kB
+dist/adapters/mocha/find-whole-run-files.js                  3.00 kB │ gzip:  1.28 kB
+dist/adapters/shared/read-test-scripts.js                    3.05 kB │ gzip:  1.41 kB
+dist/core/plugins/validate-plugin.js                         3.17 kB │ gzip:  1.08 kB
+dist/cli/html/client/unpack-run-report.js                    3.19 kB │ gzip:  1.24 kB
+dist/cli/report/format-run-agent-report.js                   3.19 kB │ gzip:  1.43 kB
+dist/core/hints/infer-binding-type.js                        3.19 kB │ gzip:  1.23 kB
+dist/core/parser/collect-svelte-expressions.js               3.23 kB │ gzip:  1.21 kB
+dist/cli/diff/format-diff.js                                 3.24 kB │ gzip:  1.39 kB
+dist/core/run/apply-isolated-result.js                       3.25 kB │ gzip:  1.33 kB
+dist/core/mutators/number-literal.js                         3.33 kB │ gzip:  1.40 kB
+dist/core/mutators/shared/get-nullish-plan.js                3.37 kB │ gzip:  1.35 kB
+dist/core/cache/ci-run-variables.js                          3.40 kB │ gzip:  1.05 kB
+dist/adapters/node-test/preload/create-try-tracker.js        3.43 kB │ gzip:  1.43 kB
+dist/adapters/vitest/create-forks-pool.js                    3.44 kB │ gzip:  1.47 kB
+dist/cli/html/build-html-report.js                           3.47 kB │ gzip:  1.33 kB
+dist/adapters/jest/run-isolated.js                           3.55 kB │ gzip:  1.56 kB
+dist/core/run/apply-batch-result.js                          3.56 kB │ gzip:  1.48 kB
+dist/core/hints/infer-expression-type.js                     3.57 kB │ gzip:  1.21 kB
+dist/core/run/read-isolated-unit.js                          3.64 kB │ gzip:  1.34 kB
+dist/adapters/node-test/run-dry.js                           3.69 kB │ gzip:  1.54 kB
+dist/core/config/validate-config.js                          3.71 kB │ gzip:  1.31 kB
+dist/core/hints/infer-member-type.js                         3.71 kB │ gzip:  1.36 kB
+dist/cli/report/build-run-report.js                          3.73 kB │ gzip:  1.46 kB
+dist/adapters/vitest/start-vitest-session.js                 3.76 kB │ gzip:  1.60 kB
+dist/cli/html/live.css.js                                    3.84 kB │ gzip:  1.11 kB
+dist/core/mutators/shared/get-logical-drops.js               3.85 kB │ gzip:  1.31 kB
+dist/cli/diff/format-change.js                               3.87 kB │ gzip:  1.58 kB
+dist/core/hints/infer-call-type.js                           3.88 kB │ gzip:  1.51 kB
+dist/core/parser/parse-template-expressions.js               3.99 kB │ gzip:  1.60 kB
+dist/core/typecheck/check-survivor-types.js                  4.06 kB │ gzip:  1.69 kB
+dist/core/cache/prepare-run-cache.js                         4.08 kB │ gzip:  1.69 kB
+dist/cli/html/favicon.svg.js                                 4.14 kB │ gzip:  1.59 kB
+dist/core/cache/create-run-cache.js                          4.26 kB │ gzip:  1.57 kB
+dist/core/syntax/find-compiler-pins.js                       4.31 kB │ gzip:  1.57 kB
+dist/adapters/mocha/start-mocha-session.js                   4.33 kB │ gzip:  1.81 kB
+dist/adapters/mocha/preload/create-mocha-tracker.js          4.41 kB │ gzip:  1.73 kB
+dist/core/mutators/missing-await.js                          4.41 kB │ gzip:  1.74 kB
+dist/core/mutators/shared/get-condition-constants.js         4.46 kB │ gzip:  1.68 kB
+dist/core/syntax/create-syntax-helpers.js                    4.47 kB │ gzip:  1.44 kB
+dist/adapters/mocha/run-dry.js                               4.62 kB │ gzip:  1.90 kB
+dist/core/regex/collect-pattern-changes.js                   4.64 kB │ gzip:  1.93 kB
+dist/core/syntax/solve-value-bounds.js                       4.81 kB │ gzip:  1.74 kB
+dist/core/syntax/get-value-bound.js                          4.88 kB │ gzip:  1.75 kB
+dist/cli/create-run-progress.js                              4.98 kB │ gzip:  1.94 kB
+dist/adapters/node-test/start-node-test-session.js           5.03 kB │ gzip:  2.17 kB
+dist/adapters/vitest/run-dry.js                              5.11 kB │ gzip:  1.93 kB
+dist/cli/html/styles/colors.css.js                           5.14 kB │ gzip:  0.92 kB
+dist/core/mutators/assignment-operator.js                    5.21 kB │ gzip:  1.91 kB
+dist/core/mutators/string-literal.js                         5.29 kB │ gzip:  2.10 kB
+dist/cli/report/format-run-text-report.js                    5.39 kB │ gzip:  2.19 kB
+dist/adapters/jest/start-jest-session.js                     5.51 kB │ gzip:  2.11 kB
+dist/core/hints/infer-annotation-type.js                     5.53 kB │ gzip:  1.83 kB
+dist/cli/run-mutation.js                                     5.76 kB │ gzip:  2.21 kB
+dist/adapters/jest/run-dry.js                                5.91 kB │ gzip:  2.35 kB
+dist/core/skips/skip-rules.js                                5.95 kB │ gzip:  0.93 kB
+dist/core/mutators/statement-removal.js                      5.98 kB │ gzip:  2.04 kB
+dist/adapters/jest/filter-jest-arguments.js                  6.32 kB │ gzip:  2.21 kB
+dist/adapters/shared/track-file-reads.js                     6.46 kB │ gzip:  2.45 kB
+dist/core/generate/group-replacement.js                      6.54 kB │ gzip:  2.23 kB
+dist/core/parser/scan-script-blocks.js                       6.70 kB │ gzip:  2.20 kB
+dist/core/mutators/method-call.js                            6.95 kB │ gzip:  2.24 kB
+dist/core/generate/generate-file-mutants.js                  7.28 kB │ gzip:  2.54 kB
+dist/core/mutators/return-value.js                           7.64 kB │ gzip:  2.63 kB
+dist/cli/html/styles/base.css.js                             8.20 kB │ gzip:  1.77 kB
+dist/core/run/run-dry-phase.js                               9.22 kB │ gzip:  3.15 kB
+dist/cli/parse-arguments.js                                  9.42 kB │ gzip:  3.05 kB
+dist/core/generate/collect-candidates.js                     9.99 kB │ gzip:  3.75 kB
+dist/core/mutators/shared/get-comparison-plan.js            10.35 kB │ gzip:  3.55 kB
+dist/core/hints/analyze-scopes.js                           12.05 kB │ gzip:  3.31 kB
+dist/adapters/jest/worker/vm-setup.js                       12.33 kB │ gzip:  3.80 kB
+dist/adapters/vitest/runner.js                              15.66 kB │ gzip:  5.06 kB
+dist/core/run-mutants.js                                    16.09 kB │ gzip:  5.44 kB
+dist/cli/html/fonts/sora-regular.woff2.js                   31.12 kB │ gzip: 23.44 kB
+dist/cli/html/fonts/sora-bold.woff2.js                      31.22 kB │ gzip: 23.53 kB
+dist/adapters/jest/worker/worker.js                         51.31 kB │ gzip: 14.50 kB
+dist/cli/html/report.css.js                                 56.01 kB │ gzip:  8.91 kB
+dist/cli/html/client/main.js                                88.00 kB │ gzip: 27.54 kB
+dist/cli/html/client/live.js                               101.86 kB │ gzip: 32.05 kB
+dist/cli/html/fonts/jetbrains-mono.woff2.js                122.94 kB │ gzip: 92.62 kB
+
+✓ built in 12.45s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 12.2s of the 12.4s build (98%).
+
+  total  %build  calls    avg    max  callback
+  10.5s     84%      1  10.5s  10.5s  plugin unplugin-dts · buildStart
+      -       -     12      -      -  plugin vite:asset · load
+      -       -    869      -      -  plugin mootant:inline-bundle · load
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+
+ RUN  v5.1.2 /workspace/work/pool
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:03:07
+   Duration  248ms (tests 40%, transform 39%, import 15%, worker 6%)
+
+✔ waives delivery on large orders (7.630391ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.281218
+✔ dry run  1 test in 0.3s
+✔ waives delivery on large orders (1.72252ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.888247
+✖ waives delivery on large orders (2.897551ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.410984
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.897551ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/pool/check-node-test-hMGo6I0v/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ waives delivery on large orders (1.903385ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.933237
+✔ testing 3 mutants  3/3 test runs in 0.2s
+✖ waives delivery on large orders (2.969245ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.470702
+
+✖ failing tests:
+
+test at test/price.test.js:6:1
+✖ waives delivery on large orders (2.969245ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/work/pool/check-node-test-hMGo6I0v/test/price.test.js:7:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✔ retrying 1 mutant  1/1 test runs in 0.1s
+node-test s0bqt6sffdq5 Survived null
+node-test 6y57cezn0qfn Killed test/price.test.js
+node-test 6c0vd8cpr0bx Survived null
+(node:312071) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dry run  1 test in 0.3s
+(node:312079) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ testing 3 mutants  3/3 test runs in 0.8s
+(node:312095) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retrying 1 mutant  1/1 test runs in 0.4s
+jest s0bqt6sffdq5 Survived null
+jest 6y57cezn0qfn Killed test/price.test.js
+jest 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.2s
+✔ testing 3 mutants  3/3 test runs in 0.4s
+✔ retrying 1 mutant  1/1 test runs in 0.4s
+mocha s0bqt6sffdq5 Survived null
+mocha 6y57cezn0qfn Killed test/price.test.js
+mocha 6c0vd8cpr0bx Survived null
+✔ dry run  1 test in 0.4s
+✔ testing 3 mutants  3/3 test runs in 0.8s
+✔ retrying 1 mutant  1/1 test runs in 0.3s
+vitest s0bqt6sffdq5 Survived null
+vitest 6y57cezn0qfn Killed test/price.test.js
+vitest 6c0vd8cpr0bx Survived null
+Сравнение вердиктов: base = `../variant-scale/node-test.json`, proto = `../variant-pool/node-test.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `../variant-scale/mocha.json`, proto = `../variant-pool/mocha.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `../variant-scale/jest.json`, proto = `../variant-pool/jest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
+Сравнение вердиктов: base = `../variant-scale/vitest.json`, proto = `../variant-pool/vitest.json`
+
+Сравниваемые поля: status, file, test, cause. Мутантов: base 3, proto 3; совпало 3, расхождений 0. **Эквивалентны.**
+
+| статус | base | proto |
+|---|---:|---:|
+| Killed | 1 | 1 |
+| Survived | 2 | 2 |
+| score | 33.33 | 33.33 |
+
+Переходы статусов (base → proto):
+
+- Killed → Killed: 1
+- Survived → Survived: 2
