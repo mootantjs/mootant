@@ -18,7 +18,7 @@
 
 Сохрани исходную сборку из чистого checkout в отдельном рабочем дереве без новой ветки. Команды выполняй в одной сессии Bash на Linux с Python 3.9+. Патч из ветки анализа служит ориентиром, проверь его содержимое перед переносом.
 
-```sh
+```bash
 set -euo pipefail
 root=$PWD
 lab=$(mktemp -d)
@@ -47,7 +47,7 @@ SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile
 
 Выполни `pnpm exec vitest run test/core/generate test/core/text`. Добавь регрессии на смешение await, yield, async generator, JSX, CommonJS, TypeScript, null и обыкновенного выражения. Сравни один и тот же текст в разных окружениях, 48 и 49 кодовых единиц, 128 и 129 записей. Отрицательный контроль с исключённым флагом async или generator должен менять результат теста.
 
-```sh
+```bash
 pnpm build
 cd "$lab/control"
 python3 "$scripts/run.py" "$lab/list" base=. memo="$root" --rounds 6 --tasks core,dense

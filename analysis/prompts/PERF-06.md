@@ -18,7 +18,7 @@
 
 Сохрани исходную сборку из чистого checkout в отдельном рабочем дереве без новой ветки. Команды выполняй в одной сессии Bash на Linux с Python 3.9+. Патч из ветки анализа служит ориентиром, проверь его содержимое перед переносом.
 
-```sh
+```bash
 set -euo pipefail
 root=$PWD
 lab=$(mktemp -d)
@@ -46,7 +46,7 @@ SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile
 
 Выполни дополнительно `pnpm exec vitest run test/core/tree test/core/hints`. Микротест сопоставляет типы, диапазоны, родительское начало, ключ и индекс в двух режимах обхода, в том числе с пропуском BlockStatement. Проверь, что искусственная перестановка ключей в стеке ломает тест.
 
-```sh
+```bash
 pnpm build
 cd "$lab/control"
 python3 "$scripts/run.py" "$lab/list" base=. walk="$root" --rounds 6 --tasks core,dense

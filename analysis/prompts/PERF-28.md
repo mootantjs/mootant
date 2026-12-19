@@ -23,10 +23,11 @@ set -euo pipefail
 git fetch origin analysis/2026-12
 report=$(git rev-parse FETCH_HEAD)
 lab=$(mktemp -d)
-git archive "$report" analysis/bench/harness analysis/experiments/bench/ms analysis/tools/compare-verdicts.mjs analysis/architecture/verdicts.sh | tar -x -C "$lab"
+git archive "$report" analysis/bench/README.md analysis/bench/harness analysis/experiments/bench/ms analysis/tools/compare-verdicts.mjs analysis/architecture/verdicts.sh | tar -x -C "$lab"
 git show "$report:analysis/experiments/bench/PERF-28.diff" > "$lab/probe.diff"
 git show "$report:analysis/bench/jest-parallel.md"
 bench="$lab/analysis/bench"
+cat "$bench/README.md"
 mkdir "$lab/package"
 git archive 219ac2d3c560f8e768cada9262455506baf9ded0 | tar -x -C "$lab/package"
 (cd "$lab/package" && SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile && pnpm build && npm pack --ignore-scripts --pack-destination "$bench")

@@ -23,12 +23,13 @@ set -euo pipefail
 git fetch origin analysis/2026-12
 report=$(git rev-parse FETCH_HEAD)
 lab=$(mktemp -d)
-git archive "$report" analysis/bench/harness analysis/experiments/bench/ms analysis/tools/compare-verdicts.mjs analysis/tools/adapter-oracle analysis/architecture/verdicts.sh | tar -x -C "$lab"
+git archive "$report" analysis/bench/README.md analysis/bench/harness analysis/experiments/bench/ms analysis/tools/compare-verdicts.mjs analysis/tools/adapter-oracle analysis/architecture/verdicts.sh | tar -x -C "$lab"
 git show "$report:analysis/experiments/bench/PERF-23.diff" > "$lab/probe.diff"
 git show "$report:analysis/bench/jest-parallel.md"
 git show "$report:analysis/prompts/BUG-907.md"
 tools="$lab/analysis/tools"
 bench="$lab/analysis/bench"
+cat "$bench/README.md"
 pnpm install --frozen-lockfile
 pnpm build
 cp -a dist "$lab/original"

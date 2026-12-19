@@ -16,7 +16,7 @@
 
 Подтверждено для `readChangedLines` с прогревом и 11 чередующимися парами на Linux, Node 24.22.3. У 100 файлов 23,24 [20,38–27,21] → 17,64 [15,71–22,90] мс. У 5 000 файлов 122,93 [114,38–225,12] → 79,70 [68,08–335,62] мс. В каждой паре полностью совпали хеш общего предка, пути и номера строк. Все 24 теста test/core/git прошли.
 
-```sh
+```bash
 git fetch origin analysis/2026-12
 lab=$(mktemp -d)
 git show FETCH_HEAD:analysis/experiments/perf-git.diff > "$lab/proto.diff"

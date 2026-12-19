@@ -20,7 +20,7 @@
 
 Сохрани исходную сборку из чистого checkout в отдельном рабочем дереве без новой ветки. Команды выполняй в одной сессии Bash на Linux с Python 3.9+. Патч из ветки анализа служит ориентиром, проверь его содержимое перед переносом.
 
-```sh
+```bash
 set -euo pipefail
 root=$PWD
 lab=$(mktemp -d)
@@ -48,7 +48,7 @@ SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile
 
 Запусти также `pnpm exec vitest run test/core/parser test/core/text test/core/generate`. Микрозамеры проверяют полное равенство результатов разбора файлов и замен, в том числе ошибочных, на контекстах с await, yield, JSX, CommonJS, BigInt, RegExp и Unicode. Добавь плагин, наблюдающий порядок свойств узлов и комментарии. Для каждой конфигурации ниже используй новый lab либо новые выходные пути. Последний сценарий ограничивает адресное пространство дочернего Node до 3 GiB и печатает выход каждого процесса. Проверь каждый код вручную.
 
-```sh
+```bash
 pnpm build
 cd "$lab/control"
 python3 "$scripts/run.py" "$lab/list" base=. stmt="$root" --rounds 6 --tasks core,dense

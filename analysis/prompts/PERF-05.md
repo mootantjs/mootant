@@ -18,7 +18,7 @@
 
 Сохрани исходную сборку из чистого checkout в отдельном рабочем дереве без новой ветки. Команды выполняй в одной сессии Bash на Linux с Python 3.9+. Патч из ветки анализа служит ориентиром, проверь его содержимое перед переносом.
 
-```sh
+```bash
 set -euo pipefail
 root=$PWD
 lab=$(mktemp -d)
@@ -46,7 +46,7 @@ SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile
 
 Проверь самую раннюю поддерживаемую версию Node 20.19.0 (`package.json:174`) и Node 24. Запусти дополнительно `pnpm exec vitest run test/core/identity`. Для сравнений с одной и с обеими правками используй отдельные выходные каталоги. Включи повторы, CRLF, CR, emoji, длинные замены и пустую область видимости. CLI-сравнение должно обнаружить даже изменение одного id.
 
-```sh
+```bash
 pnpm build
 cd "$lab/control"
 python3 "$scripts/run.py" "$lab/list" base=. id="$root" --rounds 6 --tasks core,dense

@@ -23,11 +23,12 @@ set -euo pipefail
 git fetch origin analysis/2026-12
 report=$(git rev-parse FETCH_HEAD)
 lab=$(mktemp -d)
-git archive "$report" analysis/bench/harness analysis/experiments/bench/sprintf analysis/tools/compare-verdicts.mjs analysis/architecture/verdicts.sh | tar -x -C "$lab"
+git archive "$report" analysis/bench/README.md analysis/bench/harness analysis/experiments/bench/sprintf analysis/tools/compare-verdicts.mjs analysis/architecture/verdicts.sh | tar -x -C "$lab"
 git show "$report:analysis/bench/mocha-launch.md"
 git show "$report:analysis/experiments/perf-mocha-direct.diff" > "$lab/first.diff"
 git show "$report:analysis/experiments/bench/PERF-27.diff" > "$lab/second.diff"
 bench="$lab/analysis/bench"
+cat "$bench/README.md"
 mkdir "$lab/package"
 git archive 219ac2d3c560f8e768cada9262455506baf9ded0 | tar -x -C "$lab/package"
 (cd "$lab/package" && SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile && pnpm build && npm pack --ignore-scripts --pack-destination "$bench")
@@ -70,6 +71,26 @@ mv mocha-results "$lab/"
 node "$bench/harness/lib/summarize-prototypes.ts" "$lab/data" "$lab/mocha-results"
 node "$bench/harness/lib/summarize-mocha-control.ts" "$lab/mocha-results" "$lab/data/controls.json"
 node "$bench/harness/lib/summarize-race.ts" "$lab/mocha-results" "$lab/data/stryker.json"
+for file in "$lab/mocha-results"/{base,esm}-?.json; do
+  node "$lab/analysis/tools/compare-verdicts.mjs" "$lab/mocha-results/base-1.json" "$file" --strict
+done
+for name in entry tdd; do
+  node "$lab/analysis/tools/compare-verdicts.mjs" "$lab/mocha-results/$name-base.json" "$lab/mocha-results/$name-esm.json" --strict
+done
+node --input-type=module - "$lab/data/controls.json" <<'JS'
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+let { controls, matrix, esm } = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+assert.deepEqual(esm, [true, true, true])
+for (let name of ['entry', 'tdd']) {
+  let trial = controls.find(row => row.name === name && row.variant === 'esm')
+  assert.equal(trial.usesESM, name === 'entry')
+  assert.deepEqual(trial.differences, [])
+}
+let trials = matrix.filter(row => row.variant === 'esm')
+assert.deepEqual(trials.map(row => row.runner).sort(), ['jest', 'mocha', 'node-test', 'vitest'])
+for (let trial of trials) assert.deepEqual(trial.differences, [])
+JS
 pnpm test
 ```
 
