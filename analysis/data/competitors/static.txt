@@ -1,0 +1,47 @@
+{
+  files: 148,
+  mutants: 5530,
+  skipped: 3717,
+  heuristic: 1265,
+  diagnostics: []
+}
+strict 6879
+instrumenter 10.2.0
+stryker 6535 mootant 5530 exact overlap 2225
+mootant
+  comparison-operator        610/  896
+  string-literal             724/  803
+  logical-operator           128/  782
+  array-element                0/  630
+  object-property              0/  526
+  number-literal               0/  392
+  condition                  166/  310
+  return-value                 0/  219
+  method-call                162/  210
+  arithmetic-operator        176/  197
+  statement-removal           81/  193
+  boolean-literal             93/   93
+  missing-await                0/   91
+  regex-pattern               30/   85
+  optional-chaining           41/   46
+  assignment-operator         14/   42
+  unary-operator               0/   14
+  regex-flag                   0/    1
+stryker
+  ConditionalExpression      795/ 1688
+  StringLiteral              724/ 1151
+  BlockStatement               0/  844
+  EqualityOperator           109/  745
+  LogicalOperator              0/  431
+  ArrayDeclaration             0/  299
+  ObjectLiteral                0/  281
+  ArrowFunction                0/  211
+  ArithmeticOperator         176/  197
+  BooleanLiteral              93/  195
+  MethodExpression           162/  177
+  CallExpression              81/  106
+  Regex                       30/   81
+  AssignmentOperator          14/   61
+  OptionalChaining            41/   46
+  UnaryOperator                0/   14
+  UpdateOperator               0/    8

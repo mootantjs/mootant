@@ -1,0 +1,54 @@
+diff --git a/review/annotations/package.json b/review/annotations/package.json
+new file mode 100644
+index 0000000..8c93265
+--- /dev/null
++++ b/review/annotations/package.json
+@@ -0,0 +1,13 @@
++{
++  "name": "check-scope",
++  "private": true,
++  "type": "module",
++  "scripts": {
++    "test": "node --test"
++  },
++  "mootant": {
++    "run": {
++      "runner": "node-test"
++    }
++  }
++}
+diff --git a/review/annotations/run.sh b/review/annotations/run.sh
+new file mode 100644
+index 0000000..bd53d15
+--- /dev/null
++++ b/review/annotations/run.sh
+@@ -0,0 +1,6 @@
++#!/usr/bin/env bash
++# Run from a built checkout on Node.js 24. No GitHub service required.
++set -euo pipefail
++cd review/annotations
++GITHUB_STEP_SUMMARY="$PWD/summary.md" node ../../bin/mootant.js run src --format github --no-cache --concurrency 1 --no-color > github.log
++grep '^::' github.log
+diff --git a/review/annotations/src/grid.mjs b/review/annotations/src/grid.mjs
+new file mode 100644
+index 0000000..bf2f51c
+--- /dev/null
++++ b/review/annotations/src/grid.mjs
+@@ -0,0 +1,4 @@
++export let row = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
++export let price = 99
++export let offset = 32
++export let limit = 42
+diff --git a/review/annotations/test/grid.test.mjs b/review/annotations/test/grid.test.mjs
+new file mode 100644
+index 0000000..6e84a02
+--- /dev/null
++++ b/review/annotations/test/grid.test.mjs
+@@ -0,0 +1,7 @@
++import { test } from 'node:test'
++
++import { row, price, offset, limit } from '../src/grid.mjs'
++
++test('loads the exported settings', () => {
++  void [row, price, offset, limit]
++})
