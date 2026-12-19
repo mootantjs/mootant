@@ -128,6 +128,12 @@ for (let project of projects) {
     lines.push('Ноябрь, первый холодный run Mootant — ' + oldCold.totalMutants + ' мутантов, score ' + oldCold.score + '%.', '')
   }
 }
+let latest = runs.map(row => row.timer.end).toSorted().at(-1)
+if (latest) {
+  lines.splice(2, 0, 'Собрано ' + runs.length + ' запусков в ' + runs.length / 3 +
+    ' сериях. Последнее измерение завершилось ' + latest.slice(0, 19).replace('T', ' ') +
+    ' UTC. [Параметры и время](cells.json) · [Сверка замен](comparisons.json) · [Методика](../../04-performance.md).', '')
+}
 writeFileSync(join(out, 'cells.json'), JSON.stringify(runs, null, 2) + '\n')
 writeFileSync(join(out, 'verdicts.json'), JSON.stringify(ledger) + '\n')
 writeFileSync(join(out, 'measurements.md'), lines.join('\n') + '\n')
