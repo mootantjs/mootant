@@ -1,5 +1,319 @@
 [
   {
+    "project": "cheerio",
+    "point": "s-cold",
+    "stem": "cheerio.s-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:17:59.698Z",
+      "end": "2026-12-19T16:20:16.863Z",
+      "ms": 137164.60947300002,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 733,
+      "Survived": 80,
+      "Timeout": 11
+    },
+    "score": 89.86,
+    "bytes": 771760,
+    "targeted": 84,
+    "total": 828,
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "s-cold",
+    "stem": "cheerio.s-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:20:16.951Z",
+      "end": "2026-12-19T16:22:37.529Z",
+      "ms": 140576.93323099997,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 733,
+      "Survived": 80,
+      "Timeout": 11
+    },
+    "score": 89.86,
+    "bytes": 770979,
+    "targeted": 84,
+    "total": 828,
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "s-cold",
+    "stem": "cheerio.s-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:22:37.620Z",
+      "end": "2026-12-19T16:24:58.994Z",
+      "ms": 141373.448767,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 733,
+      "Survived": 80,
+      "Timeout": 11
+    },
+    "score": 89.86,
+    "bytes": 770973,
+    "targeted": 84,
+    "total": 828,
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "s-cold",
+    "stem": "path-to-regexp.s-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:14:10.580Z",
+      "end": "2026-12-19T16:15:20.445Z",
+      "ms": 69863.486048,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 462,
+      "Timeout": 19,
+      "Survived": 24
+    },
+    "score": 94.5,
+    "bytes": 702346,
+    "targeted": 28,
+    "total": 509,
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "s-cold",
+    "stem": "path-to-regexp.s-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:15:20.524Z",
+      "end": "2026-12-19T16:16:31.683Z",
+      "ms": 71157.885497,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 462,
+      "Timeout": 19,
+      "Survived": 24
+    },
+    "score": 94.5,
+    "bytes": 702339,
+    "targeted": 28,
+    "total": 509,
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "s-cold",
+    "stem": "path-to-regexp.s-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:16:31.770Z",
+      "end": "2026-12-19T16:17:45.510Z",
+      "ms": 73738.577118,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 4,
+      "Killed": 462,
+      "Timeout": 19,
+      "Survived": 24
+    },
+    "score": 94.5,
+    "bytes": 702321,
+    "targeted": 28,
+    "total": 509,
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "s-cold",
+    "stem": "fast-json-stringify.s-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:25:49.745Z",
+      "end": "2026-12-19T16:30:01.950Z",
+      "ms": 252204.042854,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 336,
+      "Survived": 57,
+      "Timeout": 1
+    },
+    "score": 85.53,
+    "bytes": 527673,
+    "targeted": 57,
+    "total": 394,
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "s-cold",
+    "stem": "fast-json-stringify.s-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:30:02.034Z",
+      "end": "2026-12-19T16:34:08.144Z",
+      "ms": 246108.72963999998,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 337,
+      "Survived": 56,
+      "Timeout": 1
+    },
+    "score": 85.79,
+    "bytes": 527865,
+    "targeted": 56,
+    "total": 394,
+    "differences": [
+      [
+        [
+          "lib/validator.js:314",
+          "Survived",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "lib/validator.js:314",
+          "Killed",
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    ]
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "s-cold",
+    "stem": "fast-json-stringify.s-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T16:34:08.246Z",
+      "end": "2026-12-19T16:38:21.338Z",
+      "ms": 253091.058171,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 338,
+      "Survived": 55,
+      "Timeout": 1
+    },
+    "score": 86.04,
+    "bytes": 528062,
+    "targeted": 55,
+    "total": 394,
+    "differences": [
+      [
+        [
+          "lib/validator.js:295",
+          "Survived",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "lib/validator.js:295",
+          "Killed",
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        [
+          "lib/validator.js:303",
+          "Survived",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "lib/validator.js:303",
+          "Killed",
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    ]
+  },
+  {
     "project": "ms",
     "point": "m-cold",
     "stem": "ms.m-cold.1",
