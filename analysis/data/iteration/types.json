@@ -486,6 +486,198 @@
           "cached": false
         }
       ]
+    },
+    {
+      "label": "initial/base.1",
+      "start": "2026-12-19T14:49:06.480Z",
+      "end": "2026-12-19T14:49:45.062Z",
+      "exit": 0,
+      "wallMs": 38581.208,
+      "duration": {
+        "typecheck": 3394,
+        "batch": null,
+        "isolated": 31819,
+        "startup": 1023,
+        "dryRun": 1830,
+        "total": 38066
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": null,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "initial/probe.1",
+      "start": "2026-12-19T14:49:45.209Z",
+      "end": "2026-12-19T14:50:24.390Z",
+      "exit": 0,
+      "wallMs": 39179.621,
+      "duration": {
+        "typecheck": 3684,
+        "batch": null,
+        "isolated": 32002,
+        "startup": 1043,
+        "dryRun": 1704,
+        "total": 38434
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": 485664,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "initial/probe.2",
+      "start": "2026-12-19T14:50:24.537Z",
+      "end": "2026-12-19T14:51:03.119Z",
+      "exit": 0,
+      "wallMs": 38581.22,
+      "duration": {
+        "typecheck": 4101,
+        "batch": null,
+        "isolated": 31702,
+        "startup": 920,
+        "dryRun": 1455,
+        "total": 38178
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": 485664,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "initial/base.2",
+      "start": "2026-12-19T14:51:03.294Z",
+      "end": "2026-12-19T14:51:41.902Z",
+      "exit": 0,
+      "wallMs": 38607.072,
+      "duration": {
+        "typecheck": 3727,
+        "batch": null,
+        "isolated": 31795,
+        "startup": 1349,
+        "dryRun": 1310,
+        "total": 38180
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": null,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "initial/base.3",
+      "start": "2026-12-19T14:51:42.051Z",
+      "end": "2026-12-19T14:52:20.775Z",
+      "exit": 0,
+      "wallMs": 38722.936,
+      "duration": {
+        "typecheck": 3344,
+        "batch": null,
+        "isolated": 32393,
+        "startup": 1351,
+        "dryRun": 1211,
+        "total": 38298
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": null,
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "initial/probe.3",
+      "start": "2026-12-19T14:52:20.926Z",
+      "end": "2026-12-19T14:52:59.699Z",
+      "exit": 0,
+      "wallMs": 38771.979,
+      "duration": {
+        "typecheck": 3979,
+        "batch": null,
+        "isolated": 31528,
+        "startup": 1020,
+        "dryRun": 1466,
+        "total": 37993
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "manifestBytes": 485664,
+      "same": 144,
+      "differences": []
     }
   ],
   "original": {
