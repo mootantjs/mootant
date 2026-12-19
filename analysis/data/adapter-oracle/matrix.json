@@ -1,0 +1,1364 @@
+{
+  "lab-node-test-matrix": {
+    "command": "node --test --test-reporter=tap",
+    "reference": [
+      {
+        "id": "tbttg58ssgtt",
+        "file": "src/direct.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "wjqd23ne76ch",
+        "file": "src/hidden.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "x97x352qefcv",
+        "file": "src/plain.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7kq6qzrd3v6f",
+        "file": "src/seen.js",
+        "original": "seen.clear()",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "2nde6pq8yc5s",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "true",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "33vsyqjb1t2r",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7tja3rd52g7n",
+        "file": "src/seen.js",
+        "original": "false",
+        "replacement": "true",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "6he1q3eqh4de",
+        "file": "src/seen.js",
+        "original": "seen.add(id)",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "t7es8e1w2esc",
+        "file": "src/seen.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "dual": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "fast": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "worker-hang"
+        ],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "parallel": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "single": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-matrix": {
+    "command": "vitest run",
+    "reference": [
+      {
+        "id": "tbttg58ssgtt",
+        "file": "src/direct.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "wjqd23ne76ch",
+        "file": "src/hidden.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "x97x352qefcv",
+        "file": "src/plain.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7kq6qzrd3v6f",
+        "file": "src/seen.js",
+        "original": "seen.clear()",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "2nde6pq8yc5s",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "true",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "33vsyqjb1t2r",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7tja3rd52g7n",
+        "file": "src/seen.js",
+        "original": "false",
+        "replacement": "true",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "6he1q3eqh4de",
+        "file": "src/seen.js",
+        "original": "seen.add(id)",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "t7es8e1w2esc",
+        "file": "src/seen.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "dual": {
+        "score": 33.33,
+        "totalTests": 3,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "fast": {
+        "score": 44.44,
+        "totalTests": 3,
+        "totalCached": null,
+        "totalBatch": 4,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "batch"
+          ],
+          "wjqd23ne76ch": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "batch"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "batch"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "batch"
+          ]
+        }
+      },
+      "parallel": {
+        "score": 33.33,
+        "totalTests": 3,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "single": {
+        "score": 33.33,
+        "totalTests": 3,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-jest-matrix": {
+    "command": "jest --runInBand",
+    "reference": [
+      {
+        "id": "tbttg58ssgtt",
+        "file": "src/direct.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "wjqd23ne76ch",
+        "file": "src/hidden.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "x97x352qefcv",
+        "file": "src/plain.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7kq6qzrd3v6f",
+        "file": "src/seen.js",
+        "original": "seen.clear()",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "2nde6pq8yc5s",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "true",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "33vsyqjb1t2r",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7tja3rd52g7n",
+        "file": "src/seen.js",
+        "original": "false",
+        "replacement": "true",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "6he1q3eqh4de",
+        "file": "src/seen.js",
+        "original": "seen.add(id)",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "t7es8e1w2esc",
+        "file": "src/seen.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "dual": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "config-overridden"
+        ],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "fast": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "config-overridden"
+        ],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "parallel": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [
+          "config-overridden"
+        ],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "single": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-mocha-matrix": {
+    "command": "mocha",
+    "reference": [
+      {
+        "id": "tbttg58ssgtt",
+        "file": "src/direct.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "wjqd23ne76ch",
+        "file": "src/hidden.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "x97x352qefcv",
+        "file": "src/plain.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7kq6qzrd3v6f",
+        "file": "src/seen.js",
+        "original": "seen.clear()",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "2nde6pq8yc5s",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "true",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "33vsyqjb1t2r",
+        "file": "src/seen.js",
+        "original": "seen.has(id)",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "7tja3rd52g7n",
+        "file": "src/seen.js",
+        "original": "false",
+        "replacement": "true",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "6he1q3eqh4de",
+        "file": "src/seen.js",
+        "original": "seen.add(id)",
+        "replacement": ";",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "t7es8e1w2esc",
+        "file": "src/seen.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "dual": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "fast": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "parallel": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "single": {
+        "score": 44.44,
+        "totalTests": 4,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "tbttg58ssgtt": [
+            "Killed",
+            "assertion",
+            "test/direct.test.js",
+            "isolated"
+          ],
+          "wjqd23ne76ch": [
+            "Killed",
+            "assertion",
+            "test/hidden.test.js",
+            "isolated"
+          ],
+          "x97x352qefcv": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7kq6qzrd3v6f": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "2nde6pq8yc5s": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ],
+          "33vsyqjb1t2r": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "7tja3rd52g7n": [
+            "NoCoverage",
+            null,
+            null,
+            null
+          ],
+          "6he1q3eqh4de": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "t7es8e1w2esc": [
+            "Killed",
+            "assertion",
+            "test/state.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-actual": {
+    "command": "vitest run",
+    "reference": [
+      {
+        "id": "nhap90vg50gj",
+        "file": "src/actual.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "nhap90vg50gj": [
+            "Killed",
+            "assertion",
+            "test/actual.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}

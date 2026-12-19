@@ -1,0 +1,118 @@
+{
+  "lab-node-test-matrix": {
+    "dual": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "fast": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "parallel": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    }
+  },
+  "lab-mocha-matrix": {
+    "dual": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "fast": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "parallel": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    }
+  },
+  "lab-jest-matrix": {
+    "dual": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "fast": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "parallel": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    }
+  },
+  "lab-vitest-matrix": {
+    "dual": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    },
+    "fast": {
+      "same": 8,
+      "differences": 1,
+      "compared": "status, file, test, cause",
+      "equivalent": false,
+      "details": [
+        {
+          "location": "src/seen.js:4:3",
+          "mutator": "statement-removal",
+          "base": {
+            "file": null,
+            "test": null,
+            "status": "Survived",
+            "cause": null
+          },
+          "proto": {
+            "file": "test/state.test.js",
+            "test": "tracks a fresh id:5",
+            "status": "Killed",
+            "cause": "assertion"
+          },
+          "fields": [
+            "status",
+            "file",
+            "test",
+            "cause"
+          ],
+          "id": "7kq6qzrd3v6f"
+        }
+      ]
+    },
+    "parallel": {
+      "same": 9,
+      "differences": 0,
+      "compared": "status, file, test, cause",
+      "equivalent": true,
+      "details": []
+    }
+  }
+}

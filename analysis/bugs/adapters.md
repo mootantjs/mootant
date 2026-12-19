@@ -84,3 +84,33 @@ bash analysis/tools/adapter-oracle/workers.sh mask
 bash analysis/tools/adapter-oracle/lab.sh node-test dynamic
 bash analysis/tools/adapter-oracle/lab.sh node-test mixed
 ```
+
+## Одинаковые фикстуры, четыре адаптера, четыре режима
+
+[Стенд](../tools/adapter-oracle/lab.sh) создаёт четыре ESM-файла исходников и четыре тестовых файла. Различаются импорт функции теста, команда проекта и настройки запуска Jest. Физический прогон по одному процессу на замену даёт для каждого раннера 4 падения и 5 успешных запусков. [Данные](../data/adapter-oracle/matrix.json) содержат 36 таких замен и 144 вердикта переключаемого кода, плюс отдельный контроль Vitest. Единица сравнения — совпало ли обнаружение конкретного id. Переключаемый код различает в том числе покрытые и непокрытые замены. В пяти успехах физического прогона один `NoCoverage` ожидаем по построению. В [фикстуре](../tools/adapter-oracle/seen.js) `track('x')` вызывается один раз, поэтому `return false` для повторного id не достигается (`7tja3rd52g7n`).
+
+| Раннер | Один воркер | Два воркера | Два и `--parallel-units` | Два и `--fast` |
+|---|---|---|---|---|
+| Node Test 24.22.3 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Mocha 12.0.3 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Jest 30.5.2 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Vitest 5.1.2 | 8/9 | 8/9 | 8/9 | 7/9 |
+
+**Одинаковый score скрывает компенсирующие ошибки.** Эталон даёт 44,44%. Vitest без батчей даёт 33,33% из-за одного пропуска. С `--fast` получается 44,44%, но id ошибочны уже в обе стороны. Из 144 сравнений совпали 139, все пять расхождений объясняют два известных ограничения. Это рисунок на небольшой специально подобранной фикстуре, считать процент ошибок на произвольном проекте по нему нельзя.
+
+1. Тест на нулях статически импортирует все три функции сложения и пропускает `left + right` → `left`. Для `x97x352qefcv` это единственный тест, везде Survived. Для `tbttg58ssgtt` сильная проверка загружает модуль по вычисленному имени прямо в тесте. Везде Killed. Для `wjqd23ne76ch` переносим вычисляемый `import()` в `helper.js` вне `src`. Только Vitest пропускает сильный тест и ставит Survived во всех режимах. Адаптер дополняет граф Vitest (`adapters/vitest/run-dry.ts:305`, `adapters/vitest/run-dry.ts:313`), сканируя сами файлы тестов (`adapters/vitest/find-computed-imports.ts:25`). Это оставшаяся граница [BUG-903](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bug-prompts/BUG-903.md), прямо описанная в `website/content/guide/compatibility.mdx:125`. Дополнительный контроль на прямом `vi.importActual` дал 1/1, Killed.
+2. В `--fast` Vitest вынес в батчи четыре вердикта. Удаление `seen.clear()` (`7kq6qzrd3v6f`) физически выживает. В повторениях `track('x')` видит в том же множестве id из предшествующего контрольного запуска и падает. Оба соседних контроля проходят, потому что очищают множество. Схема повторов — `adapters/vitest/runner.ts:718`, критерий доверия — `core/run/apply-batch-result.ts:324`, оговорка — `website/content/guide/configuration.mdx:343`. Полезно сверять по id и без `--fast` даже удачные ускорения при неизменном score.
+
+[Строгое сравнение](../tools/compare-verdicts.mjs) каждого режима с одним воркером учитывает также файл, имя и строку убившего теста, причину. Из [108 пар](../data/adapter-oracle/strict.json) единственное различие — `7kq6qzrd3v6f` в Vitest `--fast`. За пределами Vitest флаг отключается при проверке возможностей адаптера. В Jest так же отключается параллельное выполнение одного файла для разных мутантов (`core/run-mutants.ts:382`, `core/run-mutants.ts:389`, `adapters/vitest/index.ts:20`, `adapters/mocha/index.ts:22`, `adapters/node-test/index.ts:23`, `adapters/jest/index.ts:12`). Для Jest использован `NODE_OPTIONS=--experimental-vm-modules`. При двух воркерах явный `--concurrency 2` перекрыл `--runInBand` с предупреждением `config-overridden`. Первый запуск Node Test закончился ошибкой оболочки после записи всех четырёх отчётов, пока я правил обвязку для следующего сценария. Полностью повторил запуск с окончательной версией стенда, в данных оставил этот повтор. Одинаковые вердикты в обоих прогонах при разных предупреждениях `worker-hang` (4 и 1), подтверждение сняло все таймауты. Отсутствия гонок за пределами этой матрицы это не доказывает.
+
+```bash
+for runner in node-test mocha jest vitest; do
+  MODES="single fast dual parallel" bash analysis/tools/adapter-oracle/lab.sh "$runner" matrix
+done
+bash analysis/tools/adapter-oracle/lab.sh vitest actual
+for dir in lab-*-matrix-??????; do
+  for mode in dual parallel fast; do
+    node analysis/tools/compare-verdicts.mjs "$dir/single.json" "$dir/$mode.json" --strict --json
+  done
+done
+```
