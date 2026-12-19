@@ -6,9 +6,13 @@ import sys
 
 work = Path(sys.argv[1])
 series = []
-for label in ['seed', 'base.1', 'probe.1', 'probe.2', 'base.2', 'base.3', 'probe.3', 'probe.4',
+labels = ['seed', 'base.1', 'probe.1', 'probe.2', 'base.2', 'base.3', 'probe.3', 'probe.4',
               'base.4', 'flag.seed', 'flag.same', 'flag.edit', 'flag.fresh', 'flag.restored',
-              'flag.appeared', 'flag.now']:
+              'flag.appeared', 'flag.now']
+if (work / 'initial').exists():
+    labels.extend(f'initial/{case}' for case in ('base.1', 'probe.1', 'probe.2',
+                                                 'base.2', 'base.3', 'probe.3'))
+for label in labels:
     time = json.loads((work / (label + '.time')).read_text())
     report = json.loads((work / (label + '.json')).read_text())
     summary = report['summary']
@@ -19,6 +23,10 @@ for label in ['seed', 'base.1', 'probe.1', 'probe.2', 'base.2', 'base.3', 'probe
                  totalCached=summary['totalCached'], runs=summary['runs'],
                  hit=(work / (label + '.hit')).is_file(),
                  diagnostics=[d['code'] for d in report['diagnostics']])
+    if label.startswith('initial/'):
+        manifest = work / (label + '.snapshot')
+        point['manifestBytes'] = manifest.stat().st_size if manifest.exists() else None
+        assert summary['totalCached'] == 0 and point['runs'].get('dry') == 1
     if label.startswith('flag.'):
         point['verdicts'] = [{k: m.get(k) for k in ('id', 'status', 'message', 'killedIn', 'cached')}
                              for m in report['mutants']]

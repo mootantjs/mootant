@@ -1,0 +1,527 @@
+{
+  "series": [
+    {
+      "label": "seed",
+      "start": "2026-12-19T14:19:22.299Z",
+      "end": "2026-12-19T14:20:01.921Z",
+      "exit": 0,
+      "wallMs": 39619.948,
+      "duration": {
+        "typecheck": 3638,
+        "batch": null,
+        "isolated": 32649,
+        "startup": 1471,
+        "dryRun": 1351,
+        "total": 39108
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ]
+    },
+    {
+      "label": "base.1",
+      "start": "2026-12-19T14:20:02.048Z",
+      "end": "2026-12-19T14:20:06.270Z",
+      "exit": 0,
+      "wallMs": 4220.712,
+      "duration": {
+        "typecheck": 3583,
+        "batch": null,
+        "isolated": 14,
+        "startup": 167,
+        "dryRun": 58,
+        "total": 3822
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "probe.1",
+      "start": "2026-12-19T14:20:06.449Z",
+      "end": "2026-12-19T14:20:07.425Z",
+      "exit": 0,
+      "wallMs": 975.192,
+      "duration": {
+        "typecheck": 315,
+        "batch": null,
+        "isolated": 17,
+        "startup": 191,
+        "dryRun": 76,
+        "total": 600
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "probe.2",
+      "start": "2026-12-19T14:20:07.571Z",
+      "end": "2026-12-19T14:20:08.881Z",
+      "exit": 0,
+      "wallMs": 1309.177,
+      "duration": {
+        "typecheck": 373,
+        "batch": null,
+        "isolated": 25,
+        "startup": 463,
+        "dryRun": 104,
+        "total": 964
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "base.2",
+      "start": "2026-12-19T14:20:09.025Z",
+      "end": "2026-12-19T14:20:13.787Z",
+      "exit": 0,
+      "wallMs": 4761.522,
+      "duration": {
+        "typecheck": 4113,
+        "batch": null,
+        "isolated": 17,
+        "startup": 180,
+        "dryRun": 59,
+        "total": 4370
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "base.3",
+      "start": "2026-12-19T14:20:13.951Z",
+      "end": "2026-12-19T14:20:18.079Z",
+      "exit": 0,
+      "wallMs": 4125.483,
+      "duration": {
+        "typecheck": 3491,
+        "batch": null,
+        "isolated": 15,
+        "startup": 163,
+        "dryRun": 61,
+        "total": 3729
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "probe.3",
+      "start": "2026-12-19T14:20:18.249Z",
+      "end": "2026-12-19T14:20:19.164Z",
+      "exit": 0,
+      "wallMs": 914.41,
+      "duration": {
+        "typecheck": 317,
+        "batch": null,
+        "isolated": 14,
+        "startup": 165,
+        "dryRun": 78,
+        "total": 574
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "probe.4",
+      "start": "2026-12-19T14:20:19.347Z",
+      "end": "2026-12-19T14:20:20.549Z",
+      "exit": 0,
+      "wallMs": 1200.67,
+      "duration": {
+        "typecheck": 562,
+        "batch": null,
+        "isolated": 23,
+        "startup": 180,
+        "dryRun": 84,
+        "total": 849
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "base.4",
+      "start": "2026-12-19T14:20:20.704Z",
+      "end": "2026-12-19T14:20:24.596Z",
+      "exit": 0,
+      "wallMs": 3891.332,
+      "duration": {
+        "typecheck": 3236,
+        "batch": null,
+        "isolated": 22,
+        "startup": 186,
+        "dryRun": 84,
+        "total": 3528
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "totalCached": 143,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [
+        "config-overridden"
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "label": "flag.seed",
+      "start": "2026-12-19T14:20:24.763Z",
+      "end": "2026-12-19T14:20:26.233Z",
+      "exit": 0,
+      "wallMs": 1468.786,
+      "duration": {
+        "typecheck": 764,
+        "batch": null,
+        "isolated": 90,
+        "startup": 146,
+        "dryRun": 136,
+        "total": 1135
+      },
+      "statuses": {
+        "Survived": 1
+      },
+      "totalCached": 0,
+      "runs": {
+        "dry": 1,
+        "isolated": 1
+      },
+      "hit": false,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null,
+          "killedIn": null,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "label": "flag.same",
+      "start": "2026-12-19T14:20:26.310Z",
+      "end": "2026-12-19T14:20:27.100Z",
+      "exit": 0,
+      "wallMs": 788.947,
+      "duration": {
+        "typecheck": 297,
+        "batch": null,
+        "isolated": 7,
+        "startup": 91,
+        "dryRun": 11,
+        "total": 406
+      },
+      "statuses": {
+        "Survived": 1
+      },
+      "totalCached": 1,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null,
+          "killedIn": null,
+          "cached": true
+        }
+      ],
+      "same": 1,
+      "differences": []
+    },
+    {
+      "label": "flag.edit",
+      "start": "2026-12-19T14:20:27.227Z",
+      "end": "2026-12-19T14:20:28.474Z",
+      "exit": 0,
+      "wallMs": 1246.198,
+      "duration": {
+        "typecheck": 801,
+        "batch": null,
+        "isolated": 8,
+        "startup": 66,
+        "dryRun": 13,
+        "total": 888
+      },
+      "statuses": {
+        "CompileError": 1
+      },
+      "totalCached": 1,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'.",
+          "killedIn": null,
+          "cached": true
+        }
+      ],
+      "same": 1,
+      "differences": []
+    },
+    {
+      "label": "flag.fresh",
+      "start": "2026-12-19T14:20:28.558Z",
+      "end": "2026-12-19T14:20:30.484Z",
+      "exit": 0,
+      "wallMs": 1925.678,
+      "duration": {
+        "typecheck": 911,
+        "batch": null,
+        "isolated": 82,
+        "startup": 151,
+        "dryRun": 169,
+        "total": 1313
+      },
+      "statuses": {
+        "CompileError": 1
+      },
+      "totalCached": null,
+      "runs": {
+        "dry": 1,
+        "isolated": 1
+      },
+      "hit": false,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'.",
+          "killedIn": null,
+          "cached": false
+        }
+      ]
+    },
+    {
+      "label": "flag.restored",
+      "start": "2026-12-19T14:20:30.604Z",
+      "end": "2026-12-19T14:20:31.403Z",
+      "exit": 0,
+      "wallMs": 798.297,
+      "duration": {
+        "typecheck": 302,
+        "batch": null,
+        "isolated": 21,
+        "startup": 120,
+        "dryRun": 58,
+        "total": 500
+      },
+      "statuses": {
+        "Survived": 1
+      },
+      "totalCached": 1,
+      "runs": {},
+      "hit": true,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "Survived",
+          "message": null,
+          "killedIn": null,
+          "cached": true
+        }
+      ],
+      "same": 1,
+      "differences": []
+    },
+    {
+      "label": "flag.appeared",
+      "start": "2026-12-19T14:20:31.519Z",
+      "end": "2026-12-19T14:20:32.680Z",
+      "exit": 0,
+      "wallMs": 1160.442,
+      "duration": {
+        "typecheck": 721,
+        "batch": null,
+        "isolated": 8,
+        "startup": 61,
+        "dryRun": 13,
+        "total": 803
+      },
+      "statuses": {
+        "CompileError": 1
+      },
+      "totalCached": 1,
+      "runs": {},
+      "hit": false,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'.",
+          "killedIn": null,
+          "cached": true
+        }
+      ],
+      "same": 1,
+      "differences": []
+    },
+    {
+      "label": "flag.now",
+      "start": "2026-12-19T14:20:32.784Z",
+      "end": "2026-12-19T14:20:34.568Z",
+      "exit": 0,
+      "wallMs": 1782.42,
+      "duration": {
+        "typecheck": 852,
+        "batch": null,
+        "isolated": 95,
+        "startup": 323,
+        "dryRun": 145,
+        "total": 1414
+      },
+      "statuses": {
+        "CompileError": 1
+      },
+      "totalCached": null,
+      "runs": {
+        "dry": 1,
+        "isolated": 1
+      },
+      "hit": false,
+      "diagnostics": [],
+      "verdicts": [
+        {
+          "id": "dexhx5nram99",
+          "status": "CompileError",
+          "message": "TS2322: Type 'false' is not assignable to type 'true'.",
+          "killedIn": null,
+          "cached": false
+        }
+      ]
+    }
+  ],
+  "original": {
+    "bytes": 485664,
+    "queries": {
+      "readFile": 480,
+      "getCurrentDirectory": 1,
+      "readDirectory": 1,
+      "directoryExists": 748,
+      "fileExists": 1332,
+      "realpath": 53,
+      "getDirectories": 2
+    }
+  },
+  "flag": {
+    "bytes": 18907,
+    "queries": {
+      "readFile": 70,
+      "getCurrentDirectory": 1,
+      "readDirectory": 1,
+      "directoryExists": 8,
+      "fileExists": 18,
+      "realpath": 1
+    },
+    "lookups": [
+      "fileExists kind.ts",
+      "fileExists kind.tsx",
+      "fileExists kind.d.ts",
+      "fileExists kind.js",
+      "fileExists kind.jsx",
+      "directoryExists kind",
+      "fileExists package.json",
+      "fileExists index.ts",
+      "fileExists index.tsx",
+      "fileExists index.d.ts",
+      "readFile index.d.ts"
+    ]
+  }
+}
