@@ -1,0 +1,794 @@
+{
+  "sprintf.m-cold.1.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "sprintf.m-cold.2.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "sprintf.m-cold.3.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "sprintf.m-warm.1.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "sprintf.m-warm.2.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "sprintf.m-warm.3.json": {
+    "total": 296,
+    "known": 166,
+    "explicitNull": 113,
+    "missing": [
+      {
+        "id": "9x32a06zr9w5",
+        "line": 34,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s5g5nmdxkab8",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "nxmx7e0mkzce",
+        "line": 35,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ypza4cnps06f",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "w86s4an5y4x3",
+        "line": 36,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "cq39nazwt52r",
+        "line": 37,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "hk0b55bx6c9g",
+        "line": 39,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "5ejtc1yr8dsb",
+        "line": 50,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "ttmyvpx92vn4",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "v6hjtw892w2w",
+        "line": 54,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s74dgp3svnwz",
+        "line": 98,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "0c7hz46kqgbp",
+        "line": 130,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "8kkypbgd3p4q",
+        "line": 134,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "s0zkj9zdj8yn",
+        "line": 135,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "gve376xw1sdm",
+        "line": 155,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "azbjn7p069qt",
+        "line": 196,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      },
+      {
+        "id": "6hmrvzdmcmnr",
+        "line": 206,
+        "status": "Killed",
+        "killedIn": "test/test_validation.js",
+        "cause": "assertion"
+      }
+    ]
+  },
+  "ms.m-cold.1.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  },
+  "ms.m-cold.2.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  },
+  "ms.m-cold.3.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  },
+  "ms.m-warm.1.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  },
+  "ms.m-warm.2.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  },
+  "ms.m-warm.3.json": {
+    "total": 144,
+    "known": 131,
+    "explicitNull": 13,
+    "missing": []
+  }
+}

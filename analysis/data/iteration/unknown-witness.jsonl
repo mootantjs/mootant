@@ -1,0 +1,8 @@
+{"runner":"node-test","title":"5","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":true,"killedBy":{"file":"test/fee.test.js","name":"fee 5","line":null}}
+{"runner":"node-test","title":"diff(6, 1)","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":false}
+{"runner":"mocha","title":"5","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":true,"killedBy":{"file":"test/fee.test.js","name":"fee 5","line":null}}
+{"runner":"mocha","title":"diff(6, 1)","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":false}
+{"runner":"vitest","title":"5","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":true,"killedBy":{"file":"test/fee.test.js","name":"fee 5","line":4}}
+{"runner":"vitest","title":"diff(6, 1)","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":true,"killedBy":{"file":"test/fee.test.js","name":"fee 5","line":4}}
+{"runner":"jest","title":"5","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":true,"killedBy":{"file":"test/fee.test.js","name":"fee 5","line":4}}
+{"runner":"jest","title":"diff(6, 1)","schema":5,"id":"kf93bk6zavsj","status":"Killed","cause":"assertion","killedIn":"test/fee.test.js","hasField":false}

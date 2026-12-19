@@ -1,0 +1,69 @@
+diff --git a/test/repros/BUG-988.ts b/test/repros/BUG-988.ts
+new file mode 100644
+index 0000000..76b9a8e
+--- /dev/null
++++ b/test/repros/BUG-988.ts
+@@ -0,0 +1,63 @@
++/** A title derived from production code may not identify a test in the dry run. */
++import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { execFileSync } from 'node:child_process'
++import { strict as assert } from 'node:assert'
++import { resolve } from 'node:path'
++
++let root = process.cwd()
++let runner = process.argv[2] ?? 'node-test'
++let commands = new Map([
++  ['node-test', ['node --test', 'node:test']],
++  ['mocha', ['mocha', 'mocha']],
++  ['vitest', ['vitest run', 'vitest']],
++  ['jest', ['jest --runInBand', '@jest/globals']],
++])
++let [test, source] = commands.get(runner)!
++let project = mkdtempSync(resolve(root, 'title-'))
++let env = { ...process.env }
++if (runner === 'jest') env.NODE_OPTIONS = '--experimental-vm-modules'
++try {
++  let config = { name: 'check-title', private: true, type: 'module',
++    scripts: { test }, mootant: { run: { runner } } }
++  process.chdir(project)
++  mkdirSync('test')
++  writeFileSync('package.json', JSON.stringify(config))
++  if (runner === 'jest') writeFileSync('jest.config.js', 'export default { transform: {} }')
++  writeFileSync('fee.js', 'export function diff(a, b) { return a - b }\n')
++  let results = []
++  for (let title of ['5', 'diff(6, 1)']) {
++    let symbol = runner === 'node-test' ? 'test as it' : 'it'
++    writeFileSync('test/fee.test.js', [
++      "import { strictEqual } from 'node:assert'",
++      "import { " + symbol + " } from '" + source + "'",
++      "import { diff } from '../fee.js'",
++      "it('fee ' + " + title + ", () => strictEqual(diff(6, 1), 5))",
++    ].join('\n'))
++    let stdout = execFileSync(process.execPath, [
++      resolve(root, 'bin/mootant.js'), 'run', 'fee.js', '--no-cache',
++      '--all', '--verbose', '--json', '--concurrency', '1',
++    ], { encoding: 'utf8', env })
++    let report = JSON.parse(stdout)
++    let mutant = report.mutants.find(item => item.replacement === 'a + b')
++    assert.equal(report.runner, runner)
++    assert.equal(mutant.status, 'Killed')
++    assert.equal(mutant.cause, 'assertion')
++    assert.equal(mutant.killedIn, 'test/fee.test.js')
++    console.log(JSON.stringify({ runner, title, schema: report.schemaVersion,
++      id: mutant.id, status: mutant.status, cause: mutant.cause, killedIn: mutant.killedIn,
++      hasField: Object.hasOwn(mutant, 'killedBy'), killedBy: mutant.killedBy }))
++    results.push(mutant)
++  }
++  assert.equal(results[0].id, results[1].id)
++  assert.equal(results[0].killedBy.name, 'fee 5')
++  assert.ok(Object.hasOwn(results[1], 'killedBy'), 'full JSON is missing killedBy')
++  if (runner === 'vitest') {
++    // Vitest's test.id still identifies this test, so the dry-run record is known.
++    assert.deepEqual(results[1].killedBy, results[0].killedBy)
++  } else {
++    assert.equal(results[1].killedBy, null)
++  }
++} finally {
++  process.chdir(root)
++  rmSync(project, { recursive: true, force: true })
++}
