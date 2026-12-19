@@ -780,6 +780,156 @@
     "differences": []
   },
   {
+    "project": "path-to-regexp",
+    "point": "m-since",
+    "stem": "path-to-regexp.m-since.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:44:40.514Z",
+      "end": "2026-12-19T19:44:43.822Z",
+      "ms": 3306.817624,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Survived": 2,
+      "Killed": 2
+    },
+    "score": 50,
+    "bytes": 11216,
+    "slimBytes": 1852,
+    "targeted": 2,
+    "total": 4,
+    "phases": {
+      "typecheck": 1,
+      "batch": null,
+      "isolated": 1326,
+      "startup": 507,
+      "dryRun": 1152,
+      "total": 2986
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-since",
+    "stem": "path-to-regexp.m-since.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:44:43.909Z",
+      "end": "2026-12-19T19:44:47.543Z",
+      "ms": 3632.936781,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Survived": 2,
+      "Killed": 2
+    },
+    "score": 50,
+    "bytes": 11215,
+    "slimBytes": 1852,
+    "targeted": 2,
+    "total": 4,
+    "phases": {
+      "typecheck": 2,
+      "batch": null,
+      "isolated": 1695,
+      "startup": 965,
+      "dryRun": 650,
+      "total": 3312
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-since",
+    "stem": "path-to-regexp.m-since.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:44:47.639Z",
+      "end": "2026-12-19T19:44:50.943Z",
+      "ms": 3303.2136299999997,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Survived": 2,
+      "Killed": 2
+    },
+    "score": 50,
+    "bytes": 11215,
+    "slimBytes": 1852,
+    "targeted": 2,
+    "total": 4,
+    "phases": {
+      "typecheck": 2,
+      "batch": null,
+      "isolated": 1779,
+      "startup": 494,
+      "dryRun": 679,
+      "total": 2954
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
     "project": "fast-json-stringify",
     "point": "m-cold",
     "stem": "fast-json-stringify.m-cold.1",
