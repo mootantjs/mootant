@@ -1,0 +1,28 @@
+diff --git a/test/cli/html/client/search-name.review.test.ts b/test/cli/html/client/search-name.review.test.ts
+new file mode 100644
+index 0000000..355b201
+--- /dev/null
++++ b/test/cli/html/client/search-name.review.test.ts
+@@ -0,0 +1,22 @@
++// @vitest-environment happy-dom
++import { expect, it } from 'vitest'
++
++import { findSearchResults } from '../../../../cli/html/client/find-search-results'
++import { renderTestsTable } from '../../../../cli/html/client/render-tests-table'
++import { indexReport } from '../../../../cli/html/client/index-report'
++import { setMarkup } from '../../../../cli/html/client/set-markup'
++import { createHtmlReport } from '../../../helpers/create-html-report'
++
++it('BUG-956 finds the test by the name copied from its row', () => {
++  let report = createHtmlReport()
++  let index = indexReport(report)
++  let root = document.createElement('div')
++  setMarkup(
++    root,
++    renderTestsTable(index, { target: null, group: 'all', limit: 300 }),
++  )
++  let text = root.querySelector('#test-1 .test-name')!.textContent
++  let raw = report.tests[1]!.name
++  expect(findSearchResults(index, raw)[0]?.href).toBe('#/tests/1')
++  expect(findSearchResults(index, text)[0]?.href).toBe('#/tests/1')
++})
