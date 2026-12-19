@@ -1,0 +1,29 @@
+diff --git a/mootant.git.config.ts b/mootant.git.config.ts
+new file mode 100644
+index 0000000..db507b7
+--- /dev/null
++++ b/mootant.git.config.ts
+@@ -0,0 +1,6 @@
++import { vitestAdapter } from 'mootant/vitest'
++import { defineConfig } from 'mootant'
++
++export default defineConfig({
++  run: { runner: vitestAdapter({ config: 'vitest.mootant.config.ts' }) },
++})
+diff --git a/vitest.mootant.config.ts b/vitest.mootant.config.ts
+new file mode 100644
+index 0000000..d276b44
+--- /dev/null
++++ b/vitest.mootant.config.ts
+@@ -0,0 +1,11 @@
++import { defineConfig } from 'vitest/config'
++
++export default defineConfig({
++  test: {
++    include: [
++      'test/core/git/**/*.test.ts',
++      'test/core/identity/**/*.test.ts',
++      'test/cli/terminal/**/*.test.ts',
++    ],
++  },
++})

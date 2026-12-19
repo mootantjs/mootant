@@ -1,0 +1,150 @@
+2026-12-19T11:50:22
+$ pnpm run "/^test:/"
+. test:css$ stylelint "cli/**/*.css"
+. test:format$ prettier --check "**/*.{js,ts,json,md,yml}"
+. test:js$ eslint --concurrency auto .
+. test:packages$ pnpm dedupe --check
+. test:format: Checking formatting...
+. test:packages: ✓ Lockfile passes supply-chain policies (verified 15s ago)
+. test:packages: Progress: resolved 1, reused 0, downloaded 0, added 0
+. test:css: Done
+. test:spelling$ cspell --config cspell.config.ts "**/*"
+. test:spelling: Done
+. test:types$ tsc --noEmit --pretty
+. test:packages: Progress: resolved 1114, reused 0, downloaded 0, added 0
+. test:packages: Done
+. test:unit$ vitest --run --coverage
+. test:unit:  RUN  v5.1.2 /workspace/work/base
+. test:unit:       Coverage enabled with v8
+. test:format: All matched files use Prettier code style!
+. test:format: Done
+. test:usage$ knip
+. test:usage: Done
+. test:types: Done
+. test:js: Done
+. test:unit:  ❯ |unit| test/adapters/node-test/index.test.ts (34 tests | 1 failed) 170035ms
+. test:unit:    ❯ nodeTestAdapter (34)
+. test:unit:      ❯ verdict equivalence (18)
+. test:unit:        × ends a spare process before any module of the project loads once mootant is gone 2667ms
+. test:unit:  ❯ |unit| test/adapters/vitest/create-forks-pool.test.ts (19 tests | 1 failed) 2939ms
+. test:unit:    ❯ createForksPool (19)
+. test:unit:      × leaves no idle forks worker behind when its parent is killed 2886ms
+. test:unit:  Exception during run: src/price.ts(11,3): error TS2741: Property 'currency' is missing in type '{ amount: number; notes: undefined[]; }' but required in type 'Price'.
+. test:unit:  Exception during run: src/price.ts(11,46): error TS2322: Type 'undefined' is not assignable to type 'string'.
+. test:unit:  ❯ |unit| test/adapters/jest/start-jest-host.test.ts (22 tests | 1 failed) 3125ms
+. test:unit:    ❯ startJestHost (22)
+. test:unit:      × stops what is left of the group when the host ends 1081ms
+. test:unit:  ❯ |unit| test/adapters/jest/worker/create-state-guard.test.ts (22 tests | 1 failed) 49ms
+. test:unit:    ❯ createStateGuard (22)
+. test:unit:      ❯ with the real process (3)
+. test:unit:        × reads a mask left changed, and clean once it is set back 10ms
+. test:unit:  ❯ |unit| test/adapters/jest/start-worker.test.ts (16 tests | 1 failed) 11553ms
+. test:unit:    ❯ startWorker (16)
+. test:unit:      × leads a group whose children stop with it 10070ms
+. test:unit:  ❯ |unit| test/adapters/jest/wait-for-jest-exit.test.ts (5 tests | 1 failed) 10584ms
+. test:unit:    ❯ waitForJestExit (5)
+. test:unit:      × stops what is left of the group when the process exits 10071ms
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+. test:unit:  FAIL  |unit| test/adapters/jest/start-jest-host.test.ts > startJestHost > stops what is left of the group when the host ends
+. test:unit: AssertionError: expected true to be false // Object.is equality
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - false
+. test:unit: + true
+. test:unit:  ❯ test/adapters/jest/start-jest-host.test.ts:281:31
+. test:unit:     279|
+. test:unit:     280|       await vi.waitFor(() => {
+. test:unit:     281|         expect(isAlive(left)).toBe(false)
+. test:unit:        |                               ^
+. test:unit:     282|       })
+. test:unit:     283|     },
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+. test:unit:  FAIL  |unit| test/adapters/jest/start-worker.test.ts > startWorker > leads a group whose children stop with it
+. test:unit: AssertionError: expected true to be false // Object.is equality
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - false
+. test:unit: + true
+. test:unit:  ❯ test/adapters/jest/start-worker.test.ts:393:64
+. test:unit:     391|     await worker.exited
+. test:unit:     392|
+. test:unit:     393|     await expect.poll(() => isAlive(pid), { timeout: 10_000 }).toBe(fa…
+. test:unit:        |                                                                ^
+. test:unit:     394|   })
+. test:unit:     395| })
+. test:unit: Caused by: Error: Matcher did not succeed in time.
+. test:unit:  ❯ test/adapters/jest/start-worker.test.ts:393:5
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+. test:unit:  FAIL  |unit| test/adapters/jest/wait-for-jest-exit.test.ts > waitForJestExit > stops what is left of the group when the process exits
+. test:unit: AssertionError: expected true to be false // Object.is equality
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - false
+. test:unit: + true
+. test:unit:  ❯ test/adapters/jest/wait-for-jest-exit.test.ts:95:67
+. test:unit:      93|       let left = await pid
+. test:unit:      94|
+. test:unit:      95|       await expect.poll(() => isAlive(left), { timeout: 10_000 }).toBe…
+. test:unit:        |                                                                   ^
+. test:unit:      96|     },
+. test:unit:      97|   )
+. test:unit: Caused by: Error: Matcher did not succeed in time.
+. test:unit:  ❯ test/adapters/jest/wait-for-jest-exit.test.ts:95:7
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+. test:unit:  FAIL  |unit| test/adapters/node-test/index.test.ts > nodeTestAdapter > verdict equivalence > ends a spare process before any module of the project loads once mootant is gone
+. test:unit: AssertionError: expected true to be false // Object.is equality
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - false
+. test:unit: + true
+. test:unit:  ❯ test/adapters/node-test/index.test.ts:1410:25
+. test:unit:     1408|       await waitForEnd()
+. test:unit:     1409|
+. test:unit:     1410|       expect(isAlive()).toBe(false)
+. test:unit:        |                         ^
+. test:unit:     1411|       expect(existsSync(loaded)).toBe(false)
+. test:unit:     1412|
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+. test:unit:  FAIL  |unit| test/adapters/vitest/create-forks-pool.test.ts > createForksPool > leaves no idle forks worker behind when its parent is killed
+. test:unit: AssertionError: expected true to be false // Object.is equality
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - false
+. test:unit: + true
+. test:unit:  ❯ test/adapters/vitest/create-forks-pool.test.ts:654:23
+. test:unit:     652|     await waitForEnd()
+. test:unit:     653|
+. test:unit:     654|     expect(isAlive()).toBe(false)
+. test:unit:        |                       ^
+. test:unit:     655|   }, 20_000)
+. test:unit:     656|
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+. test:unit:  FAIL  |unit| test/adapters/jest/worker/create-state-guard.test.ts > createStateGuard > with the real process > reads a mask left changed, and clean once it is set back
+. test:unit: AssertionError: expected [] to strictly equal [ 'umask' ]
+. test:unit: - Expected
+. test:unit: + Received
+. test:unit: - [
+. test:unit: -   "umask",
+. test:unit: - ]
+. test:unit: + []
+. test:unit:  ❯ test/adapters/jest/worker/create-state-guard.test.ts:421:23
+. test:unit:     419|       process.umask(mask)
+. test:unit:     420|
+. test:unit:     421|       expect(reasons).toStrictEqual(['umask'])
+. test:unit:        |                       ^
+. test:unit:     422|       await expect(guard()).resolves.toStrictEqual([])
+. test:unit:     423|     })
+. test:unit: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+. test:unit:  Test Files  6 failed | 943 passed (949)
+. test:unit:       Tests  6 failed | 15518 passed | 7 expected fail | 3 skipped (15534)
+. test:unit:    Start at  11:50:54
+. test:unit:    Duration  2427.55s (tests 97%, import 2%, transform 1%)
+. test:unit: Failed
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Test failed. See above for more details.
+
+real	40m59.670s
+user	99m51.821s
+sys	21m7.456s
+EXIT 1 pnpm test
+2026-12-19T12:31:22
