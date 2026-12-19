@@ -1,0 +1,9 @@
+{
+  "scenario": "shadow",
+  "runner": "node",
+  "snapshot": "dry-v9.json",
+  "tracked": [
+    "node_modules/price-policy/package.json",
+    "node_modules/price-policy/retail.js"
+  ]
+}
