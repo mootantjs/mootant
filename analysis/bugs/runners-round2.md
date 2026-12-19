@@ -1,6 +1,8 @@
 # Раннеры. Второй проход
 
-Машина из [базовой линии](../00-baseline.md), Linux x64, Node 24.22.3, pnpm 11.25.0, npm 11.19.1, Mootant 0.5.0 на `219ac2d3c560f8e768cada9262455506baf9ded0`. У Vitest 5.1.2 используется Vite 8.4.3. Здесь проверял корректность. Времена в логах не использую для оценки производительности.
+**Три первоочередные причины ложных 100 баллов** — другое окружение Vitest (BUG-961), устаревший кэш после перестановки алиасов (BUG-962) и потеря аргумента в `npm run` для Node Test и Jest (BUG-966). На последних двух ошибках проверил реальный порог `--threshold 100`. Обе возвращают код 0 при проходящей на диске мутации. В BUG-961 сравнил score без порога.
+
+Машина из [базовой линии](../00-baseline.md), Linux x64, Node 24.22.3, pnpm 11.25.0, npm 11.19.1, Mootant 0.5.0 на `219ac2d3c560f8e768cada9262455506baf9ded0`. У Vitest 5.1.2 используется Vite 8.4.3. Проверки относятся к корректности. Времена в логах не использую для оценки производительности.
 
 ## Как читать результаты
 
@@ -29,7 +31,7 @@ bash test/repros/BUG-961.sh
 | ID | Наблюдаемое расхождение | Серьёзность | Статус | Код | Воспроизведение |
 |---|---|---|---|---|---|
 | [BUG-960](../prompts/BUG-960.md) | Vitest переключает только один экземпляр JS при `?instance=fresh`. Ложные Survived и Killed | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/match/run.log) |
-| [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
+| [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложные Killed и Survived из-за условий в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
 | [BUG-962](../prompts/BUG-962.md) | Кэш Vitest теряет смену целей двух алиасов. Устаревший Killed проходит порог 100 | high | подтверждён | `adapters/vitest/get-cache-inputs.ts:90–115` | [Патч](../experiments/BUG-962.diff) · [Сравнение](../data/runners-round2/BUG-962/forward/run.log) |
 | [BUG-963](../prompts/BUG-963.md) | Vitest и `createRequire` одновременно загружают ESM с заменой и без неё. Ложные Killed и Survived | medium | подтверждён | `adapters/vitest/create-mootant-plugin.ts:36–54` | [Патч](../experiments/BUG-963.diff) · [Сравнение](../data/runners-round2/BUG-963/match/run.log) |
 | [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
@@ -86,9 +88,9 @@ bash test/repros/BUG-962.sh forward
 bash test/repros/BUG-962.sh reverse
 ```
 
-В обоих повторах `summary.runs.dry=1`, `cached=true` и диагностик нет. Это устаревший вердикт при свежем dry run. Почему снимок не использовался, опыт не изолирует. Меняется окружение, появляются файлы отчётов. На результат сравнения вердиктов это не влияет.
+В обоих повторах `summary.runs.dry=1`, `cached=true` и диагностик нет. Это устаревший вердикт при свежем dry run. Почему снимок не использовался, опыт не изолирует. Меняется окружение, появляются файлы отчётов. Устаревший результат виден в самом поле `cached` при фактическом повторе dry run.
 
-В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–36`). Проверьте включение эффективной упорядоченной таблицы алиасов каждого проекта в настройки кэша. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
+В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–36`). Предлагаю добавить в ключ упорядоченную таблицу фактических привязок для каждого проекта. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
 
 ## BUG-963. Частичная замена в ESM при createRequire
 
