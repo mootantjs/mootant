@@ -35,6 +35,22 @@
 
 **Независимый контроль на ms.** 14:41:20–14:42:35 UTC, три копии проекта и обычный Jest. В каждой копии сначала проходят исходные тесты. [Физическая замена](../experiments/bench/ms-physical.diff) всех 144 мутантов по одному без переключателей и отбора тестов. Для каждого изменения запущен свой процесс `jest --runInBand --env node --no-coverage`. [Оракул](../tools/adapter-oracle/oracle.mjs) заключает 142 выражения в скобки для сохранения приоритета и заменяет два блока без скобок. [Сверка](harness/lib/summarize-ms-physical.ts) проверяет id, место, исходное и новое выражения, вердикт и наличие того же теста среди всех фактических падений. В [результатах](../data/bench/profiles/ms-physical.json) 131 убийство подтверждено падением соответствующего теста в том же файле, остальные 13 прошли. У NoCoverage успешное прохождение подтверждает отсутствие обнаружения, сам факт отсутствия покрытия этим способом проверить нельзя. Этот контроль не заменяет проверку на загрязнение другого проекта.
 
+## Отдельный эксперимент с форматированием ошибок
+
+В [jest-circus 30.0.5](https://unpkg.com/jest-circus@30.0.5/build/jestAdapterInit.js) строка 1958 уже после исполнения тестов вызывает `formatResultsErrors` с глобальными настройками. Используемая этим пакетом [версия jest-message-util 30.0.5](https://unpkg.com/jest-message-util@30.0.5/build/index.js) в строке 292 пропускает форматирование стека, если установлен `noStackTrace`. У корневой копии пакета на стенде другая версия, 29.7.0. В Mootant у активной мутации не сохраняется вывод консоли (`adapters/jest/worker/run-unit.ts:225`). Текст `failureMessage` нужен для диагностики пробных и контрольных запусков (`adapters/jest/run-dry.ts:441`, `adapters/jest/check-repeatable.ts:128`). При активной мутации от наличия сообщения зависит сброс кэша разрешения модулей (`adapters/jest/worker/run-unit.ts:214`). Данные об ошибке уровня файла читаются отдельно из `testExecError` (`adapters/jest/worker/read-jest-result.ts:31`).
+
+[Проба](../experiments/bench/PERF-28.diff) передаёт копию параметров в последний вызов `real(...parameters)` (`adapters/jest/worker/create-test-runner.ts:266`). Меняется только `noStackTrace` для активной мутации, пути встроенного jest-circus и отсутствующего пользовательского обработчика событий. Вариант с изменением `includeTestLocationInResult` проверен отдельно. Кэш PERF-21 здесь выключен во всех сборках, включены PERF-23 и `--parallel-units`. Три запуска каждой сборки в порядке ABC, BCA, CAB, прочие условия и проект те же. [Сценарий](harness/perf-jest-format.sh), [исходные времена и сверка](../data/bench/profiles/jest-format.json), 15:10:40–15:14:02 UTC.
+
+| Вариант | CLI, с | isolated, с | Экономия CLI |
+|---|---:|---:|---:|
+| A, только PERF-23 | 22,76 [22,61–22,94] | 15,90 [15,43–15,95] | — |
+| B, A и `noStackTrace` | 21,80 [21,77–22,06] | 15,21 [14,83–15,38] | 4,19% |
+| C, B и позднее изменение circus | 22,03 [21,23–22,19] | 15,13 [14,52–15,56] | 3,22% |
+
+Во всех девяти прогонах по 144 совпадения, 295 заданий, 167 тестов, три изолированных раунда и один dry run. В массиве мутантов относительно A меняется только длительность. Контроль на четырёх адаптерах даёт по 12 совпадений, контроль событий окружения — по четыре. Все три пары B дали выигрыш, 3,55–4,34%. Узкие наблюдаемые диапазоны разошлись в том числе для `isolated`. Нужен второй проект и отдельный замер на версии с безопасной изоляцией. Риск для вердиктов medium, трудоёмкость M. В частности, скрытая от пользователя работа форматирования может читать файлы и затрагивать ключи кэша. Порядок событий, снимки, пользовательские трансформеры, диагностические сообщения и ошибки вне тестов проверяются по отдельности. От дополнительной правки circus отказаться.
+
+[PERF-28](../prompts/PERF-28.md) проверяет только второй вариант, без записи в состояние circus.
+
 ## Повтор
 
 После [подготовки стенда](README.md) и `bash window.sh ms:m-cold` выполни команды из каталога с `projects/`, `runs/` и `harness/`. Нужны свободное окно и одноразовые рабочие деревья. Для физической проверки нужен доступ к `oxc-parser` из проекта или рабочего каталога, иначе оракул использует исходный текст замены без скобок.
@@ -65,4 +81,13 @@ prepare_jest_trial physical ms-physical
 (cd "$work/physical" && flock "$bench/../heavy.lock" bash scripts/audit/ms-physical.sh "$bench" "$work/analysis/tools/adapter-oracle/oracle.mjs")
 node "$harness/lib/summarize-prototypes.ts" "$work/data" "$work/lanes/lane-results"
 node "$harness/lib/summarize-ms-physical.ts" "$work/physical/physical.jsonl" "$work/lanes/lane-results/base-1.json" "$work/data/ms-physical.json"
+```
+
+Опыт с форматированием в той же оболочке, после подготовки lanes. При последовательном применении обоих небольших патчей ко второму варианту возможен сдвиг строк.
+
+```bash
+prepare_jest_trial compact PERF-23 PERF-28
+prepare_jest_trial both PERF-23 PERF-24 PERF-28
+(cd "$work/compact" && flock "$bench/../heavy.lock" bash "$harness/perf-jest-format.sh" "$bench" "$work/lanes" "$work/both")
+node "$harness/lib/summarize-prototypes.ts" "$work/data" "$work/compact/format-results"
 ```

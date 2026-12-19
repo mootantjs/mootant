@@ -4,6 +4,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 bench=$(cd "${1:?pass the benchmark directory}" && pwd)
+serial=${PERF_COMPARE_SERIAL:-no}
 before=$(cd "${2:?pass the original dist}" && pwd)
 candidate=$(cd "${3:?pass the new dist}" && pwd)
 dest=$(realpath -m "${4:?pass an empty destination}")
@@ -23,6 +24,7 @@ for round in 1 2 3 4; do
     if [[ $variant = after ]]; then
       dist=$candidate
       option=--parallel-units
+      if [[ $serial = yes ]]; then option=--no-parallel-units; fi
     else
       dist=$before
       option=--no-parallel-units
@@ -39,7 +41,7 @@ done
 for file in "$dest"/{before,after}-?.json; do
   node "$here/../../tools/compare-verdicts.mjs" "$dest/before-1.json" "$file" --strict --json > "${file%.json}.strict"
 done
-node --input-type=module - "$dest" <<'JS'
+node --input-type=module - "$dest" "$serial" <<'JS'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -53,7 +55,7 @@ for (let mode of ['before', 'after']) {
     let time = JSON.parse(readFileSync(base + '.time', 'utf8'))
     assert.equal(time.exit, 0)
     assert.equal(check.summary.same, report.mutants.length)
-    assert.equal(report.parallelUnits === true, mode === 'after')
+    assert.equal(report.parallelUnits === true, mode === 'after' && process.argv[3] !== 'yes')
     assert.equal(report.summary.totalCached, 0)
     assert.equal(report.summary.totalErrors, 0)
     assert.equal(report.summary.runs.dry, 1)

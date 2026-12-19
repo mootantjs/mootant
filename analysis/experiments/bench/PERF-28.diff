@@ -1,0 +1,17 @@
+diff --git a/adapters/jest/worker/create-test-runner.ts b/adapters/jest/worker/create-test-runner.ts
+index 098d6b2..2908fed 100644
+--- a/adapters/jest/worker/create-test-runner.ts
++++ b/adapters/jest/worker/create-test-runner.ts
+@@ -263,2 +263,12 @@ export function createTestRunner(
+ 
++    // Keep Jest's configuration, traces and events during the run. Only
++    // ask the built-in framework to omit formatting stacks into its report.
++    let framework = projects.get(config.id)!.config.testRunner
++    if (
++      unit.mutant !== null &&
++      previous === undefined &&
++      /[/\\]jest-circus[/\\]build[/\\]runner\.js$/u.test(framework)
++    ) {
++      parameters[0] = { ...(parameters[0] as object), noStackTrace: true }
++    }
+     environment.handleTestEvent = handleTestEvent
