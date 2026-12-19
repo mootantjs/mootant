@@ -32,6 +32,7 @@
 | BUG-953 | Приоритет --color, пустого и непустого NO_COLOR описан неточно, правка CLI и website | low | подтверждён | `website/content/guide/cli.mdx:132`, `cli/parse-arguments.ts:40` | [Перенаправление stdout](bugs/documentation.md) |
 | BUG-954 | При уже заданном .mootant/.gitignore дневник может попасть в Git, правка skill и website | low | подтверждён | `website/content/agent-skill.mdx:121`, `skills/mootant/SKILL.md:83` | [Два состояния .gitignore](bugs/documentation.md) |
 | BUG-955 | Верхняя граница Jest различается в README и на сайте, уточнить website и JSDoc | low | подтверждён | `package.json:143`, `readme.md:81`, `website/content/guide/compatibility.mdx:143` | [Сопоставление заявлений и проверки версии](bugs/documentation.md) |
+| BUG-956 | Видимый разделитель имени теста не работает в поиске HTML | low | подтверждён | `cli/html/client/render-test-name.ts:17`, `cli/html/client/find-search-results.ts:82` | [Diff](experiments/BUG-956.diff), `pnpm exec vitest run test/cli/html/client/search-name.review.test.ts` |
 
 Для BUG-951–955 общая команда после применения [сценария](experiments/documentation.diff) — `bash test/repros/documentation.sh /path/to/website`. В [сверке документации](bugs/documentation.md) есть также совпадения. Проверено разрешение 391 статической ссылки, пример отчёта с сайта соответствует запуску после исключения времени.
 

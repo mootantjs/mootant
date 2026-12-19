@@ -1,0 +1,74 @@
+diff --git a/audit/measure.ts b/audit/measure.ts
+new file mode 100644
+index 0000000..9ae9e4b
+--- /dev/null
++++ b/audit/measure.ts
+@@ -0,0 +1,28 @@
++import { readFileSync, writeFileSync } from 'node:fs'
++import { spawnSync } from 'node:child_process'
++import assert from 'node:assert/strict'
++
++let report = JSON.parse(readFileSync(process.argv[2]!, 'utf8'))
++let positions = [null, ...report.mutants.filter((row: { status: string }) => row.status === 'Survived')]
++assert.equal(positions.length, 16)
++for (let mutant of positions) {
++  let file = 'library/' + (mutant?.file ?? 'index.js')
++  let source = readFileSync(file, 'utf8')
++  let results = []
++  try {
++    if (mutant) {
++      let { start, end, replacement, original } = mutant
++      assert.equal(source.slice(start, end), original)
++      writeFileSync(file, source.slice(0, start) + replacement + source.slice(end))
++    }
++    for (let args of [['--test', 'library/tests/*.js'], ['witness.mjs'], ['witness.mjs', '--probe']]) {
++      let child = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20000 })
++      let line = child.stderr.match(/witness\.mjs:(\d+)/u)?.[1]
++      assert.ok(child.status === 0 || (child.status === 1 && line))
++      results.push(line ? Number(line) : 'pass')
++    }
++    console.log(JSON.stringify({ id: mutant?.id ?? 'control', file, results }))
++  } finally {
++    writeFileSync(file, source)
++  }
++}
+diff --git a/audit/witness.mjs b/audit/witness.mjs
+new file mode 100644
+index 0000000..21e1718
+--- /dev/null
++++ b/audit/witness.mjs
+@@ -0,0 +1,34 @@
++import { strictEqual } from 'node:assert'
++import { runInNewContext } from 'node:vm'
++
++import plain from './library/index.js'
++import bind from './library/bind.js'
++import dedupe from './library/dedupe.js'
++
++for (let join of [plain, bind, dedupe]) {
++  let inherited = Object.create({ inherited: true })
++  inherited.active = true
++  strictEqual(join(inherited), 'active')
++  strictEqual(join(runInNewContext('({a: true, b: false})')), 'a')
++  strictEqual(join('__proto__'), '__proto__')
++  strictEqual(join(true, false, null, undefined, ['c', ['a']]), 'c a')
++  if (process.argv.includes('--probe')) {
++    // A callable outside the advertised types.
++    strictEqual(join(() => 1), '')
++    let obj = { a: true }
++    let reads = 0
++    Object.defineProperty(obj, 'toString', {
++      get() {
++        reads++
++        return () => 'class-' + reads
++      },
++    })
++    strictEqual(join(obj), 'class-3')
++    let list = new Proxy(['a'], {
++      get(target, name) {
++        return name === '1' ? 'extra' : Reflect.get(target, name)
++      },
++    })
++    strictEqual(join(list), 'a')
++  }
++}
