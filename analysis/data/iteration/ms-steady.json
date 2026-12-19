@@ -1,0 +1,272 @@
+{
+  "seed": {
+    "start": "2026-12-19T15:00:51.298Z",
+    "end": "2026-12-19T15:01:32.368Z",
+    "ms": 41068.16,
+    "durations": {
+      "typecheck": 3945,
+      "batch": null,
+      "isolated": 33615,
+      "startup": 1168,
+      "dryRun": 1879,
+      "total": 40607
+    },
+    "statuses": {
+      "Killed": 131,
+      "Survived": 12,
+      "NoCoverage": 1
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "cached": 0,
+    "notes": []
+  },
+  "warm": [
+    {
+      "start": "2026-12-19T15:01:32.487Z",
+      "end": "2026-12-19T15:01:36.949Z",
+      "ms": 4461.348,
+      "durations": {
+        "typecheck": 3809,
+        "batch": null,
+        "isolated": 22,
+        "startup": 174,
+        "dryRun": 70,
+        "total": 4076
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {},
+      "cached": 143,
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:01:50.546Z",
+      "end": "2026-12-19T15:01:54.575Z",
+      "ms": 4027.011,
+      "durations": {
+        "typecheck": 3397,
+        "batch": null,
+        "isolated": 22,
+        "startup": 173,
+        "dryRun": 76,
+        "total": 3669
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {},
+      "cached": 143,
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:01:54.951Z",
+      "end": "2026-12-19T15:01:58.930Z",
+      "ms": 3977.919,
+      "durations": {
+        "typecheck": 3287,
+        "batch": null,
+        "isolated": 23,
+        "startup": 173,
+        "dryRun": 82,
+        "total": 3564
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {},
+      "cached": 143,
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ],
+      "same": 144,
+      "differences": []
+    }
+  ],
+  "env": [
+    {
+      "start": "2026-12-19T15:01:37.113Z",
+      "end": "2026-12-19T15:01:43.630Z",
+      "ms": 6515.85,
+      "durations": {
+        "typecheck": 3505,
+        "batch": null,
+        "isolated": 55,
+        "startup": 1236,
+        "dryRun": 1262,
+        "total": 6058
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1
+      },
+      "cached": 143,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:01:43.792Z",
+      "end": "2026-12-19T15:01:50.390Z",
+      "ms": 6597.796,
+      "durations": {
+        "typecheck": 3694,
+        "batch": null,
+        "isolated": 42,
+        "startup": 1230,
+        "dryRun": 1225,
+        "total": 6191
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1
+      },
+      "cached": 143,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:01:59.076Z",
+      "end": "2026-12-19T15:02:05.562Z",
+      "ms": 6485.034,
+      "durations": {
+        "typecheck": 3622,
+        "batch": null,
+        "isolated": 55,
+        "startup": 873,
+        "dryRun": 1299,
+        "total": 5848
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1
+      },
+      "cached": 143,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 144,
+      "differences": []
+    }
+  ],
+  "edit": [
+    {
+      "start": "2026-12-19T15:02:05.949Z",
+      "end": "2026-12-19T15:02:41.608Z",
+      "ms": 35657.919,
+      "durations": {
+        "typecheck": 3445,
+        "batch": null,
+        "isolated": 29292,
+        "startup": 988,
+        "dryRun": 1476,
+        "total": 35200
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 10,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/index.ts changed."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:02:41.756Z",
+      "end": "2026-12-19T15:03:19.364Z",
+      "ms": 37607.066,
+      "durations": {
+        "typecheck": 3192,
+        "batch": null,
+        "isolated": 31281,
+        "startup": 1351,
+        "dryRun": 1376,
+        "total": 37199
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 10,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/index.ts changed."
+      ],
+      "same": 144,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:03:19.510Z",
+      "end": "2026-12-19T15:03:56.426Z",
+      "ms": 36914.133,
+      "durations": {
+        "typecheck": 3743,
+        "batch": null,
+        "isolated": 29833,
+        "startup": 1395,
+        "dryRun": 1550,
+        "total": 36520
+      },
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 10,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/index.ts changed."
+      ],
+      "same": 144,
+      "differences": []
+    }
+  ]
+}

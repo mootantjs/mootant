@@ -1,0 +1,284 @@
+{
+  "seed": {
+    "start": "2026-12-19T15:03:56.586Z",
+    "end": "2026-12-19T15:04:50.477Z",
+    "ms": 53889.965,
+    "durations": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 52630,
+      "startup": 385,
+      "dryRun": 271,
+      "total": 53286
+    },
+    "statuses": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 3
+    },
+    "cached": 0,
+    "notes": []
+  },
+  "warm": [
+    {
+      "start": "2026-12-19T15:04:50.565Z",
+      "end": "2026-12-19T15:04:55.793Z",
+      "ms": 5227.52,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 4017,
+        "startup": 415,
+        "dryRun": 239,
+        "total": 4671
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:05:06.975Z",
+      "end": "2026-12-19T15:05:12.199Z",
+      "ms": 5222.817,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3813,
+        "startup": 471,
+        "dryRun": 384,
+        "total": 4669
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:05:12.334Z",
+      "end": "2026-12-19T15:05:17.611Z",
+      "ms": 5275.513,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3854,
+        "startup": 447,
+        "dryRun": 253,
+        "total": 4554
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ],
+      "same": 296,
+      "differences": []
+    }
+  ],
+  "env": [
+    {
+      "start": "2026-12-19T15:04:55.963Z",
+      "end": "2026-12-19T15:05:01.493Z",
+      "ms": 5528.821,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 4050,
+        "startup": 614,
+        "dryRun": 309,
+        "total": 4973
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:05:01.631Z",
+      "end": "2026-12-19T15:05:06.832Z",
+      "ms": 5199.724,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3964,
+        "startup": 374,
+        "dryRun": 287,
+        "total": 4625
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:05:17.741Z",
+      "end": "2026-12-19T15:05:22.916Z",
+      "ms": 5173.758,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3990,
+        "startup": 379,
+        "dryRun": 261,
+        "total": 4630
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "same": 296,
+      "differences": []
+    }
+  ],
+  "edit": [
+    {
+      "start": "2026-12-19T15:05:23.058Z",
+      "end": "2026-12-19T15:06:16.088Z",
+      "ms": 53029.397,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51539,
+        "startup": 584,
+        "dryRun": 318,
+        "total": 52441
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 0,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/sprintf.js changed."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:06:16.228Z",
+      "end": "2026-12-19T15:07:08.815Z",
+      "ms": 52586.199,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51221,
+        "startup": 389,
+        "dryRun": 417,
+        "total": 52027
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 0,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/sprintf.js changed."
+      ],
+      "same": 296,
+      "differences": []
+    },
+    {
+      "start": "2026-12-19T15:07:08.975Z",
+      "end": "2026-12-19T15:08:01.977Z",
+      "ms": 52999.591,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51551,
+        "startup": 391,
+        "dryRun": 281,
+        "total": 52222
+      },
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 0,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as src/sprintf.js changed."
+      ],
+      "same": 296,
+      "differences": []
+    }
+  ]
+}
