@@ -96,6 +96,30 @@
     "changed": []
   },
   {
+    "stem": "path-to-regexp.m-one.1",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
+    "changed": []
+  },
+  {
+    "stem": "path-to-regexp.m-one.2",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
+    "changed": []
+  },
+  {
+    "stem": "path-to-regexp.m-one.3",
+    "control": "path-to-regexp.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
+    "changed": []
+  },
+  {
     "stem": "fast-json-stringify.m-cold.1",
     "control": "fast-json-stringify.m-cold.1",
     "subset": false,
