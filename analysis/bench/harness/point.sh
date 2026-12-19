@@ -25,10 +25,20 @@ case "$point" in
   m-cold|s-cold|test|list) ;;
   *) exit 2 ;;
 esac
-if [[ $point = m-edit-inc || $point = m-since ]]; then
+if [[ $point = m-since ]]; then
+  if git show-ref --verify --quiet refs/heads/bench/since; then
+    git switch -q bench/since
+  else
+    git switch -qc bench/since
+    git apply --index "$PROJECT_CONF/edit.patch"
+    git -c user.name=bench -c user.email=bench@localhost commit -qm 'bench: select a committed change'
+  fi
+  trap 'git switch -q bench/base' EXIT
+  git apply -R --check "$PROJECT_CONF/edit.patch"
+elif [[ $point = m-edit-inc ]]; then
   git apply "$PROJECT_CONF/edit.patch"
   trap 'git apply -R "$PROJECT_CONF/edit.patch"' EXIT
-  if [[ $point = m-edit-inc ]]; then extra+=(--incremental); fi
+  extra+=(--incremental)
 fi
 cmd=("${cli[@]}" run "${MUTATE[@]}" --concurrency 3 --json --all --verbose "${extra[@]}")
 case "$point" in
