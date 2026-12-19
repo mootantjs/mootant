@@ -1,0 +1,113 @@
+{
+  "workers": {
+    "command": "jest --runInBand",
+    "reference": [
+      {
+        "id": "zj8tndyv86qs",
+        "file": "src/settings.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "alone": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "zj8tndyv86qs": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "cached": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": 1,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "zj8tndyv86qs": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      },
+      "fresh": {
+        "score": 75,
+        "totalTests": 1,
+        "totalCached": 0,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "dchtnhbvca6r": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "133k3bg66bfg": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "1w5r7cgt6bja": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "zj8tndyv86qs": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "warm": {
+        "score": 50,
+        "totalTests": 1,
+        "totalCached": 0,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "dchtnhbvca6r": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "133k3bg66bfg": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "1w5r7cgt6bja": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "zj8tndyv86qs": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+diff --git a/test/adapters/jest/agent-mutation.review.test.ts b/test/adapters/jest/agent-mutation.review.test.ts
+new file mode 100644
+index 0000000..93caa0d
+--- /dev/null
++++ b/test/adapters/jest/agent-mutation.review.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it, vi } from 'vitest'
++import { rm } from 'node:fs/promises'
++
++import { runJestBothWays } from '../../helpers/run-jest-both-ways'
++import { createJestProject } from '../../helpers/create-jest-project'
++
++describe('BUG-907', () => {
++  it.each([30, 29] as const)(
++    'keeps the mutations of a shared object apart on Jest %i',
++    { timeout: 120_000 },
++    async major => {
++      let root = await createJestProject('agent-mutation', major)
++      try {
++        for (let name of Object.keys(process.env)) {
++          if (/^(?:NODE_OPTIONS$|NODE_PATH$|TEST$|VITEST)/u.test(name)) {
++            vi.stubEnv(name, undefined)
++          }
++        }
++        let run = await runJestBothWays(root, { concurrency: 1 })
++        expect(run.original).toBe(true)
++        expect(run.rows).toHaveLength(4)
++        expect(run.rows).toStrictEqual(
++          run.rows.map(row => ({ ...row, verdict: row.reference })),
++        )
++      } finally {
++        vi.unstubAllEnvs()
++        await rm(root, { recursive: true, force: true })
++      }
++    },
++  )
++})
+diff --git a/test/fixtures/jest/agent-mutation/package.json b/test/fixtures/jest/agent-mutation/package.json
+new file mode 100644
+index 0000000..86661e9
+--- /dev/null
++++ b/test/fixtures/jest/agent-mutation/package.json
+@@ -0,0 +1 @@
++{"name":"checks","private":true,"type":"commonjs","scripts":{"test":"jest --runInBand"}}
+diff --git a/test/fixtures/jest/agent-mutation/src/settings.js b/test/fixtures/jest/agent-mutation/src/settings.js
+new file mode 100644
+index 0000000..0c18f36
+--- /dev/null
++++ b/test/fixtures/jest/agent-mutation/src/settings.js
+@@ -0,0 +1,5 @@
++/** Whether to raise the limit on subsequent calls. */
++exports.raise = () => false
++
++/** Whether the default limit is allowed. */
++exports.allowDefault = () => true
+diff --git a/test/fixtures/jest/agent-mutation/test/settings.test.js b/test/fixtures/jest/agent-mutation/test/settings.test.js
+new file mode 100644
+index 0000000..b46863c
+--- /dev/null
++++ b/test/fixtures/jest/agent-mutation/test/settings.test.js
+@@ -0,0 +1,10 @@
++let { globalAgent } = require('node:http')
++let { allowDefault, raise } = require('../src/settings')
++
++test('uses a permitted connection limit', () => {
++  expect(allowDefault() || globalAgent.maxSockets !== 50).toBe(true)
++  if (raise()) {
++    globalAgent.maxSockets = 50
++    throw new Error('setup rejected')
++  }
++})

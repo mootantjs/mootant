@@ -1,0 +1,122 @@
+{
+  "workers": {
+    "command": "jest --runInBand",
+    "reference": [
+      {
+        "id": "dchtnhbvca6r",
+        "file": "src/settings.js",
+        "original": "exports.raise = () => false",
+        "replacement": ";",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "133k3bg66bfg",
+        "file": "src/settings.js",
+        "original": "false",
+        "replacement": "true",
+        "oracle": "survived",
+        "code": 0
+      },
+      {
+        "id": "1w5r7cgt6bja",
+        "file": "src/settings.js",
+        "original": "exports.allowDefault = () => true",
+        "replacement": ";",
+        "oracle": "killed",
+        "code": 1
+      },
+      {
+        "id": "zj8tndyv86qs",
+        "file": "src/settings.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "alone": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "zj8tndyv86qs": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "fresh": {
+        "score": 75,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "dchtnhbvca6r": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "133k3bg66bfg": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "1w5r7cgt6bja": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "zj8tndyv86qs": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ]
+        }
+      },
+      "warm": {
+        "score": 50,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "dchtnhbvca6r": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "133k3bg66bfg": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ],
+          "1w5r7cgt6bja": [
+            "Killed",
+            "assertion",
+            "test/settings.test.js",
+            "isolated"
+          ],
+          "zj8tndyv86qs": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}
