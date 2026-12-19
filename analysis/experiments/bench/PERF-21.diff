@@ -1,0 +1,47 @@
+diff --git a/adapters/jest/worker/boot-worker.ts b/adapters/jest/worker/boot-worker.ts
+index f8b73d1..c5a6637 100644
+--- a/adapters/jest/worker/boot-worker.ts
++++ b/adapters/jest/worker/boot-worker.ts
+@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
+ import { readFileSync, existsSync } from 'node:fs'
+ import { setFlagsFromString } from 'node:v8'
+ import { createRequire } from 'node:module'
++import * as moduleApi from 'node:module'
+ import path from 'node:path'
+ 
+ import type { JestModuleMap } from '../types/jest-module-map'
+@@ -15,6 +16,7 @@ import type { JestUnit } from '../types/jest-unit'
+ import { countDefaultResolverCalls } from './count-default-resolver-calls'
+ import { createTransformerFactory } from './create-transformer-factory'
+ import { RUNTIME_GLOBAL } from '../../../core/runtime/runtime-global'
++import { enableCompileCache } from '../../shared/enable-compile-cache'
+ import { createInputFilter } from '../../shared/create-input-filter'
+ import { getErrorMessage } from '../../shared/get-error-message'
+ import { trackFileReads } from '../../shared/track-file-reads'
+@@ -99,6 +101,12 @@ export function bootWorker(input: {
+     setV8Flags('--max-old-space-size=0')
+   }
+   let sessionFile = target.env['MOOTANT_SESSION']!
++  let own = moduleApi.getCompileCacheDir?.() === undefined
++  enableCompileCache(moduleApi, path.dirname(path.dirname(sessionFile)))
++  let flush =
++    own && moduleApi.getCompileCacheDir?.() !== undefined ?
++      moduleApi.flushCompileCache
++    : undefined
+   let slot = target.env['MOOTANT_SLOT']!
+   delete target.env['MOOTANT_HEAP_FLAG']
+   delete target.env['MOOTANT_SESSION']
+@@ -281,6 +289,13 @@ export function bootWorker(input: {
+       target.exit(1)
+       return
+     }
++    // The pool may stop this process without waiting for a normal exit.
++    // Publish reusable code once from each dry worker, before it replies.
++    if (units === 0 && unit.mutant === null) {
++      try {
++        flush?.()
++      } catch {}
++    }
+     units += 1
+     last ||= modules && units >= VM_MODULE_UNITS
+     target.send!({ type: 'done', last }, () => {

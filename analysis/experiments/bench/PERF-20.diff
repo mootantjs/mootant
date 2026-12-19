@@ -1,0 +1,29 @@
+diff --git a/adapters/jest/worker/create-test-runner.ts b/adapters/jest/worker/create-test-runner.ts
+index 098d6b2..451ee8f 100644
+--- a/adapters/jest/worker/create-test-runner.ts
++++ b/adapters/jest/worker/create-test-runner.ts
+@@ -114,7 +114,7 @@ interface TestEnvironment {
+  */
+ type TestRunnerParameters = [
+   globalConfig: unknown,
+-  config: { id: string },
++  config: { testLocationInResults?: boolean; id: string },
+   environment: TestEnvironment,
+   ...others: unknown[],
+ ]
+@@ -261,6 +261,15 @@ export function createTestRunner(
+       }
+     }
+ 
++    // The dry run supplies line numbers. Only change the final call to
++    // Jest's own test framework so the transformer's config remains stable.
++    let runner = projects.get(config.id)!.config.testRunner
++    if (
++      unit.mutant !== null &&
++      /[/\\]jest-circus[/\\]build[/\\]runner\.js$/u.test(runner)
++    ) {
++      parameters[1] = { ...config, testLocationInResults: false }
++    }
+     environment.handleTestEvent = handleTestEvent
+     try {
+       return await calls.environment.exit(() => real(...parameters))
