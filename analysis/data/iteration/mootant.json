@@ -1,0 +1,485 @@
+{
+  "ms.m-cold": [
+    {
+      "start": "2026-12-19T13:00:34.294Z",
+      "end": "2026-12-19T13:01:13.039Z",
+      "ms": 38744.548,
+      "notes": [],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": 3624,
+        "batch": null,
+        "isolated": 31488,
+        "startup": 1318,
+        "dryRun": 1888,
+        "total": 38318
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T13:01:13.146Z",
+      "end": "2026-12-19T13:01:51.010Z",
+      "ms": 37862.71,
+      "notes": [],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": 3562,
+        "batch": null,
+        "isolated": 31618,
+        "startup": 938,
+        "dryRun": 1318,
+        "total": 37435
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T13:01:51.104Z",
+      "end": "2026-12-19T13:02:29.446Z",
+      "ms": 38341.06,
+      "notes": [],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": 3459,
+        "batch": null,
+        "isolated": 31977,
+        "startup": 1294,
+        "dryRun": 1189,
+        "total": 37920
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    }
+  ],
+  "ms.m-warm": [
+    {
+      "start": "2026-12-19T14:22:24.285Z",
+      "end": "2026-12-19T14:22:31.312Z",
+      "ms": 7025.963,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 143,
+      "duration": {
+        "typecheck": 3570,
+        "batch": null,
+        "isolated": 61,
+        "startup": 1231,
+        "dryRun": 1748,
+        "total": 6612
+      },
+      "runs": {
+        "dry": 1
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:22:31.411Z",
+      "end": "2026-12-19T14:22:38.207Z",
+      "ms": 6794.127,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 143,
+      "duration": {
+        "typecheck": 3668,
+        "batch": null,
+        "isolated": 59,
+        "startup": 1227,
+        "dryRun": 1356,
+        "total": 6309
+      },
+      "runs": {
+        "dry": 1
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:22:38.385Z",
+      "end": "2026-12-19T14:22:45.195Z",
+      "ms": 6808.396,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 143,
+      "duration": {
+        "typecheck": 3445,
+        "batch": null,
+        "isolated": 60,
+        "startup": 1093,
+        "dryRun": 1411,
+        "total": 6009
+      },
+      "runs": {
+        "dry": 1
+      },
+      "strictDiffFromFirst": {}
+    }
+  ],
+  "ms.m-edit-inc": [
+    {
+      "start": "2026-12-19T14:26:12.225Z",
+      "end": "2026-12-19T14:26:48.655Z",
+      "ms": 36428.213,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 10,
+      "duration": {
+        "typecheck": 3652,
+        "batch": null,
+        "isolated": 29268,
+        "startup": 1119,
+        "dryRun": 1780,
+        "total": 35819
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:26:48.782Z",
+      "end": "2026-12-19T14:27:25.923Z",
+      "ms": 37140.468,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 10,
+      "duration": {
+        "typecheck": 3676,
+        "batch": null,
+        "isolated": 30347,
+        "startup": 1264,
+        "dryRun": 1428,
+        "total": 36714
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:27:26.017Z",
+      "end": "2026-12-19T14:28:03.443Z",
+      "ms": 37424.838,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 131,
+        "Survived": 12,
+        "NoCoverage": 1
+      },
+      "reused": 10,
+      "duration": {
+        "typecheck": 3837,
+        "batch": null,
+        "isolated": 30678,
+        "startup": 1196,
+        "dryRun": 1266,
+        "total": 36977
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    }
+  ],
+  "sprintf.m-cold": [
+    {
+      "start": "2026-12-19T12:50:02.272Z",
+      "end": "2026-12-19T12:50:56.525Z",
+      "ms": 54251.246,
+      "notes": [],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 52973,
+        "startup": 418,
+        "dryRun": 258,
+        "total": 53649
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T12:50:56.616Z",
+      "end": "2026-12-19T12:51:49.390Z",
+      "ms": 52773.309,
+      "notes": [],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51334,
+        "startup": 375,
+        "dryRun": 269,
+        "total": 51978
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T12:51:49.479Z",
+      "end": "2026-12-19T12:52:44.494Z",
+      "ms": 55013.964,
+      "notes": [],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 53520,
+        "startup": 485,
+        "dryRun": 251,
+        "total": 54256
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    }
+  ],
+  "sprintf.m-warm": [
+    {
+      "start": "2026-12-19T14:22:07.272Z",
+      "end": "2026-12-19T14:22:13.169Z",
+      "ms": 5896.126,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 260,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 4317,
+        "startup": 477,
+        "dryRun": 522,
+        "total": 5316
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:22:13.265Z",
+      "end": "2026-12-19T14:22:18.437Z",
+      "ms": 5171.176,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 260,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3922,
+        "startup": 375,
+        "dryRun": 279,
+        "total": 4576
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:22:18.520Z",
+      "end": "2026-12-19T14:22:23.765Z",
+      "ms": 5244.211,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 260,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3917,
+        "startup": 467,
+        "dryRun": 314,
+        "total": 4697
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "strictDiffFromFirst": {}
+    }
+  ],
+  "sprintf.m-edit-inc": [
+    {
+      "start": "2026-12-19T14:23:33.001Z",
+      "end": "2026-12-19T14:24:25.752Z",
+      "ms": 52750.267,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51461,
+        "startup": 363,
+        "dryRun": 284,
+        "total": 52107
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:24:25.842Z",
+      "end": "2026-12-19T14:25:18.509Z",
+      "ms": 52666.464,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51080,
+        "startup": 713,
+        "dryRun": 294,
+        "total": 52087
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    },
+    {
+      "start": "2026-12-19T14:25:18.606Z",
+      "end": "2026-12-19T14:26:11.718Z",
+      "ms": 53110.253,
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as an environment variable changed."
+      ],
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "reused": 0,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 51827,
+        "startup": 389,
+        "dryRun": 308,
+        "total": 52524
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "strictDiffFromFirst": {}
+    }
+  ]
+}

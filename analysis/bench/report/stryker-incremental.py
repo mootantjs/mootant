@@ -30,6 +30,7 @@ def read_report(path, tag):
             rows[key] = {
                 'identity': [file, item['mutatorName'], item['location'], item.get('replacement')],
                 'status': item['status'],
+                'static': item.get('static'),
                 'raw': killer,
                 'test': [tests.get(tid, [None, tid, None]) for tid in killer],
                 'file': [tests.get(tid, [None])[0] for tid in killer],
@@ -89,6 +90,10 @@ def main():
         'referenceStatuses': {tag: by_status(inputs[tag]) for tag in ('seed', 'fresh')},
         'seedToFresh': compare(inputs['seed'], inputs['fresh']),
         'witnesses': {},
+        'unresolvedExamples': {
+            key: dict(links=row['raw'], static=row['static'], status=row['status'])
+            for key, row in inputs['seed'].items() if None in row['file']
+        },
         'points': {},
     }
     for tag in tags:
