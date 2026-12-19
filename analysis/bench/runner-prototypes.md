@@ -56,6 +56,7 @@
 ```bash
 set -euo pipefail
 bench=$PWD
+cd "$(git rev-parse --show-toplevel)"
 git fetch origin analysis/2026-12
 report=$(git rev-parse FETCH_HEAD)
 work=$(mktemp -d)
