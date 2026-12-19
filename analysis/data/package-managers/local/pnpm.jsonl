@@ -1,0 +1,8 @@
+{"id":null,"switched":"baseline","exit":0,"file":null,"replacement":null,"killedIn":null,"fileInLog":null,"cause":null}
+{"id":"3abysy0nn7d9","switched":"Survived","exit":0,"file":"packages/app/src/is-positive.ts","replacement":"value >= 0","killedIn":null,"fileInLog":null,"cause":null}
+{"id":"m2qacm8nyat3","switched":"Killed","exit":1,"file":"packages/app/src/is-positive.ts","replacement":"value != 0","killedIn":"packages/app/test/positive.test.ts","fileInLog":true,"cause":"AssertionError"}
+{"id":"zqxxs02hzb3f","switched":"Killed","exit":1,"file":"packages/app/src/is-positive.ts","replacement":"value > 1","killedIn":"packages/app/test/positive.test.ts","fileInLog":true,"cause":"AssertionError"}
+{"id":"b3pnpdwt7xvq","switched":"Killed","exit":1,"file":"packages/audit/src/is-positive.ts","replacement":"value >= 0","killedIn":"packages/audit/test/positive.test.ts","fileInLog":true,"cause":"AssertionError"}
+{"id":"yjgdkmzanzec","switched":"Survived","exit":0,"file":"packages/audit/src/is-positive.ts","replacement":"value != 0","killedIn":null,"fileInLog":null,"cause":null}
+{"id":"1syk10hf8t3f","switched":"Killed","exit":1,"file":"packages/audit/src/is-positive.ts","replacement":"value > 1","killedIn":"packages/audit/test/positive.test.ts","fileInLog":true,"cause":"AssertionError"}
+{"id":null,"switched":"baseline","exit":0,"file":null,"replacement":null,"killedIn":null,"fileInLog":null,"cause":null}

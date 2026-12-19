@@ -1,0 +1,4 @@
+Using Yarn PnP with Vite is discouraged and PnP-specific bugs will no longer be actively worked on. Please switch to a different nodeLinker mode or to a different package manager.
+✔ dry run  2 tests in 1.0s
+✔ testing 5 mutants  5/5 test runs in 4.0s
+✔ retrying 4 mutants  4/4 test runs in 4.7s
