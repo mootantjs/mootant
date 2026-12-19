@@ -19,7 +19,12 @@ test ! -e "$PROJECT_DIR"
 mkdir -p "$root/projects" "$out"
 git clone --no-hardlinks --quiet --single-branch --branch bench/base "$src" "$PROJECT_DIR"
 cd "$PROJECT_DIR"
-cp -a "$src/node_modules" .
+# Installed packages are read-only. Keep the per-project cache directories private.
+if [[ ${BENCH_HARDLINK:-0} == 1 ]]; then
+  cp -al "$src/node_modules" .
+else
+  cp -a "$src/node_modules" .
+fi
 git diff --quiet
 git apply --check "$PROJECT_CONF/edit.patch"
 git rev-parse HEAD > "$out/commit"

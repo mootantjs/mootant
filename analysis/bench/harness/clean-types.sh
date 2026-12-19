@@ -15,11 +15,20 @@ mkdir -m 700 "$out"
 mkdir -p "$root/projects"
 git clone --no-hardlinks --quiet --single-branch --branch bench/base "$bench/projects/ms" "$PROJECT_DIR"
 cd "$PROJECT_DIR"
-cp -a "$bench/projects/ms/node_modules" .
+# Installed packages are read-only. Keep the per-project cache directories private.
+if [[ ${BENCH_HARDLINK:-0} == 1 ]]; then
+  cp -al "$bench/projects/ms/node_modules" .
+else
+  cp -a "$bench/projects/ms/node_modules" .
+fi
 cache=node_modules/.cache/mootant
 if [[ -d $cache ]]; then mv "$cache" "$out/old-cache"; fi
 core=node_modules/mootant/dist/core
-cp -a "$core" "$out/old-core"
+mv "$core" "$out/old-core"
+cp -a "$out/old-core" "$core"
+for dir in node_modules/.vite node_modules/.vitest; do
+  if [[ -d $dir ]]; then mv "$dir" "$out/old-${dir##*/}"; fi
+done
 export MOOTANT_REVIEW_PRIVATE_MANIFEST=$out/ms.snapshot
 cmd=(node "$MOOTANT_BIN" run "${MUTATE[@]}" --concurrency 3 --json --all --verbose)
 function choose_variant() {
@@ -71,7 +80,9 @@ cd flag
 echo '{"private":true,"type":"module","scripts":{"test":"node --test"}}' > package.json
 echo '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","strict":true,"skipLibCheck":true,"types":[],"target":"es2022"},"include":["src"]}' > tsconfig.json
 echo '{"name":"types-probe","types":"index.d.ts","version":"1.0.0"}' > node_modules/types-probe/package.json
-echo 'export type Flag = boolean' > node_modules/types-probe/index.d.ts
+mkdir -p node_modules/types-probe/kind
+echo 'export { type Flag } from "./kind"' > node_modules/types-probe/index.d.ts
+echo 'export type Flag = boolean' > node_modules/types-probe/kind/index.d.ts
 cat > src/flag.ts <<'TS'
 import type { Flag } from 'types-probe'
 export function enabled(): Flag {
@@ -90,9 +101,18 @@ measure_point flag.same
 compare_reports flag.seed flag.same
 echo 'export type Flag = true' > node_modules/types-probe/index.d.ts
 measure_point flag.edit
-cmd+=(--no-cache)
-measure_point flag.fresh
+(cmd+=(--no-cache); measure_point flag.fresh)
 compare_reports flag.fresh flag.edit
+
+# A missing higher-priority declaration appears. All previously read files
+# have their original contents. A positive-read-only cache would be stale.
+echo 'export { type Flag } from "./kind"' > node_modules/types-probe/index.d.ts
+measure_point flag.restored
+compare_reports flag.seed flag.restored
+echo 'export type Flag = true' > node_modules/types-probe/kind.d.ts
+measure_point flag.appeared
+(cmd+=(--no-cache); measure_point flag.now)
+compare_reports flag.now flag.appeared
 date -u
 
 # Optional four-runner control. The JS-only fixture checks unchanged routing.

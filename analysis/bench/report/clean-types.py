@@ -7,7 +7,8 @@ import sys
 work = Path(sys.argv[1])
 series = []
 for label in ['seed', 'base.1', 'probe.1', 'probe.2', 'base.2', 'base.3', 'probe.3', 'probe.4',
-              'base.4', 'flag.seed', 'flag.same', 'flag.edit', 'flag.fresh']:
+              'base.4', 'flag.seed', 'flag.same', 'flag.edit', 'flag.fresh', 'flag.restored',
+              'flag.appeared', 'flag.now']:
     time = json.loads((work / (label + '.time')).read_text())
     report = json.loads((work / (label + '.json')).read_text())
     summary = report['summary']
@@ -34,4 +35,8 @@ for label in ('original', 'flag'):
         records = json.loads(snapshot.read_text())['records']
         data[label] = dict(bytes=snapshot.stat().st_size,
                            queries=Counter(json.loads(query)[0] for query, _ in records))
+        if label == 'flag':
+            data[label]['lookups'] = [
+                json.loads(query)[0] + ' ' + Path(json.loads(query)[1]).name
+                for query, _ in records if '/types-probe/kind' in query]
 print(json.dumps(data, ensure_ascii=False, indent=2))
