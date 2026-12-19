@@ -99,3 +99,17 @@ bash second-consumer.sh
 Сценарий замеров запускается в другой, чистой копии. [stages.sh](tools/tests/stages.sh) выполняет каждый из восьми `test:*` по три раза, пишет логи и отчёты на уровень выше рабочего дерева (`package.json:81`). Для запуска нужен Bash с `flock` и пустой каталог для результатов. Выполнить `bash "$out/analysis/tools/tests/stages.sh"`, затем `node "$out/analysis/tools/tests/summarize-runs.ts" ../stages.log ../unit-{1,2,3}.json`. [Агрегатор](tools/tests/summarize-runs.ts) считает медиану и крайние значения. Для случаев с одинаковым названием сохраняется порядковый номер, коллизии выписаны отдельно. Статус missing требует проверки состава запуска, падение одного и того же теста во всех сериях само по себе не доказывает нестабильность.
 
 Длительность Vitest в JSON для файла измеряется от первого до последнего теста. У разных файлов эти отрезки перекрываются. У общих сценариев `once` переиспользует Promise (`test/helpers/observe-contract.ts:668`), поэтому первая проверка покрытия включает и работу для последующих проверок (`test/helpers/observe-contract.ts:425`). Сократить её можно только с учётом всей группы. Общее время `pnpm test` и время одного запуска по этапам надо читать раздельно в [базовой линии](00-baseline.md).
+
+## 5.5. Пять проверок дочерних процессов на Linux
+
+В полном `pnpm test` на [машине декабря](00-baseline.md) упали пять проверок завершения дочернего процесса. В каждой после выхода родителя тест ждёт, что `process.kill(pid, 0)` начнёт бросать исключение. На Linux завершившийся процесс может остаться в таблице процессов со статусом `Z`, пока кто-либо не заберёт его код завершения через `wait`. У него ещё есть PID и проверка сигналом 0 может вернуть успех ([kill(2)](https://man7.org/linux/man-pages/man2/kill.2.html), [waitpid(2)](https://man7.org/linux/man-pages/man2/waitpid.2.html)). В контейнере PID 1 занимает `tail`.
+
+| Тест | Проверка наличия PID | Где ждут завершения |
+|---|---|---|
+| node:test, запасной процесс | `test/adapters/node-test/index.test.ts:1385` | `test/adapters/node-test/index.test.ts:1410` |
+| Vitest, свободный воркер | `test/adapters/vitest/create-forks-pool.test.ts:629` | `test/adapters/vitest/create-forks-pool.test.ts:654` |
+| Jest, потомок хоста | `test/adapters/jest/start-jest-host.test.ts:100` | `test/adapters/jest/start-jest-host.test.ts:281` |
+| Jest, потомок воркера | `test/adapters/jest/start-worker.test.ts:90` | `test/adapters/jest/start-worker.test.ts:393` |
+| Jest, остаток группы | `test/adapters/jest/wait-for-jest-exit.test.ts:40` | `test/adapters/jest/wait-for-jest-exit.test.ts:95` |
+
+Это новые тесты по сравнению с [ноябрьской базой](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/00-baseline.md#L3-L5). Поиск пяти заголовков в `170ec52` пуст. [BUG-601](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bug-prompts/BUG-601.md#L314-L315) различал живой процесс и `Z` при прерывании CLI. Две нынешние проверки прерывания уже фильтруют `Z` через `ps` (`test/cli/index.interrupt.test.ts:205`, `test/helpers/interrupt-hung-unit.ts:294`). Критерий можно переиспользовать.
