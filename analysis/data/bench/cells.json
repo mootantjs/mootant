@@ -393,6 +393,153 @@
     "differences": []
   },
   {
+    "project": "cheerio",
+    "point": "m-since",
+    "stem": "cheerio.m-since.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:58:02.024Z",
+      "end": "2026-12-19T19:58:07.976Z",
+      "ms": 5950.962133,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 3
+    },
+    "score": 100,
+    "bytes": 7545,
+    "slimBytes": 524,
+    "targeted": 0,
+    "total": 3,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1881,
+      "startup": 588,
+      "dryRun": 3147,
+      "total": 5616
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-since",
+    "stem": "cheerio.m-since.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:58:08.227Z",
+      "end": "2026-12-19T19:58:14.049Z",
+      "ms": 5815.635426,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 3
+    },
+    "score": 100,
+    "bytes": 7545,
+    "slimBytes": 524,
+    "targeted": 0,
+    "total": 3,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2039,
+      "startup": 561,
+      "dryRun": 2597,
+      "total": 5197
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-since",
+    "stem": "cheerio.m-since.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:58:14.127Z",
+      "end": "2026-12-19T19:58:19.896Z",
+      "ms": 5767.839406,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 3
+    },
+    "score": 100,
+    "bytes": 7545,
+    "slimBytes": 524,
+    "targeted": 0,
+    "total": 3,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1951,
+      "startup": 885,
+      "dryRun": 2529,
+      "total": 5365
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
     "project": "path-to-regexp",
     "point": "m-cold",
     "stem": "path-to-regexp.m-cold.1",
@@ -1363,6 +1510,162 @@
       "total": 531
     },
     "cached": 316,
+    "reasons": [],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "m-since",
+    "stem": "fast-json-stringify.m-since.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:58:21.012Z",
+      "end": "2026-12-19T19:59:01.527Z",
+      "ms": 40514.207032000006,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 11,
+      "Survived": 2
+    },
+    "score": 84.62,
+    "bytes": 44251,
+    "slimBytes": 1833,
+    "targeted": 2,
+    "total": 13,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 33542,
+      "startup": 254,
+      "dryRun": 6117,
+      "total": 39914
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "m-since",
+    "stem": "fast-json-stringify.m-since.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:59:01.613Z",
+      "end": "2026-12-19T19:59:41.953Z",
+      "ms": 40338.877590000004,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 11,
+      "Survived": 2
+    },
+    "score": 84.62,
+    "bytes": 44251,
+    "slimBytes": 1833,
+    "targeted": 2,
+    "total": 13,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 33361,
+      "startup": 283,
+      "dryRun": 5799,
+      "total": 39443
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 574,
+    "runner": "node-test",
+    "version": "24.22.3",
+    "differences": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "point": "m-since",
+    "stem": "fast-json-stringify.m-since.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "lib/serializer.js",
+        "lib/validator.js",
+        "lib/standalone.js",
+        "lib/location.js",
+        "lib/merge-schemas.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "start": "2026-12-19T19:59:42.046Z",
+      "end": "2026-12-19T20:00:23.392Z",
+      "ms": 41344.997812,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 11,
+      "Survived": 2
+    },
+    "score": 84.62,
+    "bytes": 44251,
+    "slimBytes": 1833,
+    "targeted": 2,
+    "total": 13,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 34354,
+      "startup": 479,
+      "dryRun": 5922,
+      "total": 40755
+    },
+    "cached": 0,
     "reasons": [],
     "tests": 574,
     "runner": "node-test",
