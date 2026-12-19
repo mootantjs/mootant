@@ -21,6 +21,8 @@ bash test/repros/BUG-961.sh
 ### Контроли выбора Vitest
 
 - В [проверке setupFiles](../experiments/runner-setup.diff) `setup.js` импортирует функцию и присваивает её `globalThis.add`. Сильный тест сам не содержит импорта проверяемого файла. [Два теста, Killed в strong.test.js](../data/runners-round2/runner-setup/control/run.log) совпадают с физической заменой. [Vitest 5.1.2 учитывает зависимости setupFiles](https://unpkg.com/vitest@5.1.2/dist/chunks/cli-api.9v9AxcPO.js#L5739) при построении списка для `getRelevantTestSpecifications` (`adapters/vitest/run-dry.ts:307`). Повторить через `bash test/repros/runner-setup.sh`.
+- `bash test/repros/runner-vite-ignore.sh` — [прямой динамический импорт с литералом](../experiments/runner-vite-ignore.diff) и комментарием `/* @vite-ignore */` сохранил [оба теста и Killed](../data/runners-round2/runner-vite-ignore/control/run.log). Этот пример ограничивает вывод по BUG-964.
+- `bash test/repros/runner-projects.sh` — [два проекта Vitest](../experiments/runner-projects.diff) с разными алиасами `@charges`. Один и тот же `strong.test.js` получает копию в проекте `copy`, оригинал в проекте `real`. Обычный Vitest исполняет три теста, адаптер выбирает два связанных с `add.js`. [Физическое падение только в real](../data/runners-round2/runner-projects/control/mutant.log) и [Killed в strong.test.js](../data/runners-round2/runner-projects/control/report.json) согласуются. Отбор по проекту и пути в `adapters/vitest/run-dry.ts:313–316` и `adapters/vitest/run-dry.ts:377` сохранил нужную проверку. Здесь тесты загружают разные модули, обе привязки постоянны.
 
 ## Результаты
 
