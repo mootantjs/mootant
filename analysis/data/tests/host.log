@@ -19,6 +19,7 @@ $ pnpm run "/^test:/"
 . test:usage: Done
 . test:types: Done
 . test:js: Done
+. test:unit:  Test Files  949 passed (949)
 . test:unit:       Tests  15524 passed | 7 expected fail | 3 skipped (15534)
 . test:unit:    Start at  13:45:11
 . test:unit:    Duration  1842.48s (tests 97%, import 2%, transform 1%)
