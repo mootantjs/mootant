@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "file": "size.ts",
+      "original": "data.length || 0",
+      "replacement": "data.length",
+      "rule": "canonical-falsy-default",
+      "heuristic": true,
+      "skippedStrict": true,
+      "weak": 0,
+      "strong": 1
+    }
+  ],
+  "verdicts": [
+    {
+      "file": "size.ts",
+      "id": "p32pcsmyy3cj",
+      "status": "Killed"
+    },
+    {
+      "file": "size.ts",
+      "id": "g4crvnshqf95",
+      "status": "Killed"
+    }
+  ]
+}

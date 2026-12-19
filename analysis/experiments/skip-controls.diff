@@ -1,0 +1,61 @@
+diff --git a/probes/arithmetic.ts b/probes/arithmetic.ts
+new file mode 100644
+index 0000000..1f6bc3c
+--- /dev/null
++++ b/probes/arithmetic.ts
+@@ -0,0 +1,18 @@
++export function size(data: {length?: number}) {
++  return data.length || 0
++}
++export function sum(data: {length: number}) {
++  return data.length || 0
++}
++export function floor(data: number, total: number) {
++  return data / total || 0
++}
++export function log(data: number[]) {
++  return data.length || 0
++}
++export function page(search: (term: string) => number, q: string) {
++  return search(q) || 0
++}
++export function page2(client: { search(term: string): number }, q: string) {
++  return client.search(q) || 0
++}
+diff --git a/probes/literals.js b/probes/literals.js
+new file mode 100644
+index 0000000..eb9eb8e
+--- /dev/null
++++ b/probes/literals.js
+@@ -0,0 +1,6 @@
++export function flags(t) {
++  return new Set(['a', 'b']).has(t)
++}
++export function get(s, onRemove) {
++  if (s.delete('a')) onRemove()
++}
+diff --git a/probes/loop.js b/probes/loop.js
+new file mode 100644
+index 0000000..d44f70e
+--- /dev/null
++++ b/probes/loop.js
+@@ -0,0 +1,19 @@
++export function scan(source, limit) {
++  for (;;) {
++    if (source.done) break
++    if (limit-- === 0) break
++    source.read()
++  }
++}
++export function bound(source, limit) {
++  while (!source.done) {
++    if (limit-- === 0) break
++    source.read()
++  }
++}
++export function hard(source) {
++  for (;;) {
++    if (source.done) break
++    source.read()
++  }
++}

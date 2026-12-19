@@ -1,0 +1,202 @@
+diff --git a/counterexamples/access.js b/counterexamples/access.js
+new file mode 100644
+index 0000000..dd68abc
+--- /dev/null
++++ b/counterexamples/access.js
+@@ -0,0 +1,3 @@
++export function consume(cursor, handle) {
++  if (cursor.ready) handle()
++}
+diff --git a/counterexamples/behavior.test.js b/counterexamples/behavior.test.js
+new file mode 100644
+index 0000000..3ce43dd
+--- /dev/null
++++ b/counterexamples/behavior.test.js
+@@ -0,0 +1,73 @@
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { first as local } from './first-local.js'
++import { first as asynchronous } from './iterator.js'
++import { consume } from './access.js'
++import { refresh } from './lookup.js'
++import { first } from './first.js'
++import { isKeyword } from './keys.ts'
++
++for (let read of [first, local, asynchronous]) {
++  test('reads the first value', async () => {
++    strictEqual(await read([async () => 'ok']), 'ok')
++  })
++  if (process.env.ASSERT_EFFECTS) {
++    test('finishes reading before the iterator closes the resource', async () => {
++      let closed = false
++
++      /** Yields a reader whose resource belongs to the iterator. */
++      function* resources() {
++        try {
++          yield async () => {
++            await Promise.resolve()
++            return closed
++          }
++        } finally {
++          closed = true
++        }
++      }
++
++      strictEqual(await read(resources()), false)
++      strictEqual(closed, true)
++    })
++  }
++}
++
++test('consumes one token', () => {
++  let position = 0
++  let handled = false
++  let cursor = {
++    get ready() {
++      position++
++      return true
++    },
++  }
++  consume(cursor, () => {
++    handled = true
++  })
++  strictEqual(position, 1)
++  if (process.env.ASSERT_EFFECTS) strictEqual(handled, true)
++})
++
++test('registers a cache hit', () => {
++  let hits = 0
++  let renewed = false
++  let cache = {
++    has(key) {
++      hits++
++      return key === 'online'
++    },
++  }
++  refresh(cache, 'online', () => {
++    renewed = true
++  })
++  strictEqual(hits, 1)
++  if (process.env.ASSERT_EFFECTS) strictEqual(renewed, true)
++})
++
++test('checks keywords', () => {
++  strictEqual(isKeyword('if'), true)
++  strictEqual(isKeyword(''), false)
++  if (process.env.ASSERT_EFFECTS) strictEqual(isKeyword('else'), true)
++})
+diff --git a/counterexamples/compare.mjs b/counterexamples/compare.mjs
+new file mode 100644
+index 0000000..33a69c3
+--- /dev/null
++++ b/counterexamples/compare.mjs
+@@ -0,0 +1,47 @@
++import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
++import { execFileSync, spawnSync } from 'node:child_process'
++import { strictEqual } from 'node:assert'
++import { join } from 'node:path'
++
++let paths = ['first.js', 'iterator.js', 'first-local.js', 'access.js', 'lookup.js', 'keys.ts']
++let directory = mkdtempSync('../physical-')
++let test = 'behavior.test.js'
++for (let file of [test, ...paths]) copyFileSync(file, join(directory, file))
++
++/** Runs a Mootant command on the same six files and returns its report. */
++function report(command, options) {
++  let args = ['../bin/mootant.js', command, ...paths, '--json', '--verbose', ...options]
++  return JSON.parse(execFileSync(process.execPath, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }))
++}
++
++/** Runs the ordinary test suite in a copy with optional extra assertions. */
++function status(strong) {
++  let env = { ...process.env, ASSERT_EFFECTS: strong ? '1' : '' }
++  let run = spawnSync(process.execPath, ['--test', test], { cwd: directory, encoding: 'utf8', env })
++  if (run.status !== 0 && (run.status !== 1 || !run.stdout.includes('AssertionError'))) {
++    throw new Error(run.stderr + run.stdout)
++  }
++  return run.status
++}
++
++strictEqual(status(false), 0)
++strictEqual(status(true), 0)
++let defaults = report('list', ['--skipped'])
++let strict = report('list', ['--skipped', '--preset', 'strict'])
++let run = report('run', ['--all', '--no-cache', '--no-typecheck', '--concurrency', '1'])
++let results = []
++for (let { file, start, end, replacement, original, rule, heuristic } of defaults.skipped) {
++  let text = readFileSync(file, 'utf8')
++  strictEqual(text.slice(start, end), original)
++  let skippedStrict = strict.skipped.some(item =>
++    item.file === file && item.start === start && item.end === end && item.rule === rule,
++  )
++  writeFileSync(join(directory, file), text.slice(0, start) + replacement + text.slice(end))
++  let weak = status(false)
++  let strong = status(true)
++  results.push({ file, original, replacement, rule, heuristic, skippedStrict, weak, strong })
++  writeFileSync(join(directory, file), text)
++}
++let verdicts = run.mutants.map(({ file, id, status }) => ({ file, id, status }))
++console.log(JSON.stringify({ results, verdicts }, null, 2))
++if (process.argv.includes('--check')) strictEqual(results.filter(item => !item.weak && item.strong).length, 0)
+diff --git a/counterexamples/first-local.js b/counterexamples/first-local.js
+new file mode 100644
+index 0000000..16fa05f
+--- /dev/null
++++ b/counterexamples/first-local.js
+@@ -0,0 +1,6 @@
++export async function first(resources) {
++  for await (let use of resources) {
++    let value = await use()
++    return value
++  }
++}
+diff --git a/counterexamples/first.js b/counterexamples/first.js
+new file mode 100644
+index 0000000..e298841
+--- /dev/null
++++ b/counterexamples/first.js
+@@ -0,0 +1,5 @@
++export async function first(resources) {
++  for (let use of resources) {
++    return await use()
++  }
++}
+diff --git a/counterexamples/iterator.js b/counterexamples/iterator.js
+new file mode 100644
+index 0000000..dd9bf7d
+--- /dev/null
++++ b/counterexamples/iterator.js
+@@ -0,0 +1,5 @@
++export async function first(resources) {
++  for await (let use of resources) {
++    return await use()
++  }
++}
+diff --git a/counterexamples/keys.ts b/counterexamples/keys.ts
+new file mode 100644
+index 0000000..907ef8c
+--- /dev/null
++++ b/counterexamples/keys.ts
+@@ -0,0 +1,3 @@
++export function isKeyword(code: string) {
++  return new Set(['if' as const, 'else' as const]).has(code)
++}
+diff --git a/counterexamples/lookup.js b/counterexamples/lookup.js
+new file mode 100644
+index 0000000..559e237
+--- /dev/null
++++ b/counterexamples/lookup.js
+@@ -0,0 +1,3 @@
++export function refresh(cache, key, renew) {
++  if (cache.has(key)) renew(key)
++}
+diff --git a/counterexamples/mootant.config.mjs b/counterexamples/mootant.config.mjs
+new file mode 100644
+index 0000000..39131a4
+--- /dev/null
++++ b/counterexamples/mootant.config.mjs
+@@ -0,0 +1,3 @@
++import { nodeTestAdapter } from '../dist/adapters/node-test/index.js'
++
++export default { run: { runner: nodeTestAdapter() } }
