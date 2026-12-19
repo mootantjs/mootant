@@ -1,0 +1,225 @@
+diff --git a/test/repros/BUG-985.ts b/test/repros/BUG-985.ts
+new file mode 100644
+index 0000000..920d130
+--- /dev/null
++++ b/test/repros/BUG-985.ts
+@@ -0,0 +1,219 @@
++import { spawnSync } from 'node:child_process'
++import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import path from 'node:path'
++
++let [, , scenario, runner = 'node', reverse] = process.argv
++let scripts: Record<string, string> = {
++  node: 'node --test',
++  vitest: 'vitest run',
++  mocha: 'mocha',
++  jest: 'jest',
++}
++assert.ok(
++  scenario &&
++    ['exports', 'shadow', 'entry', 'state', 'nested', 'root'].includes(
++      scenario,
++    ) &&
++    Object.hasOwn(scripts, runner),
++)
++let root = process.cwd()
++let folder = mkdtempSync(path.join(root, 'cache-case-'))
++let file = path.join(folder, 'src/check.js')
++let alternate = reverse === 'reverse'
++let jest = runner === 'jest'
++let checks: Record<string, string> = {
++  node: "import { test } from 'node:test'",
++  vitest: "import { test } from 'vitest'",
++  mocha: 'let test = it',
++  jest: '',
++}
++let env = { ...process.env }
++mkdirSync(path.join(folder, 'src'))
++mkdirSync(path.join(folder, 'test'))
++mkdirSync(path.join(folder, 'node_modules'))
++if (runner !== 'node') {
++  let name = runner
++  symlinkSync(
++    path.resolve(root, 'node_modules', name),
++    path.join(folder, 'node_modules', name),
++    'dir',
++  )
++}
++writeFileSync(
++  path.join(folder, 'package.json'),
++  JSON.stringify({
++    type: jest ? 'commonjs' : 'module',
++    scripts: { test: scripts[runner] },
++    private: true,
++  }),
++)
++if (scenario === 'nested') {
++  mkdirSync(path.join(folder, 'test/node_modules'))
++  writeFileSync(
++    path.join(folder, 'test/node_modules/.package-lock.json'),
++    JSON.stringify({ lockfileVersion: 3, packages: {} }),
++  )
++  writeFileSync(
++    path.join(folder, 'test/package.json'),
++    JSON.stringify({ type: jest ? 'commonjs' : 'module', private: true }),
++  )
++}
++let name = 'price-policy'
++let policy = path.join(folder, 'node_modules', name)
++let metadata = { name, type: 'commonjs', exports: './retail.js' }
++let retail = 'module.exports = 1\n'
++let wholesale = 'module.exports = 0\n'
++mkdirSync(policy)
++writeFileSync(path.join(policy, 'package.json'), JSON.stringify(metadata))
++writeFileSync(path.join(policy, 'retail.js'), retail)
++writeFileSync(path.join(policy, 'wholesale.js'), wholesale)
++let source =
++  jest ?
++    'function diff(a, b) { return a - b }\nexports.diff = diff\n'
++  : 'export function diff(a, b) { return a - b }\n'
++writeFileSync(file, source)
++writeFileSync(
++  path.join(folder, 'test/check.test.js'),
++  [
++    jest ?
++      "let assert = require('node:assert/strict')"
++    : "import assert from 'node:assert/strict'",
++    jest ?
++      "let rate = require('price-policy')"
++    : "import rate from 'price-policy'",
++    checks[runner],
++    jest ?
++      "let { diff } = require('../src/check.js')"
++    : "import { diff } from '../src/check.js'",
++    "test('subtracts the fee', async () => {",
++    '  let boundary = rate === 1',
++    '  let fee = boundary ? ' + (alternate ? '0 : 1' : '1 : 0'),
++    '  assert.equal(diff(10, fee), 10 - fee)',
++    '})',
++    '',
++  ].join('\n'),
++)
++
++interface Report {
++  summary: { runs: { dry?: number }; totalErrors: number; score: number | null }
++  mutants: {
++    original: string
++    replacement: string
++    killedIn?: unknown
++    status: string
++    cached: boolean
++    id: string
++  }[]
++  diagnostics: { code: string }[]
++}
++
++/**
++ * Compares a CLI verdict or a physical run against the precondition of the
++ * case.
++ */
++function inspect(tag: string, args: string[], physical = false) {
++  let result = spawnSync(process.execPath, args, {
++    encoding: 'utf8',
++    timeout: 90_000,
++    cwd: folder,
++    env,
++  })
++  if (result.error) {
++    throw result.error
++  }
++  if (physical) {
++    let expected = tag === 'physical' && alternate ? 1 : 0
++    assert.equal(result.status, expected, result.stderr + result.stdout)
++    if (expected === 1) {
++      assert.match(result.stderr + result.stdout, /11/u)
++      assert.match(result.stderr + result.stdout, /9/u)
++    }
++    return { tag, exit: result.status }
++  }
++  if (!result.stdout.trim()) {
++    throw new Error(result.stderr)
++  }
++  let { summary, mutants, diagnostics } = JSON.parse(result.stdout) as Report
++  assert.equal(summary.totalErrors, 0, result.stderr)
++  let target = mutants.find(mutant => mutant.original === 'a - b')
++  assert.ok(target, result.stdout)
++  assert.equal(target.replacement, 'a + b')
++  return {
++    tag,
++    exit: result.status,
++    score: summary.score,
++    id: target.id,
++    status: target.status,
++    killedIn: target.killedIn,
++    cached: target.cached,
++    dry: summary.runs.dry ?? 0,
++    diagnostics: diagnostics.map(item => item.code),
++  }
++}
++
++let command = [
++  path.join(root, 'bin/mootant.js'),
++  'run',
++  'src',
++  '--json',
++  '--all',
++  '--verbose',
++  '--threshold',
++  '100',
++  '--concurrency',
++  '1',
++]
++let ordinary: Record<string, string[]> = {
++  node: ['--test'],
++  vitest: [path.join(folder, 'node_modules/vitest/vitest.mjs'), 'run'],
++  mocha: [path.join(folder, 'node_modules/mocha/bin/mocha.js')],
++  jest: [path.join(folder, 'node_modules/jest/bin/jest.js'), '--runInBand'],
++}
++let normal = ordinary[runner]!
++let cold = inspect('cold', command)
++assert.equal(cold.status, alternate ? 'Survived' : 'Killed')
++if (scenario === 'entry') {
++  writeFileSync(path.join(policy, 'retail.js'), wholesale)
++} else if (['shadow', 'nested', 'root'].includes(scenario!)) {
++  let closer = path.join(folder, 'test/node_modules', name)
++  mkdirSync(closer, { recursive: true })
++  writeFileSync(path.join(closer, 'package.json'), JSON.stringify(metadata))
++  writeFileSync(path.join(closer, 'retail.js'), wholesale)
++  if (scenario === 'root' || scenario === 'nested') {
++    let base = scenario === 'root' ? folder : path.join(folder, 'test')
++    writeFileSync(
++      path.join(base, 'node_modules/.package-lock.json'),
++      JSON.stringify({
++        lockfileVersion: 3,
++        packages: { 'node_modules/price-policy': { version: '2.0.0' } },
++      }),
++    )
++  }
++} else {
++  writeFileSync(
++    path.join(policy, 'package.json'),
++    JSON.stringify({ ...metadata, exports: './wholesale.js' }),
++  )
++  if (scenario === 'state') {
++    writeFileSync(path.join(folder, 'node_modules/.package-lock.json'), '{}')
++  }
++}
++let warm = inspect('warm', command)
++let selected = inspect('selected', [...command, '--mutant', warm.id!])
++let fresh = inspect('fresh', [...command, '--no-cache'])
++assert.equal(fresh.status, alternate ? 'Killed' : 'Survived')
++let output = [cold, warm, selected, fresh, inspect('normal', normal, true)]
++writeFileSync(file, source.replace('a - b', 'a + b'))
++try {
++  output.push(inspect('physical', normal, true))
++} finally {
++  writeFileSync(file, source)
++}
++console.log(JSON.stringify({ scenario, runner, alternate, output }))
++for (let observed of [warm, selected]) {
++  assert.equal(observed.id, fresh.id)
++  assert.equal(observed.status, fresh.status, 'stale verdict')
++  assert.deepEqual(observed.killedIn, fresh.killedIn)
++}
++assert.equal(warm.exit, fresh.exit)
