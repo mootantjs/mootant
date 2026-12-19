@@ -1,0 +1,10 @@
+/workspace/work/runner-r2-964/runner-case-JMGK6OsP
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+{"tests":2,"score":100,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Killed","killedIn":"strong.test.js"}
+ ❯ strong.test.js (1 test | 1 failed) 9ms
+ FAIL  strong.test.js > charges for shipping
+AssertionError: expected 2 to be 5 // Object.is equality
+ ❯ strong.test.js:6:21
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
