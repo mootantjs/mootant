@@ -33,7 +33,9 @@ for (let { project, point, stem } of sources) {
   if (!point.startsWith('m-')) {
     continue
   }
-  let control = project + (point === 'm-since' ? '.m-edit-inc.1' : '.m-cold.1')
+  let control = point === 'm-since'
+    ? stem.replace('.m-since.', '.m-edit-inc.')
+    : project + '.m-cold.1'
   if (point === 'm-edit-inc') {
     control = project + '.m-edit-inc.1'
   }
@@ -44,7 +46,9 @@ for (let { project, point, stem } of sources) {
   let run = JSON.parse(readFileSync(join(root!, stem + '.json'), 'utf8'))
   let reference = JSON.parse(readFileSync(join(root!, control + '.json'), 'utf8'))
   let before = new Map<string, ReturnType<typeof projectResult>>()
+  let cached = new Set<string>()
   for (let row of reference.mutants) {
+    if (row.cached) cached.add(row.id)
     assert.ok(!before.has(row.id))
     before.set(row.id, projectResult(row))
   }
@@ -66,6 +70,7 @@ for (let { project, point, stem } of sources) {
   }
   candidates.sort((a, b) => a.id.localeCompare(b.id, 'en'))
   let fingerprint = createHash('sha256').update(JSON.stringify(candidates)).digest('hex')
-  results.push({ stem, control, subset, total: seen.size, fingerprint, changed })
+  let cachedInControl = subset ? [...seen].filter(id => cached.has(id)) : undefined
+  results.push({ stem, control, subset, total: seen.size, cachedInControl, fingerprint, changed })
 }
 console.log(JSON.stringify(results, null, 2))

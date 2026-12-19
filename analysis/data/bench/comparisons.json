@@ -76,22 +76,25 @@
     "control": "cheerio.m-edit-inc.1",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
     "changed": []
   },
   {
     "stem": "cheerio.m-since.2",
-    "control": "cheerio.m-edit-inc.1",
+    "control": "cheerio.m-edit-inc.2",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
     "changed": []
   },
   {
     "stem": "cheerio.m-since.3",
-    "control": "cheerio.m-edit-inc.1",
+    "control": "cheerio.m-edit-inc.3",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
     "changed": []
   },
@@ -100,6 +103,7 @@
     "control": "cheerio.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
     "changed": []
   },
@@ -108,6 +112,7 @@
     "control": "cheerio.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
     "changed": []
   },
@@ -116,6 +121,7 @@
     "control": "cheerio.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
     "changed": []
   },
@@ -196,22 +202,25 @@
     "control": "path-to-regexp.m-edit-inc.1",
     "subset": true,
     "total": 4,
+    "cachedInControl": [],
     "fingerprint": "c73c460361e7e6878c1c95bb56578cc8740609527fd42e121a663b41ab804b49",
     "changed": []
   },
   {
     "stem": "path-to-regexp.m-since.2",
-    "control": "path-to-regexp.m-edit-inc.1",
+    "control": "path-to-regexp.m-edit-inc.2",
     "subset": true,
     "total": 4,
+    "cachedInControl": [],
     "fingerprint": "c73c460361e7e6878c1c95bb56578cc8740609527fd42e121a663b41ab804b49",
     "changed": []
   },
   {
     "stem": "path-to-regexp.m-since.3",
-    "control": "path-to-regexp.m-edit-inc.1",
+    "control": "path-to-regexp.m-edit-inc.3",
     "subset": true,
     "total": 4,
+    "cachedInControl": [],
     "fingerprint": "c73c460361e7e6878c1c95bb56578cc8740609527fd42e121a663b41ab804b49",
     "changed": []
   },
@@ -220,6 +229,7 @@
     "control": "path-to-regexp.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
     "changed": []
   },
@@ -228,6 +238,7 @@
     "control": "path-to-regexp.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
     "changed": []
   },
@@ -236,6 +247,7 @@
     "control": "path-to-regexp.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ed9e4ee195bc8a4ec2a9243797228a80a390067149b207990d1fa53045c957db",
     "changed": []
   },
@@ -17143,22 +17155,25 @@
     "control": "fast-json-stringify.m-edit-inc.1",
     "subset": true,
     "total": 13,
+    "cachedInControl": [],
     "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
     "changed": []
   },
   {
     "stem": "fast-json-stringify.m-since.2",
-    "control": "fast-json-stringify.m-edit-inc.1",
+    "control": "fast-json-stringify.m-edit-inc.2",
     "subset": true,
     "total": 13,
+    "cachedInControl": [],
     "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
     "changed": []
   },
   {
     "stem": "fast-json-stringify.m-since.3",
-    "control": "fast-json-stringify.m-edit-inc.1",
+    "control": "fast-json-stringify.m-edit-inc.3",
     "subset": true,
     "total": 13,
+    "cachedInControl": [],
     "fingerprint": "6802e07f1a97161175ccaea399d742ffc4bf8b9e0e483706852b26310f63a095",
     "changed": []
   },
@@ -17167,6 +17182,7 @@
     "control": "fast-json-stringify.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
     "changed": []
   },
@@ -17175,6 +17191,7 @@
     "control": "fast-json-stringify.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
     "changed": []
   },
@@ -17183,6 +17200,7 @@
     "control": "fast-json-stringify.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "ff3e3919321b6e141985e1bd19cbc091874973873f3d8769855f783d31645b32",
     "changed": []
   },
@@ -17263,22 +17281,25 @@
     "control": "perfectionist.m-edit-inc.1",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
     "changed": []
   },
   {
     "stem": "perfectionist.m-since.2",
-    "control": "perfectionist.m-edit-inc.1",
+    "control": "perfectionist.m-edit-inc.2",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
     "changed": []
   },
   {
     "stem": "perfectionist.m-since.3",
-    "control": "perfectionist.m-edit-inc.1",
+    "control": "perfectionist.m-edit-inc.3",
     "subset": true,
     "total": 3,
+    "cachedInControl": [],
     "fingerprint": "631c01a309767448ac875ffbf6dd434d4863f187afcb6e7ccbcec3464a06586f",
     "changed": []
   },
@@ -17287,6 +17308,7 @@
     "control": "perfectionist.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "06fbea3a494dc2e961ffcd0e8529bc6fe8795f6a1594dce4742e9fc029c0577f",
     "changed": []
   },
@@ -17295,6 +17317,7 @@
     "control": "perfectionist.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "06fbea3a494dc2e961ffcd0e8529bc6fe8795f6a1594dce4742e9fc029c0577f",
     "changed": []
   },
@@ -17303,6 +17326,7 @@
     "control": "perfectionist.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "06fbea3a494dc2e961ffcd0e8529bc6fe8795f6a1594dce4742e9fc029c0577f",
     "changed": []
   },
@@ -17383,22 +17407,25 @@
     "control": "ms.m-edit-inc.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "611fa80a700f3346bbcfd06d8b77fed0597b53caa54511f4dbc70c13a70d47eb",
     "changed": []
   },
   {
     "stem": "ms.m-since.2",
-    "control": "ms.m-edit-inc.1",
+    "control": "ms.m-edit-inc.2",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "611fa80a700f3346bbcfd06d8b77fed0597b53caa54511f4dbc70c13a70d47eb",
     "changed": []
   },
   {
     "stem": "ms.m-since.3",
-    "control": "ms.m-edit-inc.1",
+    "control": "ms.m-edit-inc.3",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "611fa80a700f3346bbcfd06d8b77fed0597b53caa54511f4dbc70c13a70d47eb",
     "changed": []
   },
@@ -17407,6 +17434,7 @@
     "control": "ms.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "5a9523dc9a17d145ba16d38e4ff7e64ad43b1471bfb34c6cf942af4f44bf8577",
     "changed": []
   },
@@ -17415,6 +17443,7 @@
     "control": "ms.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "5a9523dc9a17d145ba16d38e4ff7e64ad43b1471bfb34c6cf942af4f44bf8577",
     "changed": []
   },
@@ -17423,6 +17452,7 @@
     "control": "ms.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "5a9523dc9a17d145ba16d38e4ff7e64ad43b1471bfb34c6cf942af4f44bf8577",
     "changed": []
   },
@@ -17503,22 +17533,25 @@
     "control": "sprintf.m-edit-inc.1",
     "subset": true,
     "total": 6,
+    "cachedInControl": [],
     "fingerprint": "1e9b347a8cf1c48e9f2f668fd09d28eb76bfa1345d61c40719403f2a6baaee7e",
     "changed": []
   },
   {
     "stem": "sprintf.m-since.2",
-    "control": "sprintf.m-edit-inc.1",
+    "control": "sprintf.m-edit-inc.2",
     "subset": true,
     "total": 6,
+    "cachedInControl": [],
     "fingerprint": "1e9b347a8cf1c48e9f2f668fd09d28eb76bfa1345d61c40719403f2a6baaee7e",
     "changed": []
   },
   {
     "stem": "sprintf.m-since.3",
-    "control": "sprintf.m-edit-inc.1",
+    "control": "sprintf.m-edit-inc.3",
     "subset": true,
     "total": 6,
+    "cachedInControl": [],
     "fingerprint": "1e9b347a8cf1c48e9f2f668fd09d28eb76bfa1345d61c40719403f2a6baaee7e",
     "changed": []
   },
@@ -17527,6 +17560,7 @@
     "control": "sprintf.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "eac7708b0110a6d367ac46dfd7107bf5459299d307ab2b197d64d8f9cb0c86c2",
     "changed": []
   },
@@ -17535,6 +17569,7 @@
     "control": "sprintf.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "eac7708b0110a6d367ac46dfd7107bf5459299d307ab2b197d64d8f9cb0c86c2",
     "changed": []
   },
@@ -17543,6 +17578,7 @@
     "control": "sprintf.m-cold.1",
     "subset": true,
     "total": 1,
+    "cachedInControl": [],
     "fingerprint": "eac7708b0110a6d367ac46dfd7107bf5459299d307ab2b197d64d8f9cb0c86c2",
     "changed": []
   }
