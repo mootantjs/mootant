@@ -1,8 +1,8 @@
 diff --git a/test/adapters/node-test/index.test.ts b/test/adapters/node-test/index.test.ts
-index 8b5a922..a44b61e 100644
+index 2b64bc5..0c6e45c 100644
 --- a/test/adapters/node-test/index.test.ts
 +++ b/test/adapters/node-test/index.test.ts
-@@ -1360,7 +1360,7 @@ describe('nodeTestAdapter', () => {
+@@ -1361,7 +1361,7 @@ describe('nodeTestAdapter', () => {
            '--input-type=module',
            '-e',
            `import { spawn } from 'node:child_process'
