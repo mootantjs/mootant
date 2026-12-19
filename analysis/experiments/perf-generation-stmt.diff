@@ -1,0 +1,20 @@
+diff --git a/core/text/parse-statement.ts b/core/text/parse-statement.ts
+index 8f64b2e..02c2726 100644
+--- a/core/text/parse-statement.ts
++++ b/core/text/parse-statement.ts
+@@ -1,6 +1,6 @@
+ import type { Function as FunctionNode, Statement } from 'oxc-parser'
+ 
+-import { parseSync } from 'oxc-parser'
++import { rawTransferSupported, parseSync } from 'oxc-parser'
+ 
+ import type { TextContext } from '../../types/source/text-context'
+ import type { ParsedFile } from '../../types/source/parsed-file'
+@@ -44,6 +44,7 @@ export function parseStatement(
+     `statement.${lang}`,
+     `${prefix}${code}}`,
+     {
++      rawTransfer: rawTransferSupported(),
+       sourceType: context.sourceType,
+       preserveParens: true,
+       lang,

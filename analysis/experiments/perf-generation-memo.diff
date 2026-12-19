@@ -1,0 +1,43 @@
+diff --git a/core/generate/read-replacement-text.ts b/core/generate/read-replacement-text.ts
+index 75d7353..910fc8d 100644
+--- a/core/generate/read-replacement-text.ts
++++ b/core/generate/read-replacement-text.ts
+@@ -12,6 +12,12 @@ import { getReplacementKind } from './get-replacement-kind'
+ import { parseExpression } from '../text/parse-expression'
+ import { parseStatement } from '../text/parse-statement'
+ 
++/**
++ * Within one program the language and source type stay fixed. Bound retained
++ * ASTs by both the number and the length of expressions per program.
++ */
++let readings = new WeakMap<ParsedFile, Map<string, Node | null>>()
++
+ /**
+  * Functions whose flags decide what `await` and `yield` mean in their body.
+  */
+@@ -52,7 +58,24 @@ export function readReplacementText(
+   if (getReplacementKind(node) === 'block') {
+     return parseStatement(`{${text}}`, lang, context)
+   }
+-  return parseExpression(text, lang, context)?.expression ?? null
++  if (text.length > 48) {
++    return parseExpression(text, lang, context)?.expression ?? null
++  }
++  let cache = readings.get(file.parsed)
++  if (!cache) {
++    cache = new Map()
++    readings.set(file.parsed, cache)
++  }
++  let key = `${Number(context.async)}${Number(context.generator)}${text}`
++  let prior = cache.get(key)
++  if (prior !== undefined) {
++    return prior
++  }
++  let result = parseExpression(text, lang, context)?.expression ?? null
++  if (cache.size < 128) {
++    cache.set(key, result)
++  }
++  return result
+ }
+ 
+ /**
