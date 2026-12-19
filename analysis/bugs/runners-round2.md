@@ -37,7 +37,7 @@ bash test/repros/BUG-961.sh
 | [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
 | [BUG-965](../prompts/BUG-965.md) | Vitest пропускает тест с импортом через ссылку при `preserveSymlinks`. Ложный Survived | medium | подтверждён | `adapters/vitest/run-dry.ts:305–307` | [Патч](../experiments/BUG-965.diff) · [Сравнение](../data/runners-round2/BUG-965/preserve/run.log) |
 | [BUG-966](../prompts/BUG-966.md) | Node Test и Jest теряют аргументы `npm run` или второй вызов через `&&`. Порог 100 проходит ошибочно | high | подтверждён | `adapters/shared/read-test-scripts.ts:143–147`, `adapters/shared/find-script-command.ts:48` | [Патч](../experiments/BUG-966.diff) · [Сравнение](../data/runners-round2/BUG-966/node-test/forward/run.log) |
-| [BUG-967](../prompts/BUG-967.md) | Jest получает нераскрытый шаблон после `--runTestsByPath`. Ошибка ENOENT | medium | подтверждён | `adapters/jest/find-jest-command.ts:80`, `adapters/shared/remove-shell-words.ts:32` | [Патч](../experiments/BUG-967.diff) · [Сравнение](../data/runners-round2/BUG-967/exact/run.log) |
+| [BUG-967](../prompts/BUG-967.md) | Jest получает нераскрытый шаблон. Ложный Survived или ENOENT при `--runTestsByPath` | medium | подтверждён | `adapters/jest/find-jest-command.ts:80`, `adapters/shared/remove-shell-words.ts:32` | [Патч](../experiments/BUG-967.diff) · [Сравнение](../data/runners-round2/BUG-967/glob/run.log) |
 
 ## BUG-960. Два экземпляра JavaScript у Vite
 
@@ -149,6 +149,20 @@ bash test/repros/BUG-966.sh mocha forward
 Рекомендую передавать пути вместе с конкретным вызовом и объединять эквивалентные простые вызовы с одним окружением. При неразрешимой неоднозначности остановить прогон с указанием `command`. До правки можно явно задать один вызов со всеми нужными файлами через `nodeTestAdapter` или `jestAdapter` (`website/content/guide/configuration.mdx:563–565`, `website/content/guide/configuration.mdx:615–620`).
 
 ## BUG-967. Оболочка и аргументы Jest
+
+Без `--runTestsByPath` потеря раскрытия шаблона маскируется под обычный результат. В `package.json` команда `jest --maxWorkers=1 weak.test.js strong*.test.js`. У Mootant всего один тест, ноль диагностик и Survived. В `npm test` под `/bin/sh` участвуют оба файла и физическая замена убита. В отчёте самого Jest видно различие полученных аргументов.
+
+| Аргумент в `scripts.test` | Что получает Jest от npm | После замены на диске | Mootant |
+|---|---|---|---|
+| `strong*.test.js` | [strong-shipping.test.js](../data/runners-round2/BUG-967/glob/original.log) | [убита](../data/runners-round2/BUG-967/glob/mutant.log) | [1, Survived](../data/runners-round2/BUG-967/glob/run.log) |
+| `'strong*.test.js'` | [strong*.test.js](../data/runners-round2/BUG-967/quoted/original.log) | [выжила](../data/runners-round2/BUG-967/quoted/mutant.log) | [1, Survived](../data/runners-round2/BUG-967/quoted/run.log) |
+| `strong-shipping.test.js` | [strong-shipping.test.js](../data/runners-round2/BUG-967/explicit/original.log) | [убита](../data/runners-round2/BUG-967/explicit/mutant.log) | [2, Killed](../data/runners-round2/BUG-967/explicit/run.log) |
+
+```bash
+bash test/repros/BUG-967.sh glob
+bash test/repros/BUG-967.sh quoted
+bash test/repros/BUG-967.sh explicit
+```
 
 `bash test/repros/BUG-967-exact.sh glob` задаёт команду `jest --maxWorkers=1 --runTestsByPath weak.test.js strong*.test.js`. На Linux с `/bin/sh` и npm 11.19.1 [Jest 30.5.2 получает оба пути и проходит](../data/runners-round2/BUG-967/exact/original.log). [Mootant останавливается](../data/runners-round2/BUG-967/exact/run.log) с `ENOENT` для буквального `strong*.test.js`. Вердикт не получен. Именно в этом варианте до физической замены дело не дошло.
 

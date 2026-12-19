@@ -1,0 +1,24 @@
+/workspace/work/runner-r2-967/runner-case-zQNwto5a
+
+> test
+> jest --maxWorkers=1 weak.test.js 'strong*.test.js'
+
+(node:403242) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.389 s
+Ran all test suites matching weak.test.js|strong*.test.js.
+{"tests":1,"score":0,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+
+> test
+> jest --maxWorkers=1 weak.test.js 'strong*.test.js'
+
+(node:403330) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.486 s, estimated 1 s
+Ran all test suites matching weak.test.js|strong*.test.js.

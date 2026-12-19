@@ -2,17 +2,17 @@
 > test
 > jest --maxWorkers=1 weak.test.js && jest --maxWorkers=1 strong.test.js
 
-(node:367087) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(node:402678) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
-Time:        0.415 s
+Time:        0.844 s
 Ran all test suites matching weak.test.js.
-(node:367114) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(node:402696) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Test Suites: 1 passed, 1 total
 Tests:       1 passed, 1 total
 Snapshots:   0 total
-Time:        0.377 s
+Time:        0.386 s
 Ran all test suites matching strong.test.js.

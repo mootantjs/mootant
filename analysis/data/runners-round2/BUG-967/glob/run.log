@@ -1,0 +1,70 @@
+/workspace/work/runner-r2-967/runner-case-4o1uiOHU
+
+> test
+> jest --maxWorkers=1 weak.test.js strong*.test.js
+
+(node:403073) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.903 s
+Ran all test suites matching weak.test.js|strong-shipping.test.js.
+{"tests":1,"score":0,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+
+> test
+> jest --maxWorkers=1 weak.test.js strong*.test.js
+
+(node:403193) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL ./strong-shipping.test.js
+  ● charges for shipping
+
+    assert.strictEqual(received, expected)
+
+    Expected value to strictly be equal to:
+      5
+    Received:
+      2
+
+      3 |
+      4 | test('charges for shipping', () => {
+    > 5 |   assert.equal(add(2, 3), 5)
+        |          ^
+      6 | })
+      7 |
+
+      at Object.equal (strong-shipping.test.js:5:10)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        0.458 s, estimated 1 s
+Ran all test suites matching weak.test.js|strong-shipping.test.js.
+    assert.strictEqual(received, expected)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Survived'
+- 'Killed'
+
+    at file:///workspace/work/runner-r2-967/runner-case-4o1uiOHU/[eval1]:6:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Survived',
+  expected: 'Killed',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

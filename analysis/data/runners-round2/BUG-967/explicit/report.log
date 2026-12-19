@@ -1,0 +1,9 @@
+(node:403455) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dry run  2 tests in 0.8s
+(node:403463) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ testing 1 mutant  1/1 test runs in 0.6s
+(node:403471) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retrying 1 mutant  1/1 test runs in 0.5s
