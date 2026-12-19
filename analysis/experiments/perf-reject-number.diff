@@ -1,0 +1,54 @@
+diff --git a/core/generate/get-mutant-regions.ts b/core/generate/get-mutant-regions.ts
+index 15ee62b..ca4f83d 100644
+--- a/core/generate/get-mutant-regions.ts
++++ b/core/generate/get-mutant-regions.ts
+@@ -6,6 +6,7 @@ import type { Binding } from '../../types/syntax/binding'
+ import type { Mutant } from '../../types/mutant/mutant'
+ 
+ import { findLastStart } from '../text/find-last-start'
++import { walkTree } from '../tree/walk-tree'
+ import { createDigest } from '../cache/create-digest'
+ 
+ /**
+@@ -99,8 +100,9 @@ export function getMutantRegions(input: {
+         [...region]
+           .toSorted((left, right) => left - right)
+           .map(statement => {
+-            let { start, end } = statements[statement]!
+-            texts[statement] ??= createDigest(source.slice(start, end))
++            texts[statement] ??= createDigest(
++              withoutNumberSeparators(statements[statement]!, source),
++            )
+             return texts[statement]
+           }),
+       )
+@@ -247,3 +249,29 @@ function fillWhole(
+ function findStatement(statements: readonly Node[], offset: number): number {
+   return findLastStart(statements, offset, statement => statement.start)
+ }
++
++/**
++ * Probe only. Ignore numeric separators in literal tokens, retaining the
++ * surrounding code, comments, whitespace and the text of every other token.
++ */
++function withoutNumberSeparators(statement: Node, source: string): string {
++  let text = source.slice(statement.start, statement.end)
++  if (!text.includes('_')) {
++    return text
++  }
++  let positions = new Set<number>()
++  walkTree(statement, node => {
++    if (node.type === 'Literal' && typeof node.value === 'number') {
++      for (let i = node.start; i < node.end; i++) {
++        if (source[i] === '_') {
++          positions.add(i - statement.start)
++        }
++      }
++    }
++    return true
++  })
++  for (let offset of [...positions].toSorted((a, b) => b - a)) {
++    text = text.slice(0, offset) + text.slice(offset + 1)
++  }
++  return text
++}

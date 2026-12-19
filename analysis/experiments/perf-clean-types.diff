@@ -1,0 +1,203 @@
+diff --git a/core/run-mutants.ts b/core/run-mutants.ts
+index dfc5a3c..53a8d8b 100644
+--- a/core/run-mutants.ts
++++ b/core/run-mutants.ts
+@@ -469,9 +469,16 @@ export async function runMutants(
+    * @param result - Result of the run.
+    * @returns The result with its survivors checked.
+    */
+-  async function checkTypes(result: RunResult): Promise<RunResult> {
++  async function checkTypes(result: RunResult, replay = false): Promise<RunResult> {
+     return runSettings.typecheck ?
+-        await checkSurvivorTypes(result, { report, signal, root })
++        await checkSurvivorTypes(result, {
++          ...(snapshots !== null && {
++            review: replay ? 'read' as const : 'write' as const,
++          }),
++          report,
++          signal,
++          root,
++        })
+       : result
+   }
+   signal.throwIfAborted()
+@@ -479,7 +486,7 @@ export async function runMutants(
+     let replayed = await replayDrySnapshot({ ...shared, snapshots })
+     signal.throwIfAborted()
+     if (replayed !== null) {
+-      return await checkTypes(replayed)
++      return await checkTypes(replayed, true)
+     }
+     await hashTree()
+   }
+diff --git a/core/typecheck/check-survivor-types.ts b/core/typecheck/check-survivor-types.ts
+index ddc9c98..b3868dd 100644
+--- a/core/typecheck/check-survivor-types.ts
++++ b/core/typecheck/check-survivor-types.ts
+@@ -20,6 +20,7 @@ import { createTypeChecker } from './create-type-checker'
+ import { writeCheckedTexts } from './write-checked-texts'
+ import { countStatuses } from '../run/count-statuses'
+ import { loadTypescript } from './load-typescript'
++import { probeClean } from './probe-clean'
+ import { pluralize } from '../text/pluralize'
+ 
+ /**
+@@ -32,6 +33,8 @@ const CONSTANTS = new Set(['false', 'true'])
+  * What the run gives the type check.
+  */
+ interface CheckContext {
++  review?: 'read' | 'write'
++
+   /**
+    * Passes an event of the run on.
+    *
+@@ -131,11 +134,16 @@ export async function checkSurvivorTypes(
+   if ('problem' in loaded) {
+     diagnostics.push(describeSkip(total, loaded.problem))
+   } else {
+-    let failure = await checkProgram(
+-      loaded.typescript,
++    let review = context.review ?
++      probeClean(loaded.typescript, context.root, groups, context.review)
++    : null
++    context.signal.throwIfAborted()
++    let failure = review?.hit ? null : await checkProgram(
++      review?.typescript ?? loaded.typescript,
+       { config, groups, found, total },
+       context,
+     )
++    if (failure === null && found.size === 0) review?.save()
+     if (failure !== null) {
+       diagnostics.push(
+         describeSkip(failure.count, `TypeScript failed: ${failure.message}`),
+diff --git a/core/typecheck/create-type-checker.ts b/core/typecheck/create-type-checker.ts
+index e0fc1a4..8ecf03d 100644
+--- a/core/typecheck/create-type-checker.ts
++++ b/core/typecheck/create-type-checker.ts
+@@ -208,6 +208,7 @@ export function createTypeChecker(
+       }
+       let found = names.get(absolute)
+       if (found === undefined) {
++        Reflect.get(sys, 'probeBypass')?.()
+         reals ??= new Map(
+           sources.map(name => [realpathSync.native(path.resolve(name)), name]),
+         )
+diff --git a/core/typecheck/probe-clean.ts b/core/typecheck/probe-clean.ts
+new file mode 100644
+index 0000000..1b6aba3
+--- /dev/null
++++ b/core/typecheck/probe-clean.ts
+@@ -0,0 +1,113 @@
++import { readFileSync, writeFileSync } from 'node:fs'
++import { createRequire } from 'node:module'
++import { hash } from 'node:crypto'
++import path from 'node:path'
++
++import type { TypescriptApi } from '../../types/source/typescript-api'
++import type { FileMutants } from '../../types/mutant/file-mutants'
++import type { MutantResult } from '../../types/run/mutant-result'
++
++import { createDigest } from '../cache/create-digest'
++
++/**
++ * Probe for the benchmark's own trusted, private directory. Do not consume a
++ * manifest supplied by a repository. Only a complete successful check with
++ * zero changed verdicts can be reused after a full dry snapshot replay.
++ */
++export function probeClean(
++  api: TypescriptApi,
++  root: string,
++  groups: Map<FileMutants, MutantResult[]>,
++  mode: 'write' | 'read',
++) {
++  let file = process.env['MOOTANT_REVIEW_PRIVATE_MANIFEST']
++  if (!file) return null
++  let methods = [
++    'readFile',
++    'fileExists',
++    'directoryExists',
++    'getDirectories',
++    'readDirectory',
++    'realpath',
++    'getCurrentDirectory',
++  ]
++  let system = { ...api.sys }
++  let observations = new Map<string, string>()
++  let stable = true
++  let key: string
++  try {
++    let entry = createRequire(path.join(root, 'package.json')).resolve(
++      'typescript',
++    )
++    key = createDigest([
++      'review-clean-1',
++      process.versions.node,
++      process.platform,
++      process.cwd(),
++      root,
++      entry,
++      hash('sha256', readFileSync(entry)),
++      Reflect.get(api, 'version'),
++      system.useCaseSensitiveFileNames,
++      [...groups].map(([source, verdicts]) => [
++        source.absolute,
++        source.source,
++        verdicts.map(v => v.mutant),
++      ]),
++    ])
++  } catch {
++    return null
++  }
++
++  /** Replay the compiler's observed file reads and resolution queries. */
++  function unchanged(records: [string, string][]): boolean {
++    if (records.length === 0 || records.length > 100_000) return false
++    return records.every(([call, digest]) => {
++      let [name, ...values] = JSON.parse(call) as [string, ...unknown[]]
++      if (!methods.includes(name)) return false
++      let args = values.map(arg => arg === null ? undefined : arg)
++      let value = Reflect.apply(Reflect.get(api.sys, name), api.sys, args)
++      return createDigest([value]) === digest
++    })
++  }
++
++  if (mode === 'read') {
++    try {
++      let saved = JSON.parse(readFileSync(file, 'utf8'))
++      if (saved.key === key && unchanged(saved.records)) {
++        writeFileSync(file + '.hit', String(saved.records.length), { mode: 0o600 })
++        return { hit: true, typescript: api, save() {} }
++      }
++    } catch {}
++  }
++
++  for (let name of methods) {
++    let original = Reflect.get(api.sys, name)
++    if (typeof original !== 'function') continue
++    Reflect.set(system, name, (...args: unknown[]) => {
++      let value = Reflect.apply(original, api.sys, args)
++      if (args.includes(null) || observations.size >= 100_000) stable = false
++      let call = JSON.stringify([name, ...args])
++      let digest = createDigest([value])
++      let previous = observations.get(call)
++      if (previous !== undefined && previous !== digest) stable = false
++      observations.set(call, digest)
++      return value
++    })
++  }
++  Reflect.set(system, 'probeBypass', () => { stable = false })
++  return {
++    typescript: Object.create(api, { sys: { value: system } }) as TypescriptApi,
++    hit: false,
++    save() {
++      if (stable) {
++        try {
++          let records = [...observations]
++          if (unchanged(records)) {
++            writeFileSync(file!, JSON.stringify({ key, records }), { mode: 0o600 })
++          }
++        } catch {}
++      }
++    },
++  }
++}
