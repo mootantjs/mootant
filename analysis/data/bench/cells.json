@@ -1,0 +1,317 @@
+[
+  {
+    "project": "ms",
+    "point": "s-cold",
+    "stem": "ms.s-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:44:43.933Z",
+      "end": "2026-12-19T12:45:06.342Z",
+      "ms": 22407.185748,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 2,
+      "Killed": 194,
+      "Survived": 31
+    },
+    "score": 85.46,
+    "bytes": 507661,
+    "targeted": 33,
+    "total": 227,
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "s-cold",
+    "stem": "ms.s-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:45:06.427Z",
+      "end": "2026-12-19T12:45:27.833Z",
+      "ms": 21405.348019,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 2,
+      "Killed": 194,
+      "Survived": 31
+    },
+    "score": 85.46,
+    "bytes": 508321,
+    "targeted": 33,
+    "total": 227,
+    "differences": []
+  },
+  {
+    "project": "ms",
+    "point": "s-cold",
+    "stem": "ms.s-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:45:27.921Z",
+      "end": "2026-12-19T12:45:48.687Z",
+      "ms": 20766.016216,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 2,
+      "Killed": 194,
+      "Survived": 31
+    },
+    "score": 85.46,
+    "bytes": 507563,
+    "targeted": 33,
+    "total": 227,
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-cold",
+    "stem": "sprintf.m-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T12:50:02.272Z",
+      "end": "2026-12-19T12:50:56.525Z",
+      "ms": 54251.24621,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350843,
+    "slimBytes": 39726,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 52973,
+      "startup": 418,
+      "dryRun": 258,
+      "total": 53649
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-cold",
+    "stem": "sprintf.m-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T12:50:56.616Z",
+      "end": "2026-12-19T12:51:49.390Z",
+      "ms": 52773.309354,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350843,
+    "slimBytes": 39726,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 51334,
+      "startup": 375,
+      "dryRun": 269,
+      "total": 51978
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-cold",
+    "stem": "sprintf.m-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose"
+      ],
+      "start": "2026-12-19T12:51:49.479Z",
+      "end": "2026-12-19T12:52:44.494Z",
+      "ms": 55013.964,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 350842,
+    "slimBytes": 39726,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 53520,
+      "startup": 485,
+      "dryRun": 251,
+      "total": 54256
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "s-cold",
+    "stem": "sprintf.s-cold.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:37:53.664Z",
+      "end": "2026-12-19T12:38:18.700Z",
+      "ms": 25034.890372,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 25,
+      "Killed": 171,
+      "Survived": 53,
+      "RuntimeError": 40,
+      "Timeout": 1
+    },
+    "score": 68.8,
+    "bytes": 171105,
+    "targeted": 78,
+    "total": 290,
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "s-cold",
+    "stem": "sprintf.s-cold.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:38:18.785Z",
+      "end": "2026-12-19T12:38:45.008Z",
+      "ms": 26222.091893,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 25,
+      "Killed": 171,
+      "Survived": 53,
+      "RuntimeError": 40,
+      "Timeout": 1
+    },
+    "score": 68.8,
+    "bytes": 171244,
+    "targeted": 78,
+    "total": 290,
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "s-cold",
+    "stem": "sprintf.s-cold.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/@stryker-mutator/core/bin/stryker.js",
+        "run",
+        "stryker.bench.json"
+      ],
+      "start": "2026-12-19T12:38:45.099Z",
+      "end": "2026-12-19T12:39:11.306Z",
+      "ms": 26206.188838,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "NoCoverage": 25,
+      "Killed": 171,
+      "Survived": 53,
+      "RuntimeError": 40,
+      "Timeout": 1
+    },
+    "score": 68.8,
+    "bytes": 171111,
+    "targeted": 78,
+    "total": 290,
+    "differences": []
+  }
+]
