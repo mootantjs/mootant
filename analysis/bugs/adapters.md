@@ -114,3 +114,34 @@ for dir in lab-*-matrix-??????; do
   done
 done
 ```
+
+## Сбой инфраструктуры после успешного dry run
+
+[16 независимых опытов](../data/adapter-oracle/infrastructure.json). В каждом чистая копия и физическая замена `true` → `false` проходят обычный тест типа. В переключаемом прогоне счётчик `runs` после dry run специально нарушает повторяемость среды до импорта мутируемого кода. `loads` в данных показывает число загрузок тестового файла, включая контрольные. Статус Error принадлежит мутанту, «стоп» означает завершение CLI Jest с кодом 1 без отчёта и с объяснением в stderr.
+
+| Сценарий | Node Test | Mocha | Jest | Vitest |
+|---|---|---|---|---|
+| `dynamic`, исходник вызывается внутри теста, отказ постоянный | Error | Error | стоп | Error |
+| `load`, загрузка исходника на уровне модуля, отказ постоянный | Killed | Killed | стоп | Killed |
+| `once`, как `load`, отказ однократный | Survived | Survived | Survived | Survived |
+| `crash`, как `load`, вместо исключения `process.exit(12)` | NoCoverage | Error | стоп | Killed |
+
+Контраст `load` и `once` подтверждает ценность повтора. В трёх адаптерах однократное падение получило `unconfirmed-kill` (`core/run/apply-isolated-result.ts:101`). Для двух одинаковых сбоев загрузки правило статического мутанта зачло убийство без диагностики (`core/run/read-isolated-unit.ts:108`, `core/run/get-unit-evidence.ts:44`). Случай такого отказа в одном и том же файле остаётся за пределами прототипа BUG-908. Проверка Jest без мутанта на чистом воркере отсеивает стойкий сбой раньше (`adapters/jest/check-repeatable.ts:116`, `adapters/jest/check-repeatable.ts:154`).
+
+В `crash` проверен именно вызов `process.exit(12)`, результаты не переносятся на сигналы ОС и OOM.
+
+- В Node Test обработчик выхода успевает отправить запись `end` (`adapters/node-test/preload/preload.ts:94`, `adapters/node-test/preload/create-try-tracker.ts:299`). Ненулевой код без результатов тестов проходит как ошибка хука (`adapters/node-test/build-isolated-facts.ts:87`). Для статического мутанта нет покрывающих id тестов, поэтому список пропущенных пуст (`core/run/read-isolated-unit.ts:193`). Из-за отсутствия достижения в новом запуске итог — NoCoverage после единственной изолированной попытки (`core/run/read-isolated-unit.ts:209`, `core/run/decide-results.ts:68`). По одному этому статусу нельзя заключать, что в проекте забыли тест. Возможность потери покрытия между запусками описана в `website/content/guide/compatibility.mdx:28`.
+- Mocha отбрасывает неполную попытку без достижения (`adapters/mocha/build-isolated-facts.ts:112`), вторая пропажа даёт Error (`core/run/apply-isolated-result.ts:134`).
+- Vitest сообщил `process.exit unexpectedly called with "12"` как ошибку загрузки (`adapters/vitest/runner.ts:675`, `adapters/vitest/build-isolated-facts.ts:52`). В JSON у убийства причина `load-error`. Ветку `crash` ядра (`core/run/read-isolated-unit.ts:68`) этот опыт не затрагивает.
+
+Команды для чистого рабочего дерева после сборки. Ненулевой выход трёх запусков Jest ожидаем. Для сверки используй также сообщения о причине отказа, сохранённые в JSON.
+
+```bash
+for runner in node-test mocha jest vitest; do
+  for kind in dynamic load once crash; do
+    bash analysis/tools/adapter-oracle/lab.sh "$runner" "$kind" ||
+      echo "$runner $kind returned $?"
+  done
+done
+OUTAGES=1 node analysis/tools/adapter-oracle/summarize.mjs lab-*-{dynamic,load,once,crash}-??????
+```

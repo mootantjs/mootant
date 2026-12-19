@@ -19,12 +19,15 @@ function summarize(directory) {
   let project = path.join(directory, 'project/package.json')
   let command = JSON.parse(readFileSync(project, 'utf8')).scripts.test
   let plain = path.join(directory, 'plain.txt')
+  let marker = path.join(directory, 'project/runs')
+  let outages = process.env.OUTAGES === '1' && existsSync(marker)
   let testNames = existsSync(plain) ?
     readFileSync(plain, 'utf8').match(/(?<=^✔ )[^\n(]+/gmu)?.map(word => word.trim())
   : undefined
   return {
     command,
     testNames,
+    loads: outages ? Number(readFileSync(marker, 'utf8')) : undefined,
     reference: entries.map(({ id, file, original, replacement, oracle, code }) => ({
       id, file, original, replacement, oracle, code,
     })),
@@ -45,6 +48,13 @@ function summarize(directory) {
         totalTests,
         totalCached,
         totalBatch,
+        runs: outages ? report.summary.runs : undefined,
+        totalStatic: outages ? report.summary.totalStatic : undefined,
+        messages: outages ?
+          report.mutants.map(({ message }) =>
+            message?.replaceAll(path.resolve(directory, 'project') + '/', '') ?? null,
+          )
+        : undefined,
         diagnostics: report.diagnostics.map(entry => entry.code),
         verdicts: Object.fromEntries(report.mutants.map(mutant => [
           mutant.id,

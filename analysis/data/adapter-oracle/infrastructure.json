@@ -1,0 +1,578 @@
+{
+  "lab-node-test-dynamic": {
+    "command": "node --test --test-reporter=tap",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 0,
+        "messages": [
+          "test/load.test.js failed to load before it reached this mutant: fixture unavailable before import"
+        ],
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-load": {
+    "command": "node --test --test-reporter=tap",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          "fixture unavailable before import"
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Killed",
+            "load-error",
+            "test/load.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-once": {
+    "command": "node --test --test-reporter=tap",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          null
+        ],
+        "diagnostics": [
+          "unconfirmed-kill"
+        ],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-node-test-crash": {
+    "command": "node --test --test-reporter=tap",
+    "loads": 2,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "totalStatic": 1,
+        "messages": [
+          null
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "NoCoverage",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-mocha-dynamic": {
+    "command": "mocha",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 0,
+        "messages": [
+          "test/load.test.js failed to load before it reached this mutant: fixture unavailable before import"
+        ],
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-mocha-load": {
+    "command": "mocha",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          "fixture unavailable before import"
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Killed",
+            "load-error",
+            "test/load.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-mocha-once": {
+    "command": "mocha",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          null
+        ],
+        "diagnostics": [
+          "unconfirmed-kill"
+        ],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-mocha-crash": {
+    "command": "mocha",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          "The test runner did not report this mutant."
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-jest-dynamic": {
+    "command": "jest --runInBand",
+    "loads": 4,
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "error": "Error: test/load.test.js fails when it runs again without mutants: fixture unavailable before import; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment."
+      }
+    }
+  },
+  "lab-jest-load": {
+    "command": "jest --runInBand",
+    "loads": 4,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "error": "Error: test/load.test.js fails when it runs again without mutants: fixture unavailable before import; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment."
+      }
+    }
+  },
+  "lab-jest-once": {
+    "command": "jest --runInBand",
+    "loads": 4,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          null
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-jest-crash": {
+    "command": "jest --runInBand",
+    "loads": 4,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "error": "Error: test/load.test.js fails when it runs again without mutants: The test process exited with code 12 before the test file ended; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment."
+      }
+    }
+  },
+  "lab-vitest-dynamic": {
+    "command": "vitest run",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "y7x6t0199nax",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": null,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 0,
+        "messages": [
+          "test/load.test.js failed to load before it reached this mutant: fixture unavailable before import"
+        ],
+        "diagnostics": [
+          "tests-stopped-early"
+        ],
+        "verdicts": {
+          "y7x6t0199nax": [
+            "Error",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-load": {
+    "command": "vitest run",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          "fixture unavailable before import"
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Killed",
+            "load-error",
+            "test/load.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-once": {
+    "command": "vitest run",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          null
+        ],
+        "diagnostics": [
+          "unconfirmed-kill"
+        ],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "lab-vitest-crash": {
+    "command": "vitest run",
+    "loads": 3,
+    "reference": [
+      {
+        "id": "jfc4haytsbtw",
+        "file": "src/value.js",
+        "original": "true",
+        "replacement": "false",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "totalStatic": 1,
+        "messages": [
+          "process.exit unexpectedly called with \"12\" (test file: test/load.test.js)"
+        ],
+        "diagnostics": [],
+        "verdicts": {
+          "jfc4haytsbtw": [
+            "Killed",
+            "load-error",
+            "test/load.test.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}
