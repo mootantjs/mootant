@@ -1,0 +1,179 @@
+diff --git a/test/repros/documentation-links.ts b/test/repros/documentation-links.ts
+new file mode 100644
+index 0000000..e97b83f
+--- /dev/null
++++ b/test/repros/documentation-links.ts
+@@ -0,0 +1,36 @@
++import { readFileSync, readdirSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++import path from 'node:path'
++
++let root = process.argv[2]!
++let pages = new Map<string, string>()
++for (let name of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
++  if (/\.mdx?$/u.test(name)) {
++    let route = '/' + name.replace(/\.mdx?$/u, '')
++    pages.set(route, readFileSync(path.join(root, name), 'utf8'))
++  }
++}
++let links = 0
++let documents = [...pages, ['readme.md', readFileSync('readme.md', 'utf8')]]
++for (let [source, content] of documents) {
++  if (source === '/community/changelog') {
++    continue
++  }
++  for (let [, target] of content!.matchAll(/\]\(([^\s)]+)\)/gu)) {
++    let link = target!.replace(/^https:\/\/mootant\.org\//u, '/')
++    if (!link.startsWith('/') && !link.startsWith('#')) {
++      continue
++    }
++    links += 1
++    let [page, fragment] = link.split('#')
++    let text = page ? pages.get(page) : content
++    strictEqual(typeof text, 'string', source + ' → ' + link)
++    if (fragment) {
++      let headings = [...text!.matchAll(/^#+\s+(.+)$/gmu)]
++        .map(([, name]) => name!.trim().toLowerCase()
++          .replaceAll(' ', '-').replaceAll(/[^\p{L}\p{N}_-]/gu, ''))
++      strictEqual(headings.includes(fragment), true, source + ' → ' + link)
++    }
++  }
++}
++console.log('pages', pages.size, 'static links', links)
+diff --git a/test/repros/documentation.sh b/test/repros/documentation.sh
+new file mode 100644
+index 0000000..963d440
+--- /dev/null
++++ b/test/repros/documentation.sh
+@@ -0,0 +1,131 @@
++#!/usr/bin/env bash
++# Use a disposable checkout after pnpm build. Pass the local website checkout.
++set -euo pipefail
++root=$PWD
++site=$(cd "${1:?pass a website checkout}" && pwd)
++sha=b85def1dddaaab90d61013bb5b148f882faf1905
++fixture=$(mktemp -d "$root/guide-XXXXXXXX")
++trap 'rm -rf -- "$fixture"' EXIT
++git -C "$site" archive "$sha" content | tar -x -C "$fixture"
++node test/repros/documentation-links.ts "$fixture/content"
++node --import tsx --input-type=module <<'JS'
++import { getTestFileLimits } from './core/run/get-test-file-limits.ts'
++import { resolveRunSettings } from './core/config/resolve-run-settings.ts'
++import { readDryRun } from './core/run/read-dry-run.ts'
++
++let { limits } = resolveRunSettings({}, {})
++let test = { file: '/t/test.js', project: '' }
++for (let hookDuration of [0, 200]) {
++  let analysis = readDryRun({
++    files: [{
++      ...test,
++      loadDuration: 10.2,
++      covers: [],
++      errors: [],
++      hits: 0,
++      hookDuration,
++    }],
++    tests: [{
++      ...test,
++      tries: [{ duration: 1.2, hits: 1, covers: [], strays: [], failed: false }],
++      id: 'a',
++    }],
++  })
++  let { timeout } = getTestFileLimits({ analysis, limits }, test.file, 1)
++  console.log('hookDuration', hookDuration, 'timeout', timeout)
++}
++JS
++
++cd "$fixture"
++mkdir -p counters/src counters/test
++(
++  cd counters
++  cat > package.json <<'JSON'
++{
++  "private": true,
++  "type": "module",
++  "scripts": { "test": "node --test" },
++  "mootant": { "run": { "runner": "node-test" } }
++}
++JSON
++  echo 'export {}' > src/empty.js
++  cat > src/price.js <<'JS'
++/**
++ * Tells whether delivery is free.
++ *
++ * @param {number} price - Order total.
++ * @returns {boolean} Whether delivery is free.
++ */
++export function isFree(price) {
++  return price >= 100
++}
++JS
++  cat > test/price.test.js <<'JS'
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { isFree } from '../src/price.js'
++
++test('waives delivery on large orders', () => {
++  strictEqual(isFree(200), true)
++})
++JS
++  node "$root/bin/mootant.js" run src --no-cache --all --verbose --json \
++    --concurrency 1 > ../report.json 2> ../run.log
++  node --input-type=module <<'JS'
++import report from '../report.json' with { type: 'json' }
++console.log('totalFiles', report.summary.totalFiles, report.files)
++JS
++  for color in '' 1; do
++    NO_COLOR="$color" node "$root/bin/mootant.js" list src --color > ../list.txt
++    node --input-type=module - "$color" <<'JS'
++import { readFileSync } from 'node:fs'
++
++let text = readFileSync('../list.txt', 'utf8')
++console.log('NO_COLOR', JSON.stringify(process.argv[2]), 'ANSI', text.includes('\x1b['))
++JS
++  done
++)
++
++for setup in new existing; do
++  (
++    mkdir "$setup"
++    cd "$setup"
++    git init -q
++    if test "$setup" = existing; then
++      mkdir .mootant
++      echo 'report.html' > .mootant/.gitignore
++    fi
++    node --input-type=module <<'JS'
++import fs from 'node:fs'
++fs.mkdirSync('.mootant', { recursive: true })
++if (!fs.existsSync('.mootant/.gitignore')) {
++  fs.writeFileSync('.mootant/.gitignore', '*')
++}
++JS
++    echo '# Review' > .mootant/ledger.md
++    echo "git status $setup"
++    git -c core.excludesFile=/dev/null status --porcelain -uall -- .mootant/ledger.md
++  )
++done
++
++git -C "$site" archive "$sha" demo | tar -x
++git -C "$site" show "$sha:content/reports/json.mdx" | sed -n '85,138p' > example.json
++cd demo
++node "$root/bin/mootant.js" list src --json > ../list.json
++code=0
++node "$root/bin/mootant.js" run src/discount.ts --mutant q31p --threshold 80 --json \
++  > ../actual.json 2> ../shop.log || code=$?
++echo "shop exit $code"
++node --input-type=module <<'JS'
++import { deepStrictEqual } from 'node:assert'
++import expected from '../example.json' with { type: 'json' }
++import actual from '../actual.json' with { type: 'json' }
++import listing from '../list.json' with { type: 'json' }
++
++let match = listing.mutants.filter(item => item.id.startsWith('q31p'))
++console.log('shop list', listing.summary.totalMutants, 'q31p', match.map(item => item.id))
++expected.summary.duration.total = actual.summary.duration.total
++deepStrictEqual(actual, expected)
++console.log('shop JSON matches except for duration.total')
++JS

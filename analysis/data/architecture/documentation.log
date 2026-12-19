@@ -1,0 +1,15 @@
+pages 41 static links 391
+hookDuration 0 timeout 535
+hookDuration 200 timeout 1135
+totalFiles 2 [
+  { mutants: 0, parsed: true, file: 'src/empty.js' },
+  { mutants: 3, parsed: true, file: 'src/price.js' }
+]
+NO_COLOR "" ANSI true
+NO_COLOR "1" ANSI false
+git status new
+git status existing
+?? .mootant/ledger.md
+shop exit 1
+shop list 100 q31p [ 'q31p780qv6yk' ]
+shop JSON matches except for duration.total
