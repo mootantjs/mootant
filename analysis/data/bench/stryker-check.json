@@ -1,0 +1,3317 @@
+[
+  {
+    "project": "cheerio",
+    "run": 1,
+    "initial": 783,
+    "testFiles": 12,
+    "reportedTestIds": 783,
+    "unresolved": 0,
+    "mutants": 828,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "cheerio",
+    "run": 2,
+    "initial": 783,
+    "testFiles": 12,
+    "reportedTestIds": 783,
+    "unresolved": 0,
+    "mutants": 828,
+    "differentStatus": [],
+    "differentFiles": [
+      {
+        "id": "src/api/attributes.ts:28",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:31",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:33",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:34",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:35",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:39",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:40",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:41",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:43",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:78",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:79",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:81",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:84",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:85",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:86",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:87",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:91",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:94",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:133",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:135",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:136",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:187",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:189",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:192",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:193",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:195",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:196",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:197",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:198",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:212",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:211",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:215",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:214",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:216",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:218",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:472",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:474",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:475",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:476",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:477",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:478",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:480",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:484",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:485",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:486",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:488",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:489",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:491",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:492",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:494",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:497",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:498",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:499",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:500",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:502",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:503",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:504",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:505",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:506",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:507",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:508",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:509",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:511",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:526",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:529",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:531",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:532",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:533",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:534",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:535",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:536",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:537",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:538",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:539",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:541",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:545",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:547",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:548",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:549",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:552",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:551",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:553",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:555",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:1",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "cheerio",
+    "run": 3,
+    "initial": 783,
+    "testFiles": 12,
+    "reportedTestIds": 783,
+    "unresolved": 0,
+    "mutants": 828,
+    "differentStatus": [],
+    "differentFiles": [
+      {
+        "id": "src/api/attributes.ts:28",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:31",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:33",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:34",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:35",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:39",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:40",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:41",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:43",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:78",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:79",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:81",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:84",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:85",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:86",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:87",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:91",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:94",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:133",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:135",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:136",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:187",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:189",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:192",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:193",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:195",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:196",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:197",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:198",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:212",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:211",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:214",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:215",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:216",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:218",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:472",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:474",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:475",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:476",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:477",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:478",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:480",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:484",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:485",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:486",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:488",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:489",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:491",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:492",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:494",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:497",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:498",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:499",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:500",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:502",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:503",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:504",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:505",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:506",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:507",
+        "before": [
+          "src/api/manipulation.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:508",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:509",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:511",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:526",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:529",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:531",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:532",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:533",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:534",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:535",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:536",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:537",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:538",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:539",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:541",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:545",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:547",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:548",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:549",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:551",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:552",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:553",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:555",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      },
+      {
+        "id": "src/api/attributes.ts:1",
+        "before": [
+          "src/api/attributes.spec.ts"
+        ],
+        "after": [
+          "src/api/traversing.spec.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "path-to-regexp",
+    "run": 1,
+    "initial": 425,
+    "testFiles": 1,
+    "reportedTestIds": 407,
+    "unresolved": 0,
+    "mutants": 509,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "path-to-regexp",
+    "run": 2,
+    "initial": 425,
+    "testFiles": 1,
+    "reportedTestIds": 407,
+    "unresolved": 0,
+    "mutants": 509,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "path-to-regexp",
+    "run": 3,
+    "initial": 425,
+    "testFiles": 1,
+    "reportedTestIds": 407,
+    "unresolved": 0,
+    "mutants": 509,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "run": 1,
+    "initial": 62,
+    "testFiles": 62,
+    "reportedTestIds": 62,
+    "unresolved": 0,
+    "mutants": 394,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "fast-json-stringify",
+    "run": 2,
+    "initial": 62,
+    "testFiles": 62,
+    "reportedTestIds": 62,
+    "unresolved": 0,
+    "mutants": 394,
+    "differentStatus": [
+      "lib/validator.js:314"
+    ],
+    "differentFiles": [
+      {
+        "id": "lib/merge-schemas.js:11",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/array.test.js"
+        ]
+      },
+      {
+        "id": "lib/validator.js:315",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/anyof.test.js"
+        ]
+      },
+      {
+        "id": "lib/validator.js:358",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/debug-mode.test.js"
+        ]
+      },
+      {
+        "id": "lib/validator.js:389",
+        "before": [
+          "test/anyof.test.js"
+        ],
+        "after": [
+          "test/standalone-mode.test.js"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "fast-json-stringify",
+    "run": 3,
+    "initial": 62,
+    "testFiles": 62,
+    "reportedTestIds": 62,
+    "unresolved": 0,
+    "mutants": 394,
+    "differentStatus": [
+      "lib/validator.js:295",
+      "lib/validator.js:303"
+    ],
+    "differentFiles": [
+      {
+        "id": "lib/merge-schemas.js:11",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/array.test.js"
+        ]
+      },
+      {
+        "id": "lib/validator.js:315",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/anyof.test.js"
+        ]
+      },
+      {
+        "id": "lib/validator.js:358",
+        "before": [
+          "test/standalone-mode.test.js"
+        ],
+        "after": [
+          "test/debug-mode.test.js"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "perfectionist",
+    "run": 1,
+    "initial": 5100,
+    "testFiles": 38,
+    "reportedTestIds": 5061,
+    "unresolved": 0,
+    "mutants": 380,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "perfectionist",
+    "run": 2,
+    "initial": 5100,
+    "testFiles": 38,
+    "reportedTestIds": 5061,
+    "unresolved": 0,
+    "mutants": 380,
+    "differentStatus": [],
+    "differentFiles": [
+      {
+        "id": "rules/sort-switch-case.ts:177",
+        "before": [
+          "test/rules/sort-switch-case.test.ts"
+        ],
+        "after": [
+          "test/index.test.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "perfectionist",
+    "run": 3,
+    "initial": 5100,
+    "testFiles": 38,
+    "reportedTestIds": 5061,
+    "unresolved": 0,
+    "mutants": 380,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "ms",
+    "run": 1,
+    "initial": 167,
+    "testFiles": 4,
+    "reportedTestIds": 167,
+    "unresolved": 0,
+    "mutants": 227,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "ms",
+    "run": 2,
+    "initial": 167,
+    "testFiles": 4,
+    "reportedTestIds": 167,
+    "unresolved": 0,
+    "mutants": 227,
+    "differentStatus": [],
+    "differentFiles": [
+      {
+        "id": "src/index.ts:21",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:24",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:27",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:32",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:37",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:38",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:40",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:39",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:41",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:43",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:45",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:49",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:51",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:53",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:55",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:57",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:61",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:64",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:66",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:69",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:74",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:84",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:87",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:90",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:93",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:98",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:99",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:100",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:104",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:105",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:106",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:107",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:108",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:110",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:112",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:113",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:123",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:129",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:135",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:137",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:139",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:140",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:144",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:151",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:153",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:154",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:155",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:156",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:157",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:163",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:164",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:168",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:174",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:176",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:180",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:181",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:182",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:183",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:184",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:186",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:188",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:190",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:192",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:191",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:198",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:199",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:202",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:200",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:203",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:206",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:210",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:211",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:209",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:213",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:216",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:219",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:221",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:226",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:229",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:5",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "ms",
+    "run": 3,
+    "initial": 167,
+    "testFiles": 4,
+    "reportedTestIds": 167,
+    "unresolved": 0,
+    "mutants": 227,
+    "differentStatus": [],
+    "differentFiles": [
+      {
+        "id": "src/index.ts:23",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:22",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:24",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:27",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:26",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:30",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:29",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:36",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:37",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:38",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:40",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:41",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:45",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:51",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:53",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:55",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:56",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:60",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:61",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:62",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:64",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:69",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:74",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:73",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:77",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:79",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:80",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:82",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:84",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:85",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:87",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:93",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:97",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:98",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:99",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:104",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:105",
+        "before": [
+          "src/parse.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:106",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/parse-strict.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:107",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:108",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:110",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:112",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:113",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:120",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:119",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:122",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:124",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:125",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:126",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:127",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:128",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:135",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:139",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:148",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:153",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:154",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:157",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:162",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:164",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:174",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:175",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:176",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:184",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:185",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:188",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:189",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:195",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:197",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:199",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:198",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:202",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:204",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:206",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:209",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:210",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:211",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:212",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:216",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:218",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:219",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:221",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:225",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:229",
+        "before": [
+          "src/format.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:0",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/parse.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:1",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:2",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:3",
+        "before": [
+          "src/index.test.ts"
+        ],
+        "after": [
+          "src/format.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:4",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      },
+      {
+        "id": "src/index.ts:5",
+        "before": [
+          "src/parse-strict.test.ts"
+        ],
+        "after": [
+          "src/index.test.ts"
+        ]
+      }
+    ]
+  },
+  {
+    "project": "sprintf",
+    "run": 1,
+    "initial": 28,
+    "testFiles": 2,
+    "reportedTestIds": 28,
+    "unresolved": 23,
+    "mutants": 290,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "sprintf",
+    "run": 2,
+    "initial": 28,
+    "testFiles": 2,
+    "reportedTestIds": 28,
+    "unresolved": 23,
+    "mutants": 290,
+    "differentStatus": [],
+    "differentFiles": []
+  },
+  {
+    "project": "sprintf",
+    "run": 3,
+    "initial": 28,
+    "testFiles": 2,
+    "reportedTestIds": 28,
+    "unresolved": 23,
+    "mutants": 290,
+    "differentStatus": [],
+    "differentFiles": []
+  }
+]

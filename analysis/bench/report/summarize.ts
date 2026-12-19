@@ -80,7 +80,10 @@ for (let project of projects) {
       reference ??= rows
       runs.push({ project, point, stem, ...record, differences: diff })
     }
-    let archived = join(old, 'data/bench/results_' + project + '_' + point + '_hyperfine.json')
+    let name = point === 'm-parallel'
+      ? 'results-proto_parallel-units_on_' + project + '_m-cold'
+      : 'results_' + project + '_' + point
+    let archived = join(old, 'data/bench/' + name + '_hyperfine.json')
     let before = existsSync(archived) ? span(JSON.parse(readFileSync(archived, 'utf8')).results[0].times) : '—'
     let cells = [point, group.length, before, span(group.map(row => row.timer.ms / 1000)),
       span(group.map(row => row.total), 0), span(group.map(row => row.targeted), 0),
@@ -111,6 +114,14 @@ for (let project of projects) {
   }
   if (phases.length) {
     lines.push('| Фаза, с | Startup | Dry run | Batch | Isolated | Typecheck | Total | Вне total |', '|---|---|---|---|---|---|---|---|', ...phases, '')
+  }
+  let priorStryker = previous['results/' + project + '/s-cold']?.stryker
+  if (priorStryker) {
+    let total = (Object.values(priorStryker) as number[]).reduce((sum, count) => sum + count, 0)
+    let detected = (priorStryker.Killed ?? 0) + (priorStryker.Timeout ?? 0)
+    let scored = detected + (priorStryker.Survived ?? 0) + (priorStryker.NoCoverage ?? 0)
+    let score = (100 * detected / scored).toFixed(2)
+    lines.push('Ноябрь, первый холодный run Stryker — ' + total + ' мутантов, score ' + score + '%.', '')
   }
   let oldCold = previous['results/' + project + '/m-cold']?.summary
   if (oldCold) {
