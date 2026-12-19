@@ -1,9 +1,9 @@
 diff --git a/review/strict/control.sh b/review/strict/control.sh
 new file mode 100644
-index 0000000..e858ba6
+index 0000000..2dbae60
 --- /dev/null
 +++ b/review/strict/control.sh
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,17 @@
 +#!/usr/bin/env bash
 +set -euo pipefail
 +bench=$(realpath "$1")
@@ -13,9 +13,10 @@ index 0000000..e858ba6
 +flags=()
 +for id in "${ids[@]}"; do flags+=(--mutant "$id"); done
 +node node_modules/mootant/bin/mootant.js run src/index.ts --preset strict --json --verbose --all --no-cache --no-typecheck --concurrency 1 "${flags[@]}" > ../ms.unchecked.json
-+node node_modules/typescript/bin/tsc --noEmit --pretty false > ../original.log
++node node_modules/typescript/bin/tsc --noEmit --pretty false > ../with-libraries.log || grep 'node_modules/@types/babel__core/.*error TS2344' ../with-libraries.log
++node node_modules/typescript/bin/tsc --skipLibCheck --noEmit --pretty false > ../original.log
 +node ../../review/strict/write-cases.ts
-+if node node_modules/typescript/bin/tsc --noEmit --pretty false > ../mutants.log; then
++if node node_modules/typescript/bin/tsc --skipLibCheck --noEmit --pretty false > ../mutants.log; then
 +  echo 'No expected TS2678 diagnostics' >&2
 +  exit 1
 +fi

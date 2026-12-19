@@ -10,7 +10,8 @@
         "original": "'yrs'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "68",
@@ -20,7 +21,8 @@
         "original": "'yr'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "72",
@@ -30,7 +32,8 @@
         "original": "'months'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "83",
@@ -40,7 +43,8 @@
         "original": "'day'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "88",
@@ -50,7 +54,8 @@
         "original": "'hour'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "89",
@@ -60,7 +65,8 @@
         "original": "'hrs'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "94",
@@ -70,7 +76,8 @@
         "original": "'minutes'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "95",
@@ -80,7 +87,8 @@
         "original": "'minute'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "96",
@@ -90,7 +98,8 @@
         "original": "'mins'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "101",
@@ -100,7 +109,8 @@
         "original": "'seconds'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "102",
@@ -110,7 +120,8 @@
         "original": "'second'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "103",
@@ -120,7 +131,8 @@
         "original": "'secs'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "109",
@@ -130,7 +142,8 @@
         "original": "'millisecond'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       },
       {
         "strykerId": "111",
@@ -140,7 +153,8 @@
         "original": "'msec'",
         "replacement": "''",
         "status": "CompileError",
-        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'."
+        "message": "TS2678: Type '\"\"' is not comparable to type 'Unit'.",
+        "noTypecheck": "Survived"
       }
     ]
   },

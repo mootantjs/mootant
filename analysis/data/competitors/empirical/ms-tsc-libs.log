@@ -1,0 +1,6 @@
+node_modules/@types/babel__core/index.d.ts(506,20): error TS2344: Type 'Program' does not satisfy the constraint 'Node | null'.
+  Type 'babel.types.Program' is not assignable to type 'import("node_modules/@babel/types/lib/index").Program' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'body' are incompatible.
+      Type 'babel.types.Statement[]' is not assignable to type 'import("node_modules/@babel/types/lib/index").Statement[]'.
+        Type 'babel.types.Statement' is not assignable to type 'import("node_modules/@babel/types/lib/index").Statement' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+          Type 'BlockStatement' is not assignable to type 'Statement' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
