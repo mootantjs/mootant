@@ -23085,6 +23085,30 @@
     ]
   },
   {
+    "stem": "cheerio.m-parallel.1",
+    "control": "cheerio.m-cold.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "91e7b29ce095a99c77482706c372426db0de515923d42f03d76f215f11b6111a",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-parallel.2",
+    "control": "cheerio.m-cold.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "91e7b29ce095a99c77482706c372426db0de515923d42f03d76f215f11b6111a",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-parallel.3",
+    "control": "cheerio.m-cold.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "91e7b29ce095a99c77482706c372426db0de515923d42f03d76f215f11b6111a",
+    "changed": []
+  },
+  {
     "stem": "path-to-regexp.m-cold.1",
     "control": "path-to-regexp.m-cold.1",
     "subset": false,

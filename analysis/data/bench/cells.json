@@ -10840,6 +10840,162 @@
   },
   {
     "project": "cheerio",
+    "point": "m-parallel",
+    "stem": "cheerio.m-parallel.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:05:35.690Z",
+      "end": "2026-12-19T22:08:30.677Z",
+      "ms": 174986.181078,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 425,
+      "Survived": 76,
+      "CompileError": 14,
+      "NoCoverage": 5,
+      "Timeout": 4
+    },
+    "score": 84.12,
+    "bytes": 669651,
+    "slimBytes": 46558,
+    "targeted": 81,
+    "total": 524,
+    "phases": {
+      "typecheck": 8552,
+      "batch": null,
+      "isolated": 162486,
+      "startup": 518,
+      "dryRun": 2901,
+      "total": 174458
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-parallel",
+    "stem": "cheerio.m-parallel.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:08:30.788Z",
+      "end": "2026-12-19T22:11:26.522Z",
+      "ms": 175732.953201,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 425,
+      "Survived": 76,
+      "CompileError": 14,
+      "NoCoverage": 5,
+      "Timeout": 4
+    },
+    "score": 84.12,
+    "bytes": 669646,
+    "slimBytes": 46558,
+    "targeted": 81,
+    "total": 524,
+    "phases": {
+      "typecheck": 8355,
+      "batch": null,
+      "isolated": 163101,
+      "startup": 591,
+      "dryRun": 3136,
+      "total": 175182
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-parallel",
+    "stem": "cheerio.m-parallel.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:11:26.611Z",
+      "end": "2026-12-19T22:14:23.507Z",
+      "ms": 176894.605754,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 425,
+      "Survived": 76,
+      "CompileError": 14,
+      "NoCoverage": 5,
+      "Timeout": 4
+    },
+    "score": 84.12,
+    "bytes": 669650,
+    "slimBytes": 46558,
+    "targeted": 81,
+    "total": 524,
+    "phases": {
+      "typecheck": 8638,
+      "batch": null,
+      "isolated": 164263,
+      "startup": 530,
+      "dryRun": 2973,
+      "total": 176405
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
     "point": "test",
     "stem": "cheerio.test.1",
     "timer": {
