@@ -27,6 +27,13 @@
 | BUG-937 | Документы для разработчиков указывают другой основной Node в CI. Менять в mootant и website | low | подтверждён | `contributing.md:35`, `website/content/community/contributing.md:35`, `.github/actions/install-tools/action.yml:14` | [Сравнить два текста с action и исключением Mocha](07-compat-and-release.md) |
 | [BUG-946](prompts/BUG-946.md) | Смена опций адаптера при том же дереве файлов оставляет score 100 вместо 33,33 | high | подтверждён | `core/cache/get-dry-snapshot-key.ts:64`, `core/run-mutants.ts:478` | [Diff](experiments/BUG-946.diff), `bash test/repros/BUG-946.sh` |
 | [BUG-947](prompts/BUG-947.md) | Повторная команда из отчёта теряет запрет чтения устаревших вердиктов | medium | подтверждён | `cli/format-recheck-command.ts:13`, `cli/report/format-command.ts:84` | [Diff](experiments/BUG-947.diff), `bash review/BUG-947.sh` |
+| BUG-951 | totalFiles включает файлы без мутаций, уточнить сайт и типы | low | подтверждён | `website/content/reports/json.mdx:313`, `types/report/run-report.d.ts:233` | [Каталог с пустым модулем](bugs/documentation.md) |
+| BUG-952 | Формула лимита не упоминает хуки и округление, правка website | low | подтверждён | `website/content/guide/configuration.mdx:632`, `core/run/read-dry-run.ts:45` | [Дробные длительности и beforeAll](bugs/documentation.md) |
+| BUG-953 | Приоритет --color, пустого и непустого NO_COLOR описан неточно, правка CLI и website | low | подтверждён | `website/content/guide/cli.mdx:132`, `cli/parse-arguments.ts:40` | [Перенаправление stdout](bugs/documentation.md) |
+| BUG-954 | При уже заданном .mootant/.gitignore дневник может попасть в Git, правка skill и website | low | подтверждён | `website/content/agent-skill.mdx:121`, `skills/mootant/SKILL.md:83` | [Два состояния .gitignore](bugs/documentation.md) |
+| BUG-955 | Верхняя граница Jest различается в README и на сайте, уточнить website и JSDoc | low | подтверждён | `package.json:143`, `readme.md:81`, `website/content/guide/compatibility.mdx:143` | [Сопоставление заявлений и проверки версии](bugs/documentation.md) |
+
+Для BUG-951–955 общая команда после применения [сценария](experiments/documentation.diff) — `bash test/repros/documentation.sh /path/to/website`. В [сверке документации](bugs/documentation.md) есть также совпадения. Проверено разрешение 391 статической ссылки, пример отчёта с сайта соответствует запуску после исключения времени.
 
 ## Как локализовать причину
 
