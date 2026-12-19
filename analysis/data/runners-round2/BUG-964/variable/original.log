@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /workspace/work/runner-r2-964/runner-case-dhLGblBl
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  13:18:32
+   Duration  378ms (transform 43%, import 34%, worker 14%, tests 9%)
+

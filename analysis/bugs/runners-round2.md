@@ -28,6 +28,7 @@ bash test/repros/BUG-961.sh
 |---|---|---|---|---|---|
 | [BUG-960](../prompts/BUG-960.md) | Vitest запускает оба теста, но JS с `?instance=fresh` остаётся исходным. Ложный Survived | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/query/run.log) |
 | [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
+| [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
 
 ## BUG-960. Два экземпляра JavaScript у Vite
 
@@ -55,3 +56,11 @@ Vite-хук сначала проверяет идентификатор (`adapt
 Для повтора используй `bash test/repros/BUG-961-alias.sh` и `bash test/repros/BUG-961-worker.sh` после применения того же патча. При создании окружения [пул Vitest 5.1.2](https://unpkg.com/vitest@5.1.2/dist/chunks/index.6pLw0FLK.js#L6318) выбирает `process.env.NODE_ENV || "test"`. Непустое `development` сохраняется. Выбор по умолчанию в конфиге через `??=` и в пуле через `||` различаются для пустой строки. Это важно проверить отдельно при исправлении.
 
 Исправлению нужна инициализация, эквивалентная CLI, до чтения конфигурации. Сохранить явно заданное `NODE_ENV` пользователя и восстановить окружение вызывающего процесса даже при сбое. Проверить пересекающиеся сессии API и старый кэш. Установка переменных внутри теста не вернёт исключённые файлы.
+
+## BUG-964. Путь передан в vi.importActual через переменную
+
+В [первом наборе](adapters.md) прямая загрузка через `vi.importActual` с известным путём дала Killed. Здесь в том же файле теста выносим путь в переменную, получаем `let path = './add.js'` и `await vi.importActual(path)`. Фабрики `vi.mock`, вычисляемого `import()` и вспомогательного файла нет. В список описанных ограничений (`website/content/guide/compatibility.mdx:123–128`) такой вызов не входит.
+
+- `bash test/repros/BUG-964.sh` — [оба теста проходят](../data/runners-round2/BUG-964/variable/original.log), [физическая замена убита](../data/runners-round2/BUG-964/variable/mutant.log). В [отчёте Mootant](../data/runners-round2/BUG-964/variable/report.json) один тест и Survived без предупреждений.
+
+Родственная [ноябрьская BUG-903](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bug-prompts/BUG-903.md) касалась вычисляемого `import()`. Новое расширение списка связанных тестов (`adapters/vitest/run-dry.ts:305–316`, `adapters/vitest/find-computed-imports.ts:26`) использует синтаксические импорты модуля и реэкспорты (`core/run/read-import-specifiers.ts:32–53`). Вызов метода `vi` в этот список не попадает. Стоит включить прямые вызовы с непрозрачными для Vitest аргументами в дополнительный dry run, сохранив фильтр реально затронутых файлов (`adapters/vitest/run-dry.ts:260–267`). Если у разбора появится быстрый предварительный фильтр, он тоже должен пропускать такие файлы.
