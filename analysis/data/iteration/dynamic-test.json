@@ -1,0 +1,1649 @@
+{
+  "cache": {
+    "base": {
+      "hasGeneration": false,
+      "dryTests": 28,
+      "stored": 384,
+      "absent": {
+        "9x32a06zr9w5": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 34,
+          "incremental": true
+        },
+        "s5g5nmdxkab8": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 35,
+          "incremental": true
+        },
+        "nxmx7e0mkzce": {
+          "file": "test/test_validation.js",
+          "test": "7766d87562294e5c",
+          "line": 35,
+          "incremental": true
+        },
+        "ypza4cnps06f": {
+          "file": "test/test_validation.js",
+          "test": "4b5f72cb017463c5",
+          "line": 36,
+          "incremental": true
+        },
+        "w86s4an5y4x3": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 36,
+          "incremental": true
+        },
+        "cq39nazwt52r": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 37,
+          "incremental": true
+        },
+        "hk0b55bx6c9g": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 39,
+          "incremental": true
+        },
+        "5ejtc1yr8dsb": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 50,
+          "incremental": true
+        },
+        "ttmyvpx92vn4": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 54,
+          "incremental": true
+        },
+        "v6hjtw892w2w": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 54,
+          "incremental": true
+        },
+        "s74dgp3svnwz": {
+          "file": "test/test_validation.js",
+          "test": "c6f31324abb04cde",
+          "line": 98,
+          "incremental": true
+        },
+        "0c7hz46kqgbp": {
+          "file": "test/test_validation.js",
+          "test": "63fe1071190c8e92",
+          "line": 130,
+          "incremental": true
+        },
+        "8kkypbgd3p4q": {
+          "file": "test/test_validation.js",
+          "test": "63fe1071190c8e92",
+          "line": 134,
+          "incremental": true
+        },
+        "s0zkj9zdj8yn": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 135,
+          "incremental": true
+        },
+        "gve376xw1sdm": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 155,
+          "incremental": true
+        },
+        "azbjn7p069qt": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 196,
+          "incremental": true
+        },
+        "6hmrvzdmcmnr": {
+          "file": "test/test_validation.js",
+          "test": "7766d87562294e5c",
+          "line": 206,
+          "incremental": true
+        }
+      }
+    },
+    "probe": {
+      "hasGeneration": true,
+      "dryTests": 28,
+      "stored": 384,
+      "absent": {
+        "9x32a06zr9w5": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 34,
+          "incremental": false
+        },
+        "s5g5nmdxkab8": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 35,
+          "incremental": false
+        },
+        "nxmx7e0mkzce": {
+          "file": "test/test_validation.js",
+          "test": "7766d87562294e5c",
+          "line": 35,
+          "incremental": false
+        },
+        "ypza4cnps06f": {
+          "file": "test/test_validation.js",
+          "test": "4b5f72cb017463c5",
+          "line": 36,
+          "incremental": false
+        },
+        "w86s4an5y4x3": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 36,
+          "incremental": false
+        },
+        "cq39nazwt52r": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 37,
+          "incremental": false
+        },
+        "hk0b55bx6c9g": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 39,
+          "incremental": false
+        },
+        "5ejtc1yr8dsb": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 50,
+          "incremental": false
+        },
+        "ttmyvpx92vn4": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 54,
+          "incremental": false
+        },
+        "v6hjtw892w2w": {
+          "file": "test/test_validation.js",
+          "test": "9175e4fbf1d252ec",
+          "line": 54,
+          "incremental": false
+        },
+        "s74dgp3svnwz": {
+          "file": "test/test_validation.js",
+          "test": "c6f31324abb04cde",
+          "line": 98,
+          "incremental": false
+        },
+        "0c7hz46kqgbp": {
+          "file": "test/test_validation.js",
+          "test": "63fe1071190c8e92",
+          "line": 130,
+          "incremental": false
+        },
+        "8kkypbgd3p4q": {
+          "file": "test/test_validation.js",
+          "test": "63fe1071190c8e92",
+          "line": 134,
+          "incremental": false
+        },
+        "s0zkj9zdj8yn": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 135,
+          "incremental": false
+        },
+        "gve376xw1sdm": {
+          "file": "test/test_validation.js",
+          "test": "629b994791b8c358",
+          "line": 155,
+          "incremental": false
+        },
+        "azbjn7p069qt": {
+          "file": "test/test_validation.js",
+          "test": "aa1b8d2399ccda4a",
+          "line": 196,
+          "incremental": false
+        },
+        "6hmrvzdmcmnr": {
+          "file": "test/test_validation.js",
+          "test": "7766d87562294e5c",
+          "line": 206,
+          "incremental": false
+        }
+      }
+    }
+  },
+  "runs": {
+    "base.seed": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 0,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "1d9ysjm9gjmr",
+        "mt2d6qyh8jvv",
+        "e4pd4tctgaja",
+        "xswr1rfvad53",
+        "ft4qdwjez11s",
+        "vhg7ntdjm39v",
+        "h40shn2qnth3",
+        "xcz6386g9276",
+        "ttyap7cwfr8g",
+        "ht3nyn2r4arc",
+        "m3parm51gden",
+        "1hqmgy41de4a",
+        "ve85bhyn94k8",
+        "gjqdyt76049r",
+        "zp5nn918pyhw",
+        "6x4j24jhqr1c",
+        "vhsd6bdgne5k",
+        "24nmyy9eabbh",
+        "2mnger3qw1mm",
+        "h6yxt5dpdjtg",
+        "mh5q2me2f1vq",
+        "rwxrtznfy4yq",
+        "evkxppy9hv49",
+        "6d0wedd6ywpv",
+        "ra6ecsg99p80",
+        "wzj9qxpwgaqd",
+        "c521x40vd3fq",
+        "z2de77fhp8r9",
+        "8p9km4223q07",
+        "47kner981hd2",
+        "df80dq05pghb",
+        "yaf77wggg750",
+        "4jgw1f47ra1e",
+        "xk2csh3gk8xq",
+        "468664n7m9nn",
+        "fcmmp7yvafx7",
+        "29wx05w3x8fe",
+        "hq9ebvheamzk",
+        "1gd0yewcpzmc",
+        "ab76mbfha9tp",
+        "jh6nn684ynv6",
+        "84yk2vegrkep",
+        "cjryb7wnm5pb",
+        "vbfpwwyq33kr",
+        "kf4aq1tz72cn",
+        "606j3mqv43h1",
+        "bh1ec2shtdaa",
+        "g8c39t2hpp4c",
+        "9x32a06zr9w5",
+        "122628n0f2sq",
+        "s5g5nmdxkab8",
+        "gmktch6wz8k2",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "28r2aq0mtjdr",
+        "hk0b55bx6c9g",
+        "0m0qdzwdy6t2",
+        "zj4he3rdngwa",
+        "fwvtgmsx3qcr",
+        "zf8rb6twkrp6",
+        "xjcyha7f5g02",
+        "9bj9kjwxwxe6",
+        "tc731p9wswmd",
+        "d74q715vf5zn",
+        "3w0qzmvgar5p",
+        "6rqnk6sy0167",
+        "mga2kmtg0r5k",
+        "b0wfxy9s0rwd",
+        "5ejtc1yr8dsb",
+        "vp26fmz6eebk",
+        "xw98tt9bqmcp",
+        "ttmyvpx92vn4",
+        "n372yn9ft90h",
+        "v6hjtw892w2w",
+        "6weqh277z8bd",
+        "kqy7sqx0yhvb",
+        "j653x423aw8t",
+        "54f4qaz9hp5a",
+        "nfkh3ae2j5gj",
+        "a1c6vtpy1cms",
+        "6rs5p988rk3b",
+        "851hp95dpfjn",
+        "4vch5ssnjcrm",
+        "4vx0wf61kfq9",
+        "b9e9s3ywtb1x",
+        "02trxqmjrkec",
+        "gfn4w5f53a9n",
+        "ds2jwjqpe5ah",
+        "t6kz7qm4yp26",
+        "xgfva3ncnxac",
+        "a85sedvd3d28",
+        "5ke50x50zzss",
+        "r6k00g1mesyz",
+        "k3h4teverjg3",
+        "67q983q6cwg8",
+        "t3mgdqb9nq4h",
+        "4982na0r76zt",
+        "f09v1spcv2ns",
+        "kr41ambqe2vw",
+        "ak9jtj6kz9at",
+        "qb27s2ym1xrf",
+        "nwqrj3636g23",
+        "vqazjhpz5rn6",
+        "q3cp51nwvan4",
+        "9qr32p4f0vah",
+        "fv6fqq01be84",
+        "kbg6jm9tpmya",
+        "cqap8wjwr4br",
+        "hqqzf36g0m8w",
+        "249pzzw6y1cn",
+        "hn9vxbd1kt4a",
+        "zj5kygvsyfwe",
+        "a866by553vtg",
+        "nkcr3qh3kgeh",
+        "rp8n4w9kmmcq",
+        "sgrbxcy5016z",
+        "xfx2tsx2csp8",
+        "17ys4r98cwxg",
+        "q5rhsek7j9c3",
+        "ybdg6xzh7qe9",
+        "9nhwswxnnvr7",
+        "ryd7ma89jd8z",
+        "36zhew71ap7f",
+        "vz49exxdp54s",
+        "wd838kc1m96y",
+        "f992bx72vnkd",
+        "m71wx4eacev2",
+        "jg0ked3bcpw0",
+        "qk8nvabpa1ap",
+        "s74dgp3svnwz",
+        "r85p8vg02e42",
+        "d9ncyvfh2vgc",
+        "4rm25ndkgm6t",
+        "qnqvznwpftv2",
+        "cfwxczarwrhp",
+        "h3athaj3wtpq",
+        "ph8hwzfed8xb",
+        "ph4j1b71d50a",
+        "p9tj4tedcfqm",
+        "vdw7rbjkv90w",
+        "sc4r4sm3684a",
+        "w832k2rarcdn",
+        "sahjc676d1c6",
+        "e794wns2p260",
+        "vf8291t23whd",
+        "w5r0wcpr1svt",
+        "qyqn41f46tw5",
+        "jpdsmz168hg5",
+        "7dtws38pwwtg",
+        "48tdk9rxrbqy",
+        "eqdjj9ahz28y",
+        "07d3k77dzvja",
+        "p02jd0361ryq",
+        "h9f1e4hbvvtv",
+        "shr5cr12czwe",
+        "kbyxrtyqh32x",
+        "s4sjqpejzkrf",
+        "skj79by7dhas",
+        "5q10vx30t023",
+        "p5yjh9rtfb08",
+        "j6nq8g2tb0zz",
+        "r8rxdtwkedcf",
+        "74fcyd71tya4",
+        "rj801wwkvzhp",
+        "szcq77x8hjwp",
+        "7dcc6pkk5nr7",
+        "z47ennzm6d0g",
+        "n7hywhendmes",
+        "f2v7ycbg33xp",
+        "jb397vkp7t6s",
+        "w2eh9c8v6ess",
+        "t2f28ckewdka",
+        "jrww5phs28g1",
+        "jm4fyxpjt4vh",
+        "ye586tp3g1x1",
+        "f7f02a3y122t",
+        "ejtxfr5r9471",
+        "v21jfjmbf66f",
+        "v0pfh1g3zab7",
+        "h79bs0q3kphg",
+        "vvpna2d8tkeg",
+        "es0bwnvp2jne",
+        "gthvfezb6yzc",
+        "e1mmaskjw14j",
+        "yz9s5z9h3cfx",
+        "ekgydvm5hxq2",
+        "0c7hz46kqgbp",
+        "aez0rf99xxqt",
+        "xpnvew202ese",
+        "6fc8j5zzvm9s",
+        "vfjbn76yfsn4",
+        "ywkv1gyhbtks",
+        "80f9msvdnxs3",
+        "1hm9cz5ne8yr",
+        "5kksk9gan3ed",
+        "mcqdfgwhcren",
+        "aygcr2g0e76v",
+        "nez94g1srxax",
+        "thss8ea6cw75",
+        "d71t54bhmqpn",
+        "r67bxgmyqhjv",
+        "sb46gt8gsrd2",
+        "je78qrs7ejj9",
+        "rcham20q6kka",
+        "ahqma5jak10j",
+        "pgpcs2ps4ard",
+        "8kkypbgd3p4q",
+        "3ntaygkx50tb",
+        "cebyed5ab1rp",
+        "tb1gav7x8s8j",
+        "d9270dfwx6ts",
+        "zd02skgg6xrt",
+        "t13d6ps0e47v",
+        "a1wce11xp6hp",
+        "rtg9hxxp9g44",
+        "s0zkj9zdj8yn",
+        "2nttdzrx7a27",
+        "g05qa9yqx8q8",
+        "yda1dq7db7xn",
+        "eq8febqtrnv1",
+        "nxng2t52h5km",
+        "fg1mtbzb901a",
+        "8vsg8685nq7m",
+        "5913acyxhdxh",
+        "522rv92tr1e7",
+        "2xjpv9hmm9np",
+        "qh3mm7cfgc0v",
+        "1g3xhcg0jjxe",
+        "gve376xw1sdm",
+        "kcshpxwxcswk",
+        "2drt6krka0hz",
+        "7acg5hmd0cvf",
+        "xc8hdpp33t90",
+        "jdqss9gtt329",
+        "d9wmw1agm4jn",
+        "zj9rjj346tet",
+        "xbd8vq1pzwmz",
+        "1n44gxktpyp5",
+        "fyb6jggy6npw",
+        "nwtwdsb52pgt",
+        "zsgfhyez183z",
+        "7e5vpvpr2g15",
+        "80n7sq4gc8t0",
+        "nnyr3rsyc8yv",
+        "b73z9j6199gn",
+        "fvek0nd33dpc",
+        "a8br0snte0yx",
+        "2hsxdqtdg6k6",
+        "xznd4tcqd9by",
+        "37mv1exqcygf",
+        "cxc522p3jed8",
+        "hyz44d4rjd6j",
+        "7fstzbm0vwew",
+        "40kp5yp5dx2g",
+        "30d5r2pmjs4c",
+        "yezgqq4gn9gc",
+        "fkkqwj5ph9b3",
+        "ye0dkm625mka",
+        "hfqdc2tk3f6b",
+        "a6dqxjy7mmcm",
+        "bjs0aeth1pzf",
+        "k8r029rypn6z",
+        "azbjn7p069qt",
+        "kphk8rbqgss4",
+        "8fz441gbwqqd",
+        "29chge3mskt1",
+        "6hmrvzdmcmnr",
+        "1x0estge57qq",
+        "0jebcqejw725",
+        "y37thm9tma7d",
+        "ff0kvpenwh25",
+        "wv3cab6g8xnk",
+        "zrhayp7ktpzf",
+        "y6p52dhrf0dw",
+        "39bze5ef9seq"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:56:45.087Z",
+      "end": "2026-12-19T15:57:39.733Z",
+      "ms": 54644.861,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 52840,
+        "startup": 463,
+        "dryRun": 271,
+        "total": 53574
+      },
+      "notes": []
+    },
+    "base.1": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "9x32a06zr9w5",
+        "s5g5nmdxkab8",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "hk0b55bx6c9g",
+        "5ejtc1yr8dsb",
+        "ttmyvpx92vn4",
+        "v6hjtw892w2w",
+        "s74dgp3svnwz",
+        "0c7hz46kqgbp",
+        "8kkypbgd3p4q",
+        "s0zkj9zdj8yn",
+        "gve376xw1sdm",
+        "azbjn7p069qt",
+        "6hmrvzdmcmnr"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:31.572Z",
+      "end": "2026-12-19T15:58:36.642Z",
+      "ms": 5068.923,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3780,
+        "startup": 441,
+        "dryRun": 266,
+        "total": 4487
+      },
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ]
+    },
+    "base.2": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "9x32a06zr9w5",
+        "s5g5nmdxkab8",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "hk0b55bx6c9g",
+        "5ejtc1yr8dsb",
+        "ttmyvpx92vn4",
+        "v6hjtw892w2w",
+        "s74dgp3svnwz",
+        "0c7hz46kqgbp",
+        "8kkypbgd3p4q",
+        "s0zkj9zdj8yn",
+        "gve376xw1sdm",
+        "azbjn7p069qt",
+        "6hmrvzdmcmnr"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:38.432Z",
+      "end": "2026-12-19T15:58:43.665Z",
+      "ms": 5231.714,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3954,
+        "startup": 454,
+        "dryRun": 273,
+        "total": 4681
+      },
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ]
+    },
+    "base.3": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "9x32a06zr9w5",
+        "s5g5nmdxkab8",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "hk0b55bx6c9g",
+        "5ejtc1yr8dsb",
+        "ttmyvpx92vn4",
+        "v6hjtw892w2w",
+        "s74dgp3svnwz",
+        "0c7hz46kqgbp",
+        "8kkypbgd3p4q",
+        "s0zkj9zdj8yn",
+        "gve376xw1sdm",
+        "azbjn7p069qt",
+        "6hmrvzdmcmnr"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:43.817Z",
+      "end": "2026-12-19T15:58:48.994Z",
+      "ms": 5176.514,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3801,
+        "startup": 454,
+        "dryRun": 261,
+        "total": 4516
+      },
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ]
+    },
+    "base.4": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "9x32a06zr9w5",
+        "s5g5nmdxkab8",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "hk0b55bx6c9g",
+        "5ejtc1yr8dsb",
+        "ttmyvpx92vn4",
+        "v6hjtw892w2w",
+        "s74dgp3svnwz",
+        "0c7hz46kqgbp",
+        "8kkypbgd3p4q",
+        "s0zkj9zdj8yn",
+        "gve376xw1sdm",
+        "azbjn7p069qt",
+        "6hmrvzdmcmnr"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:50.665Z",
+      "end": "2026-12-19T15:58:55.800Z",
+      "ms": 5133.362,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3796,
+        "startup": 481,
+        "dryRun": 278,
+        "total": 4554
+      },
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ]
+    },
+    "probe.seed": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 3
+      },
+      "cached": 0,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "1d9ysjm9gjmr",
+        "mt2d6qyh8jvv",
+        "e4pd4tctgaja",
+        "xswr1rfvad53",
+        "ft4qdwjez11s",
+        "vhg7ntdjm39v",
+        "h40shn2qnth3",
+        "xcz6386g9276",
+        "ttyap7cwfr8g",
+        "ht3nyn2r4arc",
+        "m3parm51gden",
+        "1hqmgy41de4a",
+        "ve85bhyn94k8",
+        "gjqdyt76049r",
+        "zp5nn918pyhw",
+        "6x4j24jhqr1c",
+        "vhsd6bdgne5k",
+        "24nmyy9eabbh",
+        "2mnger3qw1mm",
+        "h6yxt5dpdjtg",
+        "mh5q2me2f1vq",
+        "rwxrtznfy4yq",
+        "evkxppy9hv49",
+        "6d0wedd6ywpv",
+        "ra6ecsg99p80",
+        "wzj9qxpwgaqd",
+        "c521x40vd3fq",
+        "z2de77fhp8r9",
+        "8p9km4223q07",
+        "47kner981hd2",
+        "df80dq05pghb",
+        "yaf77wggg750",
+        "4jgw1f47ra1e",
+        "xk2csh3gk8xq",
+        "468664n7m9nn",
+        "fcmmp7yvafx7",
+        "29wx05w3x8fe",
+        "hq9ebvheamzk",
+        "1gd0yewcpzmc",
+        "ab76mbfha9tp",
+        "jh6nn684ynv6",
+        "84yk2vegrkep",
+        "cjryb7wnm5pb",
+        "vbfpwwyq33kr",
+        "kf4aq1tz72cn",
+        "606j3mqv43h1",
+        "bh1ec2shtdaa",
+        "g8c39t2hpp4c",
+        "9x32a06zr9w5",
+        "122628n0f2sq",
+        "s5g5nmdxkab8",
+        "gmktch6wz8k2",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "28r2aq0mtjdr",
+        "hk0b55bx6c9g",
+        "0m0qdzwdy6t2",
+        "zj4he3rdngwa",
+        "fwvtgmsx3qcr",
+        "zf8rb6twkrp6",
+        "xjcyha7f5g02",
+        "9bj9kjwxwxe6",
+        "tc731p9wswmd",
+        "d74q715vf5zn",
+        "3w0qzmvgar5p",
+        "6rqnk6sy0167",
+        "mga2kmtg0r5k",
+        "b0wfxy9s0rwd",
+        "5ejtc1yr8dsb",
+        "vp26fmz6eebk",
+        "xw98tt9bqmcp",
+        "ttmyvpx92vn4",
+        "n372yn9ft90h",
+        "v6hjtw892w2w",
+        "6weqh277z8bd",
+        "kqy7sqx0yhvb",
+        "j653x423aw8t",
+        "54f4qaz9hp5a",
+        "nfkh3ae2j5gj",
+        "a1c6vtpy1cms",
+        "6rs5p988rk3b",
+        "851hp95dpfjn",
+        "4vch5ssnjcrm",
+        "4vx0wf61kfq9",
+        "b9e9s3ywtb1x",
+        "02trxqmjrkec",
+        "gfn4w5f53a9n",
+        "ds2jwjqpe5ah",
+        "t6kz7qm4yp26",
+        "xgfva3ncnxac",
+        "a85sedvd3d28",
+        "5ke50x50zzss",
+        "r6k00g1mesyz",
+        "k3h4teverjg3",
+        "67q983q6cwg8",
+        "t3mgdqb9nq4h",
+        "4982na0r76zt",
+        "f09v1spcv2ns",
+        "kr41ambqe2vw",
+        "ak9jtj6kz9at",
+        "qb27s2ym1xrf",
+        "nwqrj3636g23",
+        "vqazjhpz5rn6",
+        "q3cp51nwvan4",
+        "9qr32p4f0vah",
+        "fv6fqq01be84",
+        "kbg6jm9tpmya",
+        "cqap8wjwr4br",
+        "hqqzf36g0m8w",
+        "249pzzw6y1cn",
+        "hn9vxbd1kt4a",
+        "zj5kygvsyfwe",
+        "a866by553vtg",
+        "nkcr3qh3kgeh",
+        "rp8n4w9kmmcq",
+        "sgrbxcy5016z",
+        "xfx2tsx2csp8",
+        "17ys4r98cwxg",
+        "q5rhsek7j9c3",
+        "ybdg6xzh7qe9",
+        "9nhwswxnnvr7",
+        "ryd7ma89jd8z",
+        "36zhew71ap7f",
+        "vz49exxdp54s",
+        "wd838kc1m96y",
+        "f992bx72vnkd",
+        "m71wx4eacev2",
+        "jg0ked3bcpw0",
+        "qk8nvabpa1ap",
+        "s74dgp3svnwz",
+        "r85p8vg02e42",
+        "d9ncyvfh2vgc",
+        "4rm25ndkgm6t",
+        "qnqvznwpftv2",
+        "cfwxczarwrhp",
+        "h3athaj3wtpq",
+        "ph8hwzfed8xb",
+        "ph4j1b71d50a",
+        "p9tj4tedcfqm",
+        "vdw7rbjkv90w",
+        "sc4r4sm3684a",
+        "w832k2rarcdn",
+        "sahjc676d1c6",
+        "e794wns2p260",
+        "vf8291t23whd",
+        "w5r0wcpr1svt",
+        "qyqn41f46tw5",
+        "jpdsmz168hg5",
+        "7dtws38pwwtg",
+        "48tdk9rxrbqy",
+        "eqdjj9ahz28y",
+        "07d3k77dzvja",
+        "p02jd0361ryq",
+        "h9f1e4hbvvtv",
+        "shr5cr12czwe",
+        "kbyxrtyqh32x",
+        "s4sjqpejzkrf",
+        "skj79by7dhas",
+        "5q10vx30t023",
+        "p5yjh9rtfb08",
+        "j6nq8g2tb0zz",
+        "r8rxdtwkedcf",
+        "74fcyd71tya4",
+        "rj801wwkvzhp",
+        "szcq77x8hjwp",
+        "7dcc6pkk5nr7",
+        "z47ennzm6d0g",
+        "n7hywhendmes",
+        "f2v7ycbg33xp",
+        "jb397vkp7t6s",
+        "w2eh9c8v6ess",
+        "t2f28ckewdka",
+        "jrww5phs28g1",
+        "jm4fyxpjt4vh",
+        "ye586tp3g1x1",
+        "f7f02a3y122t",
+        "ejtxfr5r9471",
+        "v21jfjmbf66f",
+        "v0pfh1g3zab7",
+        "h79bs0q3kphg",
+        "vvpna2d8tkeg",
+        "es0bwnvp2jne",
+        "gthvfezb6yzc",
+        "e1mmaskjw14j",
+        "yz9s5z9h3cfx",
+        "ekgydvm5hxq2",
+        "0c7hz46kqgbp",
+        "aez0rf99xxqt",
+        "xpnvew202ese",
+        "6fc8j5zzvm9s",
+        "vfjbn76yfsn4",
+        "ywkv1gyhbtks",
+        "80f9msvdnxs3",
+        "1hm9cz5ne8yr",
+        "5kksk9gan3ed",
+        "mcqdfgwhcren",
+        "aygcr2g0e76v",
+        "nez94g1srxax",
+        "thss8ea6cw75",
+        "d71t54bhmqpn",
+        "r67bxgmyqhjv",
+        "sb46gt8gsrd2",
+        "je78qrs7ejj9",
+        "rcham20q6kka",
+        "ahqma5jak10j",
+        "pgpcs2ps4ard",
+        "8kkypbgd3p4q",
+        "3ntaygkx50tb",
+        "cebyed5ab1rp",
+        "tb1gav7x8s8j",
+        "d9270dfwx6ts",
+        "zd02skgg6xrt",
+        "t13d6ps0e47v",
+        "a1wce11xp6hp",
+        "rtg9hxxp9g44",
+        "s0zkj9zdj8yn",
+        "2nttdzrx7a27",
+        "g05qa9yqx8q8",
+        "yda1dq7db7xn",
+        "eq8febqtrnv1",
+        "nxng2t52h5km",
+        "fg1mtbzb901a",
+        "8vsg8685nq7m",
+        "5913acyxhdxh",
+        "522rv92tr1e7",
+        "2xjpv9hmm9np",
+        "qh3mm7cfgc0v",
+        "1g3xhcg0jjxe",
+        "gve376xw1sdm",
+        "kcshpxwxcswk",
+        "2drt6krka0hz",
+        "7acg5hmd0cvf",
+        "xc8hdpp33t90",
+        "jdqss9gtt329",
+        "d9wmw1agm4jn",
+        "zj9rjj346tet",
+        "xbd8vq1pzwmz",
+        "1n44gxktpyp5",
+        "fyb6jggy6npw",
+        "nwtwdsb52pgt",
+        "zsgfhyez183z",
+        "7e5vpvpr2g15",
+        "80n7sq4gc8t0",
+        "nnyr3rsyc8yv",
+        "b73z9j6199gn",
+        "fvek0nd33dpc",
+        "a8br0snte0yx",
+        "2hsxdqtdg6k6",
+        "xznd4tcqd9by",
+        "37mv1exqcygf",
+        "cxc522p3jed8",
+        "hyz44d4rjd6j",
+        "7fstzbm0vwew",
+        "40kp5yp5dx2g",
+        "30d5r2pmjs4c",
+        "yezgqq4gn9gc",
+        "fkkqwj5ph9b3",
+        "ye0dkm625mka",
+        "hfqdc2tk3f6b",
+        "a6dqxjy7mmcm",
+        "bjs0aeth1pzf",
+        "k8r029rypn6z",
+        "azbjn7p069qt",
+        "kphk8rbqgss4",
+        "8fz441gbwqqd",
+        "29chge3mskt1",
+        "6hmrvzdmcmnr",
+        "1x0estge57qq",
+        "0jebcqejw725",
+        "y37thm9tma7d",
+        "ff0kvpenwh25",
+        "wv3cab6g8xnk",
+        "zrhayp7ktpzf",
+        "y6p52dhrf0dw",
+        "39bze5ef9seq"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:57:39.885Z",
+      "end": "2026-12-19T15:58:31.269Z",
+      "ms": 51382.766,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 49930,
+        "startup": 377,
+        "dryRun": 506,
+        "total": 50812
+      },
+      "notes": []
+    },
+    "probe.1": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {},
+      "cached": 277,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:36.805Z",
+      "end": "2026-12-19T15:58:37.403Z",
+      "ms": 597.15,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 25,
+        "startup": 174,
+        "dryRun": 67,
+        "total": 266
+      },
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ]
+    },
+    "probe.2": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {},
+      "cached": 277,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:37.552Z",
+      "end": "2026-12-19T15:58:38.281Z",
+      "ms": 728.462,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 28,
+        "startup": 186,
+        "dryRun": 70,
+        "total": 284
+      },
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ]
+    },
+    "probe.3": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {},
+      "cached": 277,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:49.128Z",
+      "end": "2026-12-19T15:58:49.703Z",
+      "ms": 573.324,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 22,
+        "startup": 177,
+        "dryRun": 62,
+        "total": 261
+      },
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ]
+    },
+    "probe.4": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {},
+      "cached": 277,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:49.846Z",
+      "end": "2026-12-19T15:58:50.522Z",
+      "ms": 674.436,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 21,
+        "startup": 207,
+        "dryRun": 114,
+        "total": 343
+      },
+      "notes": [
+        "Reused the dry run of an earlier run, as nothing it depended on changed, so the test runner did not start."
+      ]
+    },
+    "probe.mismatched": {
+      "statuses": {
+        "Killed": 214,
+        "Survived": 63,
+        "NoCoverage": 19
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "cached": 260,
+      "score": 72.3,
+      "diagnostics": [],
+      "rerun": [
+        "9x32a06zr9w5",
+        "s5g5nmdxkab8",
+        "nxmx7e0mkzce",
+        "ypza4cnps06f",
+        "w86s4an5y4x3",
+        "cq39nazwt52r",
+        "hk0b55bx6c9g",
+        "5ejtc1yr8dsb",
+        "ttmyvpx92vn4",
+        "v6hjtw892w2w",
+        "s74dgp3svnwz",
+        "0c7hz46kqgbp",
+        "8kkypbgd3p4q",
+        "s0zkj9zdj8yn",
+        "gve376xw1sdm",
+        "azbjn7p069qt",
+        "6hmrvzdmcmnr"
+      ],
+      "same": 296,
+      "differences": [],
+      "start": "2026-12-19T15:58:55.996Z",
+      "end": "2026-12-19T15:59:00.971Z",
+      "ms": 4973.736,
+      "durations": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 3596,
+        "startup": 505,
+        "dryRun": 296,
+        "total": 4397
+      },
+      "notes": [
+        "Did not reuse the dry run of an earlier run, as some mutants have no cached verdict."
+      ]
+    }
+  },
+  "fixtures": {
+    "node-test": {
+      "seed": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": 0,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "warm": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {},
+        "cached": 1,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "fresh": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": null,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ]
+      },
+      "edit": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": 0,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "edited": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": null,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ]
+      }
+    },
+    "mocha": {
+      "seed": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": 0,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "warm": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {},
+        "cached": 1,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "fresh": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": null,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ]
+      },
+      "edit": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": 0,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "edited": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": null,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ]
+      }
+    },
+    "vitest": {
+      "seed": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": 0,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": {
+              "file": "test/fee.test.js",
+              "name": "fee 5",
+              "line": 4
+            }
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "warm": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {},
+        "cached": 1,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": {
+              "file": "test/fee.test.js",
+              "name": "fee 5",
+              "line": 4
+            }
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "fresh": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": null,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": {
+              "file": "test/fee.test.js",
+              "name": "fee 5",
+              "line": 4
+            }
+          }
+        ]
+      },
+      "edit": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": 0,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "edited": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": null,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ]
+      }
+    },
+    "jest": {
+      "seed": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": 0,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "warm": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {},
+        "cached": 1,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "fresh": {
+        "statuses": {
+          "Killed": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 2
+        },
+        "cached": null,
+        "score": 100,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Killed",
+            "cause": "assertion",
+            "killedIn": "test/fee.test.js",
+            "killedBy": null
+          }
+        ]
+      },
+      "edit": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": 0,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ],
+        "same": 1,
+        "differences": []
+      },
+      "edited": {
+        "statuses": {
+          "Survived": 1
+        },
+        "runs": {
+          "dry": 1,
+          "isolated": 1
+        },
+        "cached": null,
+        "score": 0,
+        "diagnostics": [],
+        "verdicts": [
+          {
+            "id": "kf93bk6zavsj",
+            "status": "Survived",
+            "cause": null,
+            "killedIn": null,
+            "killedBy": null
+          }
+        ]
+      }
+    }
+  }
+}
