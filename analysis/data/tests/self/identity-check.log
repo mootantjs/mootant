@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 /workspace/work/dog-identity
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  16:08:53
+   Duration  296ms (transform 55%, import 24%, tests 11%, worker 10%)
+
+clean exit=0
+
+ RUN  v5.1.2 /workspace/work/dog-identity
+
+ ❯ |unit| test/core/identity/review.test.ts (3 tests | 1 failed) 10ms
+   × ends the list after all 5 candidates 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/core/identity/review.test.ts > ends the list after all 5 candidates
+AssertionError: expected [Function] to throw error matching /abcd4 {2}src\/c\.ts$/c\.ts$ but got 'Mutant id "abcd" matches 5 mutants; g…'
+
+- Expected:
+/abcd4 {2}src\/c\.ts$/u
+
++ Received:
+"Mutant id \"abcd\" matches 5 mutants; give more characters:
+  abcd0  src/c.ts
+  abcd1  src/c.ts
+  abcd2  src/c.ts
+  abcd3  src/c.ts
+  abcd4  src/c.ts
+  and 0 more"
+
+ ❯ test/core/identity/review.test.ts:11:53
+      9|   }))
+     10|
+     11|   expect(() => resolveMutantIds(['abcd'], mutants)).toThrow(
+       |                                                     ^
+     12|     new RegExp('abcd' + (count - 1) + String.raw` {2}src/c\.ts$`, 'u'),
+     13|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  16:08:54
+   Duration  244ms (transform 46%, import 29%, tests 16%, worker 9%)
+
+tw0kwtv5xhqh exit=1
+
+ RUN  v5.1.2 /workspace/work/dog-identity
+
+ ❯ |unit| test/core/identity/review.test.ts (3 tests | 1 failed) 11ms
+   × ends the list after all 2 candidates 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/core/identity/review.test.ts > ends the list after all 2 candidates
+AssertionError: expected [Function] to throw error matching /abcd1 {2}src\/c\.ts$/c\.ts$ but got 'Mutant id "abcd" matches 2 mutants; g…'
+
+- Expected:
+/abcd1 {2}src\/c\.ts$/u
+
++ Received:
+"Mutant id \"abcd\" matches 2 mutants; give more characters:
+  abcd0  src/c.ts
+  abcd1  src/c.ts
+  and -3 more"
+
+ ❯ test/core/identity/review.test.ts:11:53
+      9|   }))
+     10|
+     11|   expect(() => resolveMutantIds(['abcd'], mutants)).toThrow(
+       |                                                     ^
+     12|     new RegExp('abcd' + (count - 1) + String.raw` {2}src/c\.ts$`, 'u'),
+     13|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  16:08:55
+   Duration  216ms (transform 45%, import 28%, tests 17%, worker 10%)
+
+bqtp3eq4d2tm exit=1

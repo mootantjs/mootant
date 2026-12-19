@@ -1,0 +1,66 @@
+diff --git a/review/dog-identity.sh b/review/dog-identity.sh
+new file mode 100644
+index 0000000..a3f69f4
+--- /dev/null
++++ b/review/dog-identity.sh
+@@ -0,0 +1,29 @@
++#!/usr/bin/env bash
++# Run in an isolated worktree after applying dog-identity.diff.
++set -euo pipefail
++report=$1
++source=core/identity/resolve-mutant-ids.ts
++before=$(mktemp)
++cp "$source" "$before"
++trap 'cp "$before" "$source"; rm -f "$before"' EXIT
++for id in clean tw0kwtv5xhqh bqtp3eq4d2tm; do
++  cp "$before" "$source"
++  if [[ $id != clean ]]; then
++    node --input-type=module - "$id" "$report" "$source" <<'JS'
++import { strict as assert } from 'node:assert'
++import { readFileSync, writeFileSync } from 'node:fs'
++
++let [, , id, report, file] = process.argv
++let mutant = JSON.parse(readFileSync(report, 'utf8')).mutants.find(row => row.id === id)
++let text = readFileSync(file, 'utf8')
++assert.equal(mutant.file, file)
++assert.equal(mutant.status, 'Survived')
++assert.equal(text.slice(mutant.start, mutant.end), mutant.original)
++writeFileSync(file, text.slice(0, mutant.start) + mutant.replacement + text.slice(mutant.end))
++JS
++  fi
++  code=0
++  node node_modules/vitest/vitest.mjs run test/core/identity/resolve-mutant-ids.test.ts test/core/identity/review.test.ts || code=$?
++  echo "$id exit=$code"
++  if [[ $id == clean ]]; then test "$code" = 0; else test "$code" = 1; fi
++done
+diff --git a/test/core/identity/review.test.ts b/test/core/identity/review.test.ts
+new file mode 100644
+index 0000000..11d6e00
+--- /dev/null
++++ b/test/core/identity/review.test.ts
+@@ -0,0 +1,25 @@
++import { expect, it } from 'vitest'
++
++import { resolveMutantIds } from '../../../core/identity/resolve-mutant-ids'
++
++it.each([2, 5])('ends the list after all %i candidates', count => {
++  let mutants = Array.from({ length: count }, (_value, index) => ({
++    id: 'abcd' + index,
++    file: 'src/c.ts',
++  }))
++
++  expect(() => resolveMutantIds(['abcd'], mutants)).toThrow(
++    new RegExp('abcd' + (count - 1) + String.raw` {2}src/c\.ts$`, 'u'),
++  )
++})
++
++it('reports exactly one unlisted candidate', () => {
++  let mutants = Array.from({ length: 6 }, (_value, index) => ({
++    id: 'abcd' + index,
++    file: 'src/c.ts',
++  }))
++
++  expect(() => resolveMutantIds(['abcd'], mutants)).toThrow(
++    /abcd4 {2}src\/c\.ts\n {2}and 1 more$/u,
++  )
++})
