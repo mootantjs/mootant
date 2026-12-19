@@ -1,0 +1,690 @@
+{
+  "ms.m-since": [
+    {
+      "start": "2026-12-19T14:22:55.174Z",
+      "end": "2026-12-19T14:23:00.289Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 5114.584,
+      "total": 1,
+      "bytes": 5668,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "zmj46wj517wa"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 2082,
+        "startup": 1014,
+        "dryRun": 1661,
+        "total": 4757
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:00.375Z",
+      "end": "2026-12-19T14:23:05.535Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 5158.707,
+      "total": 1,
+      "bytes": 5668,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "zmj46wj517wa"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 2222,
+        "startup": 1137,
+        "dryRun": 1467,
+        "total": 4825
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:05.642Z",
+      "end": "2026-12-19T14:23:10.758Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 5114.298,
+      "total": 1,
+      "bytes": 5668,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "zmj46wj517wa"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 2084,
+        "startup": 1003,
+        "dryRun": 1483,
+        "total": 4570
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    }
+  ],
+  "ms.m-one": [
+    {
+      "start": "2026-12-19T14:23:17.148Z",
+      "end": "2026-12-19T14:23:22.341Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "ms": 5191.361,
+      "total": 1,
+      "bytes": 5603,
+      "reference": "m-cold.1",
+      "ids": [
+        "cw5m7jw9s02k"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1982,
+        "startup": 1107,
+        "dryRun": 1741,
+        "total": 4830
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:22.426Z",
+      "end": "2026-12-19T14:23:27.467Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "ms": 5040.185,
+      "total": 1,
+      "bytes": 5603,
+      "reference": "m-cold.1",
+      "ids": [
+        "cw5m7jw9s02k"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 2041,
+        "startup": 1286,
+        "dryRun": 1318,
+        "total": 4645
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:27.548Z",
+      "end": "2026-12-19T14:23:32.458Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "cw5m7jw9s02k"
+      ],
+      "ms": 4909.025,
+      "total": 1,
+      "bytes": 5603,
+      "reference": "m-cold.1",
+      "ids": [
+        "cw5m7jw9s02k"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1950,
+        "startup": 1018,
+        "dryRun": 1325,
+        "total": 4293
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    }
+  ],
+  "ms.test": [
+    {
+      "start": "2026-12-19T14:28:05.524Z",
+      "end": "2026-12-19T14:28:07.277Z",
+      "exit": 0,
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "ms": 1751.398
+    },
+    {
+      "start": "2026-12-19T14:28:07.370Z",
+      "end": "2026-12-19T14:28:08.708Z",
+      "exit": 0,
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "ms": 1337.135
+    },
+    {
+      "start": "2026-12-19T14:28:08.782Z",
+      "end": "2026-12-19T14:28:10.137Z",
+      "exit": 0,
+      "args": [
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--env",
+        "node",
+        "--no-coverage"
+      ],
+      "ms": 1353.57
+    }
+  ],
+  "ms.list": [
+    {
+      "start": "2026-12-19T14:28:12.818Z",
+      "end": "2026-12-19T14:28:13.226Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "ms": 407.735,
+      "total": 144,
+      "bytes": 39080
+    },
+    {
+      "start": "2026-12-19T14:28:13.307Z",
+      "end": "2026-12-19T14:28:14.003Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "ms": 694.932,
+      "total": 144,
+      "bytes": 39080
+    },
+    {
+      "start": "2026-12-19T14:28:14.093Z",
+      "end": "2026-12-19T14:28:14.470Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/index.ts",
+        "--json"
+      ],
+      "ms": 376.239,
+      "total": 144,
+      "bytes": 39080
+    }
+  ],
+  "sprintf.m-since": [
+    {
+      "start": "2026-12-19T14:22:45.775Z",
+      "end": "2026-12-19T14:22:48.754Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 2977.89,
+      "total": 6,
+      "bytes": 50711,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "kzh3ct1dgsev",
+        "8y558t1n428k",
+        "606j3mqv43h1",
+        "bh1ec2shtdaa",
+        "g8c39t2hpp4c",
+        "edx92b0fg0x6"
+      ],
+      "statuses": {
+        "Killed": 4,
+        "Survived": 1,
+        "NoCoverage": 1
+      },
+      "score": 66.67,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1659,
+        "startup": 433,
+        "dryRun": 279,
+        "total": 2371
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:22:48.840Z",
+      "end": "2026-12-19T14:22:51.690Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 2848.804,
+      "total": 6,
+      "bytes": 50711,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "kzh3ct1dgsev",
+        "8y558t1n428k",
+        "606j3mqv43h1",
+        "bh1ec2shtdaa",
+        "g8c39t2hpp4c",
+        "edx92b0fg0x6"
+      ],
+      "statuses": {
+        "Killed": 4,
+        "Survived": 1,
+        "NoCoverage": 1
+      },
+      "score": 66.67,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1116,
+        "startup": 414,
+        "dryRun": 683,
+        "total": 2213
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:22:51.785Z",
+      "end": "2026-12-19T14:22:54.566Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--since",
+        "bench/base"
+      ],
+      "ms": 2780.114,
+      "total": 6,
+      "bytes": 50709,
+      "reference": "m-edit-inc.1",
+      "ids": [
+        "kzh3ct1dgsev",
+        "8y558t1n428k",
+        "606j3mqv43h1",
+        "bh1ec2shtdaa",
+        "g8c39t2hpp4c",
+        "edx92b0fg0x6"
+      ],
+      "statuses": {
+        "Killed": 4,
+        "Survived": 1,
+        "NoCoverage": 1
+      },
+      "score": 66.67,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 1042,
+        "startup": 523,
+        "dryRun": 272,
+        "total": 1837
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    }
+  ],
+  "sprintf.m-one": [
+    {
+      "start": "2026-12-19T14:23:11.346Z",
+      "end": "2026-12-19T14:23:13.082Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "ms": 1734.745,
+      "total": 1,
+      "bytes": 24388,
+      "reference": "m-cold.1",
+      "ids": [
+        "1d9ysjm9gjmr"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 302,
+        "startup": 350,
+        "dryRun": 473,
+        "total": 1125
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:13.165Z",
+      "end": "2026-12-19T14:23:14.734Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "ms": 1568.095,
+      "total": 1,
+      "bytes": 24387,
+      "reference": "m-cold.1",
+      "ids": [
+        "1d9ysjm9gjmr"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 305,
+        "startup": 372,
+        "dryRun": 229,
+        "total": 906
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    },
+    {
+      "start": "2026-12-19T14:23:14.858Z",
+      "end": "2026-12-19T14:23:16.367Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "1d9ysjm9gjmr"
+      ],
+      "ms": 1507.95,
+      "total": 1,
+      "bytes": 24387,
+      "reference": "m-cold.1",
+      "ids": [
+        "1d9ysjm9gjmr"
+      ],
+      "statuses": {
+        "Killed": 1
+      },
+      "score": 100,
+      "duration": {
+        "typecheck": null,
+        "batch": null,
+        "isolated": 276,
+        "startup": 385,
+        "dryRun": 231,
+        "total": 892
+      },
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "differences": {}
+    }
+  ],
+  "sprintf.test": [
+    {
+      "start": "2026-12-19T14:28:03.976Z",
+      "end": "2026-12-19T14:28:04.152Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "ms": 174.493
+    },
+    {
+      "start": "2026-12-19T14:28:04.230Z",
+      "end": "2026-12-19T14:28:04.645Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "ms": 414.044
+    },
+    {
+      "start": "2026-12-19T14:28:04.809Z",
+      "end": "2026-12-19T14:28:04.982Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mocha/bin/mocha.js",
+        "test/*.js"
+      ],
+      "ms": 171.774
+    }
+  ],
+  "sprintf.list": [
+    {
+      "start": "2026-12-19T14:28:10.698Z",
+      "end": "2026-12-19T14:28:11.096Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "ms": 396.351,
+      "total": 296,
+      "bytes": 106396
+    },
+    {
+      "start": "2026-12-19T14:28:11.171Z",
+      "end": "2026-12-19T14:28:11.799Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "ms": 627.216,
+      "total": 296,
+      "bytes": 106396
+    },
+    {
+      "start": "2026-12-19T14:28:11.892Z",
+      "end": "2026-12-19T14:28:12.288Z",
+      "exit": 0,
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "list",
+        "src/sprintf.js",
+        "--json"
+      ],
+      "ms": 395.193,
+      "total": 296,
+      "bytes": 106396
+    }
+  ]
+}
