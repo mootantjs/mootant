@@ -1,0 +1,38 @@
+diff --git a/review/class.sh b/review/class.sh
+new file mode 100644
+index 0000000..3f4df64
+--- /dev/null
++++ b/review/class.sh
+@@ -0,0 +1,32 @@
++#!/usr/bin/env bash
++# Run from a fresh worktree against the prepared benchmark.
++set -euo pipefail
++bench=$(realpath "$1")
++project=$bench/projects/cheerio
++git clone -q --no-hardlinks --single-branch --branch bench/base "$project" control
++mkdir control/node_modules
++cp -al "$project/node_modules/"{*,.bin} control/node_modules/
++if find control/node_modules -type l -lname '/*' -print -quit | grep -q .; then exit 1; fi
++export CI=1 NO_COLOR=1 FORCE_COLOR=0
++cd control
++file=src/api/attributes.ts
++trap 'git show "HEAD:$file" > "$file"' EXIT
++for mode in original physical; do
++  if [[ $mode = physical ]]; then
++    grep -qF 'if (index !== -1)' <(sed -n '1068p' "$file")
++    sed -i '1068s/index !== -1/index !== 1/' "$file"
++    git diff -- "$file"
++  fi
++  for n in 1 2 3; do
++    for name in 'should check multiple classes' 'should remove all occurrences of a class name'; do
++      date -u +%FT%TZ
++      code=0
++      report="../$mode.$n.$name.log"
++      timeout -k 2s 8s node node_modules/vitest/vitest.mjs run src/api/attributes.spec.ts \
++        --pool=threads --maxWorkers=1 -t "$name" > "$report" 2>&1 || code=$?
++      echo "$mode $n $name $code"
++      grep -E 'Tests +|AssertionError|attributes.spec.ts:[0-9]+:' "$report" || :
++    done
++  done
++done
++date -u +%FT%TZ

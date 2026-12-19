@@ -1,0 +1,37 @@
+perfectionist.m-fast.1
+✔ dry run  5100 tests in 1m 04s
+52 tests are not repeatable; the 164 mutants they reach run isolated.
+✔ batch testing 123 mutants  11/11 test runs in 7.2s
+✔ batch testing 48 survivors with more tests  30/30 test runs in 1m 08s
+✔ recovering 11 mutants of lost batch tries  2/2 test runs in 4.7s
+✔ testing 206 mutants  206/206 test runs in 3m 18s
+✔ testing 24 survivors with more test files, retrying 154 mutants  178/178 test runs in 2m 38s
+✔ testing 13 survivors with more test files, retrying 3 mutants  28/28 test runs in 1m 21s
+✔ testing 12 survivors with more test files  48/48 test runs in 1m 43s
+✔ testing 10 survivors with more test files, confirming 2 timeouts  82/82 test runs in 1m 54s
+✔ testing 11 survivors with more test files  100/100 test runs in 2m 38s
+✔ confirming 1 timeout  1/1 test runs in 13.8s
+perfectionist.m-fast.2
+✔ dry run  5100 tests in 1m 04s
+52 tests are not repeatable; the 164 mutants they reach run isolated.
+✔ batch testing 123 mutants  12/12 test runs in 7.7s
+✔ batch testing 51 survivors with more tests  30/30 test runs in 1m 07s
+✔ recovering 11 mutants of lost batch tries  4/4 test runs in 8.2s
+✔ testing 206 mutants  206/206 test runs in 3m 22s
+✔ testing 24 survivors with more test files, retrying 154 mutants  178/178 test runs in 2m 45s
+✔ testing 13 survivors with more test files, retrying 3 mutants  28/28 test runs in 1m 24s
+✔ testing 12 survivors with more test files  48/48 test runs in 1m 41s
+✔ testing 11 survivors with more test files, confirming 1 timeout  89/89 test runs in 2m 06s
+✔ testing 10 survivors with more test files, confirming 1 timeout  85/85 test runs in 2m 13s
+perfectionist.m-fast.3
+✔ dry run  5100 tests in 1m 03s
+52 tests are not repeatable; the 164 mutants they reach run isolated.
+✔ batch testing 123 mutants  9/9 test runs in 8.0s
+✔ batch testing 47 survivors with more tests  30/30 test runs in 1m 07s
+✔ recovering 16 mutants of lost batch tries  5/5 test runs in 7.9s
+✔ testing 206 mutants  206/206 test runs in 3m 19s
+✔ testing 24 survivors with more test files, retrying 154 mutants  178/178 test runs in 2m 38s
+✔ testing 13 survivors with more test files, retrying 3 mutants  28/28 test runs in 1m 18s
+✔ testing 12 survivors with more test files  48/48 test runs in 1m 39s
+✔ testing 11 survivors with more test files, confirming 1 timeout  89/89 test runs in 2m 03s
+✔ testing 10 survivors with more test files, confirming 1 timeout  85/85 test runs in 2m 11s

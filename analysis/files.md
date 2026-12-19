@@ -207,6 +207,7 @@
 ## data/bench
 
 - [`cells.json`](data/bench/cells.json)
+- [`cheerio-fast.log`](data/bench/cheerio-fast.log)
 - [`comparisons.json`](data/bench/comparisons.json)
 - [`fast-witness.json`](data/bench/fast-witness.json)
 - [`footprint.json`](data/bench/footprint.json)
@@ -215,6 +216,7 @@
 - [`measurements.md`](data/bench/measurements.md)
 - [`partial-declined.log`](data/bench/partial-declined.log)
 - [`partial-dry.json`](data/bench/partial-dry.json)
+- [`perfectionist-fast.log`](data/bench/perfectionist-fast.log)
 - [`perfectionist-timeouts.json`](data/bench/perfectionist-timeouts.json)
 - [`profiles/dry.json`](data/bench/profiles/dry.json)
 - [`profiles/dry.md`](data/bench/profiles/dry.md)
@@ -745,6 +747,7 @@
 - [`author-plugin.diff`](experiments/author-plugin.diff)
 - [`cache-ci-proof.diff`](experiments/cache-ci-proof.diff)
 - [`cache-order.diff`](experiments/cache-order.diff)
+- [`cheerio-fast.diff`](experiments/cheerio-fast.diff)
 - [`competitor-no-cache.diff`](experiments/competitor-no-cache.diff)
 - [`competitor-reuse.diff`](experiments/competitor-reuse.diff)
 - [`competitor-strict.diff`](experiments/competitor-strict.diff)

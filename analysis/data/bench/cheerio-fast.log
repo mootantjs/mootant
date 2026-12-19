@@ -1,0 +1,56 @@
+2026-12-19T21:57:48Z
+original 1 should check multiple classes 0
+      Tests  1 passed | 135 skipped (136)
+2026-12-19T21:57:49Z
+original 1 should remove all occurrences of a class name 0
+      Tests  1 passed | 135 skipped (136)
+2026-12-19T21:57:50Z
+original 2 should check multiple classes 0
+      Tests  1 passed | 135 skipped (136)
+2026-12-19T21:57:50Z
+original 2 should remove all occurrences of a class name 0
+      Tests  1 passed | 135 skipped (136)
+2026-12-19T21:57:51Z
+original 3 should check multiple classes 0
+      Tests  1 passed | 135 skipped (136)
+2026-12-19T21:57:52Z
+original 3 should remove all occurrences of a class name 0
+      Tests  1 passed | 135 skipped (136)
+diff --git a/src/api/attributes.ts b/src/api/attributes.ts
+index 49dfcf9..b89ef16 100644
+--- a/src/api/attributes.ts
++++ b/src/api/attributes.ts
+@@ -1065,7 +1065,7 @@ export function removeClass<T extends AnyNode, R extends ArrayLike<T>>(
+       for (let j = 0; j < numClasses; j++) {
+         const index = elClasses.indexOf(classes[j]);
+ 
+-        if (index !== -1) {
++        if (index !== 1) {
+           elClasses.splice(index, 1);
+           changed = true;
+ 
+2026-12-19T21:57:53Z
+physical 1 should check multiple classes 124
+2026-12-19T21:58:01Z
+physical 1 should remove all occurrences of a class name 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+ ❯ src/api/attributes.spec.ts:1091:51
+      Tests  1 failed | 135 skipped (136)
+2026-12-19T21:58:02Z
+physical 2 should check multiple classes 124
+2026-12-19T21:58:10Z
+physical 2 should remove all occurrences of a class name 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+ ❯ src/api/attributes.spec.ts:1091:51
+      Tests  1 failed | 135 skipped (136)
+2026-12-19T21:58:10Z
+physical 3 should check multiple classes 124
+2026-12-19T21:58:18Z
+physical 3 should remove all occurrences of a class name 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+ ❯ src/api/attributes.spec.ts:1091:51
+      Tests  1 failed | 135 skipped (136)
+2026-12-19T21:58:19Z

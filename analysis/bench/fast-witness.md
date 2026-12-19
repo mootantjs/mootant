@@ -26,3 +26,28 @@ bash review/witness.sh "$BENCH" inputs.json > witness.json
 ```
 
 Используй сохранённый inputs.json для повтора того же набора id. Новая серия m-fast вправе найти другой набор свидетелей.
+
+## Разные причины на одной замене у cheerio
+
+В [третьем m-fast](../data/bench/comparisons.json) исход `2pagajpamh39` изменился с Timeout (hit-limit) на Killed (assertion). В трёх обычных запусках и двух предыдущих быстрых отмечен Timeout. При этом в исходнике [цикл удаления классов](https://github.com/cheeriojs/cheerio/blob/40d4365fc025ebc053e6c886c1dac3cf29a4bc61/src/api/attributes.ts#L1065-L1078) ведёт себя по-разному для разных входов. Мутант заменяет `index !== -1` на `index !== 1`. Если больше нет совпадения, index равен −1. Ветка продолжает выполняться даже на пустом массиве. Декремент j компенсирует шаг цикла. Если следующее совпадение находится на позиции 1, обработка прекращается слишком рано.
+
+Проверил оба указания на тест в [независимой копии](../experiments/cheerio-fast.diff). Обычный Vitest без Mootant, один тест за раз по имени, пул threads с одним воркером и внешний лимит 8 с для прерывания синхронного цикла. Проверял результат, время до лимита не использовал как замер быстродействия. [Журнал 12 запусков](../data/bench/cheerio-fast.log), 21:57:48–21:58:19 UTC.
+
+| Тест | Оригинал | Физическая замена |
+|---|---|---|
+| [should check multiple classes](https://github.com/cheeriojs/cheerio/blob/40d4365fc025ebc053e6c886c1dac3cf29a4bc61/src/api/attributes.spec.ts#L912-L921) | 3 из 3 прошли | 3 из 3 прерваны внешним лимитом, код 124 |
+| [should remove all occurrences of a class name](https://github.com/cheeriojs/cheerio/blob/40d4365fc025ebc053e6c886c1dac3cf29a4bc61/src/api/attributes.spec.ts#L1089-L1092) | 3 из 3 прошли | 3 из 3 получили AssertionError на строке 1091. Из «x x y x z» остался «y x z» |
+
+Каждое состояние по отдельности объяснимо и подтверждается физической проверкой. Это наблюдаемое расхождение вердикта между прогонами. Для пользователя важна причина и команда воспроизведения, хотя вклад в score одинаков. Делать из этого примера вывод, что один из тестов ложно убивает мутанта, оснований нет. Отдельный [пример со множеством seen](../02-bugs.md) действительно даёт ложный успех CI.
+
+Для повтора задай BENCH как выше и выполни в ещё одном чистом дереве.
+
+```bash
+set -euo pipefail
+git fetch origin analysis/2026-12
+report=$(git rev-parse FETCH_HEAD)
+git worktree add -b experiment/cheerio-fast-repeat ../cheerio-fast-repeat 219ac2d3c560f8e768cada9262455506baf9ded0
+cd ../cheerio-fast-repeat
+git show "$report:analysis/experiments/cheerio-fast.diff" | git apply -
+bash review/class.sh "$BENCH"
+```
