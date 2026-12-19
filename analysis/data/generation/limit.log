@@ -1,0 +1,9 @@
+attempt=1 label=base RLIMIT_AS_KiB=3145728 exit=0
+attempt=1 label=stmt RLIMIT_AS_KiB=3145728 exit=1
+Error: Failed to allocate raw transfer buffer
+attempt=2 label=base RLIMIT_AS_KiB=3145728 exit=0
+attempt=2 label=stmt RLIMIT_AS_KiB=3145728 exit=1
+Error: Failed to allocate raw transfer buffer
+attempt=3 label=base RLIMIT_AS_KiB=3145728 exit=0
+attempt=3 label=stmt RLIMIT_AS_KiB=3145728 exit=1
+Error: Failed to allocate raw transfer buffer

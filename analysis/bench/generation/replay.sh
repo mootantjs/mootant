@@ -34,6 +34,7 @@ bash "$scripts/check-since.sh" . ../since
 python3 "$scripts/run.py" "$lab/statements" base=. stmt=../stmt memo=../memo combined=../combined --rounds 4
 node --expose-gc "$scripts/statements.mjs" base=. stmt=../stmt memo=../memo combined=../combined > "$lab/statements.jsonl"
 node "$scripts/memory.mjs" base=. stmt=../stmt raw=../raw combined=../combined > "$lab/memory.jsonl"
+bash "$scripts/limit.sh" base=. stmt=../stmt > "$lab/limit.log"
 for mode in "${variants[@]}"; do
   (cd "$lab/$mode" && bash "$analysis/architecture/verdicts.sh" "$lab/verdicts/$mode")
   if [[ $mode == base ]]; then continue; fi
