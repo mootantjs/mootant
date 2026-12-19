@@ -149,6 +149,21 @@ index 0000000..dc4d55f
 +  "private": true,
 +  "type": "module"
 +}
+diff --git a/review-adapter/price.js b/review-adapter/price.js
+new file mode 100644
+index 0000000..0a2f384
+--- /dev/null
++++ b/review-adapter/price.js
+@@ -0,0 +1,9 @@
++/**
++ * Tells whether delivery is free.
++ *
++ * @param {number} price - Order total.
++ * @returns {boolean} Whether delivery is free.
++ */
++export function isFree(price) {
++  return price >= 100
++}
 diff --git a/review-adapter/price.test.ts b/review-adapter/price.test.ts
 new file mode 100644
 index 0000000..94547e8
