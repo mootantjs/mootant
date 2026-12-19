@@ -1,0 +1,35 @@
+/workspace/work/runner-r2-963/runner-case-Dhul9giJ
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+{"tests":1,"score":0,"diagnostics":[],"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+ ❯ strong.test.js (1 test | 1 failed) 10ms
+ FAIL  strong.test.js > charges for shipping
+AssertionError: expected 2 to be 5 // Object.is equality
+ ❯ strong.test.js:8:21
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Survived'
+- 'Killed'
+
+    at file:///workspace/work/runner-r2-963/runner-case-Dhul9giJ/[eval1]:5:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Survived',
+  expected: 'Killed',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -93,6 +93,101 @@ index 0000000..a263b3d
 +assert.equal(item.status, 'Killed')
 +assert.equal(item.killedIn, 'strong.test.js')
 +JS
+diff --git a/test/repros/BUG-960-match.sh b/test/repros/BUG-960-match.sh
+new file mode 100644
+index 0000000..7e99cce
+--- /dev/null
++++ b/test/repros/BUG-960-match.sh
+@@ -0,0 +1,89 @@
++#!/usr/bin/env bash
++# Run after pnpm build in a disposable checkout.
++set -euo pipefail
++unset NODE_ENV VITEST VITEST_MODE
++package=$PWD
++directory=$(mktemp -d "$PWD/runner-case-XXXXXXXX")
++echo "$directory"
++cd "$directory"
++mkdir node_modules
++cat >package.json <<'JSON'
++{
++  "private": true,
++  "type": "module",
++  "scripts": { "test": "vitest run" }
++}
++JSON
++cat >add.js <<'JS'
++/**
++ * Adds the shipping cost to a subtotal.
++ *
++ * @param subtotal - Order total before shipping.
++ * @param shipping - Shipping charge.
++ * @returns Total charge.
++ */
++export function add(subtotal, shipping) {
++  return subtotal + shipping
++}
++JS
++cat >vitest.config.js <<'JS'
++export default {}
++JS
++cat >weak.test.js <<'JS'
++import { expect, test } from 'vitest'
++
++import { add } from './add.js'
++
++test('allows free shipping', () => {
++  expect(add(2, 0)).toBe(2)
++})
++JS
++cat >strong.test.js <<'JS'
++import { expect, test } from 'vitest'
++
++import { add as regular } from './add.js'
++import { add } from './add.js?instance=fresh'
++
++test('both module instances charge the same amount', () => {
++  expect(regular(2, 3)).toBe(add(2, 3))
++})
++JS
++vitest=(node "$package/node_modules/vitest/vitest.mjs" run --maxWorkers 1)
++"${vitest[@]}" >original.log 2>&1 || { cat original.log; exit 1; }
++grep -E 'passed|NODE_ENV|VITEST=' original.log
++node "$package/bin/mootant.js" run add.js --no-cache --json --verbose --all \
++  --concurrency 1 >report.json 2>report.log || { cat report.log; exit 1; }
++grep -E 'NODE_ENV|VITEST=' report.log || true
++node --input-type=module <<'JS'
++import { readFileSync, writeFileSync } from 'node:fs'
++import assert from 'node:assert/strict'
++
++let { summary, mutants, diagnostics } = JSON.parse(readFileSync('report.json'))
++let [item] = mutants
++console.log(JSON.stringify({
++  tests: summary.totalTests,
++  score: summary.score,
++  diagnostics,
++  id: item.id,
++  status: item.status,
++  killedIn: item.killedIn,
++}))
++assert.equal(mutants.length, 1)
++let text = readFileSync('add.js', 'utf8')
++assert.equal(text.slice(item.start, item.end), 'subtotal + shipping')
++assert.equal(item.replacement, 'subtotal')
++writeFileSync('add.js', text.slice(0, item.start) + item.replacement + text.slice(item.end))
++JS
++status=0
++"${vitest[@]}" >mutant.log 2>&1 || status=$?
++grep -E 'passed|failed|AssertionError|strong.test|NODE_ENV|VITEST=' mutant.log | head -n 12
++test "$status" = 0
++grep -q 'passed' mutant.log
++node --input-type=module <<'JS'
++import { readFileSync } from 'node:fs'
++import assert from 'node:assert/strict'
++
++let { mutants: [item] } = JSON.parse(readFileSync('report.json'))
++assert.equal(item.status, 'Survived')
++assert.equal(item.killedIn, null)
++JS
 diff --git a/test/repros/BUG-960-same.sh b/test/repros/BUG-960-same.sh
 new file mode 100644
 index 0000000..b897d2b

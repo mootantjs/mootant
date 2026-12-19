@@ -28,9 +28,10 @@ bash test/repros/BUG-961.sh
 
 | ID | Наблюдаемое расхождение | Серьёзность | Статус | Код | Воспроизведение |
 |---|---|---|---|---|---|
-| [BUG-960](../prompts/BUG-960.md) | Vitest запускает оба теста, но JS с `?instance=fresh` остаётся исходным. Ложный Survived | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/query/run.log) |
+| [BUG-960](../prompts/BUG-960.md) | Vitest переключает только один экземпляр JS при `?instance=fresh`. Ложные Survived и Killed | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/match/run.log) |
 | [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
 | [BUG-962](../prompts/BUG-962.md) | Кэш Vitest теряет смену целей двух алиасов. Устаревший Killed проходит порог 100 | high | подтверждён | `adapters/vitest/get-cache-inputs.ts:90–115` | [Патч](../experiments/BUG-962.diff) · [Сравнение](../data/runners-round2/BUG-962/forward/run.log) |
+| [BUG-963](../prompts/BUG-963.md) | Vitest и `createRequire` одновременно загружают ESM с заменой и без неё. Ложные Killed и Survived | medium | подтверждён | `adapters/vitest/create-mootant-plugin.ts:36–54` | [Патч](../experiments/BUG-963.diff) · [Сравнение](../data/runners-round2/BUG-963/match/run.log) |
 | [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
 | [BUG-965](../prompts/BUG-965.md) | Vitest пропускает тест с импортом через ссылку при `preserveSymlinks`. Ложный Survived | medium | подтверждён | `adapters/vitest/run-dry.ts:305–307` | [Патч](../experiments/BUG-965.diff) · [Сравнение](../data/runners-round2/BUG-965/preserve/run.log) |
 | [BUG-966](../prompts/BUG-966.md) | Node Test и Jest теряют аргументы `npm run` или второй вызов через `&&`. Порог 100 проходит ошибочно | high | подтверждён | `adapters/shared/read-test-scripts.ts:143–147`, `adapters/shared/find-script-command.ts:48` | [Патч](../experiments/BUG-966.diff) · [Сравнение](../data/runners-round2/BUG-966/node-test/forward/run.log) |
@@ -40,12 +41,13 @@ bash test/repros/BUG-961.sh
 
 `bash test/repros/BUG-960.sh` меняет только путь во втором импорте. Слабая проверка получает `./add.js`. Сильная получает `./add.js?instance=fresh`. [Оба теста выбраны](../data/runners-round2/BUG-960/query/report.json), но результат — Survived, score 0. [После физической замены](../data/runners-round2/BUG-960/query/mutant.log) второй тест падает на значении 2 вместо 5. Конфигурация пустая, оба импорта статические.
 
-Два дополнительных контроля из того же патча локализуют проблему.
+Дополнительные контроли из того же патча локализуют проблему.
 
 - `bash test/repros/BUG-960-same.sh` — в самом сильном тесте ещё и вызываем второй импорт без параметра с нулевой доставкой. Тест должен видеть мутант и при планировании по отдельному покрытию. [Остаётся Survived](../data/runners-round2/BUG-960/same/run.log).
 - `bash test/repros/BUG-960-explicit.sh` — убираем запрос из пути, не меняя исходную проверку. [Возвращается Killed](../data/runners-round2/BUG-960/explicit/run.log).
 
 Vite-хук сначала проверяет идентификатор (`adapters/vitest/create-mootant-plugin.ts:38–41`). Любой запрос кроме внешнего скрипта Vue возвращает `null` (`adapters/vitest/get-switchable-path.ts:16–24`). Отдельный экземпляр исполняет исходный JS. Прямой импорт уже отметил файл как обслуженный (`adapters/vitest/create-mootant-plugin.ts:47`), поэтому диагностика `never-served` не возникает (`core/run/run-dry-phase.ts:568`, `core/run/run-dry-phase.ts:582`).
+- `bash test/repros/BUG-960-match.sh` — сравниваем `regular(2, 3)` и `add(2, 3)` из двух экземпляров. В обычном прогоне оба равны 5, [после физической замены тесты также проходят](../data/runners-round2/BUG-960/match/mutant.log), поскольку оба возвращают 2. [Mootant видит 2 и 5](../data/runners-round2/BUG-960/match/report.json) и ставит Killed со score 100. Это ложный успех в узком сценарии проверки согласованности экземпляров, поэтому оценка medium.
 
 Для исполняемых JS-модулей с дополнительным параметром стоит искать исходник по пути до запроса и сверять фактический текст (`core/instrument/resolve-switched-text.ts:19`). Сохранить отдельные идентификаторы экземпляров и исключения для ресурсов `?raw`, `?url`, виртуальных модулей и частей компонентов.
 
@@ -87,6 +89,19 @@ bash test/repros/BUG-962.sh reverse
 В обоих повторах `summary.runs.dry=1`, `cached=true` и диагностик нет. Это устаревший вердикт при свежем dry run. Почему снимок не использовался, опыт не изолирует. Меняется окружение, появляются файлы отчётов. На результат сравнения вердиктов это не влияет.
 
 В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–36`). Проверьте включение эффективной упорядоченной таблицы алиасов каждого проекта в настройки кэша. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
+
+## BUG-963. Частичная замена в ESM при createRequire
+
+[Ноябрьский BUG-507](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bugs/cli-env.md#L76) описал NoCoverage у CommonJS, который загрузил сам Node. Здесь у одного файла два пути исполнения одновременно. Используется `"type":"module"`, `export function add` и Node 24.22.3 с поддержкой синхронной загрузки ESM через `require()`. В обоих случаях отсутствуют и NoCoverage, и предупреждение `never-served`.
+
+| Команда | Наблюдение | Диск |
+|---|---|---|
+| `bash test/repros/BUG-963.sh` | Слабый тест получает модуль через Vite. Сильный тест вызывает `createRequire(import.meta.url)('./add.js')`. [Выбран один тест, Survived, score 0](../data/runners-round2/BUG-963/native/run.log) | [Сильный тест падает](../data/runners-round2/BUG-963/native/mutant.log) |
+| `bash test/repros/BUG-963-match.sh` | Сильный тест загружает тот же ESM двумя способами и сравнивает вычисления. [Выбраны оба теста, 2 и 5 различаются, Killed, score 100](../data/runners-round2/BUG-963/match/report.json) | [Оба теста проходят](../data/runners-round2/BUG-963/match/mutant.log), обе реализации после замены возвращают 2 |
+
+Во втором варианте нельзя объяснить ложный Killed пропуском теста. Обе загрузки расположены в одном тестовом файле. У Vitest переключение выполняет Vite (`adapters/vitest/create-mootant-plugin.ts:36–54`), прямой импорт скрывает пропуск нативной загрузки за признаком `served` для всего пути (`core/run/run-dry-phase.ts:568`, `core/run/run-dry-phase.ts:582`). У оценок medium для BUG-963 и BUG-960 причина одна — ложное прохождение требует довольно специфического сравнения экземпляров, частоту которого в проектах не измерял.
+
+Одной доработки отбора в `adapters/vitest/run-dry.ts:305–316` недостаточно. Следует отдельно оценить применимость синхронных модульных хуков при загрузке через Node (`adapters/shared/preload/install-module-hooks.ts:100–111`). Патч только `Module.prototype._compile` у ESM неполон (`adapters/shared/list-required-esm.ts:3–10`). Если переключить такой модуль на версии Node нельзя, полезна явная диагностика с отказом от оценки частично заменённого файла.
 
 ## BUG-964. Путь передан в vi.importActual через переменную
 
