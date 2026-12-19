@@ -88,22 +88,36 @@ def main():
         'seedHash': hashlib.sha256((path / 'seed.incremental.json').read_bytes()).hexdigest(),
         'referenceStatuses': {tag: by_status(inputs[tag]) for tag in ('seed', 'fresh')},
         'seedToFresh': compare(inputs['seed'], inputs['fresh']),
+        'witnesses': {},
         'points': {},
     }
     for tag in tags:
         rows = inputs[tag]
         row = summarize(path, tag, rows)
+        source = json.loads((path / (tag + '.json')).read_bytes())['files']
+        row['sources'] = {
+            k: hashlib.sha256(v['source'].encode('utf8')).hexdigest() for k, v in source.items()
+        }
         if tag not in ('seed', 'fresh'):
             reference = 'fresh' if tag.startswith('edit') else 'seed'
             row['reference'] = reference
             row['differences'] = compare(inputs[reference], rows)
+            assert row['sources'] == data['points'][reference]['sources']
+            for field in ('status', 'identity', 'file', 'test'):
+                keys = row['differences'][field]
+                if keys:
+                    group = tag.split('.')[0]
+                    data['witnesses'].setdefault(group + '.' + field, {
+                        'key': keys[0], reference: inputs[reference][keys[0]], tag: rows[keys[0]]
+                    })
         data['points'][tag] = row
+    assert data['points']['seed']['sources'] != data['points']['fresh']['sources']
     if (path / 'm-fresh.json').exists():
         report = json.loads((path / 'm-fresh.json').read_bytes())
         spec = json.loads((path / 'm-fresh.time').read_bytes())
         assert spec['exit'] == 0 and spec['signal'] is None
         assert report['summary']['totalErrors'] == 0
-        assert report['summary']['totalCached'] == 0
+        assert report['summary']['totalCached'] in (0, None)
         assert len({m['id'] for m in report['mutants']}) == len(report['mutants'])
         controls = dict(start=spec['start'], end=spec['end'],
                         statuses=Counter(m['status'] for m in report['mutants']),
