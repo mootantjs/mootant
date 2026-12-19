@@ -1,0 +1,197 @@
+diff --git a/review-plugin/check.ts b/review-plugin/check.ts
+new file mode 100644
+index 0000000..8e4ea27
+--- /dev/null
++++ b/review-plugin/check.ts
+@@ -0,0 +1,40 @@
++import { strictEqual } from 'node:assert'
++import { listMutants } from 'mootant/testing'
++
++import cash from './rounding.ts'
++
++let options = {
++  extends: ['cash/recommended'],
++  plugins: { cash },
++  skipped: true,
++}
++let report = await listMutants({
++  ...options,
++  code: [
++    'Math?.trunc(value)',
++    'Math.trunc(2)',
++    'function calculate(Math) { return Math.trunc(value) }',
++    '// mootant-ignore-next-line cash/rounding: separate rounding mode',
++    'Math.trunc(price)',
++  ].join('\n'),
++})
++strictEqual(report.mutants.length, 1)
++strictEqual(report.mutants[0]?.replacement, 'Math?.floor(value)')
++strictEqual(report.mutants[0]?.mutator, 'cash/rounding')
++strictEqual(report.skipped?.length, 1)
++strictEqual(report.skipped[0]?.rule, 'cash/integer')
++strictEqual(report.ignored.length, 1)
++console.log('chain, namespace, local binding, skip, ignore OK')
++for (let setting of [
++  { round: true },
++  { round: false },
++  { round: 'false' },
++  { rounds: true },
++]) {
++  let result = await listMutants({
++    ...options,
++    mutators: { 'cash/rounding': ['on', setting] },
++    code: 'Math.round(value)',
++  })
++  console.log(setting, result.mutants.length, result.diagnostics)
++}
+diff --git a/review-plugin/mootant.config.ts b/review-plugin/mootant.config.ts
+new file mode 100644
+index 0000000..1fd92ef
+--- /dev/null
++++ b/review-plugin/mootant.config.ts
+@@ -0,0 +1,9 @@
++import { defineConfig } from 'mootant'
++
++import money from './rounding.ts'
++
++export default defineConfig({
++  extends: ['money/recommended'],
++  run: { runner: 'node-test' },
++  plugins: { money },
++})
+diff --git a/review-plugin/package.json b/review-plugin/package.json
+new file mode 100644
+index 0000000..e70dc7e
+--- /dev/null
++++ b/review-plugin/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "rounding-example",
++  "private": true,
++  "type": "module",
++  "scripts": {
++    "test": "node --test"
++  }
++}
+diff --git a/review-plugin/rounding.ts b/review-plugin/rounding.ts
+new file mode 100644
+index 0000000..1bac38e
+--- /dev/null
++++ b/review-plugin/rounding.ts
+@@ -0,0 +1,66 @@
++import type { Mutator, Plugin } from 'mootant'
++
++/**
++ * Models a refund rounded down instead of towards zero.
++ */
++let rounding: Mutator<{ round: boolean }> = {
++  meta: {
++    description: 'Rounds down instead of truncating to whole units.',
++    defaultOptions: { round: false },
++  },
++  create(context) {
++    return {
++      CallExpression(node) {
++        let { callee } = node
++        if (
++          callee.type !== 'MemberExpression' ||
++          callee.computed ||
++          callee.object.type !== 'Identifier' ||
++          callee.object.name !== 'Math' ||
++          context.sourceCode.getBinding(callee.object) !== null ||
++          callee.property.type !== 'Identifier'
++        ) {
++          return []
++        }
++        let { name } = callee.property
++        if (name !== 'trunc' && !(context.options.round && name === 'round')) {
++          return []
++        }
++        let [argument] = node.arguments
++        let focus = {
++          start: callee.property.start,
++          end: callee.property.end,
++          text: 'floor',
++        }
++        let target = context.syntax.getChainRoot(node) ?? node
++        return [
++          {
++            text: context.sourceCode.editText(target, [focus]),
++            node: target,
++            focus,
++            ...(argument?.type === 'Literal' &&
++              Number.isSafeInteger(argument.value) && {
++                skip: {
++                  reason: 'rounding an integer keeps its value',
++                  rule: 'integer',
++                },
++              }),
++          },
++        ]
++      },
++    }
++  },
++}
++
++export default {
++  presets: {
++    recommended: {
++      description: 'Checks truncation of fractional amounts.',
++      mutators: { './rounding': 'on' },
++    },
++  },
++  skipRules: {
++    integer: { category: 'equivalent', heuristic: true },
++  },
++  mutators: { rounding },
++} satisfies Plugin
+diff --git a/review-plugin/src/amount.js b/review-plugin/src/amount.js
+new file mode 100644
+index 0000000..61a72c3
+--- /dev/null
++++ b/review-plugin/src/amount.js
+@@ -0,0 +1,9 @@
++/**
++ * Drops a fractional part of a signed amount.
++ *
++ * @param {number} value - Amount in cents.
++ * @returns {number} Whole cents.
++ */
++export function amount(value) {
++  return Math.trunc(value)
++}
+diff --git a/review-plugin/test/amount.test.js b/review-plugin/test/amount.test.js
+new file mode 100644
+index 0000000..1e995a4
+--- /dev/null
++++ b/review-plugin/test/amount.test.js
+@@ -0,0 +1,8 @@
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { amount } from '../src/amount.js'
++
++test('drops a fractional charge', () => {
++  strictEqual(amount(1.25), 1)
++})
+diff --git a/review-plugin/verify.sh b/review-plugin/verify.sh
+new file mode 100644
+index 0000000..46f9e10
+--- /dev/null
++++ b/review-plugin/verify.sh
+@@ -0,0 +1,15 @@
++#!/usr/bin/env bash
++set -euo pipefail
++node check.ts
++node ../bin/mootant.js list src --json
++node ../bin/mootant.js run src --no-cache --all --json
++cp test/amount.test.js original.test.txt
++trap 'mv original.test.txt test/amount.test.js' EXIT
++cat >> test/amount.test.js <<'JS'
++
++test('drops fractional cents on a refund towards zero', () => {
++  strictEqual(amount(-1.25), -1)
++})
++JS
++node --test
++node ../bin/mootant.js run src --no-cache --all --json

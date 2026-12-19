@@ -1,0 +1,20 @@
+normal
+example 33.33 []
+s0bqt6sffdq5 Survived
+6y57cezn0qfn Killed
+6c0vd8cpr0bx Survived
+reverse
+example 33.33 []
+s0bqt6sffdq5 Survived
+6y57cezn0qfn Killed
+6c0vd8cpr0bx Survived
+duplicate
+example 0 []
+s0bqt6sffdq5 Survived
+6y57cezn0qfn Survived
+6c0vd8cpr0bx Survived
+duplicate-reverse
+example 33.33 []
+s0bqt6sffdq5 Survived
+6y57cezn0qfn Killed
+6c0vd8cpr0bx Survived
