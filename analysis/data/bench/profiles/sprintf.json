@@ -1,0 +1,357 @@
+{
+  "project": "sprintf",
+  "runner": "mocha",
+  "version": "12.0.3",
+  "runs": {
+    "dry": 1,
+    "isolated": 2
+  },
+  "tests": 28,
+  "diagnostics": [],
+  "verdicts": {
+    "1d9ysjm9gjmr": "Killed",
+    "mt2d6qyh8jvv": "Killed",
+    "e4pd4tctgaja": "Survived"
+  },
+  "groups": {
+    "main": {
+      "processes": 1,
+      "profiles": 1,
+      "active": 657,
+      "idle": 1577,
+      "self": {
+        "program": 4,
+        "loader": 231,
+        "native": 139,
+        "node": 104,
+        "gc": 22,
+        "mootant": 132,
+        "thirdParty": 25
+      },
+      "stack": {
+        "compile": 79,
+        "transform": 0,
+        "testFile": 0,
+        "callback": 0
+      },
+      "prefix": {
+        "profiles": 0,
+        "before": 0,
+        "coveredActive": 0
+      },
+      "locations": {
+        "result": 0,
+        "quickSort": 0,
+        "resultQuickSort": 0
+      },
+      "gaps": {
+        "negative": 0,
+        "short": 10,
+        "long": 0,
+        "quickSortShort": 0
+      },
+      "beforeFirstTestFramePercent": null,
+      "percent": {
+        "self.gc": [
+          3.32,
+          3.7
+        ],
+        "self.loader": [
+          35.95,
+          34.58
+        ],
+        "self.mootant": [
+          20.2,
+          19.61
+        ],
+        "self.native": [
+          21.18,
+          22.26
+        ],
+        "self.node": [
+          14.54,
+          15.41
+        ],
+        "self.program": [
+          0.64,
+          0.45
+        ],
+        "self.thirdParty": [
+          4.16,
+          3.98
+        ],
+        "stack.compile": [
+          12.63,
+          12.13
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 13.42,
+          "count": 93,
+          "method": "read",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 9.06,
+          "count": 56,
+          "method": "compileSourceTextModule",
+          "file": "node:internal/modules/esm/utils",
+          "line": 317
+        },
+        {
+          "percent": 5.83,
+          "count": 37,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.32,
+          "count": 22,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.9,
+          "count": 12,
+          "method": "getPackageScopeConfig",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.86,
+          "count": 12,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 1.77,
+          "count": 14,
+          "method": "spawn",
+          "file": "node:internal/child_process",
+          "line": 385
+        },
+        {
+          "percent": 1.75,
+          "count": 10,
+          "method": "lstat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.7,
+          "count": 11,
+          "method": "(anonymous)",
+          "file": "mootant/dist/cli/terminal/get-display-width.js",
+          "line": 1
+        },
+        {
+          "percent": 1.66,
+          "count": 10,
+          "method": "#getOrCreateModuleJobAfterResolve",
+          "file": "node:internal/modules/esm/loader",
+          "line": 526
+        },
+        {
+          "percent": 1.6,
+          "count": 9,
+          "method": "open",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.49,
+          "count": 9,
+          "method": "getPackageScopeConfig",
+          "file": "node:internal/modules/package_json_reader",
+          "line": 222
+        }
+      ]
+    },
+    "child": {
+      "processes": 10,
+      "profiles": 10,
+      "active": 1298,
+      "idle": 20,
+      "self": {
+        "program": 10,
+        "loader": 605,
+        "native": 153,
+        "node": 213,
+        "gc": 59,
+        "thirdParty": 95,
+        "runner": 90,
+        "mootant": 59,
+        "project": 13,
+        "testFile": 1
+      },
+      "stack": {
+        "compile": 304,
+        "transform": 0,
+        "testFile": 36,
+        "callback": 10
+      },
+      "prefix": {
+        "profiles": 8,
+        "before": 1034,
+        "coveredActive": 1115
+      },
+      "locations": {
+        "result": 0,
+        "quickSort": 0,
+        "resultQuickSort": 0
+      },
+      "gaps": {
+        "negative": 0,
+        "short": 3,
+        "long": 0,
+        "quickSortShort": 0
+      },
+      "beforeFirstTestFramePercent": 93.21,
+      "percent": {
+        "self.gc": [
+          4.66,
+          4.98
+        ],
+        "self.loader": [
+          47.9,
+          48.06
+        ],
+        "self.mootant": [
+          4.01,
+          4.48
+        ],
+        "self.native": [
+          12.15,
+          11.93
+        ],
+        "self.node": [
+          15.37,
+          15.31
+        ],
+        "self.program": [
+          0.88,
+          0
+        ],
+        "self.project": [
+          1.04,
+          1.02
+        ],
+        "self.runner": [
+          6.22,
+          6.52
+        ],
+        "self.testFile": [
+          0.08,
+          0.08
+        ],
+        "self.thirdParty": [
+          7.68,
+          7.62
+        ],
+        "stack.callback": [
+          0.81,
+          0.82
+        ],
+        "stack.compile": [
+          24.2,
+          23.79
+        ],
+        "stack.testFile": [
+          2.8,
+          2.81
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 8.19,
+          "count": 101,
+          "method": "compileSourceTextModule",
+          "file": "node:internal/modules/esm/utils",
+          "line": 317
+        },
+        {
+          "percent": 5.6,
+          "count": 71,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 4.66,
+          "count": 59,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 4.04,
+          "count": 53,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 4,
+          "count": 51,
+          "method": "(anonymous)",
+          "file": "glob/dist/commonjs/index.min.js",
+          "line": 1
+        },
+        {
+          "percent": 3.94,
+          "count": 52,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 2.66,
+          "count": 30,
+          "method": "ModuleWrap",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.09,
+          "count": 27,
+          "method": "read",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.86,
+          "count": 27,
+          "method": "realpathSync",
+          "file": "node:fs",
+          "line": 2781
+        },
+        {
+          "percent": 1.8,
+          "count": 25,
+          "method": "normalizeString",
+          "file": "node:path",
+          "line": 92
+        },
+        {
+          "percent": 1.8,
+          "count": 21,
+          "method": "readFileUtf8",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.42,
+          "count": 22,
+          "method": "resolve",
+          "file": "node:path",
+          "line": 1245
+        }
+      ]
+    }
+  }
+}

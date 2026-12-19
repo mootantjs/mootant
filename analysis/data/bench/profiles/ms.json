@@ -1,0 +1,1382 @@
+{
+  "project": "ms",
+  "runner": "jest",
+  "version": "30.0.5",
+  "runs": {
+    "dry": 1,
+    "isolated": 2
+  },
+  "tests": 167,
+  "diagnostics": [
+    "config-overridden"
+  ],
+  "verdicts": {
+    "cw5m7jw9s02k": "Killed",
+    "xe1g0ex3qx6w": "Killed",
+    "xkchh0asytyg": "Killed"
+  },
+  "supplement": {
+    "measuredUnitsById": {
+      "cw5m7jw9s02k": 2,
+      "xe1g0ex3qx6w": 2,
+      "xkchh0asytyg": 2
+    },
+    "first": {
+      "processes": 5,
+      "profiles": 5,
+      "active": 6114,
+      "idle": 1,
+      "self": {
+        "node": 500,
+        "native": 190,
+        "gc": 212,
+        "loader": 1835,
+        "mootant": 111,
+        "thirdParty": 1340,
+        "runner": 599,
+        "tools": 1293,
+        "testFile": 8,
+        "program": 9,
+        "project": 16,
+        "external": 1
+      },
+      "stack": {
+        "compile": 1670,
+        "transform": 1157,
+        "testFile": 716,
+        "callback": 126
+      },
+      "prefix": {
+        "profiles": 5,
+        "before": 4003,
+        "coveredActive": 6114
+      },
+      "locations": {
+        "result": 1068,
+        "quickSort": 948,
+        "resultQuickSort": 941
+      },
+      "gaps": {
+        "negative": 3,
+        "short": 1032,
+        "long": 31,
+        "quickSortShort": 914
+      },
+      "beforeFirstTestFramePercent": 73.86,
+      "percent": {
+        "quickSort": [
+          0.54,
+          0.46
+        ],
+        "resultQuickSort": [
+          0.42,
+          0.35
+        ],
+        "self.external": [
+          0.02,
+          0.02
+        ],
+        "self.gc": [
+          4.54,
+          5.38
+        ],
+        "self.loader": [
+          32.04,
+          31.47
+        ],
+        "self.mootant": [
+          2.29,
+          2.36
+        ],
+        "self.native": [
+          5.14,
+          5.63
+        ],
+        "self.node": [
+          9.1,
+          8.54
+        ],
+        "self.program": [
+          0.12,
+          0.09
+        ],
+        "self.project": [
+          0.35,
+          0.29
+        ],
+        "self.runner": [
+          10.42,
+          10.45
+        ],
+        "self.testFile": [
+          0.13,
+          0.14
+        ],
+        "self.thirdParty": [
+          7.13,
+          7.37
+        ],
+        "self.tools": [
+          28.73,
+          28.25
+        ],
+        "stack.callback": [
+          2.28,
+          2.22
+        ],
+        "stack.compile": [
+          29.33,
+          28.49
+        ],
+        "stack.makeSingleTestResult": [
+          2.4,
+          2.37
+        ],
+        "stack.testFile": [
+          17.6,
+          17.15
+        ],
+        "stack.transform": [
+          27.41,
+          26.9
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 22.35,
+          "count": 1272,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 4.54,
+          "count": 212,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.28,
+          "count": 186,
+          "method": "internalCompileFunction",
+          "file": "node:internal/vm",
+          "line": 133
+        },
+        {
+          "percent": 2.29,
+          "count": 138,
+          "method": "readFileSync",
+          "file": "node:fs",
+          "line": 473
+        },
+        {
+          "percent": 2,
+          "count": 45,
+          "method": "readFileUtf8",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.31,
+          "count": 75,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.28,
+          "count": 73,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 0.85,
+          "count": 45,
+          "method": "(anonymous)",
+          "file": "jest-resolve/build/index.js",
+          "line": 199
+        },
+        {
+          "percent": 0.82,
+          "count": 45,
+          "method": "(anonymous)",
+          "file": "typescript/lib/typescript.js",
+          "line": 16
+        },
+        {
+          "percent": 0.78,
+          "count": 25,
+          "method": "lstat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 0.71,
+          "count": 40,
+          "method": "resolve",
+          "file": "node:path",
+          "line": 1245
+        },
+        {
+          "percent": 0.67,
+          "count": 5,
+          "method": "onSubstituteNode",
+          "file": "typescript/lib/typescript.js",
+          "line": 101136
+        }
+      ]
+    },
+    "reused": {
+      "processes": 3,
+      "profiles": 7,
+      "active": 1701,
+      "idle": 0,
+      "self": {
+        "node": 69,
+        "runner": 295,
+        "loader": 48,
+        "gc": 50,
+        "native": 67,
+        "thirdParty": 1025,
+        "tools": 86,
+        "mootant": 36,
+        "program": 3,
+        "project": 18,
+        "testFile": 4
+      },
+      "stack": {
+        "compile": 26,
+        "transform": 76,
+        "testFile": 165,
+        "callback": 152
+      },
+      "prefix": {
+        "profiles": 7,
+        "before": 382,
+        "coveredActive": 1701
+      },
+      "locations": {
+        "result": 848,
+        "quickSort": 683,
+        "resultQuickSort": 670
+      },
+      "gaps": {
+        "negative": 3,
+        "short": 696,
+        "long": 0,
+        "quickSortShort": 638
+      },
+      "beforeFirstTestFramePercent": 37.68,
+      "percent": {
+        "quickSort": [
+          3.67,
+          3.22
+        ],
+        "resultQuickSort": [
+          2.36,
+          2.38
+        ],
+        "self.gc": [
+          5.28,
+          6.12
+        ],
+        "self.loader": [
+          5.29,
+          5.47
+        ],
+        "self.mootant": [
+          3.49,
+          3.42
+        ],
+        "self.native": [
+          6.98,
+          6.69
+        ],
+        "self.node": [
+          7.67,
+          6.76
+        ],
+        "self.program": [
+          0.1,
+          0.2
+        ],
+        "self.project": [
+          1.83,
+          1.82
+        ],
+        "self.runner": [
+          30.47,
+          30.31
+        ],
+        "self.testFile": [
+          0.4,
+          0.4
+        ],
+        "self.thirdParty": [
+          32.51,
+          32.83
+        ],
+        "self.tools": [
+          5.97,
+          5.97
+        ],
+        "stack.callback": [
+          14.39,
+          14.59
+        ],
+        "stack.compile": [
+          3.14,
+          2.95
+        ],
+        "stack.makeSingleTestResult": [
+          15.06,
+          15.51
+        ],
+        "stack.testFile": [
+          16.05,
+          16
+        ],
+        "stack.transform": [
+          4.95,
+          4.96
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 5.28,
+          "count": 50,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.67,
+          "count": 683,
+          "method": "doQuickSort",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 58
+        },
+        {
+          "percent": 3.64,
+          "count": 43,
+          "method": "randomIntInRange",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 42
+        },
+        {
+          "percent": 3.13,
+          "count": 30,
+          "method": "(anonymous)",
+          "file": "jest-message-util/build/index.js",
+          "line": 195
+        },
+        {
+          "percent": 2.83,
+          "count": 29,
+          "method": "deepCyclicCopyObject",
+          "file": "jest-util/build/index.js",
+          "line": 289
+        },
+        {
+          "percent": 2.73,
+          "count": 22,
+          "method": "internalCompileFunction",
+          "file": "node:internal/vm",
+          "line": 133
+        },
+        {
+          "percent": 2.18,
+          "count": 20,
+          "method": "wrapCallSite",
+          "file": "source-map-support/source-map-support.js",
+          "line": 338
+        },
+        {
+          "percent": 1.83,
+          "count": 18,
+          "method": "open",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.8,
+          "count": 18,
+          "method": "(anonymous)",
+          "file": "source-map-support/source-map-support.js",
+          "line": 331
+        },
+        {
+          "percent": 1.73,
+          "count": 17,
+          "method": "cloneCallSite",
+          "file": "source-map-support/source-map-support.js",
+          "line": 329
+        },
+        {
+          "percent": 1.72,
+          "count": 17,
+          "method": "codeFrameColumns",
+          "file": "@babel/code-frame/lib/index.js",
+          "line": 149
+        },
+        {
+          "percent": 1.66,
+          "count": 16,
+          "method": "_execModule",
+          "file": "jest-runtime/build/index.js",
+          "line": 1207
+        }
+      ]
+    },
+    "all": {
+      "processes": 5,
+      "profiles": 12,
+      "active": 7815,
+      "idle": 1,
+      "self": {
+        "node": 569,
+        "native": 257,
+        "gc": 262,
+        "loader": 1883,
+        "mootant": 147,
+        "thirdParty": 2365,
+        "runner": 894,
+        "tools": 1379,
+        "testFile": 12,
+        "program": 12,
+        "project": 34,
+        "external": 1
+      },
+      "stack": {
+        "compile": 1696,
+        "transform": 1233,
+        "testFile": 881,
+        "callback": 278
+      },
+      "prefix": {
+        "profiles": 12,
+        "before": 4385,
+        "coveredActive": 7815
+      },
+      "locations": {
+        "result": 1916,
+        "quickSort": 1631,
+        "resultQuickSort": 1611
+      },
+      "gaps": {
+        "negative": 6,
+        "short": 1728,
+        "long": 31,
+        "quickSortShort": 1552
+      },
+      "beforeFirstTestFramePercent": 68.82,
+      "percent": {
+        "quickSort": [
+          0.98,
+          0.84
+        ],
+        "resultQuickSort": [
+          0.69,
+          0.63
+        ],
+        "self.external": [
+          0.01,
+          0.01
+        ],
+        "self.gc": [
+          4.64,
+          5.48
+        ],
+        "self.loader": [
+          28.32,
+          27.85
+        ],
+        "self.mootant": [
+          2.45,
+          2.51
+        ],
+        "self.native": [
+          5.4,
+          5.78
+        ],
+        "self.node": [
+          8.9,
+          8.3
+        ],
+        "self.program": [
+          0.12,
+          0.11
+        ],
+        "self.project": [
+          0.56,
+          0.5
+        ],
+        "self.runner": [
+          13.21,
+          13.21
+        ],
+        "self.testFile": [
+          0.17,
+          0.18
+        ],
+        "self.thirdParty": [
+          10.67,
+          10.92
+        ],
+        "self.tools": [
+          25.56,
+          25.15
+        ],
+        "stack.callback": [
+          3.97,
+          3.94
+        ],
+        "stack.compile": [
+          25.69,
+          24.94
+        ],
+        "stack.makeSingleTestResult": [
+          4.17,
+          4.2
+        ],
+        "stack.testFile": [
+          17.38,
+          16.99
+        ],
+        "stack.transform": [
+          24.29,
+          23.85
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 19.24,
+          "count": 1272,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 4.64,
+          "count": 262,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.2,
+          "count": 208,
+          "method": "internalCompileFunction",
+          "file": "node:internal/vm",
+          "line": 133
+        },
+        {
+          "percent": 2.13,
+          "count": 148,
+          "method": "readFileSync",
+          "file": "node:fs",
+          "line": 473
+        },
+        {
+          "percent": 1.78,
+          "count": 50,
+          "method": "readFileUtf8",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.13,
+          "count": 75,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.1,
+          "count": 73,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 0.98,
+          "count": 1631,
+          "method": "doQuickSort",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 58
+        },
+        {
+          "percent": 0.8,
+          "count": 57,
+          "method": "deepCyclicCopyObject",
+          "file": "jest-util/build/index.js",
+          "line": 289
+        },
+        {
+          "percent": 0.75,
+          "count": 70,
+          "method": "randomIntInRange",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 42
+        },
+        {
+          "percent": 0.73,
+          "count": 45,
+          "method": "(anonymous)",
+          "file": "jest-resolve/build/index.js",
+          "line": 199
+        },
+        {
+          "percent": 0.71,
+          "count": 48,
+          "method": "resolve",
+          "file": "node:path",
+          "line": 1245
+        }
+      ]
+    },
+    "activeUnit": {
+      "processes": 2,
+      "profiles": 6,
+      "active": 3022,
+      "idle": 0,
+      "self": {
+        "node": 165,
+        "gc": 91,
+        "loader": 693,
+        "mootant": 66,
+        "thirdParty": 1271,
+        "native": 117,
+        "runner": 443,
+        "tools": 158,
+        "project": 15,
+        "program": 3
+      },
+      "stack": {
+        "compile": 623,
+        "transform": 52,
+        "testFile": 164,
+        "callback": 149
+      },
+      "prefix": {
+        "profiles": 6,
+        "before": 1409,
+        "coveredActive": 3022
+      },
+      "locations": {
+        "result": 1029,
+        "quickSort": 859,
+        "resultQuickSort": 849
+      },
+      "gaps": {
+        "negative": 3,
+        "short": 858,
+        "long": 0,
+        "quickSortShort": 821
+      },
+      "beforeFirstTestFramePercent": 66.57,
+      "percent": {
+        "quickSort": [
+          1.39,
+          1.27
+        ],
+        "resultQuickSort": [
+          0.95,
+          0.9
+        ],
+        "self.gc": [
+          4.48,
+          5.04
+        ],
+        "self.loader": [
+          33.52,
+          32.73
+        ],
+        "self.mootant": [
+          3.07,
+          2.96
+        ],
+        "self.native": [
+          5.07,
+          5.85
+        ],
+        "self.node": [
+          7.41,
+          7.08
+        ],
+        "self.program": [
+          0.09,
+          0.12
+        ],
+        "self.project": [
+          0.73,
+          0.69
+        ],
+        "self.runner": [
+          20.24,
+          20.23
+        ],
+        "self.thirdParty": [
+          17.97,
+          17.85
+        ],
+        "self.tools": [
+          7.42,
+          7.46
+        ],
+        "stack.callback": [
+          6.38,
+          6.33
+        ],
+        "stack.compile": [
+          30.32,
+          29.6
+        ],
+        "stack.makeSingleTestResult": [
+          7.13,
+          7.07
+        ],
+        "stack.testFile": [
+          7.06,
+          7.01
+        ],
+        "stack.transform": [
+          2.28,
+          2.28
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 22.96,
+          "count": 464,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 4.48,
+          "count": 91,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.88,
+          "count": 84,
+          "method": "internalCompileFunction",
+          "file": "node:internal/vm",
+          "line": 133
+        },
+        {
+          "percent": 2.18,
+          "count": 47,
+          "method": "(anonymous)",
+          "file": "jest-message-util/build/index.js",
+          "line": 195
+        },
+        {
+          "percent": 1.61,
+          "count": 46,
+          "method": "randomIntInRange",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 42
+        },
+        {
+          "percent": 1.51,
+          "count": 34,
+          "method": "deepCyclicCopyObject",
+          "file": "jest-util/build/index.js",
+          "line": 289
+        },
+        {
+          "percent": 1.39,
+          "count": 859,
+          "method": "doQuickSort",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 58
+        },
+        {
+          "percent": 1.25,
+          "count": 27,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.1,
+          "count": 23,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 1.07,
+          "count": 24,
+          "method": "(anonymous)",
+          "file": "source-map-support/source-map-support.js",
+          "line": 331
+        },
+        {
+          "percent": 1.06,
+          "count": 22,
+          "method": "wrapCallSite",
+          "file": "source-map-support/source-map-support.js",
+          "line": 338
+        },
+        {
+          "percent": 1,
+          "count": 20,
+          "method": "cloneCallSite",
+          "file": "source-map-support/source-map-support.js",
+          "line": 329
+        }
+      ]
+    },
+    "controlsAndDry": {
+      "processes": 5,
+      "profiles": 6,
+      "active": 4793,
+      "idle": 1,
+      "self": {
+        "node": 404,
+        "native": 140,
+        "gc": 171,
+        "loader": 1190,
+        "mootant": 81,
+        "thirdParty": 1094,
+        "runner": 451,
+        "tools": 1221,
+        "testFile": 12,
+        "program": 9,
+        "project": 19,
+        "external": 1
+      },
+      "stack": {
+        "compile": 1073,
+        "transform": 1181,
+        "testFile": 717,
+        "callback": 129
+      },
+      "prefix": {
+        "profiles": 6,
+        "before": 2976,
+        "coveredActive": 4793
+      },
+      "locations": {
+        "result": 887,
+        "quickSort": 772,
+        "resultQuickSort": 762
+      },
+      "gaps": {
+        "negative": 3,
+        "short": 870,
+        "long": 31,
+        "quickSortShort": 731
+      },
+      "beforeFirstTestFramePercent": 69.84,
+      "percent": {
+        "quickSort": [
+          0.8,
+          0.65
+        ],
+        "resultQuickSort": [
+          0.57,
+          0.51
+        ],
+        "self.external": [
+          0.02,
+          0.02
+        ],
+        "self.gc": [
+          4.71,
+          5.68
+        ],
+        "self.loader": [
+          25.98,
+          25.67
+        ],
+        "self.mootant": [
+          2.18,
+          2.31
+        ],
+        "self.native": [
+          5.54,
+          5.74
+        ],
+        "self.node": [
+          9.57,
+          8.84
+        ],
+        "self.program": [
+          0.13,
+          0.11
+        ],
+        "self.project": [
+          0.48,
+          0.42
+        ],
+        "self.runner": [
+          10.06,
+          10.06
+        ],
+        "self.testFile": [
+          0.25,
+          0.26
+        ],
+        "self.thirdParty": [
+          7.39,
+          7.81
+        ],
+        "self.tools": [
+          33.69,
+          33.08
+        ],
+        "stack.callback": [
+          2.89,
+          2.87
+        ],
+        "stack.compile": [
+          23.61,
+          22.85
+        ],
+        "stack.makeSingleTestResult": [
+          2.84,
+          2.92
+        ],
+        "stack.testFile": [
+          22.01,
+          21.47
+        ],
+        "stack.transform": [
+          34.16,
+          33.53
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 17.58,
+          "count": 808,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 4.71,
+          "count": 171,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.9,
+          "count": 124,
+          "method": "internalCompileFunction",
+          "file": "node:internal/vm",
+          "line": 133
+        },
+        {
+          "percent": 2.69,
+          "count": 129,
+          "method": "readFileSync",
+          "file": "node:fs",
+          "line": 473
+        },
+        {
+          "percent": 2.17,
+          "count": 28,
+          "method": "readFileUtf8",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.1,
+          "count": 50,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 1.08,
+          "count": 48,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 0.84,
+          "count": 5,
+          "method": "onSubstituteNode",
+          "file": "typescript/lib/typescript.js",
+          "line": 101136
+        },
+        {
+          "percent": 0.81,
+          "count": 10,
+          "method": "forEachChildRecursively",
+          "file": "typescript/lib/typescript.js",
+          "line": 32831
+        },
+        {
+          "percent": 0.8,
+          "count": 772,
+          "method": "doQuickSort",
+          "file": "source-map/lib/quick-sort.js",
+          "line": 58
+        },
+        {
+          "percent": 0.77,
+          "count": 34,
+          "method": "resolve",
+          "file": "node:path",
+          "line": 1245
+        },
+        {
+          "percent": 0.72,
+          "count": 13,
+          "method": "lstat",
+          "file": "(V8)",
+          "line": 0
+        }
+      ]
+    }
+  },
+  "groups": {
+    "main": {
+      "processes": 1,
+      "profiles": 1,
+      "active": 786,
+      "idle": 4619,
+      "self": {
+        "program": 13,
+        "node": 141,
+        "loader": 225,
+        "native": 193,
+        "gc": 32,
+        "mootant": 148,
+        "thirdParty": 34
+      },
+      "stack": {
+        "compile": 81,
+        "transform": 0,
+        "testFile": 0,
+        "callback": 0
+      },
+      "prefix": {
+        "profiles": 0,
+        "before": 0,
+        "coveredActive": 0
+      },
+      "locations": {
+        "result": 0,
+        "quickSort": 0,
+        "resultQuickSort": 0
+      },
+      "gaps": {
+        "negative": 0,
+        "short": 17,
+        "long": 0,
+        "quickSortShort": 0
+      },
+      "beforeFirstTestFramePercent": null,
+      "percent": {
+        "self.gc": [
+          4.31,
+          4.25
+        ],
+        "self.loader": [
+          28.88,
+          26.44
+        ],
+        "self.mootant": [
+          19.39,
+          18.88
+        ],
+        "self.native": [
+          23.12,
+          26.48
+        ],
+        "self.node": [
+          18.22,
+          17.93
+        ],
+        "self.program": [
+          2.56,
+          2.53
+        ],
+        "self.thirdParty": [
+          3.51,
+          3.49
+        ],
+        "stack.compile": [
+          10.45,
+          9.84
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 15.68,
+          "count": 135,
+          "method": "read",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 7.64,
+          "count": 59,
+          "method": "compileSourceTextModule",
+          "file": "node:internal/modules/esm/utils",
+          "line": 317
+        },
+        {
+          "percent": 4.31,
+          "count": 32,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.62,
+          "count": 20,
+          "method": "getPackageScopeConfig",
+          "file": "node:internal/modules/package_json_reader",
+          "line": 222
+        },
+        {
+          "percent": 2.56,
+          "count": 13,
+          "method": "(program)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.55,
+          "count": 20,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.93,
+          "count": 15,
+          "method": "get",
+          "file": "node:internal/modules/package_json_reader",
+          "line": 80
+        },
+        {
+          "percent": 1.79,
+          "count": 10,
+          "method": "read",
+          "file": "mootant/dist/adapters/jest/create-record-reader.js",
+          "line": 5
+        },
+        {
+          "percent": 1.57,
+          "count": 13,
+          "method": "realpathSync",
+          "file": "node:fs",
+          "line": 2781
+        },
+        {
+          "percent": 1.46,
+          "count": 10,
+          "method": "existsSync",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.38,
+          "count": 11,
+          "method": "(anonymous)",
+          "file": "mootant/dist/cli/terminal/get-display-width.js",
+          "line": 1
+        },
+        {
+          "percent": 1.16,
+          "count": 9,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        }
+      ]
+    },
+    "child": {
+      "processes": 2,
+      "profiles": 2,
+      "active": 869,
+      "idle": 3832,
+      "self": {
+        "program": 4,
+        "node": 112,
+        "loader": 373,
+        "native": 180,
+        "thirdParty": 58,
+        "gc": 21,
+        "runner": 55,
+        "external": 17,
+        "tools": 47,
+        "mootant": 2
+      },
+      "stack": {
+        "compile": 366,
+        "transform": 20,
+        "testFile": 0,
+        "callback": 0
+      },
+      "prefix": {
+        "profiles": 0,
+        "before": 0,
+        "coveredActive": 0
+      },
+      "locations": {
+        "result": 0,
+        "quickSort": 0,
+        "resultQuickSort": 0
+      },
+      "gaps": {
+        "negative": 0,
+        "short": 3,
+        "long": 1,
+        "quickSortShort": 0
+      },
+      "beforeFirstTestFramePercent": null,
+      "percent": {
+        "self.external": [
+          1.89,
+          1.9
+        ],
+        "self.gc": [
+          2.41,
+          2.31
+        ],
+        "self.loader": [
+          42.4,
+          41.73
+        ],
+        "self.mootant": [
+          0.41,
+          0.23
+        ],
+        "self.native": [
+          21.73,
+          23.31
+        ],
+        "self.node": [
+          12.03,
+          12.13
+        ],
+        "self.program": [
+          0.48,
+          0.11
+        ],
+        "self.runner": [
+          6.7,
+          6.53
+        ],
+        "self.thirdParty": [
+          6.64,
+          6.49
+        ],
+        "self.tools": [
+          5.32,
+          5.28
+        ],
+        "stack.compile": [
+          41.25,
+          41.35
+        ],
+        "stack.transform": [
+          2.23,
+          2.23
+        ]
+      },
+      "topSelf": [
+        {
+          "percent": 30.96,
+          "count": 274,
+          "method": "wrapSafe",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 1819
+        },
+        {
+          "percent": 14.19,
+          "count": 115,
+          "method": "readFileUtf8",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 3.46,
+          "count": 31,
+          "method": "__require",
+          "file": "node:internal/deps/amaro/dist/index",
+          "line": 8
+        },
+        {
+          "percent": 2.41,
+          "count": 21,
+          "method": "(garbage collector)",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.34,
+          "count": 21,
+          "method": "compileForInternalLoader",
+          "file": "node:internal/bootstrap/realm",
+          "line": 383
+        },
+        {
+          "percent": 2.18,
+          "count": 20,
+          "method": "internalModuleStat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 2.01,
+          "count": 19,
+          "method": "readPackageJSON",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.27,
+          "count": 8,
+          "method": "(anonymous)",
+          "file": "node:internal/modules/cjs/loader",
+          "line": 773
+        },
+        {
+          "percent": 1.26,
+          "count": 11,
+          "method": "(anonymous)",
+          "file": "yargs/build/index.cjs",
+          "line": 1
+        },
+        {
+          "percent": 1.11,
+          "count": 10,
+          "method": "Module",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 1.05,
+          "count": 9,
+          "method": "lstat",
+          "file": "(V8)",
+          "line": 0
+        },
+        {
+          "percent": 0.99,
+          "count": 5,
+          "method": "dlopen",
+          "file": "(V8)",
+          "line": 0
+        }
+      ]
+    }
+  }
+}

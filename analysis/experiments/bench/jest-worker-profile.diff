@@ -1,0 +1,97 @@
+diff --git a/scripts/audit/profile-jest-worker.ts b/scripts/audit/profile-jest-worker.ts
+new file mode 100644
+index 0000000..ccff097
+--- /dev/null
++++ b/scripts/audit/profile-jest-worker.ts
+@@ -0,0 +1,45 @@
++import { Session } from 'node:inspector'
++import { writeFileSync } from 'node:fs'
++import path from 'node:path'
++
++/**
++ * A parent can stop a warm worker immediately after receiving "done".
++ * Flush the CPU samples before notifying the parent. The first interval
++ * includes initial worker setup. A later one starts with a new unit.
++ */
++if (process.env['MOOTANT_SLOT'] && process.argv[1]?.endsWith('/jest/worker.cjs')) {
++  let session = new Session()
++  session.connect()
++  session.post('Profiler.enable')
++  session.post('Profiler.start')
++  let sequence = 0
++  let mutant: string | null = null
++  let send = process.send!
++  process.on('message', (message: { type: string; unit: { mutant: string | null } }) => {
++    if (message.type === 'unit') {
++      mutant = message.unit.mutant
++      if (sequence > 0) {
++        session.post('Profiler.start')
++      }
++    }
++  })
++  process.send = (...args: Parameters<typeof send>) => {
++    if ((args[0] as { type?: string })?.type === 'done') {
++      sequence++
++      let saved = false
++      session.post('Profiler.stop', (error, { profile }) => {
++        if (error) {
++          throw error
++        }
++        let name = `CPU.segment.jest.${process.pid}.0.${sequence}.cpuprofile`
++        let file = path.join(process.env['JEST_PROFILES']!, name)
++        writeFileSync(file, JSON.stringify({ ...profile, sequence, mutant }))
++        saved = true
++      })
++      if (!saved) {
++        throw new Error('Unexpected asynchronous profile completion.')
++      }
++    }
++    return Reflect.apply(send, process, args)
++  }
++}
+diff --git a/scripts/audit/profile-jest.sh b/scripts/audit/profile-jest.sh
+new file mode 100644
+index 0000000..f8e9910
+--- /dev/null
++++ b/scripts/audit/profile-jest.sh
+@@ -0,0 +1,40 @@
++#!/usr/bin/env bash
++# From a separate baseline worktree. All writes are in this disposable tree.
++set -euo pipefail
++bench=$(cd "${1:?pass the prepared benchmark directory}" && pwd)
++root=$PWD
++export BENCH_HOME="$bench/harness" BENCH_PROJECTS="$bench/projects"
++. "$BENCH_HOME/lib/env.sh"
++bench_project ms
++test ! -e "$root/projects/ms"
++test ! -e "$root/profiles/ms-jest"
++mkdir -p projects profiles/ms-jest/workers temporary
++cp -a --reflink=auto "$PROJECT_DIR" projects/ms
++export TMPDIR="$root/temporary"
++export JEST_PROFILES="$root/profiles/ms-jest/workers"
++out="$root/profiles/ms-jest"
++cd projects/ms
++mapfile -t ids < <(node -p "require('$bench/runs/ms.list.json').mutants.filter(m=>m.status==='Pending').slice(0,3).map(m=>m.id).join('\n')")
++extra=()
++for id in "${ids[@]}"; do extra+=(--mutant "$id"); done
++NODE_OPTIONS="--import=$root/scripts/audit/profile-jest-worker.ts" \
++  node "$MOOTANT_BIN" run "${MUTATE[@]}" --all --json --verbose --no-cache --concurrency 3 "${extra[@]}" > "$out/run.json" 2> "$out/run.err"
++node --input-type=module - "$bench/profiles/ms/run.json" "$out/run.json" <<'JS'
++import { deepStrictEqual } from 'node:assert'
++import { readFileSync } from 'node:fs'
++
++let [baseline, sampled] = process.argv.slice(2).map(file => {
++  let { summary, mutants } = JSON.parse(readFileSync(file, 'utf8'))
++  return [
++    summary.totalTests,
++    summary.score,
++    summary.runs,
++    mutants.map(({ id, status, killedIn, killedBy, cause }) => [
++      id, status, killedIn, killedBy?.name, killedBy?.line, cause,
++    ]),
++  ]
++})
++deepStrictEqual(sampled, baseline)
++console.log(JSON.stringify(sampled))
++JS
++test -s "$(find "$out/workers" -name '*.cpuprofile' -print -quit)"
