@@ -22,7 +22,7 @@ def render(name):
             for phase in ('first', 'final'):
                 groups.setdefault(phase, {}).setdefault(p['name'], []).append({
                     label: (p[phase][field] - p['before'][field]) / 1024
-                    for label, field in [('VmSize', 'VmSize'), ('VmRSS', 'VmRSS')]
+                    for label, field in [('VmSize', 'VmSize'), ('VmRSS', 'VmRSS'), ('VmPeak', 'VmPeak')]
                 })
             continue
         group = p.get('phase', p.get('mode'))
@@ -30,7 +30,7 @@ def render(name):
         groups.setdefault(group, {}).setdefault(variant, []).append(p)
     for group, variants in groups.items():
         for variant, rows in variants.items():
-            metrics = [key for key in ('wallMs', 'cpuMs', 'peakMiB', 'VmSize', 'VmRSS') if key in rows[0]]
+            metrics = [key for key in ('wallMs', 'cpuMs', 'peakMiB', 'VmSize', 'VmRSS', 'VmPeak') if key in rows[0]]
             fields = [group, variant, str(len(rows))]
             fields.extend(display([row[k] for row in rows]) for k in metrics)
             if 'wallMs' in metrics:
