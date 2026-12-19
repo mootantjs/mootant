@@ -48,6 +48,30 @@
     "changed": []
   },
   {
+    "stem": "cheerio.m-one.1",
+    "control": "cheerio.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-one.2",
+    "control": "cheerio.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-one.3",
+    "control": "cheerio.m-cold.1",
+    "subset": true,
+    "total": 1,
+    "fingerprint": "11818a67eb4c40e34b269d7a21af0d88d5ae6fc2ef488f959c154be6b393f1cd",
+    "changed": []
+  },
+  {
     "stem": "path-to-regexp.m-cold.1",
     "control": "path-to-regexp.m-cold.1",
     "subset": false,

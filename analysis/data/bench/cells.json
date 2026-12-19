@@ -540,6 +540,156 @@
     "differences": []
   },
   {
+    "project": "cheerio",
+    "point": "m-one",
+    "stem": "cheerio.m-one.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "xb3ys80qcwkd"
+      ],
+      "start": "2026-12-19T20:12:54.930Z",
+      "end": "2026-12-19T20:13:00.092Z",
+      "ms": 5160.935313,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5584,
+    "slimBytes": 445,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 689,
+      "startup": 1157,
+      "dryRun": 2971,
+      "total": 4817
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-one",
+    "stem": "cheerio.m-one.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "xb3ys80qcwkd"
+      ],
+      "start": "2026-12-19T20:13:00.171Z",
+      "end": "2026-12-19T20:13:05.052Z",
+      "ms": 4879.918452,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5584,
+    "slimBytes": 445,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 679,
+      "startup": 1117,
+      "dryRun": 2737,
+      "total": 4533
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "cheerio",
+    "point": "m-one",
+    "stem": "cheerio.m-one.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/api/attributes.ts",
+        "src/api/css.ts",
+        "src/api/forms.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "xb3ys80qcwkd"
+      ],
+      "start": "2026-12-19T20:13:05.139Z",
+      "end": "2026-12-19T20:13:09.779Z",
+      "ms": 4638.532784,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5583,
+    "slimBytes": 445,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 661,
+      "startup": 481,
+      "dryRun": 3144,
+      "total": 4287
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 783,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
     "project": "path-to-regexp",
     "point": "m-cold",
     "stem": "path-to-regexp.m-cold.1",
