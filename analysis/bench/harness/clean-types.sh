@@ -94,3 +94,16 @@ cmd+=(--no-cache)
 measure_point flag.fresh
 compare_reports flag.fresh flag.edit
 date -u
+
+# Optional four-runner control. The JS-only fixture checks unchanged routing.
+control=${BASE_BUILD:-$root/../gen-base}
+if [[ -f "$control/bin/mootant.js" ]]; then
+  unset MOOTANT_REVIEW_PRIVATE_MANIFEST
+  (cd "$control" && bash "$analysis/architecture/verdicts.sh" "$out/adapters/base")
+  (cd "$root" && bash "$analysis/architecture/verdicts.sh" "$out/adapters/probe")
+  for runner in node-test jest mocha vitest; do
+    node "$analysis/tools/compare-verdicts.mjs" "$out/adapters/base/$runner.json" \
+      "$out/adapters/probe/$runner.json" --strict --json > "$out/adapters/probe/$runner.strict.json"
+  done
+  date -u
+fi
