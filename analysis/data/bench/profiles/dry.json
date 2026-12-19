@@ -184,5 +184,346 @@
       "hookMs": 189,
       "tryMs": 198
     }
+  },
+  {
+    "project": "path-to-regexp",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 1,
+    "start": "2026-12-19T17:38:20.493Z",
+    "end": "2026-12-19T17:40:34.746Z",
+    "wallMs": 134251.940557,
+    "phasesMs": {
+      "typecheck": 4,
+      "batch": null,
+      "isolated": 132083,
+      "startup": 871,
+      "dryRun": 856,
+      "total": 133814
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "tests": 425,
+    "dry": {
+      "files": 1,
+      "concurrentFiles": 0,
+      "tries": 425,
+      "skipped": 0,
+      "loadMs": 160.74293999999998,
+      "hookMs": 53.665803000000096,
+      "tryMs": 156.0171039999999
+    }
+  },
+  {
+    "project": "path-to-regexp",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 2,
+    "start": "2026-12-19T17:40:34.842Z",
+    "end": "2026-12-19T17:42:45.875Z",
+    "wallMs": 131032.13786500001,
+    "phasesMs": {
+      "typecheck": 2,
+      "batch": null,
+      "isolated": 129212,
+      "startup": 418,
+      "dryRun": 961,
+      "total": 130593
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "tests": 425,
+    "dry": {
+      "files": 1,
+      "concurrentFiles": 0,
+      "tries": 425,
+      "skipped": 0,
+      "loadMs": 146.19825100000003,
+      "hookMs": 119.81625000000037,
+      "tryMs": 283.4052519999996
+    }
+  },
+  {
+    "project": "path-to-regexp",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 3,
+    "start": "2026-12-19T17:42:45.969Z",
+    "end": "2026-12-19T17:44:54.739Z",
+    "wallMs": 128769.48719300001,
+    "phasesMs": {
+      "typecheck": 2,
+      "batch": null,
+      "isolated": 126869,
+      "startup": 524,
+      "dryRun": 959,
+      "total": 128354
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 2
+    },
+    "tests": 425,
+    "dry": {
+      "files": 1,
+      "concurrentFiles": 0,
+      "tries": 425,
+      "skipped": 0,
+      "loadMs": 160.05489699999998,
+      "hookMs": 51.709650999999326,
+      "tryMs": 141.7273440000007
+    }
+  },
+  {
+    "project": "fast-json-stringify",
+    "runner": "node-test",
+    "runnerVersion": "24.22.3",
+    "run": 1,
+    "start": "2026-12-19T17:59:11.915Z",
+    "end": "2026-12-19T18:05:28.887Z",
+    "wallMs": 376971.196216,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 369838,
+      "startup": 254,
+      "dryRun": 6406,
+      "total": 376499
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 574,
+    "dry": {
+      "files": 63,
+      "concurrentFiles": 0,
+      "tries": 574,
+      "skipped": 0,
+      "loadMs": 4091.8570600000007,
+      "hookMs": 1537.0997350000014,
+      "tryMs": 7793.080965000003
+    }
+  },
+  {
+    "project": "fast-json-stringify",
+    "runner": "node-test",
+    "runnerVersion": "24.22.3",
+    "run": 2,
+    "start": "2026-12-19T18:05:28.998Z",
+    "end": "2026-12-19T18:11:39.497Z",
+    "wallMs": 370496.744448,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 362969,
+      "startup": 250,
+      "dryRun": 6456,
+      "total": 369676
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 574,
+    "dry": {
+      "files": 63,
+      "concurrentFiles": 0,
+      "tries": 574,
+      "skipped": 0,
+      "loadMs": 4007.3843100000004,
+      "hookMs": 1517.3709759999997,
+      "tryMs": 7760.5012630000065
+    }
+  },
+  {
+    "project": "fast-json-stringify",
+    "runner": "node-test",
+    "runnerVersion": "24.22.3",
+    "run": 3,
+    "start": "2026-12-19T18:11:39.592Z",
+    "end": "2026-12-19T18:17:49.584Z",
+    "wallMs": 369990.679351,
+    "phasesMs": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 363099,
+      "startup": 248,
+      "dryRun": 6132,
+      "total": 369478
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 574,
+    "dry": {
+      "files": 63,
+      "concurrentFiles": 0,
+      "tries": 574,
+      "skipped": 0,
+      "loadMs": 3610.0826379999994,
+      "hookMs": 1380.1333379999996,
+      "tryMs": 7296.126730000003
+    }
+  },
+  {
+    "project": "cheerio",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 1,
+    "start": "2026-12-19T17:45:17.377Z",
+    "end": "2026-12-19T17:49:42.130Z",
+    "wallMs": 264751.43917800003,
+    "phasesMs": {
+      "typecheck": 8538,
+      "batch": null,
+      "isolated": 252670,
+      "startup": 558,
+      "dryRun": 2501,
+      "total": 264266
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 5
+    },
+    "tests": 783,
+    "dry": {
+      "files": 12,
+      "concurrentFiles": 0,
+      "tries": 783,
+      "skipped": 0,
+      "loadMs": 2101.027224,
+      "hookMs": 232.42790399999896,
+      "tryMs": 1233.4524819999997
+    }
+  },
+  {
+    "project": "cheerio",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 2,
+    "start": "2026-12-19T17:49:42.231Z",
+    "end": "2026-12-19T17:54:11.387Z",
+    "wallMs": 269154.54531200003,
+    "phasesMs": {
+      "typecheck": 8536,
+      "batch": null,
+      "isolated": 256793,
+      "startup": 628,
+      "dryRun": 2702,
+      "total": 268659
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 5
+    },
+    "tests": 783,
+    "dry": {
+      "files": 12,
+      "concurrentFiles": 0,
+      "tries": 783,
+      "skipped": 0,
+      "loadMs": 1837.680416,
+      "hookMs": 354.13751000000184,
+      "tryMs": 1775.9316259999969
+    }
+  },
+  {
+    "project": "cheerio",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 3,
+    "start": "2026-12-19T17:54:11.491Z",
+    "end": "2026-12-19T17:58:40.769Z",
+    "wallMs": 269276.63115900004,
+    "phasesMs": {
+      "typecheck": 8244,
+      "batch": null,
+      "isolated": 257000,
+      "startup": 907,
+      "dryRun": 2622,
+      "total": 268774
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 5
+    },
+    "tests": 783,
+    "dry": {
+      "files": 12,
+      "concurrentFiles": 0,
+      "tries": 783,
+      "skipped": 0,
+      "loadMs": 2104.6553189999995,
+      "hookMs": 245.1112329999979,
+      "tryMs": 1094.2698030000017
+    }
+  },
+  {
+    "project": "perfectionist",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 1,
+    "start": "2026-12-19T18:19:44.102Z",
+    "end": "2026-12-19T18:36:28.359Z",
+    "wallMs": 1004255.314642,
+    "phasesMs": {
+      "typecheck": 9325,
+      "batch": null,
+      "isolated": 952704,
+      "startup": 1744,
+      "dryRun": 39805,
+      "total": 1003579
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 5100,
+    "dry": {
+      "files": 38,
+      "concurrentFiles": 0,
+      "tries": 5100,
+      "skipped": 0,
+      "loadMs": 20026.504733999995,
+      "hookMs": 1323.3326039999943,
+      "tryMs": 81680.24223000015
+    }
+  },
+  {
+    "project": "perfectionist",
+    "runner": "vitest",
+    "runnerVersion": "5.0.5",
+    "run": 2,
+    "start": "2026-12-19T18:36:28.490Z",
+    "end": "2026-12-19T18:53:26.847Z",
+    "wallMs": 1018356.798582,
+    "phasesMs": {
+      "typecheck": 9491,
+      "batch": null,
+      "isolated": 966013,
+      "startup": 1525,
+      "dryRun": 40625,
+      "total": 1017654
+    },
+    "runs": {
+      "dry": 1,
+      "isolated": 7
+    },
+    "tests": 5100,
+    "dry": {
+      "files": 38,
+      "concurrentFiles": 0,
+      "tries": 5100,
+      "skipped": 0,
+      "loadMs": 20301.117635000006,
+      "hookMs": 1325.005871000027,
+      "tryMs": 82250.51344500002
+    }
   }
 ]
