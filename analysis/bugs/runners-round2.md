@@ -61,7 +61,7 @@ Vite-хук сначала проверяет идентификатор (`adapt
 
 Конфиг при `NODE_ENV=test` включает все тесты, в остальных случаях только `weak.test.js`. [Обычный Vitest](../data/runners-round2/BUG-961/include/original.log) видит `test` и `VITEST=true`, выполняет два теста. [Через Mootant](../data/runners-round2/BUG-961/include/report.log) конфиг видит `development` и `VITEST=undefined`. Один тест даёт [Survived, score 0, предупреждений нет](../data/runners-round2/BUG-961/include/report.json). [Физическая замена](../data/runners-round2/BUG-961/include/mutant.log) падает в `strong.test.js`, ожидается Killed и 100.
 
-Ещё два входа показывают **ложный Killed**. По два теста в каждом, нет исключённых путей и предупреждений. Установка `NODE_ENV=test TEST=true VITEST=true` только для запуска Mootant возвращает оба правильных вердикта.
+Ещё два входа показывают **ложный Killed**. По два теста в каждом, нет исключённых путей и предупреждений. Установка `NODE_ENV=test TEST=true VITEST=true` только для запуска Mootant возвращает оба правильных вердикта. Тогда для `alias` остаётся один связанный тест, поскольку `@charges` указывает на копию, а для `worker` — два.
 
 | Скрипт в `test/repros/` | Где используется условие | Обычный Mootant | С явным окружением CLI | Физическая замена |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ bash test/repros/BUG-962.sh reverse
 
 В обоих повторах `summary.runs.dry=1`, `cached=true` и диагностик нет. Это устаревший вердикт при свежем dry run. Почему снимок не использовался, опыт не изолирует. Меняется окружение, появляются файлы отчётов. Устаревший результат виден в самом поле `cached` при фактическом повторе dry run.
 
-В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–36`). Предлагаю добавить в ключ упорядоченную таблицу фактических привязок для каждого проекта. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
+В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–37`). Предлагаю добавить в ключ упорядоченную таблицу фактических привязок для каждого проекта. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
 
 ## BUG-963. Частичная замена в ESM при createRequire
 
