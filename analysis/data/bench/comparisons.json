@@ -168,6 +168,30 @@
     "changed": []
   },
   {
+    "stem": "perfectionist.m-warm.1",
+    "control": "perfectionist.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "45e144a06d4951a26cc0fb34894b129533aa97d45de1a8550b5309cf0e247487",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-warm.2",
+    "control": "perfectionist.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "45e144a06d4951a26cc0fb34894b129533aa97d45de1a8550b5309cf0e247487",
+    "changed": []
+  },
+  {
+    "stem": "perfectionist.m-warm.3",
+    "control": "perfectionist.m-cold.1",
+    "subset": false,
+    "total": 316,
+    "fingerprint": "45e144a06d4951a26cc0fb34894b129533aa97d45de1a8550b5309cf0e247487",
+    "changed": []
+  },
+  {
     "stem": "ms.m-cold.1",
     "control": "ms.m-cold.1",
     "subset": false,
