@@ -79,7 +79,7 @@
 | Четыре раннера | [Физический эталон](bugs/adapters.md) · [Выбор тестов и среда](bugs/runners-round2.md) · [Проверка трёх high](data/verification/runner-review.md) |
 | Кэш и Git | [Первый проход](bugs/cache.md) · [Смена настроек](bugs/runner-options.md) · [Второй проход](bugs/cache-round2.md) · [Проверка чтения файлов](data/verification/cache-review.md) |
 | Другие инструменты | [Сравнение и идеи](03-competitors.md) · [Воспроизведение выживших](data/competitors/empirical/README.md) |
-| Скорость | [Рейтинг ускорений](04-performance.md) · [Цена различимой замены](data/bench/useful.json) · [Разница со Stryker](performance/stryker.md) · [Повтор и изменение проекта](performance/stryker-incremental.md) |
+| Скорость | [Рейтинг ускорений](04-performance.md) · [Цена различимой замены](data/bench/useful.json) · [Разница со Stryker](performance/stryker.md) · [Смена статусов на fast-json-stringify](bench/fjs-status.md) · [Повтор и изменение проекта](performance/stryker-incremental.md) |
 | Выполнение тестов | [Профили](bench/profiles.md) · [Пробный запуск](data/bench/profiles/dry.md) · [Прототипы раннеров](bench/runner-prototypes.md) · [Jest](bench/jest-parallel.md) · [Ограничения Jest](bench/jest-typecheck.md) · [Mocha](bench/mocha-launch.md) · [node:test](performance/node-run.md) |
 | Другие прототипы | [Генерация](performance/generation.md) · [Короткие операции](performance/operations.md) · [Проверка типов](performance/clean-types.md) · [Динамические имена тестов](performance/dynamic-test.md) · [HTML](performance/report.md) |
 | Качество собственных тестов | [Испытания проекта и догфудинг](05-tests.md) |

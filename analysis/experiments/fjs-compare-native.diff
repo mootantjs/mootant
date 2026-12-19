@@ -1,0 +1,68 @@
+diff --git a/review/native.ts b/review/native.ts
+new file mode 100644
+index 0000000..f813af5
+--- /dev/null
++++ b/review/native.ts
+@@ -0,0 +1,62 @@
++import { spawnSync } from 'node:child_process'
++import { writeFileSync, readFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import path from 'node:path'
++
++let runs = path.resolve(process.argv[2]!)
++let patterns = process.argv.slice(3)
++let file = 'lib/validator.js'
++let source = readFileSync(file, 'utf8')
++let reports = []
++for (let i of [1, 2, 3]) {
++  let result = path.join(runs, 'fast-json-stringify.s-cold.' + i)
++  let time = JSON.parse(readFileSync(result + '.time', 'utf8'))
++  assert.equal(time.exit, 0)
++  let report = JSON.parse(readFileSync(result + '.json', 'utf8'))
++  assert.equal(report.files[file].source, source)
++  reports.push(report.files[file].mutants)
++}
++let ids = reports[0].map((item: { id: string }) => item.id)
++for (let id of [null, ...ids]) {
++  let observations = []
++  let edit = null
++  if (id !== null) {
++    for (let report of reports) {
++      let item = report.find((entry: { id: string }) => entry.id === id)
++      let { mutatorName, location, replacement, statusReason, status } = item
++      assert.ok(!edit || JSON.stringify(edit) === JSON.stringify({ mutatorName, location, replacement }))
++      edit = { mutatorName, location, replacement }
++      observations.push({ status, statusReason })
++    }
++    if (new Set(observations.map(item => item.status)).size === 1) continue
++  }
++  let original
++  let start = new Date()
++  try {
++    if (edit) {
++      let lines = source.split('\n')
++      let { start: from, end: to } = edit.location
++      assert.equal(from.line, to.line)
++      let line = lines[from.line - 1]!
++      original = line.slice(from.column - 1, to.column - 1)
++      lines[from.line - 1] = line.slice(0, from.column - 1) + edit.replacement + line.slice(to.column - 1)
++      writeFileSync(file, lines.join('\n'))
++    }
++    let run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...patterns], {
++      maxBuffer: 16 * 1024 * 1024,
++      encoding: 'utf8',
++    })
++    if (run.error) throw run.error
++    let failed = run.stdout.split('\n').filter(line => /^\s*not ok /u.test(line))
++    let summary = run.stdout.split('\n').filter(line => /^# (tests|pass|fail|skipped) /u.test(line))
++    let end = new Date()
++    console.log(JSON.stringify({
++      id, file, patterns, original, edit, observations, start, end, status: run.status,
++      signal: run.signal, summary, failed, stderr: run.stderr.slice(0, 400),
++    }))
++    assert.ok(summary.length > 0)
++    if (id === null) assert.equal(run.status, 0)
++  } finally {
++    writeFileSync(file, source)
++  }
++}
