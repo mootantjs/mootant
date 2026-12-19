@@ -1,0 +1,75 @@
+diff --git a/review-docs/check.ts b/review-docs/check.ts
+new file mode 100644
+index 0000000..051216b
+--- /dev/null
++++ b/review-docs/check.ts
+@@ -0,0 +1,30 @@
++import { deepStrictEqual } from 'node:assert'
++import { listMutants } from 'mootant/testing'
++import { readFile } from 'node:fs/promises'
++
++import dates from './mootant/dates.ts'
++
++let filename = 'mootant/cases.ts'
++let report = await listMutants({
++  mutators: { 'dates/date-setter': ['on', { getters: true }] },
++  code: await readFile(filename, 'utf8'),
++  extends: ['recommended'],
++  plugins: { dates },
++  skipped: true,
++  filename,
++})
++let changes = [...report.mutants, ...(report.skipped ?? [])]
++  .filter(change => change.mutator === 'dates/date-setter')
++  .map(change => [
++    change.line,
++    change.focus?.original,
++    change.focus?.replacement,
++    'rule' in change ? change.rule : null,
++  ])
++console.log(changes)
++deepStrictEqual(changes, [
++  [12, 'setHours', 'setMinutes', null],
++  [19, 'setHours', 'setMinutes', null],
++  [27, 'getHours', 'getMinutes', null],
++  [32, 'setHours', 'setMinutes', 'dates/not-a-date'],
++])
+diff --git a/review-docs/mootant.config.ts b/review-docs/mootant.config.ts
+new file mode 100644
+index 0000000..ee46549
+--- /dev/null
++++ b/review-docs/mootant.config.ts
+@@ -0,0 +1,8 @@
++import { defineConfig } from 'mootant'
++
++import dates from './mootant/dates.ts'
++
++export default defineConfig({
++  mutators: { 'dates/date-setter': ['on', { getters: true }] },
++  plugins: { dates },
++})
+diff --git a/review-docs/package.json b/review-docs/package.json
+new file mode 100644
+index 0000000..094aa89
+--- /dev/null
++++ b/review-docs/package.json
+@@ -0,0 +1,4 @@
++{
++  "type": "module",
++  "private": true
++}
+diff --git a/review-docs/verify.sh b/review-docs/verify.sh
+new file mode 100644
+index 0000000..d2a5b93
+--- /dev/null
++++ b/review-docs/verify.sh
+@@ -0,0 +1,9 @@
++#!/usr/bin/env bash
++# Run at the root of mootantjs/website after installing dependencies.
++set -euo pipefail
++mkdir -p review-docs/mootant
++git show b85def1dddaaab90d61013bb5b148f882faf1905:content/advanced/custom-mutators.mdx |
++  sed -n '403,501p' > review-docs/mootant/dates.ts
++git show b85def1dddaaab90d61013bb5b148f882faf1905:content/advanced/custom-mutators.mdx |
++  sed -n '513,546p' > review-docs/mootant/cases.ts
++(cd review-docs && node check.ts)
