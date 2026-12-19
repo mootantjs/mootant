@@ -1,0 +1,401 @@
+diff --git a/core/cache/probe-partial-dry.ts b/core/cache/probe-partial-dry.ts
+new file mode 100644
+index 0000000..115a62c
+--- /dev/null
++++ b/core/cache/probe-partial-dry.ts
+@@ -0,0 +1,121 @@
++import { isDeepStrictEqual } from 'node:util'
++
++import type { AdapterSession } from '../../types/adapter/adapter-session'
++import type { DrySnapshot } from '../../types/cache/dry-snapshot'
++
++/**
++ * Diagnostic experiment on a single local Vitest project. Check a whole fresh
++ * test file, including setup, before trusting any other saved file. No time-limit results
++ * are read from the verdict cache.
++ */
++export async function probePartialDry(
++  session: AdapterSession,
++  candidate: { snapshot: DrySnapshot; file: string },
++  testFiles: string[],
++  related: string[],
++  key: string | null,
++): Promise<DrySnapshot | null> {
++  let { snapshot, file } = candidate
++  let previous = snapshot.phase.dry
++  let selected = previous.files.filter(entry => entry.file === file)
++  if (
++    key !== snapshot.key ||
++    session.version !== snapshot.session.version ||
++    session.workers !== snapshot.session.workers ||
++    !isDeepStrictEqual(testFiles.toSorted(), snapshot.testFiles.toSorted()) ||
++    selected.length !== 1 ||
++    previous.files.some(
++      entry =>
++        entry.project ||
++        entry.modified?.length ||
++        entry.errors.length ||
++        entry.loadFailed,
++    ) ||
++    snapshot.phase.diagnostics.length ||
++    snapshot.phase.errors.length ||
++    snapshot.session.diagnostics.length ||
++    session.diagnostics?.length
++  ) {
++    console.error('PARTIAL: different setup')
++    return null
++  }
++  let sample = await session.dryRun({
++    files: [{ file, project: '' }],
++    timeouts: { file: 60_000, test: 60_000 },
++    instrumented: true,
++    repeat: false,
++    related,
++  })
++  if (
++    sample.hung.length ||
++    sample.mismatched.length ||
++    sample.outside.length ||
++    sample.unserved?.length ||
++    sample.files.length !== 1 ||
++    !isDeepStrictEqual(sample.served.toSorted(), previous.served.toSorted())
++  ) {
++    console.error('PARTIAL: different sources')
++    return null
++  }
++  let inputs = await session.cacheInputs?.()
++  if (!inputs) {
++    return null
++  }
++  let collected = JSON.parse(JSON.stringify(inputs))
++  let expected = structuredClone(snapshot.session.inputs)
++  // Vitest excludes exactly these worker labels from its aggregate hash.
++  for (let key of ['VITEST_POOL_ID', 'VITEST_WORKER_ID']) {
++    if (previous.files.some(entry => entry.environment?.includes(key))) {
++      return null
++    }
++    delete collected.environment?.['']?.[key]
++    delete expected.environment?.['']?.[key]
++  }
++  if (!isDeepStrictEqual(collected, expected)) {
++    console.error('PARTIAL: different inputs')
++    return null
++  }
++  let prior = previous.tests.filter(test => test.file === file)
++  let omit = new Set(['duration', 'hookDuration', 'loadDuration'])
++  let scrub = (name: string, value: unknown) => {
++    if (omit.has(name)) {
++      return 0
++    }
++    if (
++      ['dependencies', 'environment', 'covers'].includes(name) &&
++      Array.isArray(value)
++    ) {
++      return value.toSorted()
++    }
++    return value
++  }
++  for (let [kind, left, right] of [
++    ['tests', prior, sample.tests],
++    ['files', selected, sample.files],
++  ] as const) {
++    if (
++      !isDeepStrictEqual(
++        JSON.parse(JSON.stringify(left, scrub)),
++        JSON.parse(JSON.stringify(right, scrub)),
++      )
++    ) {
++      console.error('PARTIAL: different ' + kind)
++      return null
++    }
++  }
++  let fresh = new Map(sample.tests.map(test => [test.id, test]))
++  if (fresh.size !== prior.length) {
++    return null
++  }
++  let dry = {
++    ...previous,
++    files: previous.files.map(entry =>
++      entry.file === file ? sample.files[0]! : entry,
++    ),
++    tests: previous.tests.map(entry =>
++      entry.file === file ? fresh.get(entry.id)! : entry,
++    ),
++  }
++  console.error('PARTIAL: checked one file with ' + prior.length + ' tests')
++  return { ...snapshot, phase: { ...snapshot.phase, dry } }
++}
+diff --git a/core/run-mutants.ts b/core/run-mutants.ts
+index dfc5a3c..ad6fdc4 100644
+--- a/core/run-mutants.ts
++++ b/core/run-mutants.ts
+@@ -40,6 +40,7 @@ import { computeStaticCost } from './run/compute-static-cost'
+ import { loadVueCompiler } from './parser/load-vue-compiler'
+ import { hashProjectTree } from './cache/hash-project-tree'
+ import { saveDrySnapshot } from './cache/save-dry-snapshot'
++import { probePartialDry } from './cache/probe-partial-dry'
+ import { readDrySnapshot } from './cache/read-dry-snapshot'
+ import { prepareRunCache } from './cache/prepare-run-cache'
+ import { listFileMutants } from './files/list-file-mutants'
+@@ -228,6 +229,7 @@ interface DrySnapshots {
+    * run with the test runner, which saves its own.
+    */
+   replay: DrySnapshot | null
++  probe?: { snapshot: DrySnapshot; file: string }
+ }
+ 
+ /**
+@@ -527,7 +529,7 @@ export async function runMutants(
+     let late: unknown = await session.close()
+     let closing = Array.isArray(late) ? (late as Diagnostic[]) : null
+     let { result } = executed
+-    if (snapshots !== null) {
++    if (snapshots !== null && !snapshots.probe) {
+       let saving = performance.now()
+       let change = await saveDrySnapshot({
+         snapshot: (closing?.length ?? 0) === 0 ? executed.snapshot : null,
+@@ -687,6 +689,23 @@ async function execute(context: {
+     )
+   }
+   let dryStarted = performance.now()
++  let probe = snapshots?.probe
++  if (probe && replay === null) {
++    replay = await probePartialDry(session, probe, testFiles, related, key)
++    if (!replay) {
++      throw new Error('Partial check declined. Run the original CLI.')
++    }
++    let original = session
++    session = {
++      ...original,
++      runIsolated: async plan => {
++        if (plan.units.some(unit => unit.project || unit.file !== probe.file)) {
++          throw new Error('Unexpected file in partial run')
++        }
++        return original.runIsolated(plan)
++      },
++    }
++  }
+   let dryPhase =
+     replay === null ?
+       await runDryPhase(session, {
+@@ -705,7 +724,7 @@ async function execute(context: {
+         errors: new Map(replay.phase.errors),
+         unrepeatableFiles: new Set<string>(),
+         dry: replay.phase.dry,
+-        runs: 0,
++        runs: probe ? 1 : 0,
+       }
+   if (replay === null) {
+     options.onProgress?.({
+@@ -810,7 +829,7 @@ async function execute(context: {
+     })
+   }
+   let snapshot: DrySnapshot | null = null
+-  if (cache !== null) {
++  if (cache !== null && !probe) {
+     let skipped = await saveRunCache({
+       failed: [
+         ...diagnostics,
+@@ -907,6 +926,23 @@ async function replayDrySnapshot(
+     if (stale !== null) {
+       throw createDryReuseMiss(stale)
+     }
++    let simulated = createSnapshotSession(snapshot)
++    if (
++      context.adapter.name === 'vitest' &&
++      snapshot.session.version === '5.0.5'
++    ) {
++      let refuse = simulated.runIsolated
++      simulated.runIsolated = plan => {
++        let file = plan.units[0]?.file
++        if (
++          file &&
++          plan.units.every(unit => !unit.project && unit.file === file)
++        ) {
++          context.snapshots.probe = { file, snapshot }
++        }
++        return refuse(plan)
++      }
++    }
+     let { result } = await execute({
+       ...context,
+       options: {
+@@ -918,7 +954,7 @@ async function replayDrySnapshot(
+         }),
+       },
+       snapshots: { ...context.snapshots, replay: snapshot },
+-      session: createSnapshotSession(snapshot),
++      session: simulated,
+       live: { state: null },
+       switched: [],
+     })
+diff --git a/review/partial-results.ts b/review/partial-results.ts
+new file mode 100644
+index 0000000..e83832d
+--- /dev/null
++++ b/review/partial-results.ts
+@@ -0,0 +1,91 @@
++import { strict as assert } from 'node:assert'
++import { readFileSync } from 'node:fs'
++
++/**
++ * Compare by id and full replacement, including a possible absent witness.
++ */
++function loadResult(stem: string) {
++  let report = JSON.parse(readFileSync('trials/' + stem + '.json', 'utf8'))
++  let timer = JSON.parse(readFileSync('trials/' + stem + '.time', 'utf8'))
++  let notes = readFileSync('trials/' + stem + '.err', 'utf8')
++  let { duration, runs, score, totalTests, totalCached, staticCost } =
++    report.summary
++  let statuses = report.mutants.map((m: Record<string, unknown>) => [
++    m['id'],
++    m['file'],
++    m['start'],
++    m['end'],
++    m['original'],
++    m['replacement'],
++    m['mutator'],
++    m['status'],
++    m['cause'],
++    m['killedIn'],
++    Object.hasOwn(m, 'killedBy'),
++    m['killedBy'],
++  ])
++  assert.equal(timer.exit, 0)
++  assert.equal(report.listed, 'all')
++  assert.equal(report.diagnostics.length, 0)
++  assert.equal(report.runnerVersion, '5.0.5')
++  assert.equal(statuses.length, 28)
++  let units = staticCost.reduce(
++    (sum: number, file: { units: number }) => sum + file.units,
++    0,
++  )
++  return {
++    stem,
++    timer,
++    duration,
++    runs,
++    units,
++    score,
++    totalTests,
++    totalCached,
++    partial: notes.includes('PARTIAL: checked one file'),
++    verification: notes
++      .trim()
++      .split('\n')
++      .filter(line => /PARTIAL:|^✔|cached/u.test(line)),
++    statuses,
++  }
++}
++
++let seed = loadResult('seed.1')
++let attempts = []
++let stems = ['seedB.1', 'partial.probe']
++if (!process.argv.includes('--probe')) {
++  stems.push('partial.modified')
++  for (let n of [1, 2, 3, 4]) {
++    stems.push('base.' + n, 'partial.' + n)
++  }
++}
++for (let stem of stems) {
++  let { statuses, ...result } = loadResult(stem)
++  assert.deepEqual(statuses, seed.statuses)
++  assert.equal(result.totalTests, seed.totalTests)
++  assert.equal(result.score, seed.score)
++  assert.equal(
++    result.partial,
++    stem.startsWith('partial.') && stem !== 'partial.modified',
++  )
++  if (stem === 'partial.modified') {
++    assert.match(result.verification.join(' '), /dry run +5070 tests/u)
++    assert.match(result.verification.join(' '), /confirming 2 timeouts/u)
++    assert.ok(result.totalCached < 26 && result.units > 4)
++  } else if (!stem.startsWith('seed')) {
++    if (stem !== 'partial.probe') {
++      let warm = JSON.parse(readFileSync('trials/' + stem + '.json', 'utf8'))
++      let control = JSON.parse(readFileSync('trials/base.1.json', 'utf8'))
++      for (let run of [warm, control]) {
++        for (let item of run.mutants) delete item.duration
++      }
++      assert.deepEqual(warm.mutants, control.mutants)
++    }
++    assert.equal(result.totalCached, 26)
++    assert.equal(result.units, 4)
++    assert.match(result.verification.join(' '), /confirming 2 timeouts/u)
++  }
++  attempts.push(result)
++}
++console.log(JSON.stringify({ seed, attempts }, null, 2))
+diff --git a/review/partial.sh b/review/partial.sh
+new file mode 100644
+index 0000000..9cca643
+--- /dev/null
++++ b/review/partial.sh
+@@ -0,0 +1,67 @@
++#!/usr/bin/env bash
++# Run in a fresh worktree with the patch applied and a separate bench/base project.
++set -euo pipefail
++root=$PWD
++out=$root/trials
++measure=$(realpath "$2")
++case "$1" in
++  seed)
++    project=$(realpath "$3")
++    test ! -e "$out"
++    mkdir "$out"
++    git clone -q --no-hardlinks --single-branch --branch bench/base "$project" project
++    if [[ ${BENCH_HARDLINK:-0} == 1 ]]; then
++      cp -al "$project/node_modules" project/
++    else
++      cp -a "$project/node_modules" project/
++    fi
++    ;;
++  check|pair|fallback|seedB) ;;
++  *) exit 2 ;;
++esac
++mkdir -p "$root/lab-home"
++cd project
++cache=node_modules/.cache/mootant
++cmd=(run utils/compare/compare-by-custom-sort.ts --json --verbose --all --concurrency 3)
++export NO_COLOR=1 FORCE_COLOR=0 CI=1 STRYKER_TELEMETRY_DISABLE=true
++function run_variant() {
++  local mode=$1 round=$2 path="$out/$1.$2" tool=node_modules/mootant/bin/mootant.js
++  local snapshot="$out/snapshot"
++  if [[ "$mode" == partial || "$mode" == seedB ]]; then
++    tool="$root/bin/mootant.js"
++    snapshot="$out/snapshotB"
++  fi
++  test ! -s "$path.time"
++  for dir in node_modules/.vite* node_modules/.cache node_modules/.vitest; do
++    if [[ -d "$dir" ]]; then mv "$dir" "$(mktemp -d "$out/old-XXXXXX")/prior"; fi
++  done
++  if [[ "$mode" != seed* ]]; then
++    mkdir -p node_modules/.cache
++    cp -a "$snapshot" "$cache"
++  fi
++  env -i PATH="$PATH" LANG=C.UTF-8 HOME="$root/lab-home" CI=1 FORCE_COLOR=0 NO_COLOR=1 node "$measure" "$path" node "$tool" "${cmd[@]}"
++  mv "$path.partial" "$path.time"
++  mv "$path.out" "$path.json"
++  if [[ "$mode" == seed* ]]; then
++    cp -a "$cache" "$snapshot"
++  fi
++  head -n 8 "$path.err"
++}
++case "$1" in
++  seed|seedB) run_variant "$1" 1 ;;
++  check) run_variant partial probe ;;
++  pair)
++    case "$3" in
++      1|3) order=(base partial) ;;
++      2|4) order=(partial base) ;;
++      *) exit 2 ;;
++    esac
++    for mode in "${order[@]}"; do run_variant "$mode" "$3"; done
++    ;;
++  fallback)
++    test ! -e added-note.txt
++    printf 'force a project change\n' > added-note.txt
++    trap 'mv added-note.txt "$out/added-note.txt"' EXIT
++    run_variant partial modified
++    ;;
++esac

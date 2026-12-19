@@ -1,0 +1,3 @@
+Did not reuse the dry run of an earlier run, as some mutants have no cached verdict.
+PARTIAL: different inputs
+Error: Partial check declined. Run the original CLI.

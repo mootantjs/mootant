@@ -1,6 +1,6 @@
 # Mootant 0.5.0 · ревью за декабрь 2026
 
-[74 промпта в порядке выполнения](prompts/README.md) · [40 подтверждённых проблем](02-bugs.md) · [22 задачи по скорости](04-performance.md) · [Все файлы](files.md)
+[75 промптов и порядок выполнения](prompts/README.md) · [40 подтверждённых проблем](02-bugs.md) · [23 задачи по скорости](04-performance.md) · [Все файлы](files.md)
 
 **Мой приоритет на ближайший релиз — сделать вердикт воспроизводимым и сократить стоимость его подтверждения.** Самый опасный пример нашёлся в кэше. При смене набора тестов старый результат [пропустил CI со score 100%](bugs/runner-options.md). Свежий запуск дал 33,33% и остановил сборку при пороге 80%. Из 40 подтверждённых проблем девять имеют уровень high, 20 medium и 11 low. Все девять high способны изменить ответ в обычном режиме. У каждого есть воспроизведение и независимая проверка.
 
@@ -60,7 +60,7 @@
 Горизонты задают очерёдность. Работы по ускорению и исправлениям можно вести параллельно, выпускать после сверки на одной сборке.
 
 - **Две недели.** Запустить [физические проверки](prompts/TEST-01.md), [смену только теста](prompts/TEST-02.md) и [контроль скорости](prompts/PERF-03.md). Первыми исправить [настройки](prompts/BUG-946.md), [Vitest](prompts/BUG-961.md) и [изоляцию Jest](prompts/BUG-907.md). Отдельно повторить [прямой запуск Mocha](prompts/PERF-27.md) и проверить два коротких изменения [старта](prompts/PERF-01.md) и [выхода](prompts/PERF-13.md).
-- **Два месяца.** Закрыть [семантику вызова](prompts/BUG-916.md), [команды npm](prompts/BUG-966.md), [Node Test](prompts/BUG-906.md) и три класса устаревших вердиктов по [файлам](prompts/BUG-981.md), [окружению](prompts/BUG-926.md), [алиасам](prompts/BUG-962.md). После изоляции повторить [распараллеливание Jest](prompts/PERF-23.md), сравнить [проверку типов](prompts/PERF-25.md) и [повтор Mocha](prompts/PERF-26.md) с холодным запуском и небольшой правкой.
+- **Два месяца.** Закрыть [семантику вызова](prompts/BUG-916.md), [команды npm](prompts/BUG-966.md), [Node Test](prompts/BUG-906.md) и три класса устаревших вердиктов по [файлам](prompts/BUG-981.md), [окружению](prompts/BUG-926.md), [алиасам](prompts/BUG-962.md). После изоляции повторить [распараллеливание Jest](prompts/PERF-23.md), сравнить [проверку типов](prompts/PERF-25.md) и [повтор Mocha](prompts/PERF-26.md) с холодным запуском и небольшой правкой. На Vitest проверить [частичный повтор при таймаутах](prompts/PERF-29.md) на полном проекте.
 - **До 1.0.** Провести описанные выше миграции, [проверить архив релиза](prompts/REL-01.md), добавить явное поведение [пустого diff](prompts/FEAT-05.md) и [неполной проверки типов](prompts/FEAT-01.md), обновить [инструкцию агента](prompts/SKILL-01.md). Сравнивать с Stryker по каждому проекту, включая те, на которых Mootant проигрывает.
 
 ## Границы проверки
@@ -81,7 +81,7 @@
 | Кэш и Git | [Первый проход](bugs/cache.md) · [Смена настроек](bugs/runner-options.md) · [Второй проход](bugs/cache-round2.md) · [Проверка чтения файлов](data/verification/cache-review.md) |
 | Другие инструменты | [Сравнение и идеи](03-competitors.md) · [Воспроизведение выживших](data/competitors/empirical/README.md) |
 | Скорость | [Рейтинг ускорений](04-performance.md) · [Цена различимой замены](data/bench/useful.json) · [Разница со Stryker](performance/stryker.md) · [Смена статусов на fast-json-stringify](bench/fjs-status.md) · [Повтор и изменение проекта](performance/stryker-incremental.md) |
-| Выполнение тестов | [Профили](bench/profiles.md) · [Пробный запуск](data/bench/profiles/dry.md) · [Прототипы раннеров](bench/runner-prototypes.md) · [Jest](bench/jest-parallel.md) · [Ограничения Jest](bench/jest-typecheck.md) · [Mocha](bench/mocha-launch.md) · [node:test](performance/node-run.md) |
+| Выполнение тестов | [Профили](bench/profiles.md) · [Пробный запуск](data/bench/profiles/dry.md) · [Прототипы раннеров](bench/runner-prototypes.md) · [Jest](bench/jest-parallel.md) · [Ограничения Jest](bench/jest-typecheck.md) · [Mocha](bench/mocha-launch.md) · [node:test](performance/node-run.md) · [Vitest](performance/partial-dry.md) · [Область --since](performance/run-since.md) |
 | Другие прототипы | [Генерация](performance/generation.md) · [Короткие операции](performance/operations.md) · [Проверка типов](performance/clean-types.md) · [Динамические имена тестов](performance/dynamic-test.md) · [HTML](performance/report.md) |
 | Качество собственных тестов | [Испытания проекта и догфудинг](05-tests.md) |
 | Пользователи | [CLI, CI и агенты](06-ux-and-agents.md) · [Комментарий PR](data/ux/comment.md) · [Итог задания](data/ux/job.md) · [HTML и доступность](ux/html.md) |
