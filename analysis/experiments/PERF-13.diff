@@ -1,0 +1,29 @@
+diff --git a/adapters/shared/run-test-process.ts b/adapters/shared/run-test-process.ts
+index c5f621a..dc50c7b 100644
+--- a/adapters/shared/run-test-process.ts
++++ b/adapters/shared/run-test-process.ts
+@@ -171,6 +171,7 @@ export function runTestProcess<Entry>(
+       stopProcessGroup(child.pid!)
+     }
+   }, POLL_INTERVAL)
++  let grace: NodeJS.Timeout | undefined
+   let finished = false
+   /**
+    * Stops reading the out file once, after a last read.
+@@ -182,6 +183,7 @@ export function runTestProcess<Entry>(
+       return false
+     }
+     finished = true
++    clearTimeout(grace)
+     clearInterval(timer)
+     read()
+     closeSync(descriptor)
+@@ -208,7 +210,7 @@ export function runTestProcess<Entry>(
+       exited = Date.now()
+       lingering = hung || isGroupAlive(child.pid!)
+       stopGroupLeftovers(child.pid!)
+-      setTimeout(() => {
++      grace = setTimeout(() => {
+         for (let stream of child.stdio) {
+           stream?.destroy()
+         }
