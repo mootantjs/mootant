@@ -1,0 +1,13 @@
+diff --git a/test/adapters/node-test/index.test.ts b/test/adapters/node-test/index.test.ts
+index 8b5a922..a44b61e 100644
+--- a/test/adapters/node-test/index.test.ts
++++ b/test/adapters/node-test/index.test.ts
+@@ -1360,7 +1360,7 @@ describe('nodeTestAdapter', () => {
+           '--input-type=module',
+           '-e',
+           `import { spawn } from 'node:child_process'
+-          let child = spawn(${JSON.stringify(node)}, ['--import', ${JSON.stringify(pathToFileURL(built.path).href)}, ${JSON.stringify(file)}], {
++          let child = spawn(${JSON.stringify(node)}, ['-e', 'setTimeout(() => {}, 4000)', ${JSON.stringify(file)}], {
+             env: { ...process.env, MOOTANT_UNIT_FD: '3' },
+             stdio: ['ignore', 'ignore', 'ignore', 'pipe'],
+             detached: true,

@@ -1,0 +1,257 @@
+diff --git a/test/adapters/jest/start-jest-host.test.ts b/test/adapters/jest/start-jest-host.test.ts
+index 183d241..d462188 100644
+--- a/test/adapters/jest/start-jest-host.test.ts
++++ b/test/adapters/jest/start-jest-host.test.ts
+@@ -13,6 +13,7 @@ import type { JestHost } from '../../../adapters/jest/types/jest-host'
+ 
+ import { LIVE_PROCESS_GROUPS } from '../../../adapters/shared/live-process-groups'
+ import { startJestHost } from '../../../adapters/jest/start-jest-host'
++import { isRunningChild } from '../../helpers/is-running-child'
+ 
+ vi.mock(import('node:child_process'), async importOriginal => {
+   let actual = await importOriginal()
+@@ -273,12 +274,12 @@ describe('startJestHost', { timeout: 30_000 }, () => {
+       )
+       let left = Number(host.ready.loaded[0])
+ 
+-      expect(isAlive(left)).toBe(true)
++      expect(isRunningChild(left)).toBe(true)
+ 
+       await host.close()
+ 
+       await vi.waitFor(() => {
+-        expect(isAlive(left)).toBe(false)
++        expect(isRunningChild(left)).toBe(false)
+       })
+     },
+   )
+diff --git a/test/adapters/jest/start-worker.test.ts b/test/adapters/jest/start-worker.test.ts
+index c9c3793..96c277f 100644
+--- a/test/adapters/jest/start-worker.test.ts
++++ b/test/adapters/jest/start-worker.test.ts
+@@ -8,6 +8,7 @@ import type { JestWorker } from '../../../adapters/jest/types/jest-worker'
+ 
+ import { stopProcessGroup } from '../../../adapters/shared/stop-process-group'
+ import { startWorker } from '../../../adapters/jest/start-worker'
++import { isRunningChild } from '../../helpers/is-running-child'
+ 
+ /**
+  * Temporary directory of the current test.
+@@ -79,21 +80,6 @@ function nextMessage(worker: JestWorker): Promise<unknown> {
+   })
+ }
+ 
+-/**
+- * Tells whether a process lives.
+- *
+- * @param pid - Its id.
+- * @returns Whether a signal can reach it.
+- */
+-function isAlive(pid: number): boolean {
+-  try {
+-    process.kill(pid, 0)
+-    return true
+-  } catch {
+-    return false
+-  }
+-}
+-
+ describe('startWorker', { timeout: 30_000 }, () => {
+   beforeEach(async () => {
+     directory = await realpath(
+@@ -385,11 +371,13 @@ describe('startWorker', { timeout: 30_000 }, () => {
+     let { pid } = (await nextMessage(worker)) as { pid: number }
+     await worker.ready
+ 
+-    expect(isAlive(pid)).toBe(true)
++    expect(isRunningChild(pid)).toBe(true)
+ 
+     stopProcessGroup(worker.child.pid!)
+     await worker.exited
+ 
+-    await expect.poll(() => isAlive(pid), { timeout: 10_000 }).toBe(false)
++    await expect
++      .poll(() => isRunningChild(pid), { timeout: 10_000 })
++      .toBe(false)
+   })
+ })
+diff --git a/test/adapters/jest/wait-for-jest-exit.test.ts b/test/adapters/jest/wait-for-jest-exit.test.ts
+index 0f00e7f..bbd9dc2 100644
+--- a/test/adapters/jest/wait-for-jest-exit.test.ts
++++ b/test/adapters/jest/wait-for-jest-exit.test.ts
+@@ -8,6 +8,7 @@ import path from 'node:path'
+ 
+ import { LIVE_PROCESS_GROUPS } from '../../../adapters/shared/live-process-groups'
+ import { waitForJestExit } from '../../../adapters/jest/wait-for-jest-exit'
++import { isRunningChild } from '../../helpers/is-running-child'
+ 
+ /**
+  * Processes of the current test, stopped after it.
+@@ -29,21 +30,6 @@ function start(script: string): ChildProcess {
+   return child
+ }
+ 
+-/**
+- * Tells whether a process lives.
+- *
+- * @param pid - Its id.
+- * @returns Whether a signal can reach it.
+- */
+-function isAlive(pid: number): boolean {
+-  try {
+-    process.kill(pid, 0)
+-    return true
+-  } catch {
+-    return false
+-  }
+-}
+-
+ describe('waitForJestExit', { timeout: 30_000 }, () => {
+   afterEach(() => {
+     for (let child of children) {
+@@ -92,7 +78,9 @@ describe('waitForJestExit', { timeout: 30_000 }, () => {
+       await waitForJestExit(child)
+       let left = await pid
+ 
+-      await expect.poll(() => isAlive(left), { timeout: 10_000 }).toBe(false)
++      await expect
++        .poll(() => isRunningChild(left), { timeout: 10_000 })
++        .toBe(false)
+     },
+   )
+ 
+diff --git a/test/adapters/node-test/index.test.ts b/test/adapters/node-test/index.test.ts
+index 8b5a922..2b64bc5 100644
+--- a/test/adapters/node-test/index.test.ts
++++ b/test/adapters/node-test/index.test.ts
+@@ -40,6 +40,7 @@ import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
+ import { nodeTestAdapter } from '../../../adapters/node-test/index'
+ import { createBuiltIns } from '../../helpers/create-built-ins'
+ import { shortenDryRuns } from '../../helpers/shorten-dry-runs'
++import { isRunningChild } from '../../helpers/is-running-child'
+ import { describeMutant } from '../../helpers/describe-mutant'
+ import { runReference } from '../../helpers/run-reference'
+ import { buildPreload } from '../../helpers/build-preload'
+@@ -1375,22 +1376,9 @@ describe('nodeTestAdapter', () => {
+           resolve(Number(text.toString()))
+         })
+       })
+-      /**
+-       * Tells whether the spare still runs.
+-       *
+-       * @returns Whether its process exists.
+-       */
+-      function isAlive(): boolean {
+-        try {
+-          process.kill(pid, 0)
+-          return true
+-        } catch {
+-          return false
+-        }
+-      }
+       await setTimeout(500)
+ 
+-      expect(isAlive()).toBe(true)
++      expect(isRunningChild(pid)).toBe(true)
+ 
+       parent.kill('SIGKILL')
+       let deadline = Date.now() + 2000
+@@ -1400,14 +1388,14 @@ describe('nodeTestAdapter', () => {
+        * @returns Resolves then.
+        */
+       async function waitForEnd(): Promise<void> {
+-        if (isAlive() && Date.now() < deadline) {
++        if (isRunningChild(pid) && Date.now() < deadline) {
+           await setTimeout(50)
+           await waitForEnd()
+         }
+       }
+       await waitForEnd()
+ 
+-      expect(isAlive()).toBe(false)
++      expect(isRunningChild(pid)).toBe(false)
+       expect(existsSync(loaded)).toBe(false)
+ 
+       await rm(directory, { recursive: true, force: true })
+diff --git a/test/adapters/vitest/create-forks-pool.test.ts b/test/adapters/vitest/create-forks-pool.test.ts
+index 8c0a812..cbd85a4 100644
+--- a/test/adapters/vitest/create-forks-pool.test.ts
++++ b/test/adapters/vitest/create-forks-pool.test.ts
+@@ -13,6 +13,7 @@ import path from 'node:path'
+ 
+ import { createForksPool } from '../../../adapters/vitest/create-forks-pool'
+ import { getSpareLimit } from '../../../adapters/shared/get-spare-limit'
++import { isRunningChild } from '../../helpers/is-running-child'
+ 
+ vi.mock(import('../../../adapters/shared/get-spare-limit'), () => ({
+   getSpareLimit: vi.fn(() => 2),
+@@ -619,22 +620,9 @@ describe('createForksPool', () => {
+         resolve(Number.parseInt(text.toString(), 10))
+       })
+     })
+-    /**
+-     * Tells whether the worker's process still runs.
+-     *
+-     * @returns Whether it exists.
+-     */
+-    function isAlive(): boolean {
+-      try {
+-        process.kill(pid, 0)
+-        return true
+-      } catch {
+-        return false
+-      }
+-    }
+     await setTimeout(500)
+ 
+-    expect(isAlive()).toBe(true)
++    expect(isRunningChild(pid)).toBe(true)
+ 
+     parent.kill('SIGKILL')
+     let deadline = Date.now() + 2000
+@@ -644,14 +632,14 @@ describe('createForksPool', () => {
+      * @returns Resolves then.
+      */
+     async function waitForEnd(): Promise<void> {
+-      if (isAlive() && Date.now() < deadline) {
++      if (isRunningChild(pid) && Date.now() < deadline) {
+         await setTimeout(50)
+         await waitForEnd()
+       }
+     }
+     await waitForEnd()
+ 
+-    expect(isAlive()).toBe(false)
++    expect(isRunningChild(pid)).toBe(false)
+   }, 20_000)
+ 
+   it('drains the spares left, stopping those that run', async () => {
+diff --git a/test/helpers/is-running-child.ts b/test/helpers/is-running-child.ts
+new file mode 100644
+index 0000000..c5d7b41
+--- /dev/null
++++ b/test/helpers/is-running-child.ts
+@@ -0,0 +1,23 @@
++import { listProcesses } from './list-processes'
++
++/**
++ * Tells whether a child can still run after its parent exits. On Linux an
++ * exited child can have a process id until its new parent collects its status.
++ *
++ * @param pid - Positive process id of the child.
++ * @returns Whether the child can still run.
++ */
++export function isRunningChild(pid: number): boolean {
++  try {
++    process.kill(pid, 0)
++  } catch (error) {
++    if ((error as NodeJS.ErrnoException).code === 'ESRCH') {
++      return false
++    }
++    throw error
++  }
++  return (
++    process.platform !== 'linux' ||
++    listProcesses().every(row => row.pid !== pid || !row.stat.startsWith('Z'))
++  )
++}

@@ -1,0 +1,138 @@
+diff --git a/probes/observe-spare.py b/probes/observe-spare.py
+new file mode 100644
+index 0000000..1957149
+--- /dev/null
++++ b/probes/observe-spare.py
+@@ -0,0 +1,132 @@
++"""Compare immediate and delayed waitpid while one unchanged Vitest test runs."""
++from datetime import datetime, timezone
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import ctypes
++import json
++import os
++import subprocess
++import sys
++import time
++
++cases = {
++    "node-test": ("node-test/index", "ends a spare process"),
++    "vitest": ("vitest/create-forks-pool", "leaves no idle forks worker"),
++    "jest-host": ("jest/start-jest-host", "stops what is left of the group when the host ends"),
++    "jest-worker": ("jest/start-worker", "leads a group whose children stop with it"),
++    "jest-exit": ("jest/wait-for-jest-exit", "stops what is left of the group when the process exits"),
++}
++mode, case = sys.argv[1:]
++if mode not in ("immediate", "delayed"):
++    sys.exit("use immediate or delayed")
++# PR_SET_CHILD_SUBREAPER makes this observer adopt its orphaned descendants.
++if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0:
++    sys.exit("need Linux with PR_SET_CHILD_SUBREAPER")
++file, title = cases[case]
++command = ["pnpm", "exec", "vitest", "run", f"test/adapters/{file}.test.ts", "-t", title]
++with TemporaryDirectory() as tmp:
++    trace = []
++    data = dict(case=case, mode=mode, start=datetime.now(timezone.utc).isoformat(),
++                pid1=Path("/proc/1/comm").read_text().strip(), observer=os.getpid(),
++                transitions=trace, waitExit=None)
++    child = None
++    adopted = set()
++    ancillary = {}
++    marker = None
++    with (Path(tmp) / "log").open("w") as log:
++        test = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
++                                env=dict(os.environ, TMPDIR=tmp, NO_COLOR="1"))
++        while test.poll() is None:
++            # Build the parent table from stat. CONFIG_PROC_CHILDREN is optional.
++            children = {}
++            for entry in os.scandir("/proc"):
++                if not entry.name.isdigit() or int(entry.name) < test.pid:
++                    continue
++                try:
++                    fields = (Path(entry.path) / "stat").read_text().rsplit(")", 1)[1].split()
++                except (FileNotFoundError, ProcessLookupError, PermissionError):
++                    continue
++                children.setdefault(int(fields[1]), []).append(int(entry.name))
++            for pid in children.get(os.getpid(), []):
++                if pid == test.pid or pid in adopted or pid in ancillary:
++                    continue
++                name = Path(f"/proc/{pid}/comm").read_text().strip()
++                if name in {"vitest-watchdog", "esbuild"}:
++                    ancillary[pid] = name
++                else:
++                    adopted.add(pid)
++            if child is None and case.startswith("jest-") and adopted:
++                child = next(iter(adopted))
++            if child is None and case in {"node-test", "vitest"}:
++                # Track the spare by its unique file argument or the Vitest
++                # fork by its entry and parent script before orphaning.
++                queue = [test.pid]
++                seen = set()
++                while queue:
++                    pid = queue.pop()
++                    if pid in seen:
++                        continue
++                    seen.add(pid)
++                    folder = Path(f"/proc/{pid}")
++                    try:
++                        args = (folder / "cmdline").read_bytes().split(b"\x00")
++                        for item in args:
++                            if case == "vitest" and item.endswith(b"/workers/forks.js"):
++                                ppid = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[1])
++                                if b"console.log(worker.fork.pid)" in Path(f"/proc/{ppid}/cmdline").read_bytes():
++                                    child = pid
++                            if case == "node-test" and item.startswith(os.fsencode(tmp + "/mootant-orphan-")) and item.endswith(b"/a.test.mjs"):
++                                child = pid
++                                marker = Path(os.fsdecode(item)).parent / "loaded"
++                                data["observedLoad"] = False
++                        queue.extend(children.get(pid, []))
++                    except (FileNotFoundError, ProcessLookupError):
++                        continue
++            if child is not None:
++                data["child"] = child
++                if marker is not None:
++                    data["observedLoad"] |= marker.exists()
++                try:
++                    fields = Path(f"/proc/{child}/stat").read_text().rsplit(")", 1)[1].split()
++                    state = dict(state=fields[0], ppid=int(fields[1]))
++                    if state["state"] == "Z":
++                        state["exit"] = os.waitstatus_to_exitcode(int(fields[49]))
++                        os.kill(child, 0)
++                        state["killZero"] = True
++                        if mode == "immediate" and state["ppid"] == os.getpid():
++                            adopted.add(child)
++                            pid, status = os.waitpid(child, os.WNOHANG)
++                            if pid:
++                                data["waitExit"] = os.waitstatus_to_exitcode(status)
++                except (FileNotFoundError, ProcessLookupError):
++                    state = dict(state="gone")
++                if not trace or trace[-1] != state:
++                    trace.append(state)
++            time.sleep(0.02)
++    if child is not None:
++        try:
++            fields = Path(f"/proc/{child}/stat").read_text().rsplit(")", 1)[1].split()
++            data["stateWhenTestExited"] = fields[0]
++        except (FileNotFoundError, ProcessLookupError):
++            data["stateWhenTestExited"] = "gone"
++    # Reap even in the delayed arm. Do not leave zombies in the container.
++    while True:
++        try:
++            pid, status = os.wait()
++        except ChildProcessError:
++            break
++        if pid == child:
++            adopted.add(pid)
++            data["waitExit"] = os.waitstatus_to_exitcode(status)
++        else:
++            data.setdefault("otherExits", []).append(dict(pid=pid, name=ancillary.get(pid),
++                exit=os.waitstatus_to_exitcode(status)))
++    output = (Path(tmp) / "log").read_text()
++    data.update(vitest=test.returncode, end=datetime.now(timezone.utc).isoformat(),
++                failure=[line.strip() for line in output.splitlines()
++                         if f"{file}.test.ts:" in line or "AssertionError:" in line])
++    print(json.dumps(data, ensure_ascii=False), flush=True)
++    if adopted != {child} or (test.returncode and not data["failure"]):
++        print(output[-1800:], file=sys.stderr)
++    if adopted != {child} or data["waitExit"] is None:
++        sys.exit("unexpected adopted process or exit status")
