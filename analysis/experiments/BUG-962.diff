@@ -1,0 +1,141 @@
+diff --git a/test/repros/BUG-962.sh b/test/repros/BUG-962.sh
+new file mode 100644
+index 0000000..849e820
+--- /dev/null
++++ b/test/repros/BUG-962.sh
+@@ -0,0 +1,135 @@
++#!/usr/bin/env bash
++# Run after pnpm build in a disposable checkout.
++set -euo pipefail
++unset NODE_ENV VITEST VITEST_MODE
++package=$PWD
++directory=$(mktemp -d "$PWD/runner-case-XXXXXXXX")
++echo "$directory"
++cd "$directory"
++mkdir node_modules
++cat >package.json <<'JSON'
++{
++  "private": true,
++  "type": "module",
++  "scripts": { "test": "vitest run" }
++}
++JSON
++cat >add.js <<'JS'
++/**
++ * Adds the shipping cost to a subtotal.
++ *
++ * @param subtotal - Order total before shipping.
++ * @param shipping - Shipping charge.
++ * @returns Total charge.
++ */
++export function add(subtotal, shipping) {
++  return subtotal + shipping
++}
++JS
++cp add.js copy.js
++cat >vitest.config.js <<'JS'
++import { fileURLToPath } from 'node:url'
++
++let swap = process.env.SWAP === '1'
++let original = fileURLToPath(new URL('./add.js', import.meta.url))
++let copy = fileURLToPath(new URL('./copy.js', import.meta.url))
++export default {
++  resolve: {
++    alias: {
++      '@free': swap ? original : copy,
++      '@paid': swap ? copy : original,
++    },
++  },
++}
++JS
++cat >checkout.test.js <<'JS'
++import { expect, test } from 'vitest'
++
++import { add as free } from '@free'
++import { add as paid } from '@paid'
++
++test('charges for shipping', () => {
++  expect(free(2, 0)).toBe(2)
++  expect(paid(2, 3)).toBe(5)
++})
++JS
++vitest=(node "$package/node_modules/vitest/vitest.mjs" run --maxWorkers 1)
++mootant=(node "$package/bin/mootant.js" run add.js --threshold 100 --json --verbose --all --concurrency 1)
++for value in 0 1; do
++  SWAP="$value" "${vitest[@]}" >"original-$value.log" 2>&1 || { cat "original-$value.log"; exit 1; }
++  grep -E 'passed' "original-$value.log"
++done
++case "${1:-forward}" in
++  forward) first=0; second=1 ;;
++  reverse) first=1; second=0 ;;
++  *) exit 2 ;;
++esac
++run_case() {
++  local value=$1 output=$2
++  shift 2
++  local status=0
++  SWAP="$value" "${mootant[@]}" "$@" >"$output.json" 2>"$output.log" || status=$?
++  echo "$output SWAP=$value exit=$status"
++  echo "$status" >"$output.exit"
++  node --input-type=module - "$output.json" <<'JS'
++import { readFileSync } from 'node:fs'
++
++let { summary, mutants: [item], diagnostics } = JSON.parse(readFileSync(process.argv[2]))
++console.log(JSON.stringify({
++  score: summary.score,
++  dry: summary.runs.dry,
++  diagnostics,
++  cached: item.cached,
++  id: item.id,
++  status: item.status,
++  killedIn: item.killedIn,
++}))
++JS
++}
++run_case "$first" seed
++run_case "$second" warm
++run_case "$second" fresh --no-cache
++node --input-type=module <<'JS'
++import { readFileSync, writeFileSync } from 'node:fs'
++import assert from 'node:assert/strict'
++
++let { mutants } = JSON.parse(readFileSync('fresh.json'))
++assert.equal(mutants.length, 1)
++let [item] = mutants
++let text = readFileSync('add.js', 'utf8')
++assert.equal(text.slice(item.start, item.end), 'subtotal + shipping')
++assert.equal(item.replacement, 'subtotal')
++writeFileSync('add.js', text.slice(0, item.start) + item.replacement + text.slice(item.end))
++JS
++for value in 0 1; do
++  status=0
++  SWAP="$value" "${vitest[@]}" >"mutant-$value.log" 2>&1 || status=$?
++  echo "physical SWAP=$value exit=$status"
++  grep -E 'failed|passed|AssertionError' "mutant-$value.log"
++  if test "$value" = 0; then
++    test "$status" = 1
++    grep -q 'AssertionError' "mutant-$value.log"
++    grep -q 'checkout.test.js' "mutant-$value.log"
++  else
++    test "$status" = 0
++  fi
++done
++node --input-type=module - "$first" "$second" <<'JS'
++import { readFileSync } from 'node:fs'
++import assert from 'node:assert/strict'
++
++let ids = new Set()
++for (let [output, value] of [
++  ['seed', process.argv[2]],
++  ['fresh', process.argv[3]],
++  ['warm', process.argv[3]],
++]) {
++  let { mutants: [item] } = JSON.parse(readFileSync(output + '.json'))
++  ids.add(item.id)
++  assert.equal(ids.size, 1)
++  let killed = value === '0'
++  assert.equal(item.status, killed ? 'Killed' : 'Survived', output)
++  assert.equal(item.killedIn, killed ? 'checkout.test.js' : null)
++  assert.equal(Number(readFileSync(output + '.exit')), killed ? 0 : 1)
++}
++JS

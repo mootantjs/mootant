@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /workspace/work/runner-r2-962alias/runner-case-7XGTNQkO
+
+ ❯ checkout.test.js (1 test | 1 failed) 10ms
+   × charges for shipping 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  checkout.test.js > charges for shipping
+AssertionError: expected 2 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 2
+
+ ❯ checkout.test.js:8:22
+      6| test('charges for shipping', () => {
+      7|   expect(free(2, 0)).toBe(2)
+      8|   expect(paid(2, 3)).toBe(5)
+       |                      ^
+      9| })
+     10|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:28:21
+   Duration  208ms (transform 47%, import 24%, tests 19%, worker 9%)
+

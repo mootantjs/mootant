@@ -30,6 +30,7 @@ bash test/repros/BUG-961.sh
 |---|---|---|---|---|---|
 | [BUG-960](../prompts/BUG-960.md) | Vitest запускает оба теста, но JS с `?instance=fresh` остаётся исходным. Ложный Survived | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/query/run.log) |
 | [BUG-961](../prompts/BUG-961.md) | Vitest получает другое окружение. Ложный Killed и Survived в конфиге и в тестах | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/alias/run.log) |
+| [BUG-962](../prompts/BUG-962.md) | Кэш Vitest теряет смену целей двух алиасов. Устаревший Killed проходит порог 100 | high | подтверждён | `adapters/vitest/get-cache-inputs.ts:90–115` | [Патч](../experiments/BUG-962.diff) · [Сравнение](../data/runners-round2/BUG-962/forward/run.log) |
 | [BUG-964](../prompts/BUG-964.md) | Vitest пропускает прямой `vi.importActual(path)` с путём из переменной. Ложный Survived | medium | подтверждён | `adapters/vitest/find-computed-imports.ts:26` | [Патч](../experiments/BUG-964.diff) · [Сравнение](../data/runners-round2/BUG-964/variable/run.log) |
 | [BUG-965](../prompts/BUG-965.md) | Vitest пропускает тест с импортом через ссылку при `preserveSymlinks`. Ложный Survived | medium | подтверждён | `adapters/vitest/run-dry.ts:305–307` | [Патч](../experiments/BUG-965.diff) · [Сравнение](../data/runners-round2/BUG-965/preserve/run.log) |
 | [BUG-966](../prompts/BUG-966.md) | Node Test и Jest теряют аргументы `npm run` или второй вызов через `&&`. Порог 100 проходит ошибочно | high | подтверждён | `adapters/shared/read-test-scripts.ts:143–147`, `adapters/shared/find-script-command.ts:48` | [Патч](../experiments/BUG-966.diff) · [Сравнение](../data/runners-round2/BUG-966/node-test/forward/run.log) |
@@ -66,6 +67,26 @@ Vite-хук сначала проверяет идентификатор (`adapt
 Для повтора используй `bash test/repros/BUG-961-alias.sh` и `bash test/repros/BUG-961-worker.sh` после применения того же патча. При создании окружения [пул Vitest 5.1.2](https://unpkg.com/vitest@5.1.2/dist/chunks/index.6pLw0FLK.js#L6318) выбирает `process.env.NODE_ENV || "test"`. Непустое `development` сохраняется. Выбор по умолчанию в конфиге через `??=` и в пуле через `||` различаются для пустой строки. Это важно проверить отдельно при исправлении.
 
 Исправлению нужна инициализация, эквивалентная CLI, до чтения конфигурации. Сохранить явно заданное `NODE_ENV` пользователя и восстановить окружение вызывающего процесса даже при сбое. Проверить пересекающиеся сессии API и старый кэш. Установка переменных внутри теста не вернёт исключённые файлы.
+
+## BUG-962. Две цели алиасов поменялись местами, кэш остался
+
+В [ноябрьском BUG-409](https://github.com/mootantjs/mootant/blob/380804aa3b96bcc3bc01e9851e77b35e185bdc3f/analysis/bugs/cache-since.md#L137) список настроек Vitest оказался неполным на примере `expect.requireAssertions`. Здесь другой механизм изменения поведения. Цели двух импортов меняются местами, набор загруженных модулей и выполняемый тест остаются прежними. Получено уверенное прохождение порога 100 при выжившем мутанте.
+
+Тест загружает `@free` и `@paid` и проверяет соответственно 2 + 0 и 2 + 3. Есть две реализации с одинаковым исходным текстом. Мутируем только `add.js`. При `SWAP=0` именно этот файл реализует `@paid`, при `SWAP=1` — `@free`. Переменную читает только `vitest.config.js` при заполнении `resolve.alias`. В самом тесте нет условий, обращения к окружению или плагинов пользователя.
+
+| Прогон с `--threshold 100` | Наполнение кэша | Обычный повтор после смены `SWAP` | Повтор с `--no-cache` | Диск в конечной конфигурации |
+|---|---|---|---|---|
+| [forward, 0 → 1](../data/runners-round2/BUG-962/forward/run.log) | [Killed](../data/runners-round2/BUG-962/forward/seed.json) | [Killed, 100, exit 0](../data/runners-round2/BUG-962/forward/warm.json) | [Survived, 0, exit 1](../data/runners-round2/BUG-962/forward/fresh.json) | [проходит](../data/runners-round2/BUG-962/forward/mutant-1.log) |
+| [reverse, 1 → 0](../data/runners-round2/BUG-962/reverse/run.log) | [Survived](../data/runners-round2/BUG-962/reverse/seed.json) | [Survived, 0, exit 1](../data/runners-round2/BUG-962/reverse/warm.json) | [Killed, 100, exit 0](../data/runners-round2/BUG-962/reverse/fresh.json) | [падает на 2 вместо 5](../data/runners-round2/BUG-962/reverse/mutant-0.log) |
+
+```bash
+bash test/repros/BUG-962.sh forward
+bash test/repros/BUG-962.sh reverse
+```
+
+В обоих повторах `summary.runs.dry=1`, `cached=true` и диагностик нет. Это устаревший вердикт при свежем dry run. Почему снимок не использовался, опыт не изолирует. Меняется окружение, появляются файлы отчётов. На результат сравнения вердиктов это не влияет.
+
+В `adapters/vitest/get-cache-inputs.ts:54–66` в ключ идут файлы настроек и результат `describeProjectSettings`. В `adapters/vitest/get-cache-inputs.ts:90–115` нет эффективных привязок алиасов. Ключ конкретного теста учитывает прочитанные переменные и набор зависимостей (`core/cache/get-test-file-keys.ts:47–66`). Упорядочивание по путям стирает перестановку ролей (`core/cache/list-file-hashes.ts:27–36`). Проверьте включение эффективной упорядоченной таблицы алиасов каждого проекта в настройки кэша. До исправления после такой смены стоит очистить кэш или применять `--no-cache` (`website/content/guide/configuration.mdx:419`).
 
 ## BUG-964. Путь передан в vi.importActual через переменную
 

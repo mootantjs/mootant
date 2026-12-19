@@ -1,0 +1,44 @@
+/workspace/work/runner-r2-962alias/runner-case-7XGTNQkO
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+seed SWAP=1 exit=1
+{"score":0,"dry":1,"diagnostics":[],"cached":false,"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+warm SWAP=0 exit=1
+{"score":0,"dry":1,"diagnostics":[],"cached":true,"id":"7mhp1g0t6f8c","status":"Survived","killedIn":null}
+fresh SWAP=0 exit=0
+{"score":100,"dry":1,"diagnostics":[],"cached":false,"id":"7mhp1g0t6f8c","status":"Killed","killedIn":"checkout.test.js"}
+physical SWAP=0 exit=1
+ ❯ checkout.test.js (1 test | 1 failed) 10ms
+AssertionError: expected 2 to be 5 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+physical SWAP=1 exit=0
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: warm
++ actual - expected
+
++ 'Survived'
+- 'Killed'
+
+    at file:///workspace/work/runner-r2-962alias/runner-case-7XGTNQkO/[eval1]:14:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'Survived',
+  expected: 'Killed',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
