@@ -20798,6 +20798,4007 @@
     "differences": []
   },
   {
+    "project": "perfectionist",
+    "point": "m-fast",
+    "stem": "perfectionist.m-fast.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:09:22.395Z",
+      "end": "2026-12-19T21:25:43.083Z",
+      "ms": 980687.282397,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 261,
+      "Survived": 40,
+      "CompileError": 7,
+      "NoCoverage": 6,
+      "Timeout": 2
+    },
+    "score": 85.11,
+    "bytes": 685989,
+    "slimBytes": 44770,
+    "targeted": 46,
+    "total": 316,
+    "phases": {
+      "typecheck": 9530,
+      "batch": 79570,
+      "isolated": 825196,
+      "startup": 1324,
+      "dryRun": 64400,
+      "total": 980021
+    },
+    "cached": 0,
+    "reasons": [
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test"
+    ],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > allows to remove special characters",
+          2797,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with return statements",
+          35,
+          "assertion"
+        ],
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases with default",
+          485,
+          "assertion"
+        ],
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts unary numeric literal cases",
+          3178,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with block statements",
+          204,
+          "assertion"
+        ],
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts switch cases with block statements",
+          2284,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns -1 if first node is shorter",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns -1 if first node is shorter",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/rules/sort-intersection-types.test.ts",
+          "sort-intersection-types > custom > sorts intersection types",
+          5319,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order desc",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order desc",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f2rxar91pdb4",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives minimum priority to characters not in the alphabet",
+          58,
+          "assertion"
+        ],
+        [
+          "f2rxar91pdb4",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ],
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts with a list of locales",
+          55,
+          "assertion"
+        ],
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > natural > sorts elements according to locale-specific rules",
+          3024,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order desc",
+          19,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order desc",
+          19,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/compare/compute-comparators.test.ts",
+          "compute-comparators > should return an empty array if the main comparator is the unsorted comparator",
+          36,
+          "assertion"
+        ],
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/can-report-errors.test.ts",
+          "canReportErrors > ignores errors the rule does not report",
+          109,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/compute-ordered-value.test.ts",
+          "compute-ordered-value > returns the negated value if order is 'desc'",
+          12,
+          "assertion"
+        ],
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order desc",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > line-length > sorts class members",
+          10077,
+          "assertion"
+        ],
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > allows to remove special characters",
+          2797,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > natural > sorts class members",
+          5572,
+          "assertion"
+        ],
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/index.test.ts",
+          "index > allows to register the plugin before a recommended config",
+          31,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > custom > sorts objects with identifier and literal keys",
+          11086,
+          "assertion"
+        ],
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-heritage-clauses.test.ts",
+          "sort-heritage-clauses > custom > sorts simple heritage clauses",
+          2631,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-object-types.test.ts",
+          "sort-object-types > alphabetical > allows sorting by value",
+          3789,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > does not enforce sorting with sortBy: value",
+          11438,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
+    "project": "perfectionist",
+    "point": "m-fast",
+    "stem": "perfectionist.m-fast.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:25:43.483Z",
+      "end": "2026-12-19T21:41:53.378Z",
+      "ms": 969884.741853,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 261,
+      "Survived": 40,
+      "CompileError": 7,
+      "NoCoverage": 6,
+      "Timeout": 2
+    },
+    "score": 85.11,
+    "bytes": 686960,
+    "slimBytes": 45394,
+    "targeted": 46,
+    "total": 316,
+    "phases": {
+      "typecheck": 9402,
+      "batch": 82962,
+      "isolated": 811007,
+      "startup": 884,
+      "dryRun": 64683,
+      "total": 968939
+    },
+    "cached": 0,
+    "reasons": [
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test"
+    ],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > allows to remove special characters",
+          1775,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with return statements",
+          35,
+          "assertion"
+        ],
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > natural > works with groups with default",
+          1681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases with default",
+          485,
+          "assertion"
+        ],
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts even when reordered cases may match the same value",
+          3096,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with block statements",
+          204,
+          "assertion"
+        ],
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts switch cases with block statements",
+          2284,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "w5aaa889g5j5",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > condition-shaped switches > does not sort switches where discriminant and case tests are comparisons",
+          3531,
+          "assertion"
+        ],
+        [
+          "w5aaa889g5j5",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > condition-shaped switches > does not sort switches where case tests are conditions",
+          3582,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns -1 if first node is shorter",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns -1 if first node is shorter",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "z14f38ay1nbn",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should trim left leading special characters when option is 'trim'",
+          43,
+          "assertion"
+        ],
+        [
+          "z14f38ay1nbn",
+          "Killed",
+          "test/utils/compare/compare-alphabetically.test.ts",
+          "compare-alphabetically > sorts while trimming special characters",
+          37,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3yseqcsgbx6n",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should trim left leading special characters when option is 'trim'",
+          43,
+          "assertion"
+        ],
+        [
+          "3yseqcsgbx6n",
+          "Killed",
+          "test/utils/compare/compare-alphabetically.test.ts",
+          "compare-alphabetically > sorts while trimming special characters",
+          37,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6jjwxtkxrg0e",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > returns 0 when nodes are not in the same subgroup",
+          36,
+          "assertion"
+        ],
+        [
+          "6jjwxtkxrg0e",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > returns 0 when group override does not include the node group",
+          64,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bseve0n613v7",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ],
+        [
+          "bseve0n613v7",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > returns 0 when group override does not include the node group",
+          64,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mz2h1mgjtsa8",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ],
+        [
+          "mz2h1mgjtsa8",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > returns 0 when group override does not include the node group",
+          64,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kephd560t392",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ],
+        [
+          "kephd560t392",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order through overriding groups option",
+          5791,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8x9c1jjm5xk8",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ],
+        [
+          "8x9c1jjm5xk8",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order through overriding groups option",
+          5791,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/rules/sort-intersection-types.test.ts",
+          "sort-intersection-types > custom > sorts intersection types",
+          5319,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives minimum priority to characters not in the alphabet",
+          58,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives minimum priority to characters not in the alphabet",
+          58,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ],
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts with a list of locales",
+          55,
+          "assertion"
+        ],
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > natural > sorts elements according to locale-specific rules",
+          3024,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts while removing special characters",
+          46,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/index.test.ts",
+          "index > allows to register the plugin before a recommended config",
+          31,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/compare/compute-comparators.test.ts",
+          "compute-comparators > should return an empty array if the main comparator is the unsorted comparator",
+          36,
+          "assertion"
+        ],
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/can-report-errors.test.ts",
+          "canReportErrors > ignores errors the rule does not report",
+          109,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/compute-ordered-value.test.ts",
+          "compute-ordered-value > returns the negated value if order is 'desc'",
+          12,
+          "assertion"
+        ],
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/compare-alphabetically.test.ts",
+          "compare-alphabetically > sorts by order desc",
+          19,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-arrays.test.ts",
+          "sort-arrays > subgroup-order > fallback sorts by subgroup order through overriding groups option",
+          5788,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > line-length > sorts class members",
+          10077,
+          "assertion"
+        ],
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > preserves block order when only the fallback sort differs",
+          3130,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > natural > sorts class members",
+          5572,
+          "assertion"
+        ],
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/index.test.ts",
+          "index > allows to register the plugin before a recommended config",
+          31,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > custom > sorts objects with identifier and literal keys",
+          11086,
+          "assertion"
+        ],
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-heritage-clauses.test.ts",
+          "sort-heritage-clauses > custom > sorts simple heritage clauses",
+          2631,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-interfaces.test.ts",
+          "sort-interfaces > natural > allows sorting by value",
+          5477,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > does not enforce sorting with sortBy: value",
+          11438,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
+    "project": "perfectionist",
+    "point": "m-fast",
+    "stem": "perfectionist.m-fast.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:41:53.472Z",
+      "end": "2026-12-19T21:57:38.295Z",
+      "ms": 944821.41903,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 261,
+      "Survived": 40,
+      "CompileError": 7,
+      "NoCoverage": 6,
+      "Timeout": 2
+    },
+    "score": 85.11,
+    "bytes": 686885,
+    "slimBytes": 45702,
+    "targeted": 46,
+    "total": 316,
+    "phases": {
+      "typecheck": 8583,
+      "batch": 82900,
+      "isolated": 787381,
+      "startup": 1517,
+      "dryRun": 63772,
+      "total": 944153
+    },
+    "cached": 0,
+    "reasons": [
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "worker-hang",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test",
+      "unrepeatable-test"
+    ],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "czwxcvw3tbc6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > allows to remove special characters",
+          2797,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7rbw5hj36dfb",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "91k76d1vn332",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "7j09fg52hy47",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "6xt2dnvybq6s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases",
+          381,
+          "assertion"
+        ],
+        [
+          "qrqdf7rgyfpn",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts several unsorted case name groups in one pass",
+          449,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with return statements",
+          35,
+          "assertion"
+        ],
+        [
+          "62c3w3xe1hxy",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qfgb5856df2g",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "7s2j1y8fksn9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "d78ed5qwenww",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "pmyn8xh5gg2y",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "ddeekk3y8fas",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "2pxxszk4crns",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "y0d9c4z39qq9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "f99zcn6jy2d9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "zfc9rneky6js",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qrjtj13yt37j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "fj7wdg1m39gd",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qjdm2qg94815",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "qdfp0wkyn9rt",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "b2471jyj70t9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "vgmsbzs3vwk9",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "0zx6rzq4zc2j",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "wpnn65tbbs03",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "h4stwf5rt98s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > works with groups with default",
+          2703,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "tet6xxabwnf0",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "keyz5n24zdsz",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with grouped cases with default",
+          485,
+          "assertion"
+        ],
+        [
+          "8jbwpy06v5c6",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts unary numeric literal cases",
+          3178,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > sorts switch cases with block statements",
+          204,
+          "assertion"
+        ],
+        [
+          "4jmxd26a0k9s",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > sorts switch cases with block statements",
+          2284,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "j106s5c5137b",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > alphabetical > works with groups with default",
+          659,
+          "assertion"
+        ],
+        [
+          "r9era1mre77m",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > misc > default should be last",
+          3372,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "v2w63s3j47by",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > desc order > returns 1 if first node is shorter",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > asc order > returns 1 if first node is longer",
+          9,
+          "assertion"
+        ],
+        [
+          "gp1m93c4jwmr",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > desc order > returns 1 if first node is shorter",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "cp29rafmvvks",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should remove special characters when option is 'remove'",
+          27,
+          "assertion"
+        ],
+        [
+          "ty9yy00gjvsp",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while removing special characters",
+          49,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "z14f38ay1nbn",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should trim left leading special characters when option is 'trim'",
+          43,
+          "assertion"
+        ],
+        [
+          "z14f38ay1nbn",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while trimming special characters",
+          40,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3yseqcsgbx6n",
+          "Killed",
+          "test/utils/compare/build-string-formatter.test.ts",
+          "build-string-formatter > special characters > should trim left leading special characters when option is 'trim'",
+          43,
+          "assertion"
+        ],
+        [
+          "3yseqcsgbx6n",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts while trimming special characters",
+          40,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mdfnk50cjhqq",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wk0c9hp7ycan",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "mgdem9p1zfmb",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "wy5y81mygpaf",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "xfw8wtf7bj56",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bseve0n613v7",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > handles group overrides and newlinesBetween entries",
+          50,
+          "assertion"
+        ],
+        [
+          "bseve0n613v7",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order through overriding groups option",
+          5791,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "dzjf0exbb73d",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "y9j7egj3x26f",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "e2dpsrr7v45q",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in asc order",
+          8,
+          "assertion"
+        ],
+        [
+          "7csg7d5tp198",
+          "Killed",
+          "test/utils/compare/build-subgroup-order-comparator.test.ts",
+          "build-subgroup-order-comparator > sorts nodes within the same subgroup in desc order",
+          22,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "y218w25yvqta",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "t5xh9kzhemka",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "1rmf6228vef3",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "85yf5vffwd5s",
+          "Killed",
+          "test/rules/sort-intersection-types.test.ts",
+          "sort-intersection-types > custom > sorts intersection types",
+          5319,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "tc8cmpfq1pxw",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives minimum priority to characters not in the alphabet",
+          58,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts by order asc",
+          16,
+          "assertion"
+        ],
+        [
+          "ktpkmn24yxcq",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives minimum priority to characters not in the alphabet",
+          58,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > sorts ignoring case",
+          31,
+          "assertion"
+        ],
+        [
+          "wdwe7j2q0wfk",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/utils/compare/compare-by-custom-sort.test.ts",
+          "compare-by-custom-sort > gives maximum priority to void",
+          77,
+          "assertion"
+        ],
+        [
+          "mw2rm5507abs",
+          "Killed",
+          "test/rules/sort-imports.test.ts",
+          "sort-imports > custom > sorts imports by specifier names when sortBy is \"specifier\"",
+          10741,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts with a list of locales",
+          55,
+          "assertion"
+        ],
+        [
+          "ssnwqsc71r82",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > natural > sorts elements according to locale-specific rules",
+          3024,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "e8fpnt19wwnd",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order desc",
+          19,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order asc",
+          13,
+          "assertion"
+        ],
+        [
+          "nzr07vfydeze",
+          "Killed",
+          "test/utils/compare/compare-naturally.test.ts",
+          "natural > sorts by order desc",
+          19,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/compare/compute-comparators.test.ts",
+          "compute-comparators > should return an empty array if the main comparator is the unsorted comparator",
+          36,
+          "assertion"
+        ],
+        [
+          "jgsakrrbg6r1",
+          "Killed",
+          "test/utils/can-report-errors.test.ts",
+          "canReportErrors > ignores errors the rule does not report",
+          109,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/compute-ordered-value.test.ts",
+          "compute-ordered-value > returns the negated value if order is 'desc'",
+          12,
+          "assertion"
+        ],
+        [
+          "kt85tx7kns3e",
+          "Killed",
+          "test/utils/compare/build-line-length-comparator.test.ts",
+          "build-line-length-comparator > desc order > returns 1 if first node is shorter",
+          50,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "8w3zkky3mx6y",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > fallback sorts by subgroup order",
+          11342,
+          "assertion"
+        ],
+        [
+          "g746qbgfttx7",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > subgroup-order > fallback sorts by subgroup order",
+          5744,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > line-length > sorts class members",
+          10077,
+          "assertion"
+        ],
+        [
+          "6jmx88hvgqde",
+          "Killed",
+          "test/rules/sort-switch-case.test.ts",
+          "sort-switch-case > line-length > allows to remove special characters",
+          2797,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/rules/sort-classes.test.ts",
+          "sort-classes > natural > sorts class members",
+          5572,
+          "assertion"
+        ],
+        [
+          "c00avwap9qab",
+          "Killed",
+          "test/index.test.ts",
+          "index > allows to register the plugin before a recommended config",
+          31,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > custom > sorts objects with identifier and literal keys",
+          11086,
+          "assertion"
+        ],
+        [
+          "n55ve8gnjgzx",
+          "Killed",
+          "test/rules/sort-array-includes.test.ts",
+          "sort-array-includes > custom > sorts elements according to custom alphabet order",
+          5681,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "v77t32ves4xg",
+          "Killed",
+          "test/rules/sort-object-types.test.ts",
+          "sort-object-types > custom > sorts type members by their value",
+          8760,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > alphabetical > sortBy > allows sorting by value",
+          5130,
+          "assertion"
+        ],
+        [
+          "txzrskcg9v7e",
+          "Killed",
+          "test/rules/sort-objects.test.ts",
+          "sort-objects > subgroup-order > does not enforce sorting with sortBy: value",
+          11438,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
     "project": "ms",
     "point": "m-cold",
     "stem": "ms.m-cold.1",
