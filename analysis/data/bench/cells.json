@@ -27464,6 +27464,150 @@
   },
   {
     "project": "sprintf",
+    "point": "m-parallel",
+    "stem": "sprintf.m-parallel.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:34:15.502Z",
+      "end": "2026-12-19T22:34:50.404Z",
+      "ms": 34900.75705,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355901,
+    "slimBytes": 41141,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 32934,
+      "startup": 510,
+      "dryRun": 290,
+      "total": 33734
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-parallel",
+    "stem": "sprintf.m-parallel.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:34:50.492Z",
+      "end": "2026-12-19T22:35:25.501Z",
+      "ms": 35008.036115,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355903,
+    "slimBytes": 41141,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 33480,
+      "startup": 399,
+      "dryRun": 278,
+      "total": 34157
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
+    "point": "m-parallel",
+    "stem": "sprintf.m-parallel.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/sprintf.js",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--parallel-units"
+      ],
+      "start": "2026-12-19T22:35:25.588Z",
+      "end": "2026-12-19T22:35:59.539Z",
+      "ms": 33949.762869000006,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 214,
+      "Survived": 63,
+      "NoCoverage": 19
+    },
+    "score": 72.3,
+    "bytes": 355899,
+    "slimBytes": 41141,
+    "targeted": 82,
+    "total": 296,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 32375,
+      "startup": 388,
+      "dryRun": 614,
+      "total": 33377
+    },
+    "cached": 0,
+    "reasons": [],
+    "tests": 28,
+    "runner": "mocha",
+    "version": "12.0.3",
+    "differences": []
+  },
+  {
+    "project": "sprintf",
     "point": "test",
     "stem": "sprintf.test.1",
     "timer": {

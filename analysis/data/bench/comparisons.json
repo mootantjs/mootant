@@ -49183,5 +49183,29 @@
     "cachedInControl": [],
     "fingerprint": "eac7708b0110a6d367ac46dfd7107bf5459299d307ab2b197d64d8f9cb0c86c2",
     "changed": []
+  },
+  {
+    "stem": "sprintf.m-parallel.1",
+    "control": "sprintf.m-cold.1",
+    "subset": false,
+    "total": 296,
+    "fingerprint": "69f2e61874c6b0d871f58a5b810fa5ca887b5c08c5a2405116c0c55b0c0d458d",
+    "changed": []
+  },
+  {
+    "stem": "sprintf.m-parallel.2",
+    "control": "sprintf.m-cold.1",
+    "subset": false,
+    "total": 296,
+    "fingerprint": "69f2e61874c6b0d871f58a5b810fa5ca887b5c08c5a2405116c0c55b0c0d458d",
+    "changed": []
+  },
+  {
+    "stem": "sprintf.m-parallel.3",
+    "control": "sprintf.m-cold.1",
+    "subset": false,
+    "total": 296,
+    "fingerprint": "69f2e61874c6b0d871f58a5b810fa5ca887b5c08c5a2405116c0c55b0c0d458d",
+    "changed": []
   }
 ]
