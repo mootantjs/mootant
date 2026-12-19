@@ -1,0 +1,442 @@
+[
+  {
+    "id": "249",
+    "line": 167,
+    "mutator": "ConditionalExpression",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "250",
+    "line": 167,
+    "mutator": "ConditionalExpression",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "251",
+    "line": 167,
+    "mutator": "EqualityOperator",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "252",
+    "line": 167,
+    "mutator": "BlockStatement",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "253",
+    "line": 168,
+    "mutator": "CallExpression",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "254",
+    "line": 170,
+    "mutator": "BlockStatement",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "256",
+    "line": 171,
+    "mutator": "StringLiteral",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "265",
+    "line": 183,
+    "mutator": "BlockStatement",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "267",
+    "line": 184,
+    "mutator": "StringLiteral",
+    "full": "NoCoverage",
+    "scoped": "NoCoverage",
+    "restart": "NoCoverage"
+  },
+  {
+    "id": "216",
+    "line": 151,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "217",
+    "line": 152,
+    "mutator": "CallExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "230",
+    "line": 158,
+    "mutator": "BlockStatement",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "231",
+    "line": 159,
+    "mutator": "AssignmentOperator",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Survived"
+  },
+  {
+    "id": "232",
+    "line": 160,
+    "mutator": "ArrayDeclaration",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "233",
+    "line": 160,
+    "mutator": "ArrayDeclaration",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Survived"
+  },
+  {
+    "id": "234",
+    "line": 161,
+    "mutator": "ConditionalExpression",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "235",
+    "line": 161,
+    "mutator": "ConditionalExpression",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "236",
+    "line": 161,
+    "mutator": "EqualityOperator",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "237",
+    "line": 161,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "238",
+    "line": 162,
+    "mutator": "CallExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "239",
+    "line": 163,
+    "mutator": "ConditionalExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "240",
+    "line": 163,
+    "mutator": "EqualityOperator",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "241",
+    "line": 163,
+    "mutator": "MethodExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "242",
+    "line": 163,
+    "mutator": "StringLiteral",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "243",
+    "line": 163,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "244",
+    "line": 164,
+    "mutator": "ConditionalExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "245",
+    "line": 164,
+    "mutator": "ConditionalExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "246",
+    "line": 164,
+    "mutator": "EqualityOperator",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Killed"
+  },
+  {
+    "id": "247",
+    "line": 164,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "248",
+    "line": 165,
+    "mutator": "CallExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "257",
+    "line": 175,
+    "mutator": "BlockStatement",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "259",
+    "line": 176,
+    "mutator": "StringLiteral",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Survived"
+  },
+  {
+    "id": "208",
+    "line": 145,
+    "mutator": "ConditionalExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "209",
+    "line": 145,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "207",
+    "line": 145,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "210",
+    "line": 149,
+    "mutator": "ArrayDeclaration",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "211",
+    "line": 150,
+    "mutator": "ConditionalExpression",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "213",
+    "line": 151,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "214",
+    "line": 151,
+    "mutator": "ConditionalExpression",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "215",
+    "line": 151,
+    "mutator": "EqualityOperator",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "218",
+    "line": 154,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "220",
+    "line": 154,
+    "mutator": "EqualityOperator",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "219",
+    "line": 154,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "221",
+    "line": 154,
+    "mutator": "BlockStatement",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "223",
+    "line": 155,
+    "mutator": "StringLiteral",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "224",
+    "line": 157,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "225",
+    "line": 157,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "226",
+    "line": 157,
+    "mutator": "EqualityOperator",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "228",
+    "line": 158,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "229",
+    "line": 158,
+    "mutator": "ConditionalExpression",
+    "full": "Killed",
+    "scoped": "Killed",
+    "restart": "Killed"
+  },
+  {
+    "id": "260",
+    "line": 180,
+    "mutator": "BlockStatement",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "261",
+    "line": 181,
+    "mutator": "AssignmentOperator",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "262",
+    "line": 183,
+    "mutator": "ConditionalExpression",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  },
+  {
+    "id": "263",
+    "line": 183,
+    "mutator": "ConditionalExpression",
+    "full": "Survived",
+    "scoped": "Survived",
+    "restart": "Survived"
+  },
+  {
+    "id": "264",
+    "line": 183,
+    "mutator": "EqualityOperator",
+    "full": "RuntimeError",
+    "scoped": "RuntimeError",
+    "restart": "RuntimeError"
+  }
+]

@@ -1,0 +1,110 @@
+diff --git a/review/reuse/check.ts b/review/reuse/check.ts
+new file mode 100644
+index 0000000..e9618a3
+--- /dev/null
++++ b/review/reuse/check.ts
+@@ -0,0 +1,37 @@
++import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++import { execFileSync } from 'node:child_process'
++import { join } from 'node:path'
++
++let [report, base] = process.argv.slice(2)
++let record = JSON.parse(readFileSync(report!, 'utf8')).files['src/sprintf.js']
++let repo = join(base!, 'case-0')
++let source = readFileSync(join(repo, 'src/sprintf.js'), 'utf8')
++strictEqual(source, record.source)
++let results = []
++for (let id of ['original', '231', '233', '259']) {
++  let directory = join(base!, 'ordinary-' + id)
++  mkdirSync(directory)
++  mkdirSync(join(directory, 'src'))
++  copyFileSync(join(repo, 'package.json'), join(directory, 'package.json'))
++  cpSync(join(repo, 'test'), join(directory, 'test'), { recursive: true })
++  let text = source
++  if (id !== 'original') {
++    let item = record.mutants.find((entry: { id: string }) => entry.id === id)
++    strictEqual(item.status, 'Killed')
++    let { start, end } = item.location
++    strictEqual(start.line, end.line)
++    let offset = source.split('\n').slice(0, start.line - 1).join('\n').length
++    text = source.slice(0, offset + start.column) + item.replacement + source.slice(offset + end.column)
++  }
++  writeFileSync(join(directory, 'src/sprintf.js'), text)
++  let executable = join(repo, 'node_modules/mocha/bin/mocha.js')
++  let run = execFileSync(process.execPath, [executable, '--reporter', 'json', 'test/*.js'], {
++    cwd: directory,
++    encoding: 'utf8',
++  })
++  let { passes, failures, pending } = JSON.parse(run).stats
++  strictEqual(passes, 28)
++  results.push({ id, passes, failures, pending })
++}
++console.log(JSON.stringify(results, null, 2))
+diff --git a/review/reuse/compare.ts b/review/reuse/compare.ts
+new file mode 100644
+index 0000000..76b6e47
+--- /dev/null
++++ b/review/reuse/compare.ts
+@@ -0,0 +1,33 @@
++import { readFileSync } from 'node:fs'
++import { strictEqual } from 'node:assert'
++
++interface Entry {
++  id: string
++  location: { start: { line: number } }
++  mutatorName: string
++  replacement: string
++  status: string
++}
++
++/** Uses the edit, not the id, when the scope of mutation changes. */
++function key(entry: Entry): string {
++  return JSON.stringify([entry.location, entry.mutatorName, entry.replacement])
++}
++
++let [, , first, dir] = process.argv
++let [file, left, right] = [first, dir + '/0.json', dir + '/1.json'].map(name => JSON.parse(readFileSync(name!, 'utf8')).files['src/sprintf.js'])
++strictEqual(file.source, left.source)
++strictEqual(file.source, right.source)
++strictEqual(left.mutants.length, right.mutants.length)
++let output = []
++for (let entry of left.mutants) {
++  let matches = file.mutants.filter((item: Entry) => key(item) === key(entry))
++  let alone = right.mutants.filter((item: Entry) => key(item) === key(entry))
++  strictEqual(matches.length, 1)
++  strictEqual(alone.length, 1)
++  output.push({
++    id: matches[0].id, line: entry.location.start.line, mutator: entry.mutatorName,
++    full: matches[0].status, scoped: entry.status, restart: alone[0].status,
++  })
++}
++console.log(JSON.stringify(output, null, 2))
+diff --git a/review/reuse/run.sh b/review/reuse/run.sh
+new file mode 100644
+index 0000000..e6906b9
+--- /dev/null
++++ b/review/reuse/run.sh
+@@ -0,0 +1,22 @@
++#!/usr/bin/env bash
++# Limit the comparison to the parser. Compare by edit, since Stryker reassigns ids.
++set -euo pipefail
++bench=$(realpath "$1")
++repo="$bench/projects/sprintf"
++base=$(mktemp -d -p "$PWD" reuse-XXXXXXXX)
++echo "$base"
++export STRYKER_TELEMETRY_DISABLE=true
++for n in 0 1; do
++  dir="$base/case-$n"
++  mkdir "$dir"
++  cp -a "$repo"/{test,src,package.json,stryker.bench.json} "$dir/"
++  cp -al "$repo/node_modules" "$dir/"
++  (
++    cd "$dir"
++    node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.bench.json \
++      --mutate src/sprintf.js:145-186 --maxTestRunnerReuse "$n" > run.log
++    cp reports/bench/mutation.json "$base/$n.json"
++  )
++done
++node review/reuse/compare.ts "$bench/runs/sprintf.s-cold.1.json" "$base" > "$base/result.json"
++node review/reuse/check.ts "$bench/runs/sprintf.s-cold.1.json" "$base" > "$base/check.json"
