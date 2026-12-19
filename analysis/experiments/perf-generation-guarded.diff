@@ -1,0 +1,86 @@
+diff --git a/core/parser/parse-program.ts b/core/parser/parse-program.ts
+index 62d0a52..2c65345 100644
+--- a/core/parser/parse-program.ts
++++ b/core/parser/parse-program.ts
+@@ -1,6 +1,6 @@
+ import type { ParseResult, OxcError, Program } from 'oxc-parser'
+ 
+-import { parseSync } from 'oxc-parser'
++import { parseWithTransfer } from './parse-with-transfer'
+ 
+ import type { ParseSettings } from '../../types/source/parse-settings'
+ 
+@@ -58,14 +58,14 @@ export function parseProgram(
+ ): ParsedProgram {
+   let { options } = settings
+   let text = blankHashbang(source.slice(0, settings.length))
+-  let result = parseSync(file, text, { ...options, preserveParens: true })
++  let result = parseWithTransfer(file, text, { ...options, preserveParens: true })
+   if (
+     result.errors.length > 0 &&
+     options.sourceType === 'unambiguous' &&
+     options.lang === 'jsx' &&
+     !result.module.hasModuleSyntax
+   ) {
+-    let commonjsResult = parseSync(file, text, {
++    let commonjsResult = parseWithTransfer(file, text, {
+       ...options,
+       sourceType: 'commonjs',
+       preserveParens: true,
+diff --git a/core/parser/parse-with-transfer.ts b/core/parser/parse-with-transfer.ts
+new file mode 100644
+index 0000000..15a6d30
+--- /dev/null
++++ b/core/parser/parse-with-transfer.ts
+@@ -0,0 +1,30 @@
++import type { ParserOptions, ParseResult } from 'oxc-parser'
++
++import { rawTransferSupported, parseSync } from 'oxc-parser'
++
++let enabled = rawTransferSupported()
++
++/**
++ * Try AST transfer while memory can be reserved. Retry through the default
++ * route only on the allocation failure observed with oxc-parser 0.163.0.
++ */
++export function parseWithTransfer(
++  file: string,
++  text: string,
++  options: ParserOptions,
++): ParseResult {
++  if (enabled) {
++    try {
++      return parseSync(file, text, { ...options, rawTransfer: true })
++    } catch (error) {
++      if (
++        !(error instanceof Error) ||
++        error.message !== 'Failed to allocate raw transfer buffer'
++      ) {
++        throw error
++      }
++      enabled = false
++    }
++  }
++  return parseSync(file, text, options)
++}
+diff --git a/core/text/parse-statement.ts b/core/text/parse-statement.ts
+index 8f64b2e..fc77792 100644
+--- a/core/text/parse-statement.ts
++++ b/core/text/parse-statement.ts
+@@ -1,6 +1,6 @@
+ import type { Function as FunctionNode, Statement } from 'oxc-parser'
+ 
+-import { parseSync } from 'oxc-parser'
++import { parseWithTransfer } from '../parser/parse-with-transfer'
+ 
+ import type { TextContext } from '../../types/source/text-context'
+ import type { ParsedFile } from '../../types/source/parsed-file'
+@@ -40,7 +40,7 @@ export function parseStatement(
+ ): Statement | null {
+   let keyword = context.async ? 'async function' : 'function'
+   let prefix = `${keyword}${context.generator ? '*' : ''} read() {`
+-  let { program, errors } = parseSync(
++  let { program, errors } = parseWithTransfer(
+     `statement.${lang}`,
+     `${prefix}${code}}`,
+     {

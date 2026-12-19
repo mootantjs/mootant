@@ -23,7 +23,7 @@ set -euo pipefail
 root=$PWD
 lab=$(mktemp -d)
 git fetch origin analysis/2026-12
-git archive FETCH_HEAD analysis/bench/generation analysis/architecture/verdicts.sh analysis/tools/compare-verdicts.mjs analysis/experiments/perf-generation-stmt.diff analysis/experiments/perf-generation-raw.diff | tar -x -C "$lab"
+git archive FETCH_HEAD analysis/bench/generation analysis/architecture/verdicts.sh analysis/tools/compare-verdicts.mjs analysis/experiments/perf-generation-stmt.diff analysis/experiments/perf-generation-raw.diff analysis/experiments/perf-generation-guarded.diff | tar -x -C "$lab"
 scripts=$lab/analysis/bench/generation
 cat "$lab"/analysis/experiments/*.diff
 git worktree add --detach "$lab/control" HEAD
@@ -38,7 +38,7 @@ SKIP_SIMPLE_GIT_HOOKS=1 pnpm install --frozen-lockfile
 
 ## Что сделать
 
-1. Проверь два патча порознь, затем вместе. Используй один механизм выбора способа переноса для синхронного parseSync. Не меняй язык, sourceType, preserveParens, длину текста, удаление hashbang или условия второго вызова.
+1. Проверь исходные патчи stmt и raw порознь. Для совместной проверки примени отдельный патч guarded на исходную базу. Он меняет оба места и добавляет возврат к обычному режиму на конкретной ошибке выделения памяти. Используй один механизм выбора способа переноса для синхронного parseSync. Не меняй язык, sourceType, preserveParens, длину текста, удаление hashbang или условия второго вызова.
 2. При отсутствии поддержки `rawTransferSupported()` оставь обычный путь. Разбери поведение выделения памяти в изолированном процессе при низком лимите. Возврат к обычному чтению при отказе должен сохранить исходные диагностики. Не перехватывай произвольные ошибки разбора ради повтора. Если отказ нельзя безопасно распознать до вызова, сохрани обычный режим по умолчанию.
 3. Проверь вывод при иной архитектуре или подставном отрицательном ответе функции поддержки, в нескольких процессах и на первой поддерживаемой версии Node. Если остаётся только opt-in, зафиксируй предложение отдельно для решения автора, не добавляй молча параметр CLI.
 
@@ -51,7 +51,7 @@ pnpm build
 cd "$lab/control"
 python3 "$scripts/run.py" "$lab/list" base=. stmt="$root" --rounds 6 --tasks core,dense
 node --expose-gc "$scripts/statements.mjs" base=. stmt="$root" > "$lab/phase.jsonl"
-python3 "$scripts/table.py" "$lab/phase.jsonl"
+python3 "$scripts/table.py" "$lab/list/list.jsonl" "$lab/phase.jsonl"
 node --expose-gc "$scripts/phase.mjs" base=. raw="$root" > "$lab/raw.jsonl"
 python3 "$scripts/table.py" "$lab/raw.jsonl"
 node "$scripts/memory.mjs" base=. stmt="$root" > "$lab/memory.jsonl"
