@@ -1,0 +1,100 @@
+diff --git a/adapters/jest/index.ts b/adapters/jest/index.ts
+index 05e4282..0492189 100644
+--- a/adapters/jest/index.ts
++++ b/adapters/jest/index.ts
+@@ -9,9 +9,9 @@ export type { JestAdapterOptions } from './types/jest-adapter-options'
+ /**
+  * Creates the adapter that runs mutants with the project's Jest 29.7 or later,
+  * such as `jestAdapter({ command: 'jest --config jest.unit.js' })` in
+- * `run.runner`. It has no parallel units: the units of a test file run as one
+- * chain on a warm worker, and the check at the end of the chain takes back the
+- * facts of its warm units when the file fails only on warm state.
++ * `run.runner`. When parallel units are explicitly enabled,
++ * each slot rechecks every project/file on its own worker. A warm failure
++ * invalidates warm results on all slots before the plan returns.
+  *
+  * @param options - Test command, when not the one of the test scripts, extra
+  *   environment variables, and whether every unit gets a new worker.
+@@ -20,6 +20,7 @@ export type { JestAdapterOptions } from './types/jest-adapter-options'
+ export function jestAdapter(options: JestAdapterOptions = {}): TestAdapter {
+   return {
+     start: context => startJestSession(context, options),
++    parallelUnits: true,
+     name: 'jest',
+     batch: false,
+     version,
+diff --git a/adapters/jest/run-isolated.ts b/adapters/jest/run-isolated.ts
+index 22ce62d..71fad3b 100644
+--- a/adapters/jest/run-isolated.ts
++++ b/adapters/jest/run-isolated.ts
+@@ -112,15 +112,43 @@ export async function runIsolated(
+     })
+     chains.set(unit.file, chain)
+   }
++  let parallel = handle.context.parallelUnits === true && pool.size > 1
++  let groups = [...chains.values()]
++  let warm = new Map<number, string>()
++  if (parallel) {
++    groups = Array.from({ length: pool.size }, () => [])
++    // Pin each subchain to one slot, preserving the order of its own units.
++    // Originals and confirmations retain their index in the full plan.
++    let cursor = 0
++    for (let chain of chains.values()) {
++      for (let planned of chain) {
++        groups[cursor++ % pool.size]!.push(planned)
++        if (!handle.freshWorkers && !state.noFacts.has(planned.key)) {
++          warm.set(planned.index, planned.key)
++        }
++      }
++    }
++    groups = groups.filter(group => group.length > 0)
++  }
++  let tainted = false
+   let facts = await runInPool(
+-    [...chains].map(([file, chain]) => ({
+-      run: () => runChain(handle, chain),
+-      key: file,
++    groups.map((chain, index) => ({
++      run: () => runChain(handle, chain, parallel ? () => {
++        tainted = true
++      } : undefined),
++      key: String(index),
+     })),
+     pool.size,
+   )
+   let late = [...state.lateTransforms]
+   let units = facts.flat()
++  if (tainted) {
++    // Do not allow a passing shard to hide a warm failure on a different slot.
++    for (let key of warm.values()) {
++      state.noFacts.add(key)
++    }
++    units = units.filter(unit => !warm.has(unit.unit))
++  }
+   for (let { inputs } of units) {
+     if (inputs) {
+       inputs.dependencies = [
+@@ -227,6 +255,7 @@ async function runIsolatedUnit(
+ async function runChain(
+   handle: JestHandle,
+   chain: readonly PlannedUnit[],
++  invalidate?: () => void,
+ ): Promise<IsolatedFacts[]> {
+   let { freshWorkers, state, pool } = handle
+   let attempts: UnitAttempt[] = [
+@@ -246,7 +275,14 @@ async function runChain(
+       })),
+       1,
+     )
+-    let warm = await checkRepeatable(handle, slot, listEvidence(ran))
++    // On parallel plans even a pass-only shard receives a negative control.
++    let targets = invalidate === undefined ?
++        listEvidence(ran)
++      : listEvidence(ran.map(unit => ({ ...unit, facts: null })))
++    let warm = await checkRepeatable(handle, slot, targets)
++    if (warm.size > 0) {
++      invalidate?.()
++    }
+     let takenBack = warm.size > 0 ? ran.filter(({ clean }) => !clean) : []
+     for (let { planned } of takenBack) {
+       state.noFacts.add(planned.key)

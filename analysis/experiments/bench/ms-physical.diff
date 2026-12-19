@@ -1,0 +1,21 @@
+diff --git a/scripts/audit/ms-physical.sh b/scripts/audit/ms-physical.sh
+new file mode 100644
+index 0000000..28547e6
+--- /dev/null
++++ b/scripts/audit/ms-physical.sh
+@@ -0,0 +1,15 @@
++#!/usr/bin/env bash
++# This harness expects a clean, disposable worktree and an idle host.
++set -euo pipefail
++bench=$(cd "${1:?pass prepared benchmark directory}" && pwd)
++oracle=$(realpath "${2:?pass adapter-oracle/oracle.mjs}")
++root=$PWD
++test ! -e ms
++mkdir temporary
++export TMPDIR="$root/temporary" CI=1
++unset NODE_OPTIONS
++cp -a --reflink=auto "$bench/projects/ms" ms
++if test -d ms/node_modules/.cache; then mv ms/node_modules/.cache prior; fi
++node "$oracle" --project "$root/ms" --report "$bench/runs/ms.m-cold.1.json" \
++  --cmd 'node node_modules/jest/bin/jest.js --runInBand --env node --no-coverage --json --outputFile={json}' \
++  --workers 3 --variant paren --work "$root/copies" --out "$root/physical.jsonl"

@@ -20,7 +20,7 @@ trap 'if [[ -d "$root/dist" ]]; then mv "$root/dist" "$matrix/last"; fi; mv "$ma
 for variant in "$@"; do
   cp -a "$dest/$variant-1.build" dist
   export PARALLEL_JEST=no
-  case "$variant" in lanes|cache|late) PARALLEL_JEST=yes;; esac
+  case "$variant" in lanes|cache|late|compact|both|ahead) PARALLEL_JEST=yes;; esac
   bash "$matrix/check.sh" "$matrix/$variant" > "$matrix/$variant.log" 2>&1
   mv dist "$matrix/$variant.build"
   for runner in node-test jest mocha vitest; do

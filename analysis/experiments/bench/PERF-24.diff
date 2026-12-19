@@ -1,0 +1,24 @@
+diff --git a/adapters/jest/worker/create-test-runner.ts b/adapters/jest/worker/create-test-runner.ts
+index 098d6b2..7ebb2fb 100644
+--- a/adapters/jest/worker/create-test-runner.ts
++++ b/adapters/jest/worker/create-test-runner.ts
+@@ -258,6 +258,19 @@ export function createTestRunner(
+         return await call()
+       } finally {
+         track(event, state)
++        // Probe only. Keep the event and state through the last user hook.
++        // Skip location formatting at result collection for a plain runner.
++        let runner = projects.get(config.id)!.config.testRunner
++        if (
++          unit.mutant !== null &&
++          previous === undefined &&
++          /[/\\]jest-circus[/\\]build[/\\]runner\.js$/u.test(runner)
++        ) {
++          let descriptor = Object.getOwnPropertyDescriptor(state, 'includeTestLocationInResult')
++          if (descriptor?.value === true && descriptor.writable) {
++            Reflect.set(state, 'includeTestLocationInResult', false)
++          }
++        }
+       }
+     }
+ 

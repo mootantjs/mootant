@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { isDeepStrictEqual } from 'node:util'
 import path from 'node:path'
 
 /**
@@ -16,6 +17,10 @@ function summarize(directory: string, variants: string[], rounds: number) {
   let control = []
   let matrix = []
   let lanes = path.basename(directory) === 'lane-results'
+  let complete = ['lane-results', 'format-results', 'ahead-results'].includes(
+    path.basename(directory),
+  )
+  let reference: Record<string, unknown>[] = []
 
   let baselineVerdicts
   let command
@@ -66,6 +71,7 @@ function summarize(directory: string, variants: string[], rounds: number) {
       assert.equal(summary.totalCached, command.includes('--no-cache') ? null : 0)
       if (variant === 'base' && round === 1) {
         baselineVerdicts = []
+        reference = mutants
         for (let item of mutants) {
           baselineVerdicts.push([
             item.id,
@@ -85,7 +91,25 @@ function summarize(directory: string, variants: string[], rounds: number) {
       assert.equal(comparison.proto.mutants, mutants.length)
       assert.equal(comparison.compared, 'status, file, test, cause')
       assert.equal(comparison.differences, strict.differences.length)
+      let changed: Record<string, number> = {}
+      if (complete) {
+        // Count even changes outside --strict, including time and recheck flags.
+        for (let [index, item] of mutants.entries()) {
+          let original = reference[index] ?? {}
+          let keys = new Set([...Object.keys(item), ...Object.keys(original)])
+          for (let key of keys) {
+            if (!isDeepStrictEqual(original[key], item[key])) {
+              changed[key] = (changed[key] ?? 0) + 1
+            }
+          }
+        }
+      }
       trials.push({
+        ...(complete && {
+          changedFieldsByPosition: changed,
+          parallel: report.parallelUnits === true,
+          isolated: summary.totalIsolated,
+        }),
         variant,
         extra,
         round,
@@ -159,6 +183,8 @@ function summarize(directory: string, variants: string[], rounds: number) {
 let [, , destination, ...directories] = process.argv
 assert.ok(destination && directories.length > 0, 'Pass output and trial directories.')
 let known: Record<string, [string, string[], number]> = {
+  'ahead-results': ['jest-ahead', ['base', 'ahead'], 3],
+  'format-results': ['jest-format', ['base', 'compact', 'both'], 3],
   'lane-results': ['jest-lanes', ['base', 'lanes', 'cache', 'late'], 4],
   'jest-results': ['jest-ms', ['base', 'location', 'compile'], 3],
   'perf-sprintf': ['preload-sprintf', ['base', 'bundle'], 4],
