@@ -1,0 +1,51 @@
+ROUND 1 STAGE types
+2026-12-19T13:33:33
+[ERROR] ENOSPC: no space left on device, open '/workspace/work/base/_tmp_400943_0dd5b41839c6972cc2ec7f61ba744291'
+For help, run: pnpm help run
+
+real	0m0.768s
+user	0m0.742s
+sys	0m0.120s
+EXIT 1 pnpm test:types
+2026-12-19T13:33:33
+ROUND 1 STAGE usage
+2026-12-19T13:33:42
+[ERROR] ENOSPC: no space left on device, open '/workspace/work/base/_tmp_401340_8c869710345a97d2cb13a85416150d60'
+For help, run: pnpm help run
+
+real	0m0.960s
+user	0m0.861s
+sys	0m0.193s
+EXIT 1 pnpm test:usage
+2026-12-19T13:33:43
+ROUND 1 STAGE unit
+2026-12-19T13:33:44
+[ERROR] ENOSPC: no space left on device, open '/workspace/work/base/_tmp_401390_bfb6e537cf9f652728a7773117ec0094'
+For help, run: pnpm help run
+
+real	0m1.786s
+user	0m1.185s
+sys	0m0.705s
+EXIT 1 pnpm test:unit --reporter=default --reporter=json --outputFile.json=../unit-1.json
+2026-12-19T13:33:45
+ROUND 2 STAGE css
+2026-12-19T13:33:46
+[ERROR] ENOSPC: no space left on device, open '/workspace/work/base/_tmp_401447_8a5520f14069e1f3309c221a92420a61'
+For help, run: pnpm help run
+
+real	0m1.747s
+user	0m1.242s
+sys	0m0.634s
+EXIT 1 pnpm test:css
+2026-12-19T13:33:48
+ROUND 2 STAGE format
+2026-12-19T13:33:48
+$ prettier --check "**/*.{js,ts,json,md,yml}"
+Checking formatting...
+All matched files use Prettier code style!
+
+real	0m48.007s
+user	0m58.723s
+sys	0m4.388s
+EXIT 0 pnpm test:format
+2026-12-19T13:34:36
