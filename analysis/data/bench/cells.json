@@ -1689,6 +1689,7362 @@
     "differences": []
   },
   {
+    "project": "path-to-regexp",
+    "point": "m-fast",
+    "stem": "path-to-regexp.m-fast.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:01:36.424Z",
+      "end": "2026-12-19T21:02:18.513Z",
+      "ms": 42088.802223,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 856305,
+    "slimBytes": 16692,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 1,
+      "batch": 3776,
+      "isolated": 35440,
+      "startup": 970,
+      "dryRun": 1478,
+      "total": 41666
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5qtx1z3h2cm1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "5qtx1z3h2cm1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sxd1hxwh98gw",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "sxd1hxwh98gw",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tkwsdaxd0kbp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "tkwsdaxd0kbp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "p1zfjm5d0p0x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "p1zfjm5d0p0x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "msa1skabpfks",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "msa1skabpfks",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse \\\\:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /123abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0ex299n9xq7m",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse \\\\:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "0ex299n9xq7m",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /123abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cmkvkv8106s8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "cmkvkv8106s8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cggsc3metq8h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "cggsc3metq8h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r207yv2wyxe9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "r207yv2wyxe9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9sqqpc7teqm0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "9sqqpc7teqm0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qzkke2hvzj38",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "qzkke2hvzj38",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "116wwts63km8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "116wwts63km8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x4z40jzv7j9c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "x4z40jzv7j9c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "trqdqcgmwcw7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "trqdqcgmwcw7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character )",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character )",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6h4dtrv30hdx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "6h4dtrv30hdx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kvv00f4rbhyg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "kvv00f4rbhyg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify wildcard followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /:\"0\" with undefined > should compile { '0': '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo with { decode: false } > should match /caf%C3%A9",
+          297,
+          "assertion"
+        ],
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rvsex65gqy6f",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "rvsex65gqy6f",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y/*b/z', '/x/*a/y/*b/w' ] with undefined > should match /x/foo/y/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y/*b/z', '/x/*a/y/*b/w' ] with undefined > should match /x/foo/y/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "s50p8m78wy15",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "s50p8m78wy15",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kx8xwdegy717",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "kx8xwdegy717",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f4wg2m1wavwj",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "f4wg2m1wavwj",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cyd7sfazz2wd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "cyd7sfazz2wd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { sensitive: true } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /TEST with { sensitive: true } > should match /TEST",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6y421ef6aj7w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "6y421ef6aj7w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {/:test}/bar with { trailing: false } > should match /foo/bar",
+          297,
+          "assertion"
+        ],
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "he8z3s6pfshq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "he8z3s6pfshq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5nnwk23edzhk",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "5nnwk23edzhk",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "51gqrcf22jv9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "51gqrcf22jv9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "z28y5d0kjxmr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "z28y5d0kjxmr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4kxf7cdq0x1t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "4kxf7cdq0x1t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "a5ang9yhyaxy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "a5ang9yhyaxy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t7bmebrz0mms",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "t7bmebrz0mms",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r86fanhprj7n",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "r86fanhprj7n",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "k40yxg97q0x8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "k40yxg97q0x8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "twcw6d124400",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "twcw6d124400",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sw07jf59d854",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "sw07jf59d854",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo-*bar with undefined > should match /a-b-",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo-*bar with undefined > should match /a-b-",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1zfgfpnm6d5g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "1zfgfpnm6d5g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { end: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c/d",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match %25:foo..:bar with { delimiter: '%25' } > should match %25555....222%25",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-fast",
+    "stem": "path-to-regexp.m-fast.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:02:18.597Z",
+      "end": "2026-12-19T21:02:59.565Z",
+      "ms": 40966.832682,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 857644,
+    "slimBytes": 16692,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 2,
+      "batch": 3949,
+      "isolated": 34651,
+      "startup": 735,
+      "dryRun": 1220,
+      "total": 40557
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5qtx1z3h2cm1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "5qtx1z3h2cm1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mgazzyv6vaa6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "mgazzyv6vaa6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse \\\\:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "cggsc3metq8h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "cggsc3metq8h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r207yv2wyxe9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "r207yv2wyxe9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9sqqpc7teqm0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "9sqqpc7teqm0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qzkke2hvzj38",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "qzkke2hvzj38",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "116wwts63km8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "116wwts63km8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x4z40jzv7j9c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "x4z40jzv7j9c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"test\"stuff with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "eh6k919e8w5w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "eh6k919e8w5w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "trqdqcgmwcw7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "trqdqcgmwcw7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character !",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character !",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "yvkre0b9160v",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "yvkre0b9160v",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7te0m58szyk0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "7te0m58szyk0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify wildcard followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /:\"0\" with undefined > should compile { '0': '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo with { decode: false } > should match /caf%C3%A9",
+          297,
+          "assertion"
+        ],
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y-/*b/z', '/x/*a/y-/*b/w' ] with undefined > should match /x/foo/y-/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y-/*b/z', '/x/*a/y-/*b/w' ] with undefined > should match /x/foo/y-/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { sensitive: true } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /TEST with { sensitive: true } > should match /TEST",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {/:test}/bar with { trailing: false } > should match /foo/bar",
+          297,
+          "assertion"
+        ],
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kbh40as787sg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html",
+          297,
+          "assertion"
+        ],
+        [
+          "kbh40as787sg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo-:bar with undefined > should match /a-b",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7qp4jppx207q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html",
+          297,
+          "assertion"
+        ],
+        [
+          "7qp4jppx207q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo-:bar with undefined > should match /a-b",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t7bmebrz0mms",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "t7bmebrz0mms",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "k40yxg97q0x8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "k40yxg97q0x8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5bbysr79jajt",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "5bbysr79jajt",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sw07jf59d854",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "sw07jf59d854",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ekqh329fft0w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html",
+          297,
+          "assertion"
+        ],
+        [
+          "ekqh329fft0w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo-:bar with undefined > should match /a-b",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:a-*b.:c@*d with undefined > should match /a-b.c",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:a-*b.:c@*d with undefined > should match /a-b.c",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a/b@@c--d@@e",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match %25:foo..:bar with { delimiter: '%25' } > should match %25555....222%25",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
+    "project": "path-to-regexp",
+    "point": "m-fast",
+    "stem": "path-to-regexp.m-fast.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "src/index.ts",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--fast"
+      ],
+      "start": "2026-12-19T21:02:59.660Z",
+      "end": "2026-12-19T21:03:39.312Z",
+      "ms": 39651.119381,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 311,
+      "Timeout": 3,
+      "Survived": 29,
+      "NoCoverage": 3
+    },
+    "score": 90.75,
+    "bytes": 857419,
+    "slimBytes": 16692,
+    "targeted": 32,
+    "total": 346,
+    "phases": {
+      "typecheck": 1,
+      "batch": 3742,
+      "isolated": 33133,
+      "startup": 431,
+      "dryRun": 1923,
+      "total": 39232
+    },
+    "cached": 0,
+    "reasons": [
+      "typecheck-skipped"
+    ],
+    "tests": 425,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": [
+      [
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "dfjk26rygfd8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sxd1hxwh98gw",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "sxd1hxwh98gw",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tkwsdaxd0kbp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "tkwsdaxd0kbp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rqew4ba2m6s0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "a29dwdgkeskx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "a29dwdgkeskx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "8rvefb6365r5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "99472q1f25k2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "3y59zzdg3ewv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4s8qyv8yxdpt",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "4s8qyv8yxdpt",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f4eq16t9343t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "f4eq16t9343t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7skcssk9ycm4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "7skcssk9ycm4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "p1zfjm5d0p0x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "p1zfjm5d0p0x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "7gcex04ew223",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "msa1skabpfks",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "msa1skabpfks",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "5n1z46a37jyx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mgazzyv6vaa6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "mgazzyv6vaa6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse \\\\:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "b0ye3a12qgmb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc123",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0ex299n9xq7m",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse \\\\:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "0ex299n9xq7m",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo\\abc:bar with undefined > should match /abcabc123",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zcsrx1zc0cvc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on missing wildcard name",
+          69,
+          "assertion"
+        ],
+        [
+          "zcsrx1zc0cvc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "h1mxxzq6en27",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "876fy6qmhke2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8914a987awy9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on missing param name",
+          63,
+          "assertion"
+        ],
+        [
+          "8914a987awy9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "wfdzcd33hp19",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vqgrw86mjjmp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "vqgrw86mjjmp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "a9cr1gxjxna7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "a9cr1gxjxna7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fmxn3g1qmt2x",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "bwvhk614eyv8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unterminated quote",
+          75,
+          "assertion"
+        ],
+        [
+          "fce1zgwwy5t1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:\"0\" with undefined > should parse the path",
+          235,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{:foo,",
+          51,
+          "assertion"
+        ],
+        [
+          "3fhvvgsjkhy5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "eh6k919e8w5w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse /:test with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "eh6k919e8w5w",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8xaagp57bpwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "8xaagp57bpwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "qtrcawnbjqwh",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "hg3bk523gttf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "4wewrjp7vfq0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unbalanced group: /{",
+          51,
+          "assertion"
+        ],
+        [
+          "kh0nvwmhk6yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "83ytaakhcyn1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character [",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character }",
+          111,
+          "assertion"
+        ],
+        [
+          "ahatmaqhr72s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse errors > should throw on unexpected character [",
+          111,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6h4dtrv30hdx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > parse / with undefined > should parse the path",
+          235,
+          "assertion"
+        ],
+        [
+          "6h4dtrv30hdx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "gj8tt1qs0708",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kvv00f4rbhyg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "kvv00f4rbhyg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "rj040522eg9p",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "x5yk1zwtt29g",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "mawf53rkzk8r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "5et94t7z4rac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "j6ag0w82vk3e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "pqbtmamqdj5q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile / with undefined > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "4k2fwjdeakwa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "81g2kb22qp2y",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "2gf1wsmr35kp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "5m3bac43ssg7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "hmwh185srs17",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "kxmd1f0k41r3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "96d8d1qbc15v",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "96d8d1qbc15v",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7te0m58szyk0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "7te0m58szyk0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: '123/xyz' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "7r2hc5rm60x6",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile undefined",
+          282,
+          "assertion"
+        ],
+        [
+          "qv69dwze5ajg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "401azhh45bpa",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when expecting a repeated value",
+          130,
+          "assertion"
+        ],
+        [
+          "7y16cjq0cgcf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "f4h9hvc4761a",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "dqyzngcjs4jf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "kjj7dp9sahvv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "qxj1zszrrg98",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array value is not a string",
+          154,
+          "assertion"
+        ],
+        [
+          "6j149aq2t5sm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "x3jzpgefmqp7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a wildcard array yields an empty path",
+          162,
+          "assertion"
+        ],
+        [
+          "s22tt7nmda0e",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "qrjyawshnzn2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify wildcard followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "sz6p6b100zt5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123' ] }",
+          282,
+          "assertion"
+        ],
+        [
+          "8yk8kfbgfzwv",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /*test with undefined > should compile { test: [ '123', 'xyz' ] }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when param gets an array",
+          138,
+          "assertion"
+        ],
+        [
+          "e3wa6fn87tnr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile errors > should throw when a param is missing",
+          122,
+          "assertion"
+        ],
+        [
+          "7mfae728djat",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile {/:test} with { encode: false } > should compile { test: undefined }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify param followed by empty text > should preserve the name before \"bar\"",
+          260,
+          "assertion"
+        ],
+        [
+          "amqned0nkht8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile /:\"0\" with undefined > should compile { '0': '123' }",
+          282,
+          "assertion"
+        ],
+        [
+          "9mjqes6d85nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > compile { tokens: [ [Object], [Object] ] } with undefined > should compile { test: '123' }",
+          282,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r81bz17zkata",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /caf%C3%A9",
+          297,
+          "assertion"
+        ],
+        [
+          "r81bz17zkata",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo with { decode: false } > should match /caf%C3%A9",
+          297,
+          "assertion"
+        ],
+        [
+          "7qsccpj1q5gx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match *path with { decode: false } > should match /",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j0kypnzcx2eq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "j0kypnzcx2eq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "st58kbwt6kb1",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tqma572t6z68",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "tveaxxgym0qq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5pgt0ggknqx8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "e8c0wtdweta9",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "0z3bxqna98n5",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "54h4ny29w4jm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "7pwjeddykcgr",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "bps5jnesy3f4",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "df8g54qpkkm8",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "j6eqq0qpyb4h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "ay5d1g64r2nx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "re7fjfw5edbd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "qhegdq67v1y7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test/route",
+          297,
+          "assertion"
+        ],
+        [
+          "qhegdq67v1y7",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "9gajm0fa0ack",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "p1yyd46j370c",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "8cbek4qs2mc0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y-/*b/z', '/x/*a/y-/*b/w' ] with undefined > should match /x/foo/y-/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/:foo/:bar', '/:foo/:baz' ] with undefined > should match /hello/world",
+          297,
+          "assertion"
+        ],
+        [
+          "vn0wkvanh2h3",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match [ '/x/*a/y-/*b/z', '/x/*a/y-/*b/w' ] with undefined > should match /x/foo/y-/bar/w",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "1jzrh7sdxqbc",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "23c783ejk557",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "49hjp7wz5mxe",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zjjw5kz39mac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test/route",
+          297,
+          "assertion"
+        ],
+        [
+          "zjjw5kz39mac",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3ckn5rsyb8ys",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "3ckn5rsyb8ys",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "f5swp1dvr2ff",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false, end: false } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "vp9zzwc0t9gy",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { sensitive: true } > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "gzawqsc1gp6d",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /TEST with { sensitive: true } > should match /TEST",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match / with undefined > should match /",
+          297,
+          "assertion"
+        ],
+        [
+          "26vhzmzgq011",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "zk75n889ge5s",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "dbvngm9svdxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "35j3jhr74ev0",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {/:test}/bar with { trailing: false } > should match /foo/bar",
+          297,
+          "assertion"
+        ],
+        [
+          "7tejb03jx4ec",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "265hfps6z843",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "kbh40as787sg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html",
+          297,
+          "assertion"
+        ],
+        [
+          "kbh40as787sg",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html/nested",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "7qp4jppx207q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html",
+          297,
+          "assertion"
+        ],
+        [
+          "7qp4jppx207q",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path.:ext with undefined > should match /test.html/nested",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "m8e47mwpxqek",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "8tctv4v3t096",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4kxf7cdq0x1t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "4kxf7cdq0x1t",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "axfy32z41xzs",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when too many alternative routes are generated",
+          215,
+          "assertion"
+        ],
+        [
+          "gdfhjsnpj8cm",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "r2ft1gcvwtjp",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "fg1cgbxfyhxq",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with { trailing: false } > should match /test/",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "twcw6d124400",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "twcw6d124400",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sey8j3m31nch",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params using TokenData",
+          178,
+          "assertion"
+        ],
+        [
+          "sey8j3m31nch",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "g1j7g86nnq0f",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "g1j7g86nnq0f",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "9w0dwgtnjbnj",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route/nested",
+          297,
+          "assertion"
+        ],
+        [
+          "9w0dwgtnjbnj",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:test with undefined > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "50841s2krx74",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "5gh9z32sjcrb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "bgyx48vc2vt2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /x/*a@/*c/y with undefined > should match /x/foo@/y/z/y",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "4ftj9z6rew4r",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*foo/:bar/*baz with undefined > should match /x/y/z",
+          297,
+          "assertion"
+        ],
+        [
+          "mvgn5ad3pv33",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /x/*a@/*c/y with undefined > should match /x/foo@/y/z/y",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*path with { trailing: false } > should match /route",
+          297,
+          "assertion"
+        ],
+        [
+          "11k3r0rpj2yx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match {*path} with { end: false } > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "3h5k67f1qgxb",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test.json with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test with undefined > should match /test",
+          297,
+          "assertion"
+        ],
+        [
+          "q0jhzpbxtv97",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /test.json with undefined > should match /test",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > pathToRegexp errors > should throw when missing text between params",
+          172,
+          "assertion"
+        ],
+        [
+          "sbggatrjk265",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /:foo|:bar| with undefined > should match /hello||",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "tvnxw07sc4rf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c/d",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match /*a--*b@@:c with undefined > should match /a--b@@c",
+          297,
+          "assertion"
+        ],
+        [
+          "28r7nkx5m2jn",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > match %25:foo..:bar with { delimiter: '%25' } > should match %25555..222",
+          297,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "d58deg37dngx",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "fyd7p5e1whrf",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "52tqsvw6a0r2",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nf34hexnkh1h",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "t4bs3f2qrshd",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ],
+      [
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify errors > should error on unknown token",
+          225,
+          "assertion"
+        ],
+        [
+          "nc6n975t8xya",
+          "Killed",
+          "src/index.spec.ts",
+          "path-to-regexp > stringify undefined with undefined > should stringify the path",
+          245,
+          "assertion"
+        ]
+      ]
+    ]
+  },
+  {
     "project": "fast-json-stringify",
     "point": "m-cold",
     "stem": "fast-json-stringify.m-cold.1",
