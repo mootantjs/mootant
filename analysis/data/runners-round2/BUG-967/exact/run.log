@@ -1,0 +1,14 @@
+/workspace/work/runner-r2-967/runner-case-VUlTOo6Z
+
+> test
+> jest --maxWorkers=1 --runTestsByPath weak.test.js strong*.test.js
+
+(node:371876) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.492 s
+Ran all test suites within paths "weak.test.js", "strong.test.js".
+Error: ENOENT: no such file or directory, realpath '/workspace/work/runner-r2-967/runner-case-VUlTOo6Z/strong*.test.js'
