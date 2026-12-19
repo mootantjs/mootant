@@ -5,6 +5,7 @@
  */
 import { deepStrictEqual, strictEqual } from 'node:assert'
 import { readdirSync, readFileSync } from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
@@ -63,9 +64,16 @@ function validate(build, phase) {
       }
     }
   } else if (phase === 'raw') {
+    let failures = []
     for (let [file, text] of [...core, ...extra]) {
-      deepStrictEqual(build.parseFile(file, text), base.parseFile(file, text), file)
+      if (!isDeepStrictEqual(build.parseFile(file, text), base.parseFile(file, text))) {
+        failures.push(file)
+      }
     }
+    console.log(JSON.stringify({
+      total: core.length + extra.length, mismatches: failures.length, examples: failures.slice(0, 5)
+    }))
+    if (failures.length) process.exitCode = 1
   } else {
     deepStrictEqual([...ids(build).values()], [...ids(base).values()])
   }

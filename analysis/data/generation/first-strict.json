@@ -1,0 +1,206 @@
+{
+  "node-test": {
+    "base": [
+      {
+        "id": "s0bqt6sffdq5",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      },
+      {
+        "id": "6y57cezn0qfn",
+        "status": "Killed",
+        "killedIn": "test/price.test.js",
+        "cause": "assertion",
+        "killedBy": {
+          "file": "test/price.test.js",
+          "name": "waives delivery on large orders",
+          "line": null
+        }
+      },
+      {
+        "id": "6c0vd8cpr0bx",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      }
+    ],
+    "comparisons": {
+      "walk": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "id": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "raw": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "combo": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      }
+    }
+  },
+  "jest": {
+    "base": [
+      {
+        "id": "s0bqt6sffdq5",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      },
+      {
+        "id": "6y57cezn0qfn",
+        "status": "Killed",
+        "killedIn": "test/price.test.js",
+        "cause": "assertion",
+        "killedBy": {
+          "file": "test/price.test.js",
+          "name": "waives delivery on large orders",
+          "line": 6
+        }
+      },
+      {
+        "id": "6c0vd8cpr0bx",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      }
+    ],
+    "comparisons": {
+      "walk": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "id": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "raw": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "combo": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      }
+    }
+  },
+  "mocha": {
+    "base": [
+      {
+        "id": "s0bqt6sffdq5",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      },
+      {
+        "id": "6y57cezn0qfn",
+        "status": "Killed",
+        "killedIn": "test/price.test.js",
+        "cause": "assertion",
+        "killedBy": {
+          "file": "test/price.test.js",
+          "name": "waives delivery on large orders",
+          "line": null
+        }
+      },
+      {
+        "id": "6c0vd8cpr0bx",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      }
+    ],
+    "comparisons": {
+      "walk": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "id": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "raw": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "combo": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      }
+    }
+  },
+  "vitest": {
+    "base": [
+      {
+        "id": "s0bqt6sffdq5",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      },
+      {
+        "id": "6y57cezn0qfn",
+        "status": "Killed",
+        "killedIn": "test/price.test.js",
+        "cause": "assertion",
+        "killedBy": {
+          "file": "test/price.test.js",
+          "name": "waives delivery on large orders",
+          "line": 6
+        }
+      },
+      {
+        "id": "6c0vd8cpr0bx",
+        "status": "Survived",
+        "killedIn": null,
+        "cause": null,
+        "killedBy": null
+      }
+    ],
+    "comparisons": {
+      "walk": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "id": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "raw": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      },
+      "combo": {
+        "same": 3,
+        "differences": 0,
+        "compared": "status, file, test, cause"
+      }
+    }
+  }
+}

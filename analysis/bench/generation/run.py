@@ -60,6 +60,8 @@ def main():
     parser.add_argument('--rounds', type=int, default=5)
     parser.add_argument('--tasks', default='core,dense')
     parser.add_argument('--summary', action='store_true')
+    parser.add_argument('--since-ref', default='7045cd2')
+    parser.add_argument('--multi-ref', default='18bdaf9')
     args = parser.parse_args()
     log = args.out / 'list.jsonl'
     if args.summary:
@@ -76,9 +78,9 @@ def main():
         'agent': ['core', '--format', 'agent'],
         'verbose': ['core', '--verbose', '--json', '--skipped'],
         'text': ['core'],
-        'since': ['core', '--json', '--since', '7045cd2', '--skipped', '--verbose'],
+        'since': ['core', '--json', '--since', args.since_ref, '--skipped', '--verbose'],
         'empty': ['core', '--json', '--since', 'HEAD'],
-        'multi': ['core', '--json', '--since', '18bdaf9', '--skipped'],
+        'multi': ['core', '--json', '--since', args.multi_ref, '--skipped'],
     }
     points = []
     with log.open('x') as result:

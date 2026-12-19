@@ -42,3 +42,5 @@ for mode in "${variants[@]}"; do
       "$lab/verdicts/$mode/$runner.json" --strict --json > "$lab/verdicts/$mode/$runner.strict.json"
   done
 done
+python3 "$scripts/verdicts.py" "$lab/verdicts" walk id raw combo since stmt memo combined > "$lab/strict.json"
+python3 "$scripts/table.py" "$lab"/{list,since-series,statements}/list.jsonl "$lab"/{phase,statements,memory}.jsonl
