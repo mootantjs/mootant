@@ -1,0 +1,48 @@
+diff --git a/scripts/audit/build-preloads.ts b/scripts/audit/build-preloads.ts
+new file mode 100644
+index 0000000..1a6c6f7
+--- /dev/null
++++ b/scripts/audit/build-preloads.ts
+@@ -0,0 +1,42 @@
++import { stat, writeFile, readFile } from 'node:fs/promises'
++import { strict as assert } from 'node:assert'
++import { build } from 'vite'
++import path from 'node:path'
++
++/**
++ * Rebundle just the preloads using the installed Vite. The async Node
++ * loader still needs to resolve hooks.js next to the compiled entry.
++ * This script writes to bundled/ only. Do not replace the public adapter.
++ */
++for (let adapter of ['mocha', 'node-test']) {
++  let input = path.join('adapters', adapter, 'preload', 'preload.ts')
++  let output = path.resolve('bundled', adapter)
++  await build({
++    configFile: false,
++    publicDir: false,
++    build: {
++      lib: {
++        entry: input,
++        formats: ['es'],
++        fileName: 'preload',
++      },
++      rolldownOptions: {
++        external: id => !id.startsWith('.') && !path.isAbsolute(id),
++        output: {
++          entryFileNames: 'preload.js',
++          topLevelVar: false,
++        },
++      },
++      emptyOutDir: false,
++      outDir: output,
++      minify: true,
++    },
++  })
++  let entry = path.join(output, 'preload.js')
++  let text = await readFile(entry, 'utf8')
++  assert.ok(text.includes('node:module'))
++  assert.ok(text.includes('import.meta.url'))
++  let hooks = "export * from '../../shared/preload/hooks.js'\n"
++  await writeFile(path.join(output, 'hooks.js'), hooks)
++  console.log(adapter, (await stat(entry)).size, 'bytes')
++}

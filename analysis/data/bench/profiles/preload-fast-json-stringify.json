@@ -1,0 +1,371 @@
+{
+  "command": [
+    "node",
+    "node_modules/mootant/bin/mootant.js",
+    "run",
+    "lib/serializer.js",
+    "lib/validator.js",
+    "lib/standalone.js",
+    "lib/location.js",
+    "lib/merge-schemas.js",
+    "--concurrency",
+    "3",
+    "--json",
+    "--all",
+    "--verbose",
+    "--no-cache",
+    "--mutant",
+    "fby7e2ndeemd",
+    "--mutant",
+    "r6xkr62r1fe9",
+    "--mutant",
+    "w6p671d55ga1"
+  ],
+  "runner": "node-test",
+  "version": "24.22.3",
+  "comparison": "against base-1 by id, status, file, test, cause",
+  "metrics": [
+    {
+      "variant": "base",
+      "distribution": {
+        "wallMs": {
+          "median": 7947.1380245,
+          "min": 7782.215844,
+          "max": 8248.322119999999
+        },
+        "startupMs": {
+          "median": 248.5,
+          "min": 213,
+          "max": 301
+        },
+        "dryRunMs": {
+          "median": 5729.5,
+          "min": 5618,
+          "max": 5896
+        },
+        "isolatedMs": {
+          "median": 1292,
+          "min": 1281,
+          "max": 1466
+        },
+        "totalMs": {
+          "median": 7339,
+          "min": 7158,
+          "max": 7478
+        }
+      },
+      "pairedWallSavingsPct": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "variant": "bundle",
+      "distribution": {
+        "wallMs": {
+          "median": 7657.776225,
+          "min": 7501.585975,
+          "max": 8052.272989
+        },
+        "startupMs": {
+          "median": 222.5,
+          "min": 218,
+          "max": 279
+        },
+        "dryRunMs": {
+          "median": 5230.5,
+          "min": 5077,
+          "max": 5471
+        },
+        "isolatedMs": {
+          "median": 1477.5,
+          "min": 1435,
+          "max": 1551
+        },
+        "totalMs": {
+          "median": 6999,
+          "min": 6732,
+          "max": 7162
+        }
+      },
+      "pairedWallSavingsPct": [
+        8.335,
+        3.003,
+        -1.934,
+        3.606
+      ]
+    }
+  ],
+  "control": [],
+  "matrix": [],
+  "trials": [
+    {
+      "variant": "base",
+      "extra": [],
+      "round": 1,
+      "start": "2026-12-19T13:17:12.534Z",
+      "end": "2026-12-19T13:17:20.784Z",
+      "wallMs": 8248.322119999999,
+      "startupMs": 301,
+      "dryRunMs": 5896,
+      "isolatedMs": 1281,
+      "typecheckMs": null,
+      "totalMs": 7478,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "bundle",
+      "extra": [],
+      "round": 1,
+      "start": "2026-12-19T13:17:20.912Z",
+      "end": "2026-12-19T13:17:28.474Z",
+      "wallMs": 7560.863535,
+      "startupMs": 218,
+      "dryRunMs": 5162,
+      "isolatedMs": 1551,
+      "typecheckMs": null,
+      "totalMs": 6931,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "bundle",
+      "extra": [],
+      "round": 2,
+      "start": "2026-12-19T13:17:28.555Z",
+      "end": "2026-12-19T13:17:36.311Z",
+      "wallMs": 7754.688915,
+      "startupMs": 224,
+      "dryRunMs": 5471,
+      "isolatedMs": 1466,
+      "typecheckMs": null,
+      "totalMs": 7162,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "extra": [],
+      "round": 2,
+      "start": "2026-12-19T13:17:36.406Z",
+      "end": "2026-12-19T13:17:44.402Z",
+      "wallMs": 7994.763747,
+      "startupMs": 246,
+      "dryRunMs": 5839,
+      "isolatedMs": 1297,
+      "typecheckMs": null,
+      "totalMs": 7381,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "bundle",
+      "extra": [],
+      "round": 3,
+      "start": "2026-12-19T13:17:44.491Z",
+      "end": "2026-12-19T13:17:52.544Z",
+      "wallMs": 8052.272989,
+      "startupMs": 279,
+      "dryRunMs": 5299,
+      "isolatedMs": 1489,
+      "typecheckMs": null,
+      "totalMs": 7067,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "extra": [],
+      "round": 3,
+      "start": "2026-12-19T13:17:52.631Z",
+      "end": "2026-12-19T13:18:00.531Z",
+      "wallMs": 7899.512302,
+      "startupMs": 213,
+      "dryRunMs": 5618,
+      "isolatedMs": 1466,
+      "typecheckMs": null,
+      "totalMs": 7297,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "base",
+      "extra": [],
+      "round": 4,
+      "start": "2026-12-19T13:18:00.618Z",
+      "end": "2026-12-19T13:18:08.402Z",
+      "wallMs": 7782.215844,
+      "startupMs": 251,
+      "dryRunMs": 5620,
+      "isolatedMs": 1287,
+      "typecheckMs": null,
+      "totalMs": 7158,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    },
+    {
+      "variant": "bundle",
+      "extra": [],
+      "round": 4,
+      "start": "2026-12-19T13:18:08.484Z",
+      "end": "2026-12-19T13:18:15.987Z",
+      "wallMs": 7501.585975,
+      "startupMs": 221,
+      "dryRunMs": 5077,
+      "isolatedMs": 1435,
+      "typecheckMs": null,
+      "totalMs": 6732,
+      "units": 6,
+      "diagnostics": [],
+      "cached": null,
+      "tests": 574,
+      "runs": {
+        "dry": 1,
+        "isolated": 2
+      },
+      "score": 100,
+      "statuses": {
+        "Killed": 3
+      },
+      "errors": 0,
+      "warnings": 0,
+      "same": 3,
+      "differences": []
+    }
+  ],
+  "columns": [
+    "id",
+    "status",
+    "file",
+    "test",
+    "line",
+    "cause"
+  ],
+  "baselineVerdicts": [
+    [
+      "fby7e2ndeemd",
+      "Killed",
+      "test/array.test.js",
+      "object array with anyOf and symbol",
+      null,
+      "assertion"
+    ],
+    [
+      "r6xkr62r1fe9",
+      "Killed",
+      "test/array.test.js",
+      "does not leak largeArrayMechanism across build() calls",
+      null,
+      "assertion"
+    ],
+    [
+      "w6p671d55ga1",
+      "Killed",
+      "test/array.test.js",
+      "render a dates tuple $ref as JSON",
+      null,
+      "assertion"
+    ]
+  ]
+}
