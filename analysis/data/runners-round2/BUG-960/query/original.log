@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /workspace/work/runner-r2-960/runner-case-mU66t4MU
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  12:58:53
+   Duration  357ms (transform 54%, import 26%, tests 11%, worker 9%)
+

@@ -22,7 +22,16 @@ bash test/repros/BUG-961.sh
 
 | ID | Наблюдаемое расхождение | Серьёзность | Статус | Код | Воспроизведение |
 |---|---|---|---|---|---|
+| [BUG-960](../prompts/BUG-960.md) | Vitest запускает оба теста, но JS с `?instance=fresh` остаётся исходным. Ложный Survived | medium | подтверждён | `adapters/vitest/get-switchable-path.ts:16–24` | [Патч](../experiments/BUG-960.diff) · [Сравнение](../data/runners-round2/BUG-960/query/run.log) |
 | [BUG-961](../prompts/BUG-961.md) | Конфигурация Vitest получает другое окружение и отбрасывает сильный тест | high | подтверждён | `adapters/vitest/start-vitest-session.ts:114` | [Патч](../experiments/BUG-961.diff) · [Сравнение](../data/runners-round2/BUG-961/include/run.log) |
+
+## BUG-960. Два экземпляра JavaScript у Vite
+
+`bash test/repros/BUG-960.sh` меняет только путь во втором импорте. Слабая проверка получает `./add.js`. Сильная получает `./add.js?instance=fresh`. [Оба теста выбраны](../data/runners-round2/BUG-960/query/report.json), но результат — Survived, score 0. [После физической замены](../data/runners-round2/BUG-960/query/mutant.log) второй тест падает на значении 2 вместо 5. Конфигурация пустая, оба импорта статические.
+
+Vite-хук сначала проверяет идентификатор (`adapters/vitest/create-mootant-plugin.ts:38–41`). Любой запрос кроме внешнего скрипта Vue возвращает `null` (`adapters/vitest/get-switchable-path.ts:16–24`). Отдельный экземпляр исполняет исходный JS. Прямой импорт уже отметил файл как обслуженный (`adapters/vitest/create-mootant-plugin.ts:47`), поэтому диагностика `never-served` не возникает (`core/run/run-dry-phase.ts:568`, `core/run/run-dry-phase.ts:582`).
+
+Для исполняемых JS-модулей с дополнительным параметром стоит искать исходник по пути до запроса и сверять фактический текст (`core/instrument/resolve-switched-text.ts:19`). Сохранить отдельные идентификаторы экземпляров и исключения для ресурсов `?raw`, `?url`, виртуальных модулей и частей компонентов.
 
 ## BUG-961. Окружение до чтения конфигурации Vitest
 
