@@ -2666,6 +2666,156 @@
     "differences": []
   },
   {
+    "project": "perfectionist",
+    "point": "m-one",
+    "stem": "perfectionist.m-one.1",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "tt649qw1z9ff"
+      ],
+      "start": "2026-12-19T20:17:25.516Z",
+      "end": "2026-12-19T20:18:11.867Z",
+      "ms": 46349.539023,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5664,
+    "slimBytes": 447,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2020,
+      "startup": 1480,
+      "dryRun": 42435,
+      "total": 45935
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "perfectionist",
+    "point": "m-one",
+    "stem": "perfectionist.m-one.2",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "tt649qw1z9ff"
+      ],
+      "start": "2026-12-19T20:18:11.947Z",
+      "end": "2026-12-19T20:18:56.681Z",
+      "ms": 44732.523787,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5663,
+    "slimBytes": 447,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 1633,
+      "startup": 788,
+      "dryRun": 41888,
+      "total": 44309
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
+    "project": "perfectionist",
+    "point": "m-one",
+    "stem": "perfectionist.m-one.3",
+    "timer": {
+      "command": "node",
+      "args": [
+        "node_modules/mootant/bin/mootant.js",
+        "run",
+        "rules/sort-switch-case.ts",
+        "rules/sort-switch-case",
+        "utils/compare",
+        "--concurrency",
+        "3",
+        "--json",
+        "--all",
+        "--verbose",
+        "--no-cache",
+        "--mutant",
+        "tt649qw1z9ff"
+      ],
+      "start": "2026-12-19T20:18:56.761Z",
+      "end": "2026-12-19T20:19:41.680Z",
+      "ms": 44918.19995,
+      "exit": 0,
+      "signal": null
+    },
+    "counts": {
+      "Killed": 1
+    },
+    "score": 100,
+    "bytes": 5663,
+    "slimBytes": 447,
+    "targeted": 0,
+    "total": 1,
+    "phases": {
+      "typecheck": null,
+      "batch": null,
+      "isolated": 2136,
+      "startup": 865,
+      "dryRun": 41059,
+      "total": 44060
+    },
+    "cached": null,
+    "reasons": [],
+    "tests": 5100,
+    "runner": "vitest",
+    "version": "5.0.5",
+    "differences": []
+  },
+  {
     "project": "ms",
     "point": "m-cold",
     "stem": "ms.m-cold.1",
