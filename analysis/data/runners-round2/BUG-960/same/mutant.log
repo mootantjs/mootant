@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /workspace/work/runner-r2-960/runner-case-njFebm2J
+
+ ❯ strong.test.js (1 test | 1 failed) 11ms
+   × charges for shipping 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  strong.test.js > charges for shipping
+AssertionError: expected 2 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 2
+
+ ❯ strong.test.js:8:21
+      6| test('charges for shipping', () => {
+      7|   expect(free(2, 0)).toBe(2)
+      8|   expect(add(2, 3)).toBe(5)
+       |                     ^
+      9| })
+     10|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:22:30
+   Duration  555ms (transform 36%, import 34%, tests 16%, worker 13%)
+
