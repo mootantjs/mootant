@@ -603,6 +603,7 @@
 - [`reaper/first.jsonl`](data/tests/reaper/first.jsonl)
 - [`reaper/guard.jsonl`](data/tests/reaper/guard.jsonl)
 - [`reaper/live.jsonl`](data/tests/reaper/live.jsonl)
+- [`runs.json`](data/tests/runs.json)
 - [`second-consumer.tsv`](data/tests/second-consumer.tsv)
 - [`self/git-check.log`](data/tests/self/git-check.log)
 - [`self/git.1.tsv`](data/tests/self/git.1.tsv)

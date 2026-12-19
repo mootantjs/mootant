@@ -1,0 +1,942 @@
+{
+  "stages": [
+    {
+      "name": "css",
+      "samples": [
+        {
+          "start": "2026-12-19T12:32:41",
+          "end": "2026-12-19T12:32:44",
+          "exit": 0,
+          "ms": 2931
+        },
+        {
+          "start": "2026-12-19T16:08:59",
+          "end": "2026-12-19T16:09:01",
+          "exit": 0,
+          "ms": 2325
+        },
+        {
+          "start": "2026-12-19T17:44:54",
+          "end": "2026-12-19T17:44:56",
+          "exit": 0,
+          "ms": 2183
+        }
+      ],
+      "median": 2325,
+      "min": 2183,
+      "max": 2931
+    },
+    {
+      "name": "format",
+      "samples": [
+        {
+          "start": "2026-12-19T12:39:40",
+          "end": "2026-12-19T12:40:12",
+          "exit": 0,
+          "ms": 32178
+        },
+        {
+          "start": "2026-12-19T16:09:54",
+          "end": "2026-12-19T16:10:25",
+          "exit": 0,
+          "ms": 31897
+        },
+        {
+          "start": "2026-12-19T17:58:40",
+          "end": "2026-12-19T17:59:11",
+          "exit": 0,
+          "ms": 30589
+        }
+      ],
+      "median": 31897,
+      "min": 30589,
+      "max": 32178
+    },
+    {
+      "name": "js",
+      "samples": [
+        {
+          "start": "2026-12-19T12:45:58",
+          "end": "2026-12-19T12:47:58",
+          "exit": 0,
+          "ms": 119816
+        },
+        {
+          "start": "2026-12-19T16:12:00",
+          "end": "2026-12-19T16:13:56",
+          "exit": 0,
+          "ms": 115173
+        },
+        {
+          "start": "2026-12-19T18:17:49",
+          "end": "2026-12-19T18:19:43",
+          "exit": 0,
+          "ms": 113876
+        }
+      ],
+      "median": 115173,
+      "min": 113876,
+      "max": 119816
+    },
+    {
+      "name": "packages",
+      "samples": [
+        {
+          "start": "2026-12-19T12:57:24",
+          "end": "2026-12-19T12:57:37",
+          "exit": 0,
+          "ms": 12618
+        },
+        {
+          "start": "2026-12-19T16:13:56",
+          "end": "2026-12-19T16:14:09",
+          "exit": 0,
+          "ms": 12990
+        },
+        {
+          "start": "2026-12-19T19:10:12",
+          "end": "2026-12-19T19:10:24",
+          "exit": 0,
+          "ms": 12143
+        }
+      ],
+      "median": 12618,
+      "min": 12143,
+      "max": 12990
+    },
+    {
+      "name": "spelling",
+      "samples": [
+        {
+          "start": "2026-12-19T13:26:20",
+          "end": "2026-12-19T13:26:32",
+          "exit": 0,
+          "ms": 11375
+        },
+        {
+          "start": "2026-12-19T16:17:45",
+          "end": "2026-12-19T16:17:58",
+          "exit": 0,
+          "ms": 12998
+        },
+        {
+          "start": "2026-12-19T19:10:28",
+          "end": "2026-12-19T19:10:39",
+          "exit": 0,
+          "ms": 10991
+        }
+      ],
+      "median": 11375,
+      "min": 10991,
+      "max": 12998
+    },
+    {
+      "name": "types",
+      "samples": [
+        {
+          "start": "2026-12-19T14:28:14",
+          "end": "2026-12-19T14:29:08",
+          "exit": 0,
+          "ms": 54079
+        },
+        {
+          "start": "2026-12-19T16:24:59",
+          "end": "2026-12-19T16:25:48",
+          "exit": 0,
+          "ms": 49684
+        },
+        {
+          "start": "2026-12-19T19:11:08",
+          "end": "2026-12-19T19:11:56",
+          "exit": 0,
+          "ms": 47709
+        }
+      ],
+      "median": 49684,
+      "min": 47709,
+      "max": 54079
+    },
+    {
+      "name": "usage",
+      "samples": [
+        {
+          "start": "2026-12-19T15:09:13",
+          "end": "2026-12-19T15:09:21",
+          "exit": 0,
+          "ms": 8332
+        },
+        {
+          "start": "2026-12-19T16:38:22",
+          "end": "2026-12-19T16:38:28",
+          "exit": 0,
+          "ms": 5438
+        },
+        {
+          "start": "2026-12-19T19:12:00",
+          "end": "2026-12-19T19:12:05",
+          "exit": 0,
+          "ms": 4875
+        }
+      ],
+      "median": 5438,
+      "min": 4875,
+      "max": 8332
+    },
+    {
+      "name": "unit",
+      "samples": [
+        {
+          "start": "2026-12-19T15:28:13",
+          "end": "2026-12-19T15:56:21",
+          "exit": 1,
+          "ms": 1688680
+        },
+        {
+          "start": "2026-12-19T17:09:32",
+          "end": "2026-12-19T17:37:50",
+          "exit": 1,
+          "ms": 1698002
+        },
+        {
+          "start": "2026-12-19T19:17:00",
+          "end": "2026-12-19T19:44:39",
+          "exit": 1,
+          "ms": 1659084
+        }
+      ],
+      "median": 1688680,
+      "min": 1659084,
+      "max": 1698002
+    }
+  ],
+  "runs": [
+    {
+      "success": false,
+      "files": 949,
+      "cases": 15534,
+      "counts": {
+        "passed": 15525,
+        "skipped": 3,
+        "failed": 6
+      },
+      "failures": [
+        {
+          "name": "test/adapters/jest/start-jest-host.test.ts > startJestHost > stops what is left of the group when the host ends",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/start-worker.test.ts > startWorker > leads a group whose children stop with it",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/wait-for-jest-exit.test.ts > waitForJestExit > stops what is left of the group when the process exits",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/node-test/index.test.ts > nodeTestAdapter > verdict equivalence > ends a spare process before any module of the project loads once mootant is gone",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/vitest/create-forks-pool.test.ts > createForksPool > leaves no idle forks worker behind when its parent is killed",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/worker/create-state-guard.test.ts > createStateGuard > with the real process > reads a mask left changed, and clean once it is set back",
+          "message": "AssertionError: expected [] to strictly equal [ 'umask' ]"
+        }
+      ],
+      "fileErrors": []
+    },
+    {
+      "success": false,
+      "files": 949,
+      "cases": 15534,
+      "counts": {
+        "passed": 15525,
+        "skipped": 3,
+        "failed": 6
+      },
+      "failures": [
+        {
+          "name": "test/adapters/jest/start-jest-host.test.ts > startJestHost > stops what is left of the group when the host ends",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/start-worker.test.ts > startWorker > leads a group whose children stop with it",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/wait-for-jest-exit.test.ts > waitForJestExit > stops what is left of the group when the process exits",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/node-test/index.test.ts > nodeTestAdapter > verdict equivalence > ends a spare process before any module of the project loads once mootant is gone",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/vitest/create-forks-pool.test.ts > createForksPool > leaves no idle forks worker behind when its parent is killed",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/worker/create-state-guard.test.ts > createStateGuard > with the real process > reads a mask left changed, and clean once it is set back",
+          "message": "AssertionError: expected [] to strictly equal [ 'umask' ]"
+        }
+      ],
+      "fileErrors": []
+    },
+    {
+      "success": false,
+      "files": 949,
+      "cases": 15534,
+      "counts": {
+        "passed": 15525,
+        "skipped": 3,
+        "failed": 6
+      },
+      "failures": [
+        {
+          "name": "test/adapters/jest/start-jest-host.test.ts > startJestHost > stops what is left of the group when the host ends",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/start-worker.test.ts > startWorker > leads a group whose children stop with it",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/wait-for-jest-exit.test.ts > waitForJestExit > stops what is left of the group when the process exits",
+          "message": "Error: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/node-test/index.test.ts > nodeTestAdapter > verdict equivalence > ends a spare process before any module of the project loads once mootant is gone",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/vitest/create-forks-pool.test.ts > createForksPool > leaves no idle forks worker behind when its parent is killed",
+          "message": "AssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "name": "test/adapters/jest/worker/create-state-guard.test.ts > createStateGuard > with the real process > reads a mask left changed, and clean once it is set back",
+          "message": "AssertionError: expected [] to strictly equal [ 'umask' ]"
+        }
+      ],
+      "fileErrors": []
+    }
+  ],
+  "totals": [
+    {
+      "title": "files",
+      "changes": [],
+      "slowest": [
+        {
+          "name": "test/adapters/jest/index.cache.test.ts",
+          "median": 371711,
+          "min": 369230,
+          "max": 373763,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts / Jest 29",
+          "median": 364742,
+          "min": 352225,
+          "max": 377300,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.cache.test.ts",
+          "median": 360701,
+          "min": 357998,
+          "max": 361054,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.equivalence.test.ts",
+          "median": 359580,
+          "min": 356416,
+          "max": 360708,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts / Jest 30",
+          "median": 319504,
+          "min": 312221,
+          "max": 330741,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts / Mocha 10",
+          "median": 296964,
+          "min": 296852,
+          "max": 298918,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts / Mocha 12",
+          "median": 288742,
+          "min": 287622,
+          "max": 289657,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts / Mocha 11",
+          "median": 282770,
+          "min": 280833,
+          "max": 282949,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.cache.test.ts",
+          "median": 247016,
+          "min": 242367,
+          "max": 254109,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.isolated.test.ts",
+          "median": 206810,
+          "min": 203299,
+          "max": 211935,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.test.ts",
+          "median": 190002,
+          "min": 188883,
+          "max": 195212,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.equivalence.test.ts / Jest 29",
+          "median": 169249,
+          "min": 160964,
+          "max": 171722,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.equivalence.test.ts / Jest 30",
+          "median": 162029,
+          "min": 156163,
+          "max": 170308,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety-edges.test.ts / Jest 29",
+          "median": 140031,
+          "min": 137897,
+          "max": 146253,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/node-test/index.test.ts",
+          "median": 127149,
+          "min": 126366,
+          "max": 129015,
+          "statuses": [
+            "failed",
+            "failed",
+            "failed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety-edges.test.ts / Jest 30",
+          "median": 126139,
+          "min": 125637,
+          "max": 130274,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/start-jest-session.test.ts",
+          "median": 72120,
+          "min": 65640,
+          "max": 74399,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.dry.test.ts",
+          "median": 65152,
+          "min": 64504,
+          "max": 68340,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.loaders.test.ts",
+          "median": 62757,
+          "min": 60941,
+          "max": 64208,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.test.ts",
+          "median": 60405,
+          "min": 59355,
+          "max": 64576,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tests",
+      "changes": [],
+      "slowest": [
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 29 > keeps what a test leaves from every later verdict, with concurrency 1",
+          "median": 187561,
+          "min": 180310,
+          "max": 190214,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 30 > keeps what a test leaves from every later verdict, with concurrency 1",
+          "median": 180321,
+          "min": 175503,
+          "max": 185509,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 10 > agrees with mutants applied by hand",
+          "median": 136041,
+          "min": 135464,
+          "max": 136904,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 29 > gives the same verdicts with fresh workers, on a fork per unit",
+          "median": 130528,
+          "min": 126527,
+          "max": 139097,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 11 > agrees with mutants applied by hand",
+          "median": 115384,
+          "min": 114718,
+          "max": 116387,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 12 > agrees with mutants applied by hand",
+          "median": 111654,
+          "min": 111460,
+          "max": 111714,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.equivalence.test.ts > jestAdapter > verdict equivalence on Jest 29 > agrees with mutants applied by hand",
+          "median": 104570,
+          "min": 99880,
+          "max": 105691,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.equivalence.test.ts > jestAdapter > verdict equivalence on Jest 30 > agrees with mutants applied by hand",
+          "median": 103329,
+          "min": 98209,
+          "max": 107112,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 30 > gives the same verdicts with fresh workers, on a fork per unit",
+          "median": 102152,
+          "min": 100860,
+          "max": 104716,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.equivalence.test.ts > vitestAdapter > agrees with mutants applied by hand in Vue components and templates",
+          "median": 72193,
+          "min": 72185,
+          "max": 73593,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.equivalence.test.ts > vitestAdapter > agrees with mutants applied by hand in the default and fast modes",
+          "median": 48493,
+          "min": 47136,
+          "max": 50241,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 29 > keeps what a test leaves from every later verdict, with concurrency 2",
+          "median": 46653,
+          "min": 45387,
+          "max": 47988,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 11 > agrees with mutants applied by hand under @babel/register 8",
+          "median": 39041,
+          "min": 38010,
+          "max": 40152,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 10 > agrees with mutants applied by hand under @babel/register 8",
+          "median": 37979,
+          "min": 37768,
+          "max": 38648,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.warm-safety.test.ts > jestAdapter > warm safety on Jest 30 > keeps what a test leaves from every later verdict, with concurrency 2",
+          "median": 37031,
+          "min": 35858,
+          "max": 40516,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/mocha/index.equivalence.test.ts > mochaAdapter > verdict equivalence on Mocha 12 > agrees with mutants applied by hand under @babel/register 8",
+          "median": 36402,
+          "min": 35836,
+          "max": 37063,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.cache.test.ts > vitestAdapter > keeps the cache of tests with side effects true to what they read",
+          "median": 36345,
+          "min": 32164,
+          "max": 39552,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/vitest/index.equivalence.test.ts > vitestAdapter > gives the verdicts of the default mode with parallel units where no test shares a resource",
+          "median": 35419,
+          "min": 31390,
+          "max": 36245,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/node-test/index.test.ts > nodeTestAdapter > verdict equivalence > agrees with mutants applied by hand",
+          "median": 34546,
+          "min": 33752,
+          "max": 34826,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        },
+        {
+          "name": "test/adapters/jest/index.test.ts > jestAdapter > verdict equivalence at the edges > agrees with mutants applied by hand where tests read their console, as the whole suite runs",
+          "median": 33411,
+          "min": 27890,
+          "max": 34695,
+          "statuses": [
+            "passed",
+            "passed",
+            "passed"
+          ]
+        }
+      ]
+    }
+  ],
+  "collisions": [
+    "test/cli/format-recheck-command.test.ts > formatRecheckCommand > formats mootant run src",
+    "test/cli/parse-arguments.test.ts > parseArguments > returns \"--ui shows the report in the browser; d…\" for [ 'run', 'src', '--ui', …(2) ]",
+    "test/cli/parse-arguments.test.ts > parseArguments > returns \"--all applies to the agent and JSON rep…\" for [ 'run', 'src', '--format', …(2) ]",
+    "test/core/config/validate-config.test.ts > validateConfig > accepts { run: [Object] }",
+    "test/core/config/validate-config.test.ts > validateConfig > rejects { mutators: [Object] }",
+    "test/core/generate/apply-solitary-rule.test.ts > applySolitaryRule > counts the same mutator on another range and another mutator on the same range",
+    "test/core/generate/collect-candidates.test.ts > collectCandidates > looks up the ignore directives of a removal at its element, or at a replaced literal, in [ …(5) ]",
+    "test/core/generate/find-list-removal.test.ts > findListRemoval > reads the removal of b: 1 from an object literal",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > tells the source code what the callee of a call in the body of a namespace with … imports",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if (1 < x1)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if (!((a || b)))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if ((a || b))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if ((a || x1 < 1))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if (y1 >= x1)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if (!((!(a) && b)))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of if ((a && x1 < 1))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the || object x1 >= 1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the || object 1 <= x1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the || object (x1 !== 1 || a)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the || object (x1 >= 1 || a)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object x1 === 1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object (1 <= x1 && a)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object (a || !(b))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object x1 < 1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object (a && b)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the && object 1 <= x1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return (a && x1 !== 1)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return 1 < x1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return (x1 > 1 || 1 !== x2)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return 1 > x1",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return (x1 > 1 || a)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > keeps no weak mutant and covers every fault of the JavaScript return !((a && x1 >= 1))",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > on non-runtime code > runs every mutator without errors (example.ts, recommended)",
+    "test/core/generate/generate-file-mutants.test.ts > generateFileMutants > on non-runtime code > runs every mutator without errors (example.ts, strict)",
+    "test/core/generate/group-replacement.test.ts > groupReplacement > wraps b | c in place of b & c in x = a ^ b & c",
+    "test/core/hints/create-syntactic-type-provider.test.ts > createSyntacticTypeProvider > gives unknown for let a = 1 at let a = 1",
+    "test/core/hints/infer-call-type.test.ts > inferCallType > infers the method call of this in class A { m(): string {} n() { this.m() } }",
+    "test/core/parser/parse-file.test.ts > parseFile > reports a top-level return in lib/a.js that cannot be CommonJS",
+    "test/core/parser/parse-file.test.ts > parseFile > reports other errors of a block that accepts a top-level return",
+    "test/core/plugins/is-record.test.ts > isRecord > answers {} with true",
+    "test/core/plugins/resolve-preset.test.ts > resolvePreset > throws \"Preset \"top\" refers to unknown mutator …\"",
+    "test/core/plugins/validate-plugin.test.ts > validatePlugin > accepts { mutators: { swap: [Object] } }",
+    "test/core/plugins/validate-plugin.test.ts > validatePlugin > accepts { presets: [Object], …(1) }",
+    "test/core/plugins/validate-plugin.test.ts > validatePlugin > rejects { mutators: { swap: [Object] } }",
+    "test/core/plugins/validate-plugin.test.ts > validatePlugin > rejects { skipRules: [Object], …(1) }",
+    "test/core/plugins/validate-plugin.test.ts > validatePlugin > rejects { presets: [Object], …(1) }",
+    "test/core/ignore/parse-ignore-directives.test.ts > parseIgnoreDirectives > reads // mootant-ignore-next-line string-lite…",
+    "test/core/instrument/instrument-file.test.ts > instrumentFile > switches a Vue component under recommended into one the compiler reads as the original",
+    "test/core/instrument/instrument-file.test.ts > instrumentFile > switches a Vue component under strict into one the compiler reads as the original",
+    "test/core/mutators/arithmetic-operator.test.ts > arithmeticOperator > leaves function f(first: string) { d = first +… to string-literal",
+    "test/core/mutators/assignment-operator.test.ts > assignmentOperator > mutates cache.value ||= compute()",
+    "test/core/mutators/assignment-operator.test.ts > assignmentOperator > brings back the statement removal without the swap in function f(total: number, step: number)…",
+    "test/core/mutators/boolean-literal.test.ts > booleanLiteral > judges the justifying mutant of y = x > 1 ? true : false with { mutators: [Object] }",
+    "test/core/mutators/boolean-literal.test.ts > booleanLiteral > judges the justifying mutant of // mootant-ignore-next-line comparison-… with {}",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > emits the plan of function f(a: number, b: number) {\n  x …",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > skips regions a lower bound rules out in function f(list: string[], s: string) {…",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > skips regions a lower bound rules out in function f(list: string[]) {\n  x = list…",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > leaves the mutants that empty a sort comparator to method-call in function f(items: Item[], min: number) …",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > skips the timeout entries of function f(n: number) {\n  for (let i = …",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > skips the timeout entries of function f(boxes: number) {\n  for (let …",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > leaves the constants of logical operands to logical-operator in function Busy({ status }: { status: str…",
+    "test/core/mutators/comparison-operator.test.ts > comparisonOperator > keeps the type checks in the timer delay of setTimeout(run, typeof ms === 'number' …",
+    "test/core/mutators/condition.test.ts > condition > emits false for an exit test only when another exit can leave its loops in function f() { while (true) { if (a) br…",
+    "test/core/mutators/condition.test.ts > condition > emits false for an exit test only when another exit can leave its loops in while (true) { if (a) break; try { if (…",
+    "test/core/mutators/condition.test.ts > condition > leaves only the constants that empty a sort comparator to method-call in function f(rows: Row[]) {\n  return rows…",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > treats function f(x: boolean | undefined) {\n  … as a truth position",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > treats function f(n: number | undefined) {\n  i… as a truth position",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > mutates function f(title: string) {\n  x = title… in value mode",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > mutates function f(o: Record<string, string>) {… in value mode",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > skips drops a running comparison subsumes, [ 'if (a > 0 && isActive) run()' ]",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > skips drops a running comparison subsumes, [ …(2) ]",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > reads no direction from a ?? in a value position in [ …(2) ]",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > keeps both drops of export function guard(done, total, text…, whose left side may be NaN",
+    "test/core/mutators/logical-operator.test.ts > logicalOperator > skips the drop when the right side is the only falsy value of the left side in function f(list: string[]) { x = list.l…",
+    "test/core/mutators/number-literal.test.ts > numberLiteral > handles import { setTimeout as later } from 'no…",
+    "test/core/mutators/number-literal.test.ts > numberLiteral > handles import { setTimeout } from 'node:timers…",
+    "test/core/mutators/number-literal.test.ts > numberLiteral > treats slice(-1) in function f(list: number[]) { x = list.s…",
+    "test/core/mutators/number-literal.test.ts > numberLiteral > treats slice(-1) in function f(s: string) { x = s.slice(-1,…",
+    "test/core/mutators/number-literal.test.ts > numberLiteral > changes a compared number when the comparison will not run in function f(count: number) {\n  // mootan…",
+    "test/core/mutators/object-property.test.ts > objectProperty > keeps the default-option rule off in new Intl.PluralRules('en', { type: 'ord…",
+    "test/core/mutators/optional-chaining.test.ts > optionalChaining > mutates function f(user: User | undefined) { x … as in the catalog",
+    "test/core/mutators/optional-chaining.test.ts > optionalChaining > skips a removed ?. that advances a loop only where it may keep the loop running in while (cursor) { cursor = next?.(import…",
+    "test/core/mutators/optional-chaining.test.ts > optionalChaining > skips a removed ?. that advances a loop only where it may keep the loop running in while (cursor) { cursor = next?.(cursor…",
+    "test/core/mutators/return-value.test.ts > returnValue > leaves out only the promise default the value already is in function f(): Promise<void> { return Pr…",
+    "test/core/mutators/return-value.test.ts > returnValue > leaves out only the promise default the value already is in function f(): Promise<void> { return (P…",
+    "test/core/mutators/return-value.test.ts > returnValue > leaves out only the promise default the value already is in function f(): Promise<undefined> { retu…",
+    "test/core/mutators/return-value.test.ts > returnValue > leaves out only the promise default the value already is in function f(): Promise<null> { return Pr…",
+    "test/core/mutators/return-value.test.ts > returnValue > brings the boolean constants back without the comparison",
+    "test/core/mutators/return-value.test.ts > returnValue > keeps the boolean constants of a returned local that other code reads in function f(a: number, report: () => voi…",
+    "test/core/mutators/return-value.test.ts > returnValue > does not count the initializer of a destructuring patt… as a source of a returned boolean local",
+    "test/core/mutators/return-value.test.ts > returnValue > decides the removal of a write before the returned local in [ 'function total(xs) {', …(4) ]",
+    "test/core/mutators/return-value.test.ts > returnValue > keeps the default of a returned local that other code reads in function f(items, onItem) { let count =…",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > leaves a forced then-branch to the owner of the test",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > removes a then-branch nothing else forces",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > keeps the jumps of [ 'for (const x of xs) {', …(6) ] in the recommended preset",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > removes the jump of [ 'for (const x of xs) {', …(6) ] with jumps",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > removes the jump of [ 'outer: for (const x of xs) {', …(5) ] with jumps",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > removes a call whose inner mutants do not run",
+    "test/core/mutators/statement-removal.test.ts > statementRemoval > leaves a filter statement to method-call when it runs unless coarse mutants are kept",
+    "test/core/syntax/advances-loop.test.ts > advancesLoop > accepts i++ in while (i < n) { i++ }",
+    "test/core/syntax/advances-loop.test.ts > advancesLoop > rejects j++ in while (i < n) { j++ }",
+    "test/core/syntax/get-exited-loops.test.ts > getExitedLoops > finds [ 'WhileStatement' ] of outer: for (x of y) { while (true) { if…",
+    "test/core/syntax/get-lower-bound.test.ts > getLowerBound > gives only a bound that is never nullish for the argument of f in let m = new Map(); m.set(k, 1); f(m.get…",
+    "test/core/syntax/get-named-groups-fact.test.ts > getNamedGroupsFact > explains nothing for m?.groups.a in const m = /(?<a>x)/u.exec(s); m!.groups…",
+    "test/core/syntax/get-never-falsy-fact.test.ts > getNeverFalsyFact > explains let counts = new Map<string, number>()\n…",
+    "test/core/syntax/get-value-bound.test.ts > getValueBound > bounds let counts = new Map<string, number>()\n…",
+    "test/core/syntax/is-timer-delay.test.ts > isTimerDelay > accepts 100 in import { setTimeout as later } from 'no…",
+    "test/core/run/validate-adapter.test.ts > validateAdapter > rejects { start: [Function start], …(2) }",
+    "test/core/run/validate-adapter.test.ts > validateAdapter > rejects { start: [Function start], …(3) }",
+    "test/core/testing/list-mutants.test.ts > listMutants > removes an argument of a call in the template of src/App.vue",
+    "test/core/text/group-joined-elements.test.ts > groupJoinedElements > joins nothing in f(a < b, x + 1, c > (d))",
+    "test/cli/html/client/describe-live-state.test.ts > describeLiveState > words the state as \"Running mootant run src\"",
+    "test/cli/html/client/describe-live-state.test.ts > describeLiveState > words the state as \"\"",
+    "test/cli/html/client/paint-live-buttons.test.ts > paintLiveButtons > sets the buttons of the runs for { asked: [Object], running: true, …(1) }",
+    "test/core/mutators/shared/empties-callback.test.ts > emptiesCallback > answers sort with ",
+    "test/core/mutators/shared/get-branch-copy-skip.test.ts > getBranchCopySkip > answers x = ok ? true : false for Literal",
+    "test/core/mutators/shared/get-branch-copy-skip.test.ts > getBranchCopySkip > answers x = flag ? 1 : 0 for Literal",
+    "test/core/mutators/shared/get-canonical-falsy-default.test.ts > getCanonicalFalsyDefault > answers the operands of function f(title: string) { x = title |…",
+    "test/core/mutators/shared/get-comparison-plan.test.ts > getComparisonPlan > applies the group constant rule in return x === 0 && y > 3 && isOk(z)",
+    "test/core/mutators/shared/get-condition-constants.test.ts > getConditionConstants > plans while (items.length) handle(items.shift…",
+    "test/core/mutators/shared/get-condition-constants.test.ts > getConditionConstants > plans if (enabled ?? false) run()",
+    "test/core/mutators/shared/get-condition-constants.test.ts > getConditionConstants > names the rule of each skipped constant of function f(list: string[]) { while (lis…",
+    "test/core/mutators/shared/get-group-constant.test.ts > getGroupConstant > decides the constant of if (a && b && c) {}",
+    "test/core/mutators/shared/get-group-constant.test.ts > getGroupConstant > decides the constant of while (a || b) step()",
+    "test/core/mutators/shared/get-literal-flip.test.ts > getLiteralFlip > flips do { work() } while (false)",
+    "test/core/mutators/shared/get-literal-flip.test.ts > getLiteralFlip > flips x = ok ? true : false",
+    "test/core/mutators/shared/get-literal-flip.test.ts > getLiteralFlip > flips function f(name: string | undefined) { …",
+    "test/core/mutators/shared/get-literal-skip.test.ts > getLiteralSkip > skips a comparison operand by what will run in declare let n: number\n// mootant-ignore…",
+    "test/core/mutators/shared/get-logical-drops.test.ts > getLogicalDrops > drops in boolean mode: if (a && b && c) {}",
+    "test/core/mutators/shared/get-logical-drops.test.ts > getLogicalDrops > drops in boolean mode: if ((c || a) && (b || (!d && e))) {}",
+    "test/core/mutators/shared/get-logical-drops.test.ts > getLogicalDrops > names the rule of each skipped drop of function f(list: string[]) { x = list.l…",
+    "test/core/mutators/shared/get-nullish-directions.test.ts > getNullishDirections > finds the directions of function f(e: string | undefined, y: string) { if (e ?? y) {} }",
+    "test/core/mutators/shared/get-nullish-directions.test.ts > getNullishDirections > finds the directions of function f(e: boolean | undefined) { if (e ?? false) {} }",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(count: number | null) { x = …",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(x: string | undefined) { y =…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans x = a ?? b ?? c ?? 0",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(d?: Date) { x = d?.toISOStri…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans let counts = new Map<string, number>()\n…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(s: string) { x = s.length ??…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(options: { quiet?: boolean }…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > plans function f(o) { const on = o.on ?? void…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > names the rule of each skipped mutant of function f(x: boolean | undefined) { if…",
+    "test/core/mutators/shared/get-nullish-plan.test.ts > getNullishPlan > names the rule of each skipped mutant of function f(o) { const on = o.on ?? null…",
+    "test/core/mutators/shared/get-number-text.test.ts > getNumberText > moves 0 by Literal",
+    "test/core/mutators/shared/get-or-default-skip.test.ts > getOrDefaultSkip > answers function f(n: string | undefined) { x =…",
+    "test/core/mutators/shared/get-owner-constant.test.ts > getOwnerConstant > answers if (x) notify(x) for Identifier and x",
+    "test/core/mutators/shared/get-owner-constant.test.ts > getOwnerConstant > answers x = (y > z) as boolean for TSAsExpression and (y > z) as boolean",
+    "test/core/mutators/shared/get-owner-constant.test.ts > getOwnerConstant > answers if (a && b) f() for LogicalExpression and a && b",
+    "test/core/mutators/shared/get-owner-constant.test.ts > getOwnerConstant > answers if (a ?? b) f() for LogicalExpression and a ?? b",
+    "test/core/mutators/shared/get-return-value-kind.test.ts > getReturnValueKind > reads the promise kind in function f(): Promise<{ id: string } | …",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (x) notify(x) from Identifier toward x",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (x > 1) save(x) from BinaryExpression toward x > 1",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (a && b) f() from LogicalExpression toward a && b",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (a || b) f() from LogicalExpression toward a || b",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves function f(e: boolean | undefined) { if… from LogicalExpression toward e ?? true",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (c ? true : x) f() from ConditionalExpression toward c ? true : x",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves if (c ? x : false) f() from ConditionalExpression toward c ? x : false",
+    "test/core/mutators/shared/get-toward-mutant.test.ts > getTowardMutant > moves while (true) { if (step()) break } from Literal toward true",
+    "test/core/mutators/shared/has-polar-mutant.test.ts > hasPolarMutant > walks if (a > 0 && b) {} from BinaryExpression",
+    "test/core/mutators/shared/has-polar-mutant.test.ts > hasPolarMutant > walks if ((c || a) && b) {} from LogicalExpression",
+    "test/core/mutators/shared/is-no-op-callback-literal.test.ts > isNoOpCallbackLiteral > answers rows.filter(r => { if (r.x) return true… for Literal"
+  ]
+}
