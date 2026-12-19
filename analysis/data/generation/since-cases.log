@@ -1,0 +1,6 @@
+empty exit=0 bytes=4214 stderr=0
+missing exit=1 bytes=0 stderr=35
+mixed exit=0 bytes=10384 stderr=0
+invalid exit=1 bytes=10550 stderr=0
+plugin exit=0 bytes=10462 stderr=78
+component exit=0 bytes=11610 stderr=0
