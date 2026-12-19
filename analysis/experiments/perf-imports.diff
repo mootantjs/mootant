@@ -1,0 +1,85 @@
+diff --git a/adapters/vitest/find-computed-imports.ts b/adapters/vitest/find-computed-imports.ts
+index 61ce553..1e570de 100644
+--- a/adapters/vitest/find-computed-imports.ts
++++ b/adapters/vitest/find-computed-imports.ts
+@@ -23,7 +23,7 @@ export async function findComputedImports(
+   let computed = new Set<string>()
+   await Promise.all(
+     [...new Set(runnable.map(({ moduleId }) => moduleId))].map(async file => {
+-      if ((await readImportSpecifiers(file)).includes(null)) {
++      if ((await readImportSpecifiers(file, true)).includes(null)) {
+         computed.add(file)
+       }
+     }),
+diff --git a/core/run/read-import-specifiers.ts b/core/run/read-import-specifiers.ts
+index 073447b..5208e85 100644
+--- a/core/run/read-import-specifiers.ts
++++ b/core/run/read-import-specifiers.ts
+@@ -16,11 +16,13 @@ const LITERAL_PATTERN = /^(?<quote>["'`])(?<value>[^"$'\\`]*)\k<quote>$/u
+  * nothing.
+  *
+  * @param file - Absolute path of the file.
++ * @param computedOnly - When true the caller checks for null only.
+  * @returns Specifiers of the static imports, then of the re-exports, then of
+  *   the dynamic imports, in source order within each.
+  */
+ export async function readImportSpecifiers(
+   file: string,
++  computedOnly = false,
+ ): Promise<(string | null)[]> {
+   let options = getParserOptions(file)
+   let text: string
+@@ -29,6 +31,10 @@ export async function readImportSpecifiers(
+   } catch {
+     text = ''
+   }
++  // Keep comments, escapes and type arguments on the conservative path.
++  if (computedOnly && !/(?:import\s*[(</]|\\u)/u.test(text)) {
++    return []
++  }
+   let { module } = parseSync(file, text, options ?? {})
+   return [
+     ...module.staticImports
+diff --git a/probe/check.ts b/probe/check.ts
+new file mode 100644
+index 0000000..dcf458c
+--- /dev/null
++++ b/probe/check.ts
+@@ -0,0 +1,37 @@
++import { deepStrictEqual, ok } from 'node:assert'
++import { globSync, mkdirSync, writeFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { findComputedImports as guard } from '../dist/adapters/vitest/find-computed-imports.js'
++import { findComputedImports as base } from '../../imp-base/dist/adapters/vitest/find-computed-imports.js'
++
++let files = globSync('test/**/*.test.ts').toSorted()
++let specs = files.map(file => ({ pool: 'forks', moduleId: resolve(file) }))
++let start = new Date()
++let control = await base(specs)
++for (let i = 0; i <= 9; i++) {
++  for (let execute of i % 2 === 0 ? [guard, base] : [base, guard]) {
++    let begin = new Date()
++    let t = performance.now()
++    let result = await execute(specs)
++    let ms = performance.now() - t
++    deepStrictEqual(result, control)
++    if (i > 0) console.log(JSON.stringify({ begin, end: new Date(), variant: execute === guard ? 'guard' : 'base', i, files: files.length, computed: result.length, ms }))
++  }
++}
++
++mkdirSync('probe/forms', { recursive: true })
++let cases = []
++for (let extension of ['ts', 'js', 'mts', 'jsx', 'cts', 'cjs', 'mjs', 'tsx']) {
++  for (let gap of ['', ' ', '/* ok */', '\n', '\r\n', '\u2028', '\u2029', '\uFEFF', '\t', '// ok\n', ' /*x*/\n //a\n']) {
++    for (let arg of ['x', '`./${x}.js`', '"./path.js"', '"a" + x', 'f()', '"./a$"']) {
++      let file = resolve('probe/forms', String(cases.length) + '.' + extension)
++      writeFileSync(file, 'void import' + gap + '(' + arg + ')')
++      cases.push({ pool: 'forks', moduleId: file })
++    }
++  }
++}
++cases.push(cases[0]!, { ...cases[1]!, pool: 'typescript' })
++let expected = await base(cases)
++ok(expected.length >= 352)
++deepStrictEqual(await guard(cases), expected)
++console.log(JSON.stringify({ start, end: new Date(), cases: cases.length, computed: expected.length }))
