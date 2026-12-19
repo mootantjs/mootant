@@ -1,0 +1,37 @@
+diff --git a/adapters/mocha/start-mocha-session.ts b/adapters/mocha/start-mocha-session.ts
+index bbab470..6d50d87 100644
+--- a/adapters/mocha/start-mocha-session.ts
++++ b/adapters/mocha/start-mocha-session.ts
+@@ -169,6 +169,23 @@ export async function startMochaSession(
+     reporter,
+     preload,
+   })
++  // Bench experiment. Only a plain unconfigured Mocha 12 invocation.
++  let cli = path.join(mocha.directory, 'lib', 'cli', 'cli.js')
++  let launcher = path.join(path.dirname(reporter), 'direct.cjs')
++  if (mocha.version !== '12.0.3' || loaders.length || inspect.setup.length ||
++      inspect.config || inspect.child || command.args.some(arg => arg.startsWith('-'))) {
++    throw new Error('Outside the measured plain Mocha command')
++  }
++  await writeFile(launcher, [
++    'const Mocha = require(' + JSON.stringify(mocha.modules.mocha) + ')',
++    'process.argv[1] = ' + JSON.stringify(cli),
++    'const suite = new Mocha({ bail: false, parallel: false, reporter: globalThis[Symbol.for("mootant.mocha")].Reporter })',
++    'suite.addFile(process.argv.at(-1))',
++    'suite.loadFilesAsync().then(() => {',
++    '  suite.run(failures => { process.exitCode = Math.min(failures, 255) })',
++    '}).catch(error => { console.error(error); process.exitCode = 1 })',
++  ].join('\n'))
++  let isolatedArgs = unit.args.map(arg => arg === cli ? launcher : arg)
+   let workers = Math.max(1, context.concurrency ?? availableParallelism() - 1)
+   let pipe = process.platform !== 'win32'
+   let handle: MochaHandle = {
+@@ -227,7 +244,7 @@ export async function startMochaSession(
+     runBatch: () =>
+       Promise.reject(new Error('The mocha adapter has no batch mode.')),
+     diagnostics: [...command.diagnostics, ...warnings, ...unit.diagnostics],
+-    runIsolated: plan => runIsolated(handle, plan),
++    runIsolated: plan => runIsolated({ ...handle, args: isolatedArgs }, plan),
+     dryRun: request => runDry(handle, request),
+     workers: handle.workers,
+     version: mocha.version,

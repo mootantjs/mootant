@@ -1,0 +1,3538 @@
+{
+  "comparison": "against the first complete cold run of sprintf",
+  "trials": [
+    {
+      "variant": "direct",
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:53:16.339Z",
+        "end": "2026-12-19T14:53:54.171Z",
+        "ms": 37830.550949,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 36606,
+          "startup": 376,
+          "dryRun": 266,
+          "total": 37248
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 52615,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "joint",
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T14:53:54.311Z",
+        "end": "2026-12-19T14:54:19.646Z",
+        "ms": 25334.302772,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 24146,
+          "startup": 350,
+          "dryRun": 279,
+          "total": 24775
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 45558,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "parallel",
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T14:54:19.784Z",
+        "end": "2026-12-19T14:54:51.946Z",
+        "ms": 32161.093366,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 30945,
+          "startup": 380,
+          "dryRun": 265,
+          "total": 31589
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 71093,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "plain",
+      "round": 1,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:54:52.079Z",
+        "end": "2026-12-19T14:55:43.193Z",
+        "ms": 51112.738580000005,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 49902,
+          "startup": 364,
+          "dryRun": 271,
+          "total": 50536
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 73984,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "parallel",
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T14:55:43.320Z",
+        "end": "2026-12-19T14:56:15.117Z",
+        "ms": 31796.289889,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 30629,
+          "startup": 347,
+          "dryRun": 265,
+          "total": 31241
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 70087,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "plain",
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:56:15.262Z",
+        "end": "2026-12-19T14:57:08.076Z",
+        "ms": 52812.549894,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 51600,
+          "startup": 370,
+          "dryRun": 269,
+          "total": 52240
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 75849,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "joint",
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T14:57:08.229Z",
+        "end": "2026-12-19T14:57:32.730Z",
+        "ms": 24499.942236,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 23115,
+          "startup": 509,
+          "dryRun": 263,
+          "total": 23887
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 43756,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "direct",
+      "round": 2,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:57:32.883Z",
+        "end": "2026-12-19T14:58:08.028Z",
+        "ms": 35144.217208,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 33910,
+          "startup": 375,
+          "dryRun": 269,
+          "total": 34554
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 48638,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "plain",
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:58:08.163Z",
+        "end": "2026-12-19T14:58:59.667Z",
+        "ms": 51502.891759,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 50294,
+          "startup": 372,
+          "dryRun": 265,
+          "total": 50930
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 74060,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "joint",
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T14:58:59.792Z",
+        "end": "2026-12-19T14:59:24.792Z",
+        "ms": 24999.7126,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 23845,
+          "startup": 351,
+          "dryRun": 250,
+          "total": 24446
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 44863,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "direct",
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose"
+        ],
+        "start": "2026-12-19T14:59:24.918Z",
+        "end": "2026-12-19T14:59:59.801Z",
+        "ms": 34882.09384,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 33511,
+          "startup": 375,
+          "dryRun": 271,
+          "total": 34156
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 47866,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    },
+    {
+      "variant": "parallel",
+      "round": 3,
+      "timing": {
+        "command": "node",
+        "args": [
+          "../bin/mootant.js",
+          "run",
+          "src/sprintf.js",
+          "--concurrency",
+          "3",
+          "--json",
+          "--all",
+          "--verbose",
+          "--parallel-units"
+        ],
+        "start": "2026-12-19T15:00:00.131Z",
+        "end": "2026-12-19T15:00:33.903Z",
+        "ms": 33770.549054,
+        "exit": 0,
+        "signal": null
+      },
+      "runner": "mocha",
+      "version": "12.0.3",
+      "summary": {
+        "duration": {
+          "typecheck": null,
+          "batch": null,
+          "isolated": 32512,
+          "startup": 380,
+          "dryRun": 290,
+          "total": 33183
+        },
+        "passed": true,
+        "staticCost": [
+          {
+            "file": "src/sprintf.js",
+            "duration": 74299,
+            "mutants": 139,
+            "units": 598
+          }
+        ],
+        "totalCached": 0,
+        "totalUnrepeatableTests": null,
+        "totalCompileError": 0,
+        "totalBatch": null,
+        "totalNoCoverage": 19,
+        "totalMutants": 296,
+        "totalErrorMutants": 0,
+        "totalTests": 28,
+        "totalSurvived": 63,
+        "totalIgnored": 0,
+        "totalTimeout": 0,
+        "threshold": null,
+        "coveredScore": 77.26,
+        "totalKilled": 214,
+        "score": 72.3,
+        "runs": {
+          "dry": 1,
+          "isolated": 3
+        },
+        "totalIsolated": 277,
+        "totalWarnings": 0,
+        "totalErrors": 0,
+        "totalStatic": 139,
+        "totalFiles": 1
+      },
+      "warnings": [],
+      "same": 296,
+      "changes": [],
+      "missing": []
+    }
+  ],
+  "columns": [
+    "id",
+    "replacement",
+    "status",
+    "file",
+    "name",
+    "line",
+    "cause"
+  ],
+  "base": [
+    [
+      "02trxqmjrkec",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "07d3k77dzvja",
+      "11",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "0c7hz46kqgbp",
+      "'mootant'",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "0jebcqejw725",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "0m0qdzwdy6t2",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "0qmapzqcf7yj",
+      "1",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "122628n0f2sq",
+      "'mootant'",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "17ys4r98cwxg",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "192hkde9rms6",
+      ";",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "1d9ysjm9gjmr",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "1g3xhcg0jjxe",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "1gd0yewcpzmc",
+      "/^\\.([a-z_][^]*)/i",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "1hm9cz5ne8yr",
+      "ph.pad_char",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "1hqmgy41de4a",
+      "/^[^]+/",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "1n44gxktpyp5",
+      "3",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "1x0estge57qq",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "249pzzw6y1cn",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "24nmyy9eabbh",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "28r2aq0mtjdr",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "29chge3mskt1",
+      "1",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "29wx05w3x8fe",
+      "/\\.([a-z_][a-z_\\d]*)/i",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "2drt6krka0hz",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "2hsxdqtdg6k6",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "2mnger3qw1mm",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "2nttdzrx7a27",
+      "pad",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "2xjpv9hmm9np",
+      "1",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw own Error when expression evaluation would raise TypeError",
+      null,
+      "assertion"
+    ],
+    [
+      "30d5r2pmjs4c",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "36zhew71ap7f",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "37mv1exqcygf",
+      "3",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "39bze5ef9seq",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "3ntaygkx50tb",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "3w0qzmvgar5p",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw own Error when expression evaluation would raise TypeError",
+      null,
+      "assertion"
+    ],
+    [
+      "40kp5yp5dx2g",
+      "arg_names >= 3",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "468664n7m9nn",
+      "/^([a-z_][a-z_\\d]+)/i",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "47kner981hd2",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([^])/",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "48tdk9rxrbqy",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "4982na0r76zt",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "4jgw1f47ra1e",
+      "/^([^][a-z_\\d]*)/i",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "4rm25ndkgm6t",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "4vch5ssnjcrm",
+      "typeof arg !== 'number'",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > %b should not throw TypeError for something implicitly castable to number",
+      null,
+      "assertion"
+    ],
+    [
+      "4vx0wf61kfq9",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > %b should throw TypeError for invalid numbers",
+      null,
+      "assertion"
+    ],
+    [
+      "522rv92tr1e7",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs cache > should not throw Error (cache consistency)",
+      null,
+      "assertion"
+    ],
+    [
+      "54f4qaz9hp5a",
+      "re.not_type.test(ph.type)",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "5913acyxhdxh",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "5ejtc1yr8dsb",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "5ke50x50zzss",
+      "11",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "5kksk9gan3ed",
+      "2",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "5q10vx30t023",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "606j3mqv43h1",
+      "",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "67q983q6cwg8",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "6b5ag1aswnzw",
+      "false",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "6d0wedd6ywpv",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "6fc8j5zzvm9s",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "6hmrvzdmcmnr",
+      "[]",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "6k4by0s4f422",
+      "",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "6rqnk6sy0167",
+      "k+1",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "6rs5p988rk3b",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > %b should throw TypeError for invalid numbers",
+      null,
+      "assertion"
+    ],
+    [
+      "6weqh277z8bd",
+      "re.not_type.test(ph.type) && re.not_primitive.test(ph.type)",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "6x4j24jhqr1c",
+      "/^\\x25(?:([1-9][^]*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "74fcyd71tya4",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "7acg5hmd0cvf",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "7bbjc4a6trqe",
+      "true",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "7dcc6pkk5nr7",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "7dtws38pwwtg",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "7e5vpvpr2g15",
+      "2",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "7fstzbm0vwew",
+      "arg_names <= 3",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "80f9msvdnxs3",
+      "''",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "80n7sq4gc8t0",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "84yk2vegrkep",
+      "/^\\[([^]+)\\]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "851hp95dpfjn",
+      "isNaN(arg)",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "8fz441gbwqqd",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "8kkypbgd3p4q",
+      "'mootant'",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "8p9km4223q07",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "8vsg8685nq7m",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "9bj9kjwxwxe6",
+      "k <= ph.keys.length",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "9dc9nvd3w6aq",
+      "define['amd']",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "9f9gedcjeek3",
+      "2",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "9nhwswxnnvr7",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "9qr32p4f0vah",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "9x32a06zr9w5",
+      "2",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "a1c6vtpy1cms",
+      "(typeof arg !== 'number' && isNaN(arg))",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "a1wce11xp6hp",
+      "sign + pad",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "a6dqxjy7mmcm",
+      "5",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "a85sedvd3d28",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "a866by553vtg",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "a8br0snte0yx",
+      "2",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ab76mbfha9tp",
+      "/^\\.([a-z_][a-z_\\d]+)/i",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "aez0rf99xxqt",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ahqma5jak10j",
+      "pad_length > 1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ak9jtj6kz9at",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "aygcr2g0e76v",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "azbjn7p069qt",
+      "8",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "b0wfxy9s0rwd",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "b73z9j6199gn",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "b9e9s3ywtb1x",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "bh1ec2shtdaa",
+      "[]",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > %b should not throw TypeError for something implicitly castable to number",
+      null,
+      "assertion"
+    ],
+    [
+      "bjs0aeth1pzf",
+      "6",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "c1xvqkzdcher",
+      ";",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "c521x40vd3fq",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "cebyed5ab1rp",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "cfwxczarwrhp",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "cjh33sw87rj9",
+      "arg",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "cjryb7wnm5pb",
+      "/[+-]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "cq39nazwt52r",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "cqap8wjwr4br",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "cxc522p3jed8",
+      "arg_names &= 2",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "d71t54bhmqpn",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "d74q715vf5zn",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "d9270dfwx6ts",
+      "sign",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "d9ncyvfh2vgc",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "d9wmw1agm4jn",
+      "arg_names &= 1",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "df80dq05pghb",
+      "/^([a-z_][a-z_\\d]*)/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ds2jwjqpe5ah",
+      "arg > 0",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "e1mmaskjw14j",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "e4pd4tctgaja",
+      "/[^]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "e794wns2p260",
+      "0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "edx92b0fg0x6",
+      "[undefined]",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ejtxfr5r9471",
+      "ph.sign",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ekgydvm5hxq2",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "eq8febqtrnv1",
+      "undefined",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "eqdjj9ahz28y",
+      "parseInt(arg, 10) >> 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "es0bwnvp2jne",
+      "''",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "evkxppy9hv49",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "f09v1spcv2ns",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "f2v7ycbg33xp",
+      "11",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "f7f02a3y122t",
+      "re.number.test(ph.type)",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "f992bx72vnkd",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "fcmmp7yvafx7",
+      "/^\\.([a-z_][a-z_\\d]*)/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ff0kvpenwh25",
+      "''",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "fg1mtbzb901a",
+      "1",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "fkkqwj5ph9b3",
+      "2",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "fpak58m86caq",
+      "false",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ft4qdwjez11s",
+      "/[^]/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "fv6fqq01be84",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "fvek0nd33dpc",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "fwvtgmsx3qcr",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "fyb6jggy6npw",
+      "[undefined]",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "fztj29kbzx78",
+      ";",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "g05qa9yqx8q8",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "g8c39t2hpp4c",
+      "argv",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gf5e9vgm5ebv",
+      "''",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gf841ysr4r5s",
+      "typeof define === 'function'",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gfn4w5f53a9n",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "gjqdyt76049r",
+      "/\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gmktch6wz8k2",
+      "i <= tree_length",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "gthvfezb6yzc",
+      "''",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "gve376xw1sdm",
+      "''",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "h364040t9228",
+      "''",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "h3athaj3wtpq",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "h40shn2qnth3",
+      "/[^]/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "h6yxt5dpdjtg",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "h79bs0q3kphg",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "h9f1e4hbvvtv",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "hfqdc2tk3f6b",
+      "4",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "hk0b55bx6c9g",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "hn9vxbd1kt4a",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "hq9ebvheamzk",
+      "/^\\.([^][a-z_\\d]*)/i",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "hqqzf36g0m8w",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ht3nyn2r4arc",
+      "/[^]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "hyz44d4rjd6j",
+      "3",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "j653x423aw8t",
+      "re.not_primitive.test(ph.type)",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "j6nq8g2tb0zz",
+      "parseInt(arg, 10) >> 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "jayc1g94524f",
+      "",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "jb397vkp7t6s",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "jdqss9gtt329",
+      "3",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "je78qrs7ejj9",
+      "pad_length >= 0",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "jg0ked3bcpw0",
+      "arg",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "jh6nn684ynv6",
+      "/\\[(\\d+)\\]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "jm4fyxpjt4vh",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "jpdsmz168hg5",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "jrww5phs28g1",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "k3h4teverjg3",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "k8r029rypn6z",
+      "7",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "kbg6jm9tpmya",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "kbyxrtyqh32x",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "kcshpxwxcswk",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "kf4aq1tz72cn",
+      "undefined",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "kphk8rbqgss4",
+      "9",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "kqy7sqx0yhvb",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for callbacks",
+      null,
+      "assertion"
+    ],
+    [
+      "kr41ambqe2vw",
+      "11",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "m3parm51gden",
+      "/[^\\x25]+/",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "m71wx4eacev2",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "m828bt0asmzm",
+      "arg",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "mcqdfgwhcren",
+      "''",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "mga2kmtg0r5k",
+      "2",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "mh5q2me2f1vq",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?('[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "mt2d6qyh8jvv",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "n372yn9ft90h",
+      "cursor--",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "n7hywhendmes",
+      "parseInt(arg, 10) >> 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "nez94g1srxax",
+      "ph.width + (sign + arg).length",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "nfkh3ae2j5gj",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for callbacks",
+      null,
+      "assertion"
+    ],
+    [
+      "nkcr3qh3kgeh",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "nnyr3rsyc8yv",
+      "1",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "nwqrj3636g23",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "nwtwdsb52pgt",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "nxmx7e0mkzce",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "nxng2t52h5km",
+      "[undefined]",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "p02jd0361ryq",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "p5yjh9rtfb08",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "p9tj4tedcfqm",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "pgpcs2ps4ard",
+      "'mootant'",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ph4j1b71d50a",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ph8hwzfed8xb",
+      "arg",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "q3cp51nwvan4",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "q5rhsek7j9c3",
+      "parseInt(arg, 10) >> 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "qb27s2ym1xrf",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "qh3mm7cfgc0v",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "qk8nvabpa1ap",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "qnqvznwpftv2",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "qyqn41f46tw5",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "r67bxgmyqhjv",
+      "true",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "r6k00g1mesyz",
+      "3",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "r85p8vg02e42",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "r8rxdtwkedcf",
+      "11",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ra6ecsg99p80",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "rcham20q6kka",
+      "pad_length != 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "rj801wwkvzhp",
+      "17",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "rp8n4w9kmmcq",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > %g should not throw TypeError for something implicitly castable to number",
+      null,
+      "assertion"
+    ],
+    [
+      "rtg9hxxp9g44",
+      "sign",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "rwxrtznfy4yq",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0)?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ryd7ma89jd8z",
+      "9",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "s0zkj9zdj8yn",
+      "pad + sign",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "s4sjqpejzkrf",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "s5g5nmdxkab8",
+      "1",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "s74dgp3svnwz",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "sahjc676d1c6",
+      "9",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "sb46gt8gsrd2",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "sc4r4sm3684a",
+      "Object.prototype.toString.call(arg).slice(8, -1).toUpperCase()",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "sgrbxcy5016z",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "shr5cr12czwe",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "skj79by7dhas",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "szcq77x8hjwp",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "t13d6ps0e47v",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "t2f28ckewdka",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "t3mgdqb9nq4h",
+      "11",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "t6kz7qm4yp26",
+      "arg == 0",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "tb1gav7x8s8j",
+      "sign + arg",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "tc731p9wswmd",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "thss8ea6cw75",
+      "sign",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ttmyvpx92vn4",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "ttyap7cwfr8g",
+      "/[^]/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "v0pfh1g3zab7",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "v21jfjmbf66f",
+      "!is_positive",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "v6hjtw892w2w",
+      "++cursor",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "vbfpwwyq33kr",
+      "/^[^]/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vdhbv2ax4p96",
+      "1",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "vdw7rbjkv90w",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ve85bhyn94k8",
+      "/\\x25{2}/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "vf8291t23whd",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vfjbn76yfsn4",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vhg7ntdjm39v",
+      "/[^]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "vhsd6bdgne5k",
+      "/^\\x25(?:([1-9]\\d+)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vp26fmz6eebk",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vqazjhpz5rn6",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vvpna2d8tkeg",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "vz49exxdp54s",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "w2eh9c8v6ess",
+      "17",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "w5r0wcpr1svt",
+      ";",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "w832k2rarcdn",
+      "Object.prototype.toString.call(arg)",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "w86s4an5y4x3",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "wd838kc1m96y",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "wsd4fyp5eefq",
+      "''",
+      "NoCoverage",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "wv3cab6g8xnk",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs cache > should not throw Error (cache consistency)",
+      null,
+      "assertion"
+    ],
+    [
+      "wzj9qxpwgaqd",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?([^]+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xbd8vq1pzwmz",
+      "[undefined]",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "xc8hdpp33t90",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should throw SyntaxError for placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xcz6386g9276",
+      "/[^]/",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "xfx2tsx2csp8",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xgfva3ncnxac",
+      "arg >= -1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xjcyha7f5g02",
+      "1",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xk2csh3gk8xq",
+      "/^([a-z_][^]*)/i",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "xpnvew202ese",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "xswr1rfvad53",
+      "/[^]/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "xw98tt9bqmcp",
+      ";",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "xznd4tcqd9by",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "y37thm9tma7d",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "y6p52dhrf0dw",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "yaf77wggg750",
+      "/([a-z_][a-z_\\d]*)/i",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ybdg6xzh7qe9",
+      "11",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "yda1dq7db7xn",
+      "false",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ye0dkm625mka",
+      "3",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "ye586tp3g1x1",
+      "(!is_positive || ph.sign)",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "yezgqq4gn9gc",
+      "1",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ypza4cnps06f",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "assertion"
+    ],
+    [
+      "ywkv1gyhbtks",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "yz9s5z9h3cfx",
+      "'mootant'",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "z2de77fhp8r9",
+      "/^\\x25(?:([1-9]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.([^]+))?([b-gijostTuvxX])/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "z47ennzm6d0g",
+      "(parseInt(arg, 10) >>> 0).toString(16).toLowerCase()",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for simple placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "zd02skgg6xrt",
+      "true",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "zf8rb6twkrp6",
+      ";",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ],
+    [
+      "zj4he3rdngwa",
+      "true",
+      "Killed",
+      "test/test_validation.js",
+      null,
+      null,
+      "load-error"
+    ],
+    [
+      "zj5kygvsyfwe",
+      "false",
+      "Killed",
+      "test/test.js",
+      "sprintfjs > should return formated strings for complex placeholders",
+      null,
+      "assertion"
+    ],
+    [
+      "zj9rjj346tet",
+      "2",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "zp5nn918pyhw",
+      "/^\\x25(?:([^]\\d*)\\$|\\(([^)]+)\\))?(\\+)?(0|'[^$])?(-)?(\\d+)?(?:\\.(\\d+))?([b-gijostTuvxX])/",
+      "Survived",
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "zrhayp7ktpzf",
+      "''",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs cache > should not throw Error (cache consistency)",
+      null,
+      "assertion"
+    ],
+    [
+      "zsgfhyez183z",
+      "false",
+      "Killed",
+      "test/test_validation.js",
+      "sprintfjs > should not throw Error for expression which evaluates to undefined",
+      null,
+      "assertion"
+    ]
+  ]
+}
