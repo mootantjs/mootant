@@ -1,0 +1,10 @@
+{
+  "name": "runtime-matrix",
+  "private": true,
+  "dependencies": {
+    "@yarnpkg/cli-dist": "4.19.0",
+    "node20": "npm:node-linux-x64@20.19.0",
+    "node22": "npm:node-linux-x64@22.12.0",
+    "node26": "npm:node-linux-x64@26.0.0"
+  }
+}
