@@ -1,0 +1,638 @@
+{
+  "ms": {
+    "totals": {
+      "both": 10,
+      "stryker": 8,
+      "mootant": 0,
+      "neither": 3,
+      "excluded": 0
+    },
+    "inputs": [
+      {
+        "key": "yrs",
+        "input": "parse('2 yrs')",
+        "expected": 63115200000,
+        "category": "stryker",
+        "stryker": [
+          "67"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "yr",
+        "input": "parse('2 yr')",
+        "expected": 63115200000,
+        "category": "both",
+        "stryker": [
+          "58",
+          "68"
+        ],
+        "mootant": [
+          "7tb7d2vtwhj9"
+        ]
+      },
+      {
+        "key": "months",
+        "input": "parse('2 months')",
+        "expected": 5259600000,
+        "category": "stryker",
+        "stryker": [
+          "72"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "day",
+        "input": "parse('2 day')",
+        "expected": 172800000,
+        "category": "both",
+        "stryker": [
+          "54",
+          "83"
+        ],
+        "mootant": [
+          "kyh3b6nm1gp3"
+        ]
+      },
+      {
+        "key": "hour",
+        "input": "parse('2 hour')",
+        "expected": 7200000,
+        "category": "both",
+        "stryker": [
+          "52",
+          "88"
+        ],
+        "mootant": [
+          "1crrh0xtcq9e"
+        ]
+      },
+      {
+        "key": "hrs",
+        "input": "parse('2 hrs')",
+        "expected": 7200000,
+        "category": "stryker",
+        "stryker": [
+          "89"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "minutes",
+        "input": "parse('2 minutes')",
+        "expected": 120000,
+        "category": "stryker",
+        "stryker": [
+          "94"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "minute",
+        "input": "parse('2 minute')",
+        "expected": 120000,
+        "category": "both",
+        "stryker": [
+          "50",
+          "95"
+        ],
+        "mootant": [
+          "bjrht81ceaas"
+        ]
+      },
+      {
+        "key": "mins",
+        "input": "parse('2 mins')",
+        "expected": 120000,
+        "category": "stryker",
+        "stryker": [
+          "96"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "seconds",
+        "input": "parse('2 seconds')",
+        "expected": 2000,
+        "category": "stryker",
+        "stryker": [
+          "101"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "second",
+        "input": "parse('2 second')",
+        "expected": 2000,
+        "category": "both",
+        "stryker": [
+          "102",
+          "48"
+        ],
+        "mootant": [
+          "heewkbww30ws"
+        ]
+      },
+      {
+        "key": "secs",
+        "input": "parse('2 secs')",
+        "expected": 2000,
+        "category": "stryker",
+        "stryker": [
+          "103"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "millisecond",
+        "input": "parse('2 millisecond')",
+        "expected": 2,
+        "category": "both",
+        "stryker": [
+          "109",
+          "46"
+        ],
+        "mootant": [
+          "2ee20kbjfpsd"
+        ]
+      },
+      {
+        "key": "msec",
+        "input": "parse('2 msec')",
+        "expected": 2,
+        "category": "both",
+        "stryker": [
+          "111",
+          "47"
+        ],
+        "mootant": [
+          "ndg41aa12csq"
+        ]
+      },
+      {
+        "key": "fraction",
+        "input": "ms('1.25h')",
+        "expected": 4500000,
+        "category": "stryker",
+        "stryker": [
+          "42"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "year",
+        "input": "format(31557600000)",
+        "expected": "1y",
+        "category": "both",
+        "stryker": [
+          "121"
+        ],
+        "mootant": [
+          "e7ytz8vfqcwy"
+        ]
+      },
+      {
+        "key": "longYear",
+        "input": "format(31557600000, { long: true })",
+        "expected": "1 year",
+        "category": "both",
+        "stryker": [
+          "172"
+        ],
+        "mootant": [
+          "t4rmft3vt6kp"
+        ]
+      },
+      {
+        "key": "plural",
+        "input": "format(1500, { long: true })",
+        "expected": "2 seconds",
+        "category": "both",
+        "stryker": [
+          "228"
+        ],
+        "mootant": [
+          "0ad351rsmzxe"
+        ]
+      },
+      {
+        "key": "negative",
+        "input": "ms('-3 days')",
+        "expected": -259200000,
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "spaces",
+        "input": "parse('1  h')",
+        "expected": 3600000,
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "empty",
+        "input": "assertRejected(() => parse(''))",
+        "expected": "threw",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      }
+    ]
+  },
+  "sprintf": {
+    "totals": {
+      "both": 12,
+      "stryker": 3,
+      "mootant": 5,
+      "neither": 10,
+      "excluded": 1
+    },
+    "inputs": [
+      {
+        "key": "d",
+        "input": "sprintf('%d', 2.75)",
+        "expected": "2",
+        "category": "both",
+        "stryker": [
+          "122"
+        ],
+        "mootant": [
+          "f09v1spcv2ns"
+        ]
+      },
+      {
+        "key": "i",
+        "input": "sprintf('%i', 2.75)",
+        "expected": "2",
+        "category": "both",
+        "stryker": [
+          "124"
+        ],
+        "mootant": [
+          "f09v1spcv2ns"
+        ]
+      },
+      {
+        "key": "v",
+        "input": "sprintf('%.1v', { valueOf() { return 'abc' } })",
+        "expected": "a",
+        "category": "both",
+        "stryker": [
+          "154"
+        ],
+        "mootant": [
+          "kbyxrtyqh32x",
+          "shr5cr12czwe",
+          "skj79by7dhas"
+        ]
+      },
+      {
+        "key": "binary",
+        "input": "sprintf('%b', 10)",
+        "expected": "1010",
+        "category": "mootant",
+        "stryker": [],
+        "mootant": [
+          "5ke50x50zzss"
+        ]
+      },
+      {
+        "key": "octal",
+        "input": "sprintf('%o', 10)",
+        "expected": "12",
+        "category": "mootant",
+        "stryker": [],
+        "mootant": [
+          "ybdg6xzh7qe9"
+        ]
+      },
+      {
+        "key": "exponent",
+        "input": "sprintf('%.2e', 1234)",
+        "expected": "1.23e+3",
+        "category": "mootant",
+        "stryker": [],
+        "mootant": [
+          "cqap8wjwr4br"
+        ]
+      },
+      {
+        "key": "uppercase",
+        "input": "sprintf('%(Name)s', { Name: 'Dolly' })",
+        "expected": "Dolly",
+        "category": "mootant",
+        "stryker": [],
+        "mootant": [
+          "df80dq05pghb"
+        ]
+      },
+      {
+        "key": "nestedUppercase",
+        "input": "sprintf('%(x.Name)s', { x: { Name: 'A' } })",
+        "expected": "A",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38",
+          "42"
+        ],
+        "mootant": [
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "fcmmp7yvafx7",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "indexPair",
+        "input": "sprintf('%(x[0][1])s', { x: [['a', 'b']] })",
+        "expected": "b",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "38",
+          "46"
+        ],
+        "mootant": [
+          "80n7sq4gc8t0",
+          "84yk2vegrkep",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "twoNames",
+        "input": "sprintf('%(x)s %(y)s', { x: 'a', y: 'b' })",
+        "expected": "a b",
+        "category": "mootant",
+        "stryker": [],
+        "mootant": [
+          "24nmyy9eabbh"
+        ]
+      },
+      {
+        "key": "text",
+        "input": "sprintf('hello %s!', 'world')",
+        "expected": "hello world!",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "name",
+        "input": "sprintf('%(name)s', { name: 'Dolly' })",
+        "expected": "Dolly",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "nested",
+        "input": "sprintf('%(x.y)s', { x: { y: 'ok' } })",
+        "expected": "ok",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38"
+        ],
+        "mootant": [
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "depth",
+        "input": "sprintf('%(x.y.z)s', { x: { y: { z: 'ok' } } })",
+        "expected": "ok",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38",
+          "42",
+          "43"
+        ],
+        "mootant": [
+          "1gd0yewcpzmc",
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "index",
+        "input": "sprintf('%(users[1].name)s', { users: [{ name: 'A' }, { name: 'B' }] })",
+        "expected": "B",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38",
+          "39",
+          "42",
+          "46"
+        ],
+        "mootant": [
+          "29wx05w3x8fe",
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "index10",
+        "input": "sprintf('%(users[10].name)s', { users: { 10: { name: 'B' } } })",
+        "expected": "B",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38",
+          "39",
+          "42",
+          "45",
+          "46"
+        ],
+        "mootant": [
+          "29wx05w3x8fe",
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "keyDigit",
+        "input": "sprintf('%(x1)s', { x1: 'a' })",
+        "expected": "a",
+        "category": "stryker",
+        "stryker": [
+          "38"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "nestedDigit",
+        "input": "sprintf('%(x.y1)s', { x: { y1: 'a' } })",
+        "expected": "a",
+        "category": "both",
+        "stryker": [
+          "239",
+          "243",
+          "247",
+          "248",
+          "38",
+          "42",
+          "43"
+        ],
+        "mootant": [
+          "80n7sq4gc8t0",
+          "a8br0snte0yx",
+          "xk2csh3gk8xq"
+        ]
+      },
+      {
+        "key": "precision10",
+        "input": "sprintf('%.10s', '0123456789a')",
+        "expected": "0123456789",
+        "category": "stryker",
+        "stryker": [
+          "31"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "position10",
+        "input": "sprintf('%10$s', 1, 2, 3, 4, 5, 6, 7, 8, 9, 'Z')",
+        "expected": "Z",
+        "category": "stryker",
+        "stryker": [
+          "20"
+        ],
+        "mootant": []
+      },
+      {
+        "key": "zero",
+        "input": "sprintf('%+d', 0)",
+        "expected": "+0",
+        "category": "both",
+        "stryker": [
+          "116"
+        ],
+        "mootant": [
+          "ds2jwjqpe5ah"
+        ]
+      },
+      {
+        "key": "zeroPad",
+        "input": "sprintf('%05d', -2)",
+        "expected": "-0002",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "unsigned",
+        "input": "sprintf('%u', -1)",
+        "expected": "4294967295",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "hex",
+        "input": "sprintf('%X', 0xff)",
+        "expected": "FF",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "json",
+        "input": "sprintf('%j', { a: 2 })",
+        "expected": "{\"a\":2}",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "computed",
+        "input": "sprintf('%s', computed)",
+        "expected": "ok",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "vsprintf",
+        "input": "vsprintf('%s %s', ['a', 'b'])",
+        "expected": "a b",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "omitted",
+        "input": "vsprintf('hello')",
+        "expected": "hello",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "mixed",
+        "input": "assertRejected(() => sprintf('%(x)s %s', { x: 'a' }, 'b'))",
+        "expected": "threw",
+        "category": "excluded",
+        "stryker": [
+          "260",
+          "261",
+          "263"
+        ],
+        "mootant": [
+          "30d5r2pmjs4c",
+          "cxc522p3jed8",
+          "d9wmw1agm4jn",
+          "zj9rjj346tet"
+        ]
+      },
+      {
+        "key": "missing",
+        "input": "assertRejected(() => sprintf('%d', 'abc'))",
+        "expected": "threw",
+        "category": "neither",
+        "stryker": [],
+        "mootant": []
+      },
+      {
+        "key": "browser",
+        "input": "window.sprintf('%s', 'ok')",
+        "expected": "ok",
+        "category": "both",
+        "stryker": [
+          "274",
+          "277",
+          "282"
+        ],
+        "mootant": [
+          "1x0estge57qq",
+          "39bze5ef9seq"
+        ]
+      }
+    ]
+  }
+}

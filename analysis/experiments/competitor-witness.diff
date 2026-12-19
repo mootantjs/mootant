@@ -66,6 +66,78 @@ index 0000000..d7b1ee0
 +  }
 +  return 'accepted'
 +}
+diff --git a/review/witness/compare.ts b/review/witness/compare.ts
+new file mode 100644
+index 0000000..19b5951
+--- /dev/null
++++ b/review/witness/compare.ts
+@@ -0,0 +1,66 @@
++import { deepStrictEqual, ok, strictEqual } from 'node:assert'
++import { readFileSync } from 'node:fs'
++import { join } from 'node:path'
++
++import type { Check } from './examples.ts'
++
++import { ms, sprintf } from './examples.ts'
++
++interface TestResult {
++  failed: string[]
++  count: number
++}
++
++/** Select deviations caused by mutants which passed the upstream test suite. */
++function collect(
++  project: string,
++  tool: string,
++  folder: string,
++  keys: Set<string>,
++): Record<string, string[]> {
++  let ordinary: Record<string, TestResult> = JSON.parse(
++    readFileSync(join(folder, 'ordinary.json'), 'utf8'),
++  )[project]
++  let observed: Record<string, Record<string, string>> = JSON.parse(
++    readFileSync(join(folder, 'examples.json'), 'utf8'),
++  )
++  let hits: Record<string, string[]> = {}
++  let prefix = project + '-' + tool + '-'
++  deepStrictEqual(observed[project + '-original'], {})
++  deepStrictEqual(ordinary.original!.failed, [])
++  for (let [name, tests] of Object.entries(ordinary)) {
++    if (name === 'original') continue
++    ok(name.startsWith(prefix))
++    strictEqual(tests.count, ordinary.original!.count)
++    if (tests.failed.length) continue
++    for (let key of Object.keys(observed[name]!)) {
++      ok(keys.has(key))
++      hits[key] ??= []
++      hits[key].push(name.slice(prefix.length))
++    }
++  }
++  return hits
++}
++
++let comparison = {}
++let browser: Check = ['browser', "window.sprintf('%s', 'ok')", 'ok']
++for (let [project, checks] of Object.entries({ ms, sprintf: [...sprintf, browser] })) {
++  let keys = new Set(checks.map(([name]) => name))
++  strictEqual(keys.size, checks.length)
++  let left = collect(project, 'stryker', process.argv[2]!, keys)
++  let right = collect(project, 'mootant', process.argv[3]!, keys)
++  let totals = { both: 0, stryker: 0, mootant: 0, neither: 0, excluded: 0 }
++  let inputs = checks.map(([key, input, expected]) => {
++    let stryker = left[key] ?? []
++    let mootant = right[key] ?? []
++    let category: keyof typeof totals = 'neither'
++    if (key === 'mixed') category = 'excluded'
++    else if (stryker.length && mootant.length) category = 'both'
++    else if (stryker.length) category = 'stryker'
++    else if (mootant.length) category = 'mootant'
++    totals[category]++
++    return { key, input, expected, category, stryker, mootant }
++  })
++  Object.assign(comparison, { [project]: { totals, inputs } })
++}
++console.log(JSON.stringify(comparison, null, 2))
 diff --git a/review/witness/examples.ts b/review/witness/examples.ts
 new file mode 100644
 index 0000000..95a798d

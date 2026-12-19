@@ -48,8 +48,10 @@ for kind in witness strict reuse no-cache; do
 done
 (
   cd "$lab/witness"
-  bash review/witness/test.sh "$bench" stryker
-  LINK_MODULES=symbolic bash review/witness/test.sh "$bench" mootant
+  set -eo pipefail
+  bash review/witness/test.sh "$bench" stryker | tee stryker.log
+  LINK_MODULES=symbolic bash review/witness/test.sh "$bench" mootant | tee mootant.log
+  node review/witness/compare.ts "$(head -1 stryker.log)" "$(head -1 mootant.log)" > inputs.json
 )
 (
   cd "$lab/strict"
@@ -66,6 +68,6 @@ done
 )
 ```
 
-У каждой серии первая строка stdout указывает каталог результатов. Для witness внутри лежат `ordinary.json` с количеством и названиями упавших тестов и `examples.json` с наблюдаемыми отклонениями от ожидаемых ответов. Входы и эталонные ответы находятся в `review/witness/examples.ts` из [diff](../../../experiments/competitor-witness.diff), модель браузера — в probe.ts. Пустой объект означает, что ни одна проверка из этого небольшого списка не нашла различия. Он не доказывает эквивалентность.
+У каждой серии первая строка stdout указывает каталог результатов. Для witness внутри лежат `ordinary.json` с количеством и названиями упавших тестов и `examples.json` с наблюдаемыми отклонениями от ожидаемых ответов. Входы и эталонные ответы находятся в `review/witness/examples.ts` из [diff](../../../experiments/competitor-witness.diff), модель браузера — в probe.ts. Пустой объект означает, что ни одна проверка из этого небольшого списка не нашла различия. Он не доказывает эквивалентность. В [inputs.json](inputs.json) для каждого примера указаны ожидаемый ответ и все id, на которых получен другой ответ при зелёных исходных тестах. Числа в totals соответствуют §8.6. Случай mixed оставлен для разбора как excluded.
 
 Ветка strict запускает только найденные по координатам и текстам 17 меток, затем те же 14 id ms без проверки типов. Компилятор запускается независимо на физически изменённых файлах, в отдельных модулях одной программы. Ветка reuse сравнивает тот же диапазон строк при разных политиках перезапуска Mocha. Ветка no-cache меняет только возврат в конце парсера, отключая запись в кэш шаблонов.
