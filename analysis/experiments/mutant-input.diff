@@ -1,0 +1,208 @@
+diff --git a/test/repros/mutant-input.ts b/test/repros/mutant-input.ts
+new file mode 100644
+index 0000000..cbfb576
+--- /dev/null
++++ b/test/repros/mutant-input.ts
+@@ -0,0 +1,202 @@
++import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
++import { strict as assert } from 'node:assert'
++import { spawnSync } from 'node:child_process'
++import path from 'node:path'
++
++let [, , scenario = 'file', runner = 'node', direction = 'relax'] = process.argv
++let scripts: Record<string, string> = {
++  node: 'node --test',
++  vitest: 'vitest run',
++  mocha: 'mocha',
++  jest: 'jest',
++}
++assert.ok(['file', 'environment', 'module', 'read-both'].includes(scenario))
++assert.ok(Object.hasOwn(scripts, runner))
++assert.ok(['relax', 'tighten'].includes(direction))
++let root = process.cwd()
++let folder = mkdtempSync(path.join(root, 'input-case-'))
++let source = path.join(folder, 'src/check.js')
++let jest = runner === 'jest'
++let checks: Record<string, string> = {
++  node: "import { test } from 'node:test'",
++  vitest: "import { test } from 'vitest'",
++  mocha: 'let test = it',
++  jest: '',
++}
++let ordinary: Record<string, string[]> = {
++  node: ['--test'],
++  vitest: [path.join(folder, 'node_modules/vitest/vitest.mjs'), 'run'],
++  mocha: [path.join(folder, 'node_modules/mocha/bin/mocha.js')],
++  jest: [path.join(folder, 'node_modules/jest/bin/jest.js'), '--runInBand'],
++}
++for (let name of ['src', 'test', 'inputs', 'node_modules']) {
++  mkdirSync(path.join(folder, name))
++}
++if (runner !== 'node') {
++  symlinkSync(
++    path.join(root, 'node_modules', runner),
++    path.join(folder, 'node_modules', runner),
++    'dir',
++  )
++}
++writeFileSync(
++  path.join(folder, 'package.json'),
++  JSON.stringify({
++    type: jest ? 'commonjs' : 'module',
++    scripts: { test: scripts[runner] },
++    private: true,
++  }),
++)
++let body =
++  jest ?
++    'function diff(a, b) { return a - b }\nexports.diff = diff\n'
++  : 'export function diff(a, b) { return a - b }\n'
++writeFileSync(source, body)
++let modulePrefix = jest ? 'exports.value = ' : 'export let value = '
++let expressions: Record<string, string> = {
++  environment: 'process.env["PRICE_" + index]',
++  file: 'readFileSync("inputs/" + index + ".txt", "utf8")',
++  'read-both': 'readFileSync("inputs/" + index + ".txt", "utf8")',
++  module:
++    jest ?
++      'require("../inputs/" + index + ".js").value'
++    : '(await import("../inputs/" + index + ".js")).value',
++}
++writeFileSync(
++  path.join(folder, 'test/check.test.js'),
++  [
++    jest ?
++      "let assert = require('node:assert/strict')"
++    : "import assert from 'node:assert/strict'",
++    jest ?
++      "let { readFileSync } = require('node:fs')"
++    : "import { readFileSync } from 'node:fs'",
++    checks[runner],
++    jest ?
++      "let { diff } = require('../src/check.js')"
++    : "import { diff } from '../src/check.js'",
++    "test('selects a free price tier', async () => {",
++    '  let index = diff(1, 1)',
++    scenario === 'read-both' ? "  readFileSync('inputs/2.txt')" : '',
++    '  let value = ' + expressions[scenario],
++    "  assert.equal(value, 'free')",
++    '})',
++    '',
++  ].join('\n'),
++)
++let before = direction === 'relax' ? 'paid' : 'free'
++let after = direction === 'relax' ? 'free' : 'paid'
++let env = { ...process.env, PRICE_0: 'free', PRICE_2: before }
++let input = path.join(folder, 'inputs')
++if (scenario === 'module') {
++  writeFileSync(path.join(input, '0.js'), modulePrefix + "'free'\n")
++  writeFileSync(path.join(input, '2.js'), modulePrefix + JSON.stringify(before))
++} else if (scenario !== 'environment') {
++  writeFileSync(path.join(input, '0.txt'), 'free')
++  writeFileSync(path.join(input, '2.txt'), before)
++}
++interface Report {
++  summary: { runs: { dry?: number }; totalErrors: number; score: number | null }
++  mutants: {
++    original: string
++    replacement: string
++    status: string
++    cached: boolean
++    killedIn?: unknown
++    id: string
++  }[]
++  diagnostics: { code: string }[]
++}
++let command = [
++  path.join(root, 'bin/mootant.js'),
++  'run',
++  'src',
++  '--json',
++  '--all',
++  '--verbose',
++  '--threshold',
++  '100',
++  '--concurrency',
++  '1',
++]
++let output: unknown[] = []
++
++/**
++ * Collects one run. A physical mutant must fail the assertion, not the runner.
++ *
++ * @param tag - Label of the trial.
++ * @param args - Additional options to Mootant or the native runner.
++ * @param expected - Exit code of a native run, if any.
++ * @returns Selected mutant or null for the native runner.
++ */
++function inspect(tag: string, args: string[], expected?: number) {
++  let result = spawnSync(
++    process.execPath,
++    expected === undefined ? [...command, ...args] : args,
++    { encoding: 'utf8', timeout: 90_000, cwd: folder, env },
++  )
++  if (result.error) {
++    throw result.error
++  }
++  if (expected !== undefined) {
++    let text = result.stdout + result.stderr
++    assert.equal(result.status, expected, text)
++    if (expected === 1) {
++      assert.match(text, /paid/u)
++      assert.match(text, /free/u)
++    }
++    output.push({ tag, exit: result.status })
++    return null
++  }
++  if (!result.stdout.trim()) {
++    throw new Error(result.stderr)
++  }
++  let { summary, mutants, diagnostics } = JSON.parse(result.stdout) as Report
++  assert.equal(summary.totalErrors, 0, result.stderr)
++  let target = mutants.find(mutant => mutant.original === 'a - b')
++  assert.ok(target, result.stdout)
++  assert.equal(target.replacement, 'a + b')
++  let observation = {
++    tag,
++    exit: result.status,
++    score: summary.score,
++    id: target.id,
++    status: target.status,
++    cached: target.cached,
++    killedIn: target.killedIn,
++    dry: summary.runs.dry ?? 0,
++    diagnostics: diagnostics.map(item => item.code),
++  }
++  output.push(observation)
++  return observation
++}
++
++let cold = inspect('cold', [])!
++assert.equal(cold.status, before === 'paid' ? 'Killed' : 'Survived')
++if (scenario === 'module') {
++  writeFileSync(path.join(input, '2.js'), modulePrefix + JSON.stringify(after))
++} else if (scenario === 'environment') {
++  env.PRICE_2 = after
++} else {
++  writeFileSync(path.join(input, '2.txt'), after)
++}
++let warm = inspect('warm', [])!
++let selected = inspect('selected', ['--mutant', warm.id])!
++let fresh = inspect('fresh', ['--no-cache'])!
++assert.equal(fresh.status, after === 'free' ? 'Survived' : 'Killed')
++let args = ordinary[runner]!
++inspect('unchanged', args, 0)
++try {
++  writeFileSync(source, body.replace('a - b', 'a + b'))
++  inspect('physical', args, after === 'free' ? 0 : 1)
++} finally {
++  writeFileSync(source, body)
++}
++console.log(JSON.stringify({ scenario, runner, direction, output }))
++assert.equal(cold.id, fresh.id)
++for (let value of [warm, selected]) {
++  assert.equal(value.id, fresh.id)
++  assert.equal(value.status, fresh.status, 'stale verdict')
++  assert.equal(value.killedIn, fresh.killedIn)
++}
++assert.equal(warm.exit, fresh.exit)
