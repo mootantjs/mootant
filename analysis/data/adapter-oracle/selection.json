@@ -1,0 +1,205 @@
+{
+  "select-braces": {
+    "command": "node --test test/sub/weak.js 'test/{strong,other}.js'",
+    "testNames": [
+      "positive",
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Killed",
+            "assertion",
+            "test/strong.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "select-extglob": {
+    "command": "node --test test/sub/weak.js 'test/@(strong|other).js'",
+    "testNames": [
+      "positive",
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "select-hidden": {
+    "command": "node --test test/sub/weak.js 'test/.s*.js'",
+    "testNames": [
+      "positive",
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "select-quoted": {
+    "command": "node --test 'test/**/*.js'",
+    "testNames": [
+      "positive",
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Killed",
+            "assertion",
+            "test/strong.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "select-range": {
+    "command": "node --test test/sub/weak.js 'test/strong{1..3}.js'",
+    "testNames": [
+      "positive",
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "killed",
+        "code": 1
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 0,
+        "totalTests": 1,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Survived",
+            null,
+            null,
+            "isolated"
+          ]
+        }
+      }
+    }
+  },
+  "select-unquoted": {
+    "command": "node --test test/**/*.js",
+    "testNames": [
+      "zeros"
+    ],
+    "reference": [
+      {
+        "id": "8pxe8f2k9x46",
+        "file": "src/add.js",
+        "original": "left + right",
+        "replacement": "left",
+        "oracle": "survived",
+        "code": 0
+      }
+    ],
+    "reports": {
+      "single": {
+        "score": 100,
+        "totalTests": 2,
+        "totalCached": null,
+        "totalBatch": null,
+        "diagnostics": [],
+        "verdicts": {
+          "8pxe8f2k9x46": [
+            "Killed",
+            "assertion",
+            "test/strong.js",
+            "isolated"
+          ]
+        }
+      }
+    }
+  }
+}

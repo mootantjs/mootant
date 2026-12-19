@@ -1,0 +1,61 @@
+diff --git a/test/adapters/node-test/selection.review.test.ts b/test/adapters/node-test/selection.review.test.ts
+new file mode 100644
+index 0000000..64851a1
+--- /dev/null
++++ b/test/adapters/node-test/selection.review.test.ts
+@@ -0,0 +1,55 @@
++import { writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
++import { describe, expect, it } from 'vitest'
++import { realpathSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import path from 'node:path'
++
++import { startNodeTestSession } from '../../../adapters/node-test/start-node-test-session'
++
++/**
++ * The expected paths come from Node 24 and the default Linux package shell.
++ * Both cases have a passing test that remains when the other path is lost.
++ */
++describe.skipIf(process.platform !== 'linux')('BUG-906', () => {
++  it.each([
++    {
++      command: "node --test test/sub/weak.js 'test/@(strong|other).js'",
++      expected: ['test/strong.js', 'test/sub/weak.js'],
++    },
++    {
++      command: 'node --test test/**/*.js',
++      expected: ['test/sub/weak.js'],
++    },
++    {
++      command: "node --test 'test/**/*.js'",
++      expected: ['test/strong.js', 'test/sub/weak.js'],
++    },
++  ])('selects the files of $command', async ({ command, expected }) => {
++    let root = realpathSync(await mkdtemp(path.join(tmpdir(), 'selection-')))
++    try {
++      let workDirectory = path.join(root, '.work')
++      await mkdir(workDirectory)
++      await mkdir(path.join(root, 'test/sub'), { recursive: true })
++      await writeFile(path.join(root, 'test/strong.js'), '')
++      await writeFile(path.join(root, 'test/sub/weak.js'), '')
++      await writeFile(
++        path.join(root, 'package.json'),
++        JSON.stringify({ scripts: { test: command } }),
++      )
++      let session = await startNodeTestSession(
++        { concurrency: 1, files: [], workDirectory, root },
++        {},
++      )
++      try {
++        let files = await session.listTestFiles()
++        expect(files.map(file => path.relative(root, file))).toStrictEqual(
++          expected,
++        )
++      } finally {
++        await session.close()
++      }
++    } finally {
++      await rm(root, { recursive: true, force: true })
++    }
++  })
++})
