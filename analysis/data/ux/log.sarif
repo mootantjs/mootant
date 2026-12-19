@@ -1,0 +1,58 @@
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "rules": [
+            {
+              "help": {
+                "text": "Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric.\n\nhttps://mootant.org/mutators/arithmetic-operator"
+              },
+              "helpUri": "https://mootant.org/mutators/arithmetic-operator",
+              "shortDescription": {
+                "text": "Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric."
+              },
+              "fullDescription": {
+                "text": "Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric."
+              },
+              "id": "arithmetic-operator"
+            }
+          ],
+          "informationUri": "https://mootant.org",
+          "name": "Mootant",
+          "version": "0.5.0"
+        }
+      },
+      "results": [
+        {
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 42,
+                  "startColumn": 37,
+                  "endLine": 1,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "src/check.js"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Mootant: arithmetic-operator (survived).\n\n- export function diff(a, b) {{ return a - b }}\n+ export function diff(a, b) {{ return a + b }}\n\nExtend: test/check.test.js\nCovering test: test/check.test.js \"subtracts the fee\"\nRe-check: mootant run src --mutant rvty73fpqf8v"
+          },
+          "level": "warning",
+          "partialFingerprints": {
+            "mootantMutantId": "rvty73fpqf8v"
+          },
+          "ruleId": "arithmetic-operator"
+        }
+      ],
+      "columnKind": "utf16CodeUnits"
+    }
+  ],
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0"
+}

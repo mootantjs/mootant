@@ -1,0 +1,7 @@
+◇  Source: https://github.com/mootantjs/mootant.git
+│  ./.agents/skills/mootant  │
+│    universal: Codex        │
+◇  Installed 1 skill ──────────╮
+│  ✓ ./.agents/skills/mootant  │
+│    universal: Codex          │
+│    symlinked: Claude Code    │

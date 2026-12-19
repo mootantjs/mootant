@@ -1,0 +1,11 @@
+● mootant run src --mutant v58ba298x1by            jest 30.5.2
+
+dry run         3 tests in 1.9s
+mutants         1 in 1 file
+time            7.2s (start 1.9s, dry run 1.9s, isolated 3.4s)
+
+killed          1
+survived        0
+timeout         0
+no coverage     0
+score           100%

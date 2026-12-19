@@ -1,0 +1,24 @@
+● mootant run src --threshold 100            node-test 24.22.3
+
+dry run         1 test in 0.1s
+mutants         1 in 1 file
+time            0.6s (start 0.3s, dry run 0.1s, isolated 0.1s)
+
+killed          0
+survived        1
+timeout         0
+no coverage     0
+score           0%  ✖ below threshold 100%
+
+survived 1
+
+src/check.js
+  1:37  arithmetic-operator  rvty
+    - export function diff(a, b) { return a - b }
+    + export function diff(a, b) { return a + b }
+    test: test/check.test.js
+
+re-check one: mootant run src --mutant rvty
+
+::error title=Mootant::Mutation score 0%25 is below the threshold of 100%25.
+::warning file=src/check.js,line=1,col=37,endLine=1,endColumn=42,title=Mootant%3A arithmetic-operator (survived)::- export function diff(a, b) { return a - b }%0A+ export function diff(a, b) { return a + b }%0A%0AExtend: test/check.test.js%0ACovering test: test/check.test.js "subtracts the fee"%0ARe-check: mootant run src --mutant rvty73fpqf8v

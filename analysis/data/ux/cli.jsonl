@@ -1,0 +1,15 @@
+{"key":"invalid","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: --threshold expects a number from 0 to 100."}
+{"key":"unknown","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: Unknown mutant id \"vvvv\"."}
+{"key":"ref","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: --since: unknown git revision \"missing\"."}
+{"key":"missing","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: Path not found: does-not-exist.js."}
+{"key":"pipe","exit":0,"json":false,"bytes":157,"ansi":false}
+{"key":"color","exit":0,"json":false,"bytes":225,"ansi":true}
+{"key":"disabled","exit":0,"json":false,"bytes":157,"ansi":false}
+{"key":"primed","exit":0,"json":true,"bytes":585,"ansi":false,"score":100,"passed":true,"id":"rvty73fpqf8v","status":"Killed"}
+{"key":"clean","exit":1,"json":true,"bytes":864,"ansi":false,"score":0,"passed":false,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Survived"}
+{"key":"copy","exit":0,"json":true,"bytes":5310,"ansi":false,"score":100,"passed":true,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Killed","cached":true}
+{"key":"fixed","exit":0,"json":true,"bytes":5412,"ansi":false,"score":0,"passed":true,"recheck":"mootant run src --mutant rvty73fpqf8v","id":"rvty73fpqf8v","status":"Survived","cached":false}
+{"key":"badsarif","exit":1,"json":true,"bytes":445,"ansi":false,"score":100,"passed":true,"problem":"Error: The SARIF report could not be written to <fixture>/test: EISDIR: illegal operation on a directory, open '<fixture>/test'"}
+{"key":"annotations","exit":1,"json":false,"bytes":964,"ansi":false}
+{"key":"broken","exit":1,"json":false,"bytes":0,"ansi":false,"problem":"Error: baseline"}
+{"key":"syntax","exit":1,"json":true,"bytes":326,"ansi":false,"diagnostic":"parse-error"}

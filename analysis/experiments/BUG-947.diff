@@ -1,0 +1,77 @@
+diff --git a/review/BUG-947.sh b/review/BUG-947.sh
+new file mode 100644
+index 0000000..583eb71
+--- /dev/null
++++ b/review/BUG-947.sh
+@@ -0,0 +1,71 @@
++#!/usr/bin/env bash
++set -eu
++bin=$PWD/bin/mootant.js
++out=$(mktemp -d "$PWD/cli-check.XXXXXXXX")
++echo "$out"
++mkdir -p "$out/lab/src" "$out/lab/test"
++cd "$out/lab"
++git init -q
++echo '{"private":true,"type":"module","scripts":{"test":"node --test"}}' > package.json
++echo 'export function diff(a, b) { return a - b }' > src/check.js
++cat > test/check.test.js <<'TEST'
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { diff } from '../src/check.js'
++
++test('subtracts the fee', () => {
++  let fee = { ...process.env }.GITHUB_RUN_ATTEMPT === '1' ? 1 : 0
++  assert.equal(diff(10, fee), 10 - fee)
++})
++TEST
++git add package.json src test
++git -c user.name=review -c user.email=review@localhost commit -qm 'test: initial'
++function check_cli {
++  local key=$1
++  shift
++  local status=0
++  node "$bin" "$@" > "$out/$key.out" 2> "$out/$key.err" || status=$?
++  node --input-type=module - "$out" "$key" "$status" <<'JS'
++import { readFileSync } from 'node:fs'
++let [, , folder, key, status] = process.argv
++let stdout = readFileSync(folder + '/' + key + '.out','utf8')
++let stderr = readFileSync(folder + '/' + key + '.err','utf8')
++let report = null
++try { report = JSON.parse(stdout) } catch {}
++let mutant = report?.mutants?.[0]
++console.log(JSON.stringify({
++  key, exit: Number(status), json: !!report, bytes: Buffer.byteLength(stdout),
++  ansi: stdout.includes('\u001b['), diagnostic: report?.diagnostics?.[0]?.code,
++  score: report?.summary?.score, passed: report?.summary?.passed,
++  recheck: mutant?.recheck, id: mutant?.id, status: mutant?.status,
++  cached: mutant?.cached, problem: stderr.split('\n').find(line=>line.startsWith('Error:')),
++}))
++JS
++}
++check_cli invalid run src --json --threshold abc
++check_cli unknown run src --json --mutant vvvv
++check_cli ref list src --since missing --json
++check_cli missing list does-not-exist.js --json
++unset NO_COLOR FORCE_COLOR
++check_cli pipe list src
++check_cli color list src --color
++NO_COLOR=1 check_cli disabled list src --color
++GITHUB_RUN_ATTEMPT=1 check_cli primed run src --json --all
++export GITHUB_RUN_ATTEMPT=2
++check_cli clean run src --json --no-cache --threshold 100
++id=$(node -p "JSON.parse(require('fs').readFileSync('../clean.out')).mutants[0].id")
++check_cli copy run src --mutant "$id" --verbose --all --json
++check_cli fixed run src --mutant "$id" --verbose --all --json --no-cache
++check_cli badsarif run src --json --sarif test
++GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY="$out/job.md" check_cli annotations run src --format github --no-cache --threshold 100 --sarif "$out/log.sarif"
++echo 'throw new Error("baseline")' >> test/check.test.js
++check_cli broken run src --json --no-cache
++echo 'export function diff( {' > src/check.js
++check_cli syntax list src --json
++node --input-type=module - "$out/clean.out" <<'JS'
++import { readFileSync } from 'node:fs'
++import { match } from 'node:assert/strict'
++
++let report = JSON.parse(readFileSync(process.argv[2], 'utf8'))
++match(report.mutants[0].recheck, /(?:^| )--no-cache(?: |$)/u)
++JS

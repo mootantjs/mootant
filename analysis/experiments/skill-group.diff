@@ -1,0 +1,45 @@
+diff --git a/skills/mootant/SKILL.md b/skills/mootant/SKILL.md
+index ce7dfef..f82b403 100644
+--- a/skills/mootant/SKILL.md
++++ b/skills/mootant/SKILL.md
+@@ -40,12 +40,30 @@ say.
+    report.
+ 7. Never run two Mootant commands at once in one project.
+ 
++## Verifying a group of ids
++
++Group the requested ids by project, even when they span files. Pass all the
++ids to the first run and the last run. On 0.5+ use the agent format first.
++Before editing, distinguish errors, equivalent candidates and several ids that
++one behavior test could cover. Do not require a separate test per id.
++After all edits for one project, a single successful final JSON run with all
++requested ids also counts as the recheck of each changed function. Use
++--no-cache on that final run to confirm the statuses independently of earlier
++runs, and on a recheck if the recorded verdict looks inconsistent. Keep the
++original selection and the other safety flags. If the final run leaves pending
++ids, follow the loop for those ids and then repeat the final run.
++For equivalent candidates record the assumptions needed to make the difference
++observable. Do not change built-ins, prototypes, storage, timers or global
++state just to make an implementation detail observable. Check the public API
++with normal caller inputs. If a legitimate witness needs broader changes,
++report it without forcing a test.
++
+ ## Start
+ 
+ | The user gives                                  | First step                                                                                                           |
+ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+ | A report to explain                             | Read it and the code it points to; run nothing.                                                                      |
+-| Mutant ids to fix                               | Run with `--mutant <id>` for each id and `--all`; they are the whole scope.                                          |
++| Mutant ids to fix                               | Run once with all `--mutant <id>` flags and `--all`; they are the whole scope.                                          |
+ | A file or a function                            | Run on that file only.                                                                                               |
+ | A request about their changes or a pull request | Run with `--since <base>`: the base they named, else what `git rev-parse --abbrev-ref origin/HEAD` prints, else ask. |
+ | A request about changed tests only              | Run on the source files those tests import, without `--since`.                                                       |
+@@ -200,7 +218,7 @@ has ended. If you rerun on a smaller path, list the rest as not reached.
+    you added, keep the existing tests and the user's changes, and record a
+    suspected bug with the input and both values. Otherwise fix your test until
+    it passes.
+-5. **Recheck** a function's ids together and read the status of each. "Tests
++5. **Recheck** as a group when possible (see Verifying a group of ids), otherwise a function's ids together and read the status of each. "Tests
+    fail without mutants" on a test you did not write: stop and report. Still
+    `Survived` or `NoCoverage` after two rechecks: `could not kill`, with what
+    you tried.

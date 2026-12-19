@@ -1,0 +1,31 @@
+● mootant run src                                  jest 30.5.2
+
+dry run         2 tests in 1.5s
+mutants         7 in 1 file
+time            8.5s (start 1.6s, dry run 1.5s, isolated 5.5s)
+
+killed          4
+survived        3
+timeout         0
+no coverage     0
+score           57.14%
+
+survived 3
+
+src/discount.js
+  2:10  logical-operator     g59d
+    - return total >= 100 || member ? 10 : 0
+    + return total >= 100 ? 10 : 0
+    test: test/discount.test.js
+
+  2:10  comparison-operator  v58b
+    - return total >= 100 || member ? 10 : 0
+    + return total > 100 || member ? 10 : 0
+    test: test/discount.test.js
+
+  2:10  comparison-operator  a42p
+    - return total >= 100 || member ? 10 : 0
+    + return total >= 99 || member ? 10 : 0
+    test: test/discount.test.js
+
+re-check one: mootant run src --mutant g59d

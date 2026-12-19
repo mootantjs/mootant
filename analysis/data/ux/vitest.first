@@ -1,0 +1,31 @@
+● mootant run src                                 vitest 5.1.2
+
+dry run         2 tests in 1.4s
+mutants         6 in 1 file
+time            4.7s (start 0.8s, dry run 1.4s, isolated 2.5s)
+
+killed          3
+survived        3
+timeout         0
+no coverage     0
+score           50%
+
+survived 3
+
+src/discount.js
+  2:10  logical-operator     6jc8
+    - return total >= 100 || member ? 10 : 0
+    + return total >= 100 ? 10 : 0
+    test: test/discount.test.js
+
+  2:10  comparison-operator  2vh1
+    - return total >= 100 || member ? 10 : 0
+    + return total > 100 || member ? 10 : 0
+    test: test/discount.test.js
+
+  2:10  comparison-operator  cb0z
+    - return total >= 100 || member ? 10 : 0
+    + return total >= 99 || member ? 10 : 0
+    test: test/discount.test.js
+
+re-check one: mootant run src --mutant 6jc8
