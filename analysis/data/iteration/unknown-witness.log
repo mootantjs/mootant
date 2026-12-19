@@ -1,0 +1,6 @@
+Sat Dec 19 16:00:40 UTC 2026
+node-test BUG-988 exit=1
+mocha BUG-988 exit=1
+vitest BUG-988 exit=0
+jest BUG-988 exit=1
+Sat Dec 19 16:00:53 UTC 2026
