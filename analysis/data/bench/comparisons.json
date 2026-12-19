@@ -48,6 +48,54 @@
     "changed": []
   },
   {
+    "stem": "cheerio.m-edit-inc.1",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "83021be012f8c9d49263770ab6adcffcec8fc0b9f118378c53bf6ad302059284",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-edit-inc.2",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "83021be012f8c9d49263770ab6adcffcec8fc0b9f118378c53bf6ad302059284",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-edit-inc.3",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": false,
+    "total": 524,
+    "fingerprint": "83021be012f8c9d49263770ab6adcffcec8fc0b9f118378c53bf6ad302059284",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-since.1",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-since.2",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
+    "changed": []
+  },
+  {
+    "stem": "cheerio.m-since.3",
+    "control": "cheerio.m-edit-inc.1",
+    "subset": true,
+    "total": 3,
+    "fingerprint": "29e1382df891453cf3171b39b88e5dc182c1c67fec712b56188b14b2dfae159f",
+    "changed": []
+  },
+  {
     "stem": "cheerio.m-one.1",
     "control": "cheerio.m-cold.1",
     "subset": true,
