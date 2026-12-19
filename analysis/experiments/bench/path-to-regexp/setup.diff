@@ -1,8 +1,8 @@
 diff --git a/package.json b/package.json
-index 425b04a..04ee49a 100644
+index 425b04a..c9c78f3 100644
 --- a/package.json
 +++ b/package.json
-@@ -37,9 +37,12 @@
+@@ -37,12 +37,16 @@
    "devDependencies": {
      "@borderless/ts-scripts": "^0.15.0",
      "@size-limit/preset-small-lib": "^14.2.0",
@@ -15,6 +15,10 @@ index 425b04a..04ee49a 100644
      "recheck": "^4.5.0",
      "size-limit": "^14.2.0",
      "typescript": "^7.0.2",
++    "vite": "8.3.4",
+     "vitest": "^5.0.5"
+   },
+   "publishConfig": {
 diff --git a/stryker.bench.json b/stryker.bench.json
 new file mode 100644
 index 0000000..f55c293

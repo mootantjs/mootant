@@ -16,7 +16,7 @@ install_deps() {
 }
 
 add_tools() {
-  npm install -D --ignore-scripts --legacy-peer-deps --save-exact "$MOOTANT_TGZ" \
+  npm install -D --ignore-scripts --legacy-peer-deps --save-exact "$MOOTANT_TGZ" vite@8.3.4 \
     "@stryker-mutator/core@$STRYKER_VERSION" \
     "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
 }

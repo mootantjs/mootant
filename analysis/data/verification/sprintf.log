@@ -1,0 +1,174 @@
+original 0
+  28 passing (11ms)
+216 3
+  25 passing (18ms)
+  3 failing
+       should throw own Error when expression evaluation would raise TypeError:
+241 3
+  25 passing (12ms)
+  3 failing
+     SyntaxError: [sprintf] failed to parse named argument key
+set -eu
+cp src/sprintf.js clean
+trap 'cp clean src/sprintf.js' EXIT
+for id in original 216 241; do
+  cp clean src/sprintf.js
+  case $id in
+    216) sed -i '151,153c\            if ((match = re.text.exec(_fmt)) !== null) {}' src/sprintf.js ;;
+    241) sed -i '163s/\.substring(field_match\[0\]\.length)//' src/sprintf.js ;;
+  esac
+  status=0
+  timeout 10s node node_modules/mocha/bin/mocha.js 'test/*.js' >"$id.log" 2>&1 || status=$?
+  echo "$id $status"
+  grep -E 'passing|failing|Error:' "$id.log" |head -6 || true
+done
+
+---
+
+
+
+  sprintfjs cache
+    ✔ should not throw Error (cache consistency)
+
+  sprintfjs
+    ✔ should throw SyntaxError for placeholders
+    ✔ %b should throw TypeError for invalid numbers
+    ✔ %b should not throw TypeError for something implicitly castable to number
+    ✔ %c should throw TypeError for invalid numbers
+    ✔ %c should not throw TypeError for something implicitly castable to number
+    ✔ %d should throw TypeError for invalid numbers
+    ✔ %d should not throw TypeError for something implicitly castable to number
+    ✔ %i should throw TypeError for invalid numbers
+    ✔ %i should not throw TypeError for something implicitly castable to number
+    ✔ %e should throw TypeError for invalid numbers
+    ✔ %e should not throw TypeError for something implicitly castable to number
+    ✔ %f should throw TypeError for invalid numbers
+    ✔ %f should not throw TypeError for something implicitly castable to number
+    ✔ %g should throw TypeError for invalid numbers
+    ✔ %g should not throw TypeError for something implicitly castable to number
+    ✔ %u should throw TypeError for invalid numbers
+    ✔ %u should not throw TypeError for something implicitly castable to number
+    ✔ %x should throw TypeError for invalid numbers
+    ✔ %x should not throw TypeError for something implicitly castable to number
+    ✔ %X should throw TypeError for invalid numbers
+    ✔ %X should not throw TypeError for something implicitly castable to number
+    ✔ should not throw Error for expression which evaluates to undefined
+    1) should throw own Error when expression evaluation would raise TypeError
+    ✔ should not throw when accessing properties on the prototype
+
+  sprintfjs
+    2) should return formated strings for simple placeholders
+    3) should return formated strings for complex placeholders
+    ✔ should return formated strings for callbacks
+
+
+  25 passing (18ms)
+  3 failing
+
+  1) sprintfjs
+       should throw own Error when expression evaluation would raise TypeError:
+
+      AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(e.message.indexOf('[sprintf]') !== -1)
+
+      + expected - actual
+
+      -false
+      +true
+      
+      at Context.<anonymous> (test/test_validation.js:70:13)
+      at process.processImmediate (node:internal/timers:574:21)
+
+  2) sprintfjs
+       should return formated strings for simple placeholders:
+
+      AssertionError [ERR_ASSERTION]: 'Polly wants a cracker' == 'Pollywantscracker'
+      + expected - actual
+
+      -Polly wants a cracker
+      +Pollywantscracker
+      
+      at Context.<anonymous> (test/test.js:34:16)
+      at process.processImmediate (node:internal/timers:574:21)
+
+  3) sprintfjs
+       should return formated strings for complex placeholders:
+
+      AssertionError [ERR_ASSERTION]: '-234.34 123.2' == '-234.34123.2'
+      + expected - actual
+
+      --234.34 123.2
+      +-234.34123.2
+      
+      at Context.<anonymous> (test/test.js:84:16)
+      at process.processImmediate (node:internal/timers:574:21)
+
+
+
+
+
+  sprintfjs cache
+    ✔ should not throw Error (cache consistency)
+
+  sprintfjs
+    ✔ should throw SyntaxError for placeholders
+    ✔ %b should throw TypeError for invalid numbers
+    ✔ %b should not throw TypeError for something implicitly castable to number
+    ✔ %c should throw TypeError for invalid numbers
+    ✔ %c should not throw TypeError for something implicitly castable to number
+    ✔ %d should throw TypeError for invalid numbers
+    ✔ %d should not throw TypeError for something implicitly castable to number
+    ✔ %i should throw TypeError for invalid numbers
+    ✔ %i should not throw TypeError for something implicitly castable to number
+    ✔ %e should throw TypeError for invalid numbers
+    ✔ %e should not throw TypeError for something implicitly castable to number
+    ✔ %f should throw TypeError for invalid numbers
+    ✔ %f should not throw TypeError for something implicitly castable to number
+    ✔ %g should throw TypeError for invalid numbers
+    ✔ %g should not throw TypeError for something implicitly castable to number
+    ✔ %u should throw TypeError for invalid numbers
+    ✔ %u should not throw TypeError for something implicitly castable to number
+    ✔ %x should throw TypeError for invalid numbers
+    ✔ %x should not throw TypeError for something implicitly castable to number
+    ✔ %X should throw TypeError for invalid numbers
+    ✔ %X should not throw TypeError for something implicitly castable to number
+    1) should not throw Error for expression which evaluates to undefined
+    ✔ should throw own Error when expression evaluation would raise TypeError
+    2) should not throw when accessing properties on the prototype
+
+  sprintfjs
+    3) should return formated strings for simple placeholders
+    ✔ should return formated strings for complex placeholders
+    ✔ should return formated strings for callbacks
+
+
+  25 passing (12ms)
+  3 failing
+
+  1) sprintfjs
+       should not throw Error for expression which evaluates to undefined:
+     AssertionError [ERR_ASSERTION]: Got unwanted exception.
+Actual message: "[sprintf] failed to parse named argument key"
+      at should_not_throw (test/test_validation.js:15:12)
+      at Context.<anonymous> (test/test_validation.js:62:9)
+      at process.processImmediate (node:internal/timers:574:21)
+
+  2) sprintfjs
+       should not throw when accessing properties on the prototype:
+     AssertionError [ERR_ASSERTION]: Got unwanted exception.
+Actual message: "[sprintf] failed to parse named argument key"
+      at should_not_throw (test/test_validation.js:15:12)
+      at Context.<anonymous> (test/test_validation.js:81:9)
+      at process.processImmediate (node:internal/timers:574:21)
+
+  3) sprintfjs
+       should return formated strings for simple placeholders:
+     SyntaxError: [sprintf] failed to parse named argument key
+      at sprintf_parse (src/sprintf.js:171:39)
+      at sprintf (src/sprintf.js:26:31)
+      at Context.<anonymous> (test/test.js:35:38)
+      at process.processImmediate (node:internal/timers:574:21)
+
+
+
