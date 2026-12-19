@@ -1,0 +1,70 @@
+diff --git a/review/check/package.json b/review/check/package.json
+new file mode 100644
+index 0000000..8c93265
+--- /dev/null
++++ b/review/check/package.json
+@@ -0,0 +1,13 @@
++{
++  "name": "check-scope",
++  "private": true,
++  "type": "module",
++  "scripts": {
++    "test": "node --test"
++  },
++  "mootant": {
++    "run": {
++      "runner": "node-test"
++    }
++  }
++}
+diff --git a/review/check/run.sh b/review/check/run.sh
+new file mode 100644
+index 0000000..af0a097
+--- /dev/null
++++ b/review/check/run.sh
+@@ -0,0 +1,10 @@
++#!/usr/bin/env bash
++# Run from a built checkout of Mootant on Node.js 24.
++set -euo pipefail
++cd review/check
++for scope in price flag both; do
++  if [ "$scope" = both ]; then include='src/*.ts'; else include="src/$scope.ts"; fi
++  printf '{"compilerOptions":{"strict":true,"types":[],"noEmit":true},"include":["%s"]}\n' "$include" > tsconfig.json
++  node ../../bin/mootant.js run src --all --json --verbose --no-cache --concurrency 1 > "$scope.json"
++  node -e 'let report = require("./"+process.argv[1]+".json"); console.log(process.argv[1],report.summary.score,report.diagnostics.map(d=>d.code),report.mutants.map(m=>[m.id,m.file,m.status]))' "$scope"
++done
+diff --git a/review/check/src/flag.ts b/review/check/src/flag.ts
+new file mode 100644
+index 0000000..d7002ee
+--- /dev/null
++++ b/review/check/src/flag.ts
+@@ -0,0 +1,4 @@
++/** Opt in explicitly to the feature. */
++export function enabled(): true {
++  return true
++}
+diff --git a/review/check/src/price.ts b/review/check/src/price.ts
+new file mode 100644
+index 0000000..376d131
+--- /dev/null
++++ b/review/check/src/price.ts
+@@ -0,0 +1,4 @@
++/** Return the price in cents. */
++export function price(): number {
++  return 99
++}
+diff --git a/review/check/test/reach.test.mjs b/review/check/test/reach.test.mjs
+new file mode 100644
+index 0000000..1e0e32c
+--- /dev/null
++++ b/review/check/test/reach.test.mjs
+@@ -0,0 +1,9 @@
++import { test } from 'node:test'
++
++import { enabled } from '../src/flag.ts'
++import { price } from '../src/price.ts'
++
++test('loads the defaults', () => {
++  enabled()
++  price()
++})

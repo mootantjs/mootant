@@ -1,0 +1,129 @@
+{
+  "scope": {
+    "before": {
+      "diagnostics": [],
+      "totalMutants": 1,
+      "score": 100,
+      "passed": true,
+      "totalTests": 1,
+      "threshold": 100,
+      "mutants": [
+        {
+          "file": "src/price.mjs",
+          "mutator": "number-literal",
+          "id": "c6qhbfeyxqv0",
+          "original": "99",
+          "replacement": "100",
+          "status": "Killed"
+        }
+      ]
+    },
+    "scoped": {
+      "diagnostics": [],
+      "totalMutants": 0,
+      "score": null,
+      "passed": true,
+      "totalTests": 0,
+      "threshold": 100,
+      "mutants": []
+    },
+    "after": {
+      "diagnostics": [],
+      "totalMutants": 1,
+      "score": 0,
+      "passed": false,
+      "totalTests": 1,
+      "threshold": 100,
+      "mutants": [
+        {
+          "file": "src/price.mjs",
+          "mutator": "number-literal",
+          "id": "c6qhbfeyxqv0",
+          "original": "99",
+          "replacement": "100",
+          "status": "Survived"
+        }
+      ]
+    }
+  },
+  "check": {
+    "price": {
+      "diagnostics": [],
+      "totalMutants": 2,
+      "score": 0,
+      "passed": true,
+      "totalTests": 1,
+      "threshold": null,
+      "mutants": [
+        {
+          "file": "src/flag.ts",
+          "mutator": "boolean-literal",
+          "id": "dexhx5nram99",
+          "original": "true",
+          "replacement": "false",
+          "status": "Survived"
+        },
+        {
+          "file": "src/price.ts",
+          "mutator": "number-literal",
+          "id": "6zdbdd73q6pe",
+          "original": "99",
+          "replacement": "100",
+          "status": "Survived"
+        }
+      ]
+    },
+    "flag": {
+      "diagnostics": [],
+      "totalMutants": 2,
+      "score": 0,
+      "passed": true,
+      "totalTests": 1,
+      "threshold": null,
+      "mutants": [
+        {
+          "file": "src/flag.ts",
+          "mutator": "boolean-literal",
+          "id": "dexhx5nram99",
+          "original": "true",
+          "replacement": "false",
+          "status": "CompileError"
+        },
+        {
+          "file": "src/price.ts",
+          "mutator": "number-literal",
+          "id": "6zdbdd73q6pe",
+          "original": "99",
+          "replacement": "100",
+          "status": "Survived"
+        }
+      ]
+    },
+    "both": {
+      "diagnostics": [],
+      "totalMutants": 2,
+      "score": 0,
+      "passed": true,
+      "totalTests": 1,
+      "threshold": null,
+      "mutants": [
+        {
+          "file": "src/flag.ts",
+          "mutator": "boolean-literal",
+          "id": "dexhx5nram99",
+          "original": "true",
+          "replacement": "false",
+          "status": "CompileError"
+        },
+        {
+          "file": "src/price.ts",
+          "mutator": "number-literal",
+          "id": "6zdbdd73q6pe",
+          "original": "99",
+          "replacement": "100",
+          "status": "Survived"
+        }
+      ]
+    }
+  }
+}

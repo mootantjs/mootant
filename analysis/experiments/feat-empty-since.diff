@@ -1,0 +1,59 @@
+diff --git a/review/scope/package.json b/review/scope/package.json
+new file mode 100644
+index 0000000..8c93265
+--- /dev/null
++++ b/review/scope/package.json
+@@ -0,0 +1,13 @@
++{
++  "name": "check-scope",
++  "private": true,
++  "type": "module",
++  "scripts": {
++    "test": "node --test"
++  },
++  "mootant": {
++    "run": {
++      "runner": "node-test"
++    }
++  }
++}
+diff --git a/review/scope/run.sh b/review/scope/run.sh
+new file mode 100644
+index 0000000..8e1c47e
+--- /dev/null
++++ b/review/scope/run.sh
+@@ -0,0 +1,10 @@
++#!/usr/bin/env bash
++# Run in a disposable worktree with this fixture committed.
++set -euo pipefail
++cd review/scope
++git diff --exit-code HEAD -- src test
++node ../../bin/mootant.js run src --threshold 100 --json --all --verbose --no-cache > before.json
++sed -i "s/strictEqual(price(), 99)/strictEqual(typeof price(), 'number')/" test/price.test.mjs
++node ../../bin/mootant.js run src --threshold 100 --json --all --verbose --no-cache --since HEAD > scoped.json
++if node ../../bin/mootant.js run src --threshold 100 --json --all --verbose --no-cache > after.json; then exit 2; fi
++node -e 'for (let phase of ["before", "scoped", "after"]) { let r = require("./"+phase+".json"); console.log(phase,r.summary.score,r.summary.passed,r.diagnostics.map(d=>d.code),r.mutants.map(m=>[m.id,m.status])) }'
+diff --git a/review/scope/src/price.mjs b/review/scope/src/price.mjs
+new file mode 100644
+index 0000000..02e86fe
+--- /dev/null
++++ b/review/scope/src/price.mjs
+@@ -0,0 +1,4 @@
++/** Return the price in cents. */
++export function price() {
++  return 99
++}
+diff --git a/review/scope/test/price.test.mjs b/review/scope/test/price.test.mjs
+new file mode 100644
+index 0000000..c637d5b
+--- /dev/null
++++ b/review/scope/test/price.test.mjs
+@@ -0,0 +1,8 @@
++import { strictEqual } from 'node:assert'
++import { test } from 'node:test'
++
++import { price } from '../src/price.mjs'
++
++test('checks the price', () => {
++  strictEqual(price(), 99)
++})
