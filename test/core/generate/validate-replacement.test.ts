@@ -12,19 +12,33 @@ describe('validateReplacement', () => {
     )
   })
 
-  it('rejects a node that is neither an expression nor a statement', () => {
-    let { find, tree } = createTestFile('let a = 1')
+  it.each([
+    {
+      message:
+        'cannot replace a VariableDeclaration node; replace an expression or a statement.',
+      type: 'VariableDeclaration',
+      source: 'let a = 1',
+    },
+    {
+      message:
+        'cannot replace an ArrayPattern node; replace an expression or a statement.',
+      source: 'let [a] = [1]',
+      type: 'ArrayPattern',
+    },
+  ] as const)(
+    'rejects the $type node, which is neither an expression nor a statement',
+    ({ message, source, type }) => {
+      let { find, tree } = createTestFile(source)
 
-    expect(validateReplacement(tree, find('VariableDeclaration'))).toBe(
-      'cannot replace a VariableDeclaration node; replace an expression or a statement.',
-    )
-  })
+      expect(validateReplacement(tree, find(type))).toBe(message)
+    },
+  )
 
   it('rejects an expression the mutant switch cannot wrap', () => {
     let { find, tree } = createTestFile('a = 1')
 
     expect(validateReplacement(tree, find('Identifier', 'a'))).toBe(
-      'cannot replace a Identifier node in a position where Mootant cannot switch a mutant on.',
+      'cannot replace an Identifier node in a position where Mootant cannot switch a mutant on.',
     )
   })
 
@@ -105,6 +119,48 @@ describe('validateReplacement', () => {
       'cannot replace a JSXElement node in a position where Mootant cannot switch a mutant on.',
     )
   })
+
+  it.each([
+    {
+      message:
+        'cannot replace a JSXClosingElement node; replace the JSXElement to change both of its tags.',
+      type: 'JSXClosingElement',
+      source: '<a>b</a>',
+    },
+    {
+      message:
+        'cannot replace a JSXExpressionContainer node; replace an expression, a statement, or a JSX attribute, opening tag, child or element.',
+      type: 'JSXExpressionContainer',
+      source: '<a b={c} />',
+    },
+    {
+      message:
+        'cannot replace a JSXSpreadAttribute node; replace an expression, a statement, or a JSX attribute, opening tag, child or element.',
+      type: 'JSXSpreadAttribute',
+      source: '<a {...b} />',
+    },
+  ] as const)(
+    'tells what to replace instead of a $type',
+    ({ message, source, type }) => {
+      let { find, tree } = createTestFile(source, 'example.tsx')
+
+      expect(validateReplacement(tree, find(type))).toBe(message)
+    },
+  )
+
+  it.each([
+    { source: '<a><b /></a>', type: 'JSXElement', text: '<c />', nth: 1 },
+    { source: '<a><>b</></a>', type: 'JSXFragment', text: '<>c</>', nth: 0 },
+  ] as const)(
+    'accepts a $type among the children of $source',
+    ({ source, text, type, nth }) => {
+      let { find, tree } = createTestFile(source, 'example.tsx')
+
+      expect(
+        validateReplacement(tree, find(type, undefined, nth), { text }),
+      ).toBeNull()
+    },
+  )
 
   it.each([
     { source: 'function f() { a() }', slot: 'a function body', nth: 0 },

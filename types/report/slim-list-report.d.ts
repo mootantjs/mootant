@@ -6,10 +6,59 @@ import type { ListReportFocus } from './list-report-focus'
 import type { Diagnostic } from '../mutant/diagnostic'
 
 /**
+ * Mutant of the slim list report: where it is, what it changes and whether it
+ * is ignored. Its source lines are those of the full report with a `…` where
+ * text was left out: at the start of the first line of both sides when the full
+ * report cut it there (`cutStart`), at the end of the last line when it cut it
+ * there (`cutEnd`).
+ */
+export interface SlimListReportMutant extends Pick<
+  ListReportMutant,
+  'mutator' | 'before' | 'status' | 'after' | 'file' | 'id'
+> {
+  /**
+   * Ignore directive comment that excluded the mutant; left out while pending.
+   */
+  ignoredBy?: NonNullable<ListReportMutant['ignoredBy']>
+
+  /**
+   * Part of the range the change amounts to (see `ListReportFocus`); ignore
+   * directives cover the mutant at its line.
+   */
+  focus?: SlimReportFocus
+
+  /**
+   * Reason of the ignore directive; left out when it has none.
+   */
+  reason?: string
+
+  /**
+   * Dotted names of the declarations around the mutant; left out at the top
+   * level.
+   */
+  scope?: string
+
+  /**
+   * 1-based UTF-16 column where the change that `before` and `after` show
+   * starts: that of the focus when they are the lines of the focus (see
+   * `ListReportDiff`), else that of the first replaced character.
+   */
+  column: number
+
+  /**
+   * 1-based line of the first source line of `before` and `after`: that of the
+   * focus when they are the lines of the focus, else that of the first replaced
+   * character.
+   */
+  line: number
+}
+
+/**
  * Result of `mootant list` as `--json` prints it: the fields of the full report
  * (`ListReport`) an agent needs, without offsets, mutator descriptions, files,
- * the original and replacement texts and fields that are null. Every field has
- * the meaning it has in the full report, which `--json --verbose` prints.
+ * the original and replacement texts and fields that are null. Every field but
+ * the position of a mutant (see `SlimListReportMutant`) has the meaning it has
+ * in the full report, which `--json --verbose` prints.
  */
 export interface SlimListReport {
   /**
@@ -41,7 +90,7 @@ export interface SlimListReport {
   /**
    * Version of the report shape, the same as of the full report.
    */
-  schemaVersion: 5
+  schemaVersion: 6
 
   /**
    * Command that produced the report.
@@ -52,41 +101,6 @@ export interface SlimListReport {
    * Id of the preset used.
    */
   preset: string
-}
-
-/**
- * Mutant of the slim list report: where it is, what it changes and whether it
- * is ignored. Its source lines are those of the full report with a `…` where
- * text was left out: at the start of the first line of both sides when the full
- * report cut it there (`cutStart`), at the end of the last line when it cut it
- * there (`cutEnd`).
- */
-export interface SlimListReportMutant extends Pick<
-  ListReportMutant,
-  'mutator' | 'before' | 'column' | 'status' | 'after' | 'file' | 'line' | 'id'
-> {
-  /**
-   * Ignore directive comment that excluded the mutant; left out while pending.
-   */
-  ignoredBy?: NonNullable<ListReportMutant['ignoredBy']>
-
-  /**
-   * Part of the range the change amounts to, when the mutator names one or the
-   * mutant removes an element, a member or an argument with its comma; ignore
-   * directives cover the mutant at its line.
-   */
-  focus?: SlimReportFocus
-
-  /**
-   * Reason of the ignore directive; left out when it has none.
-   */
-  reason?: string
-
-  /**
-   * Dotted names of the declarations around the mutant; left out at the top
-   * level.
-   */
-  scope?: string
 }
 
 /**
@@ -102,9 +116,7 @@ export interface SlimListReportSkipped extends Omit<
   by?: NonNullable<ListReportSkipped['by']>
 
   /**
-   * Part of the range the change amounts to, when the mutator names one or the
-   * change removes an array element, an object member or an argument with its
-   * comma.
+   * Part of the range the change amounts to (see `ListReportFocus`).
    */
   focus?: SlimReportFocus
 }

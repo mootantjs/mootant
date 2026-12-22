@@ -16,7 +16,8 @@ describe('getOptionsProblem', () => {
       ['on', { nullishSwap: 'distinguishing', nullishNormalization: true }],
       null,
     ],
-    ['string-literal', ['on', { jsxAttributes: true, caseTests: false }], null],
+    ['string-literal', ['on', { caseTests: false }], null],
+    ['jsx-element', ['on', {}], null],
     [
       'assignment-operator',
       ['on', { nullishSwaps: 'always' }],
@@ -45,9 +46,15 @@ describe('getOptionsProblem', () => {
     ],
     [
       'string-literal',
-      ['on', { jsxAttributes: 'yes' }],
-      '"jsxAttributes" is not true or false',
+      ['on', { caseTests: 'yes' }],
+      '"caseTests" is not true or false',
     ],
+    [
+      'string-literal',
+      ['on', { jsxAttributes: true }],
+      '"jsxAttributes" is not an option',
+    ],
+    ['jsx-element', ['on', { text: true }], '"text" is not an option'],
     ['acme/swap', ['on', { anything: 1 }], null],
     ['constructor', ['on', { deep: true }], null],
   ])('describes the options of %s in %o', (id, setting, expected) => {

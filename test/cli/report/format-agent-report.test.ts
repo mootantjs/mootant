@@ -148,6 +148,117 @@ describe('formatAgentReport', () => {
     )
   })
 
+  it('prints the source line of a focus below the first line of the change', () => {
+    let report = createListReport([
+      createListReportMutant({
+        focus: {
+          original: 'role="search"',
+          replacement: '',
+          column: 5,
+          start: 32,
+          line: 3,
+          end: 45,
+        },
+        original:
+          '<form\n    role="search"\n    title="x"\n  >\n    <p>One</p>\n  </form>',
+        replacement:
+          '<form\n    \n    title="x"\n  >\n    <p>One</p>\n  </form>',
+        before: ['    role="search"'],
+        after: [' '.repeat(4)],
+        mutator: 'acme/strip',
+        id: 'stripped0001',
+        file: 'view.tsx',
+        endColumn: 10,
+        scope: 'view',
+        endLine: 7,
+        column: 3,
+        start: 22,
+        line: 2,
+        end: 88,
+      }),
+    ])
+
+    expect(formatAgentReport(report).split('\n').slice(2)).toStrictEqual([
+      '',
+      'view.tsx',
+      '@ view',
+      '3|    role="search"',
+      '  stripped0001 3:5 acme/strip  role="search" → ∅',
+    ])
+  })
+
+  it('lists the rows of each file by the position they show, as the text format does', () => {
+    let report = createListReport([
+      createListReportMutant({
+        focus: {
+          original: 'role="search"',
+          replacement: '',
+          column: 5,
+          start: 32,
+          line: 3,
+          end: 45,
+        },
+        original: '<form\n    role="search"\n  />',
+        replacement: '<form\n    \n  />',
+        before: ['    role="search"'],
+        after: [' '.repeat(4)],
+        mutator: 'jsx-element',
+        id: 'stripped0001',
+        file: 'view.tsx',
+        endColumn: 5,
+        endLine: 4,
+        column: 3,
+        start: 22,
+        line: 2,
+        end: 50,
+      }),
+      createListReportMutant({
+        before: ['  <form'],
+        mutator: 'acme/tag',
+        replacement: 'div',
+        id: 'tagged000001',
+        after: ['  <div'],
+        original: 'form',
+        file: 'view.tsx',
+        endColumn: 8,
+        column: 4,
+        start: 23,
+        line: 2,
+        end: 27,
+      }),
+    ])
+    report.skipped = report.mutants.map(mutant =>
+      createListReportSkipped({
+        ...(mutant.focus && { focus: mutant.focus }),
+        replacement: mutant.replacement,
+        original: mutant.original,
+        mutator: mutant.mutator,
+        reason: 'it is a test',
+        column: mutant.column,
+        start: mutant.start,
+        file: mutant.file,
+        line: mutant.line,
+        end: mutant.end,
+      }),
+    )
+
+    expect(formatAgentReport(report).split('\n').slice(2)).toStrictEqual([
+      '',
+      'view.tsx',
+      '@ top level',
+      '2|  <form',
+      '  tagged000001 2:4 acme/tag  form → div',
+      '3|    role="search"',
+      '  stripped0001 3:5 jsx-element  role="search" → ∅',
+      '',
+      expect.stringMatching(/^skipped: /u),
+      '',
+      'view.tsx',
+      '  2:4 acme/tag equivalent/proven-comparison heuristic  form → div · it is a test',
+      '  3:5 jsx-element equivalent/proven-comparison heuristic  role="search" → ∅ · it is a test',
+    ])
+  })
+
   it('marks the line breaks of every field, so that each line stays one record', () => {
     let report = createListReport([
       createListReportMutant({

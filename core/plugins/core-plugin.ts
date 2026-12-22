@@ -18,6 +18,7 @@ import { arrayElement } from '../mutators/array-element'
 import { regexPattern } from '../mutators/regex-pattern'
 import { copyRemoval } from '../mutators/copy-removal'
 import { returnValue } from '../mutators/return-value'
+import { jsxElement } from '../mutators/jsx-element'
 import { methodCall } from '../mutators/method-call'
 import { recommended } from '../presets/recommended'
 import { regexFlag } from '../mutators/regex-flag'
@@ -48,6 +49,7 @@ export let corePlugin: Plugin = {
     'regex-pattern': regexPattern,
     'copy-removal': copyRemoval,
     'return-value': returnValue,
+    'jsx-element': jsxElement,
     'method-call': methodCall,
     'regex-flag': regexFlag,
     condition,

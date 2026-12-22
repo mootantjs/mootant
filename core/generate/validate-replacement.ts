@@ -8,6 +8,7 @@ import { isBraceSensitiveAttribute } from '../syntax/is-brace-sensitive-attribut
 import { isPlainAttributeString } from '../text/is-plain-attribute-string'
 import { isValuePosition } from '../syntax/is-value-position'
 import { getReplacementKind } from './get-replacement-kind'
+import { nameNodeType } from '../text/name-node-type'
 
 /**
  * Statement lists by the type of the node that holds them, with the key of the
@@ -45,7 +46,11 @@ let statementSlotKeys = new Map<string, string[]>([
  * `isPlainAttributeString`) and a compiler reads its attribute the same way in
  * braces (see `isBraceSensitiveAttribute`): the switch hosts it in braces, and
  * the text written in place of the value still means what the switch runs. A
- * focus, when given, must lie inside the node.
+ * JSX element or fragment among children is hosted in braces as well. A focus,
+ * when given, must lie inside the original node. A JSX node other than an
+ * element or a fragment is no target: Mootant hosts a change of an attribute,
+ * an opening tag or a child on an element or fragment (see `getJsxHost`), and a
+ * change of a closing tag alone breaks the pair of tags.
  *
  * @param tree - Runtime tree of the file.
  * @param node - Node the replacement targets.
@@ -53,13 +58,15 @@ let statementSlotKeys = new Map<string, string[]>([
  * @param written.focus - Edit inside the node that reports show, if any.
  * @param written.text - Text written in place of the node; without it, a quoted
  *   JSX attribute value is not a valid target.
+ * @param written.original - Node the mutator replaced, when Mootant hosts the
+ *   change on an element or fragment around it; the focus lies inside it.
  * @returns The violation, worded to follow `Mutator "<id>" `, or null when the
  *   target is valid.
  */
 export function validateReplacement(
   tree: TreeIndex,
   node: Node,
-  written: { focus?: TextEdit; text?: string } = {},
+  written: { focus?: TextEdit; original?: Node; text?: string } = {},
 ): string | null {
   let slot = tree.slots.get(node)
   if (!slot) {
@@ -67,17 +74,18 @@ export function validateReplacement(
   }
   let kind = getReplacementKind(node)
   if (kind === null) {
-    return `cannot replace a ${node.type} node; replace an expression or a statement.`
+    return `cannot replace ${nameNodeType(node.type)} node; ${describeTargets(node)}.`
   }
   if (
     kind === 'expression' &&
+    !isJsxChild(node, slot) &&
     !isValuePosition(tree, node) &&
     !isPlainAttributeChange(node, slot, { text: written.text, tree })
   ) {
-    return `cannot replace a ${node.type} node in a position where Mootant cannot switch a mutant on.`
+    return `cannot replace ${nameNodeType(node.type)} node in a position where Mootant cannot switch a mutant on.`
   }
   if (kind === 'block' && !isStatementPosition(slot)) {
-    return `cannot replace a ${node.type} node in a position where Mootant cannot switch a mutant on.`
+    return `cannot replace ${nameNodeType(node.type)} node in a position where Mootant cannot switch a mutant on.`
   }
   if (
     kind === 'block' &&
@@ -86,12 +94,12 @@ export function validateReplacement(
   ) {
     return 'cannot replace the body of a labeled statement; replace the LabeledStatement.'
   }
-  let { focus } = written
+  let { original = node, focus } = written
   if (
     focus &&
-    (focus.start < node.start ||
+    (focus.start < original.start ||
       focus.end < focus.start ||
-      node.end < focus.end)
+      original.end < focus.end)
   ) {
     return 'returned a focus outside the node it replaces.'
   }
@@ -134,6 +142,22 @@ function isPlainAttributeChange(
 }
 
 /**
+ * Tells a mutator what to replace instead of a node that is no target.
+ *
+ * @param node - Node that is no target.
+ * @returns Advice that follows the violation, without a final period.
+ */
+function describeTargets(node: Node): string {
+  if (node.type === 'JSXClosingElement') {
+    return 'replace the JSXElement to change both of its tags'
+  }
+  if (node.type.startsWith('JSX')) {
+    return 'replace an expression, a statement, or a JSX attribute, opening tag, child or element'
+  }
+  return 'replace an expression or a statement'
+}
+
+/**
  * Tells whether a slot holds a statement in a statement position: an element of
  * a statement list, or the single statement of an `if` branch, a loop body, a
  * labeled body or a `with` body. Function bodies, `try` blocks, `catch` bodies
@@ -148,4 +172,19 @@ function isStatementPosition(slot: NodeSlot): boolean {
     return statementListKeys.get(parent!.type) === key
   }
   return statementSlotKeys.get(parent!.type)?.includes(key!) ?? false
+}
+
+/**
+ * Tells whether a node is an element or fragment among JSX children, which the
+ * mutant switch hosts in braces.
+ *
+ * @param node - Node the replacement targets.
+ * @param slot - Raw slot of the node.
+ * @returns Whether the node is such a child.
+ */
+function isJsxChild(node: Node, slot: NodeSlot): boolean {
+  return (
+    (node.type === 'JSXElement' || node.type === 'JSXFragment') &&
+    slot.key === 'children'
+  )
 }

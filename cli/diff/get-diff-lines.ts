@@ -1,7 +1,7 @@
 import type { ListReportDiff } from '../../types/report/list-report-diff'
 
-import { separateReplacement } from '../../core/text/separate-replacement'
 import { getSourcePosition } from '../../core/text/get-source-position'
+import { separateDiffEdit } from './separate-diff-edit'
 
 /**
  * Line terminator: CRLF, CR, LF, U+2028 or U+2029.
@@ -23,23 +23,30 @@ const MAX_CONTEXT_LENGTH = 80
  * Gets the source lines an edit touches, from the line of its start to the line
  * of its end, as read and with the edit applied, without line breaks. The
  * replacement is written as it is, so its line breaks split the lines after the
- * edit, with a space where it would merge with the text next to it (see
- * `separateReplacement`). The unchanged text of the lines keeps at most 80 code
- * units before and after the edit; how many it leaves out is counted, never
- * splitting a surrogate pair.
+ * edit, with a space where it would merge with the code around the whole change
+ * (see `separateDiffEdit`); the focus of a change joins the rest of the change
+ * as written. The unchanged text of the lines keeps at most 80 code units
+ * before and after the edit; how many it leaves out is counted, never splitting
+ * a surrogate pair.
  *
  * @param source - Text of the file as read.
  * @param lineStarts - Line start offsets of the text.
- * @param edit - Range of the edit and its text.
+ * @param edit - Range of the edit and its text (see `getDiffEdit`).
  * @param edit.start - UTF-16 offset of the first replaced code unit.
  * @param edit.end - UTF-16 offset just past the last replaced code unit.
  * @param edit.replacement - Text written in place of the range.
+ * @param edit.change - The whole change when the edit is its focus.
  * @returns Lines before and after the edit.
  */
 export function getDiffLines(
   source: string,
   lineStarts: readonly number[],
-  edit: { replacement: string; start: number; end: number },
+  edit: {
+    change?: { replacement: string; start: number; end: number }
+    replacement: string
+    start: number
+    end: number
+  },
 ): ListReportDiff {
   let first = getSourcePosition(lineStarts, edit.start).line
   let last = getSourcePosition(lineStarts, edit.end).line
@@ -64,7 +71,7 @@ export function getDiffLines(
   return {
     after: [
       lead.slice(cutStart),
-      separateReplacement(source, edit),
+      separateDiffEdit(source, edit),
       trail.slice(0, trail.length - cutEnd),
     ]
       .join('')

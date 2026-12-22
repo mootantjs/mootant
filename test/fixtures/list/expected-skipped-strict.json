@@ -2824,11 +2824,11 @@
       "mutator": "string-literal",
       "reason": "it copies the other branch, which is the test forced to false, as condition does",
       "column": 29,
-      "start": 250,
+      "start": 275,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "O19",
       "line": 4,
-      "end": 254
+      "end": 279
     },
     {
       "by": null,
@@ -2839,11 +2839,11 @@
       "mutator": "string-literal",
       "reason": "it only changes the quoted value of a JSX attribute",
       "column": 46,
-      "start": 267,
+      "start": 292,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "jsx-attribute",
       "line": 4,
-      "end": 274
+      "end": 299
     },
     {
       "by": null,
@@ -2854,11 +2854,11 @@
       "mutator": "logical-operator",
       "reason": "a mutant inside the left operand makes it truthy on some inputs",
       "column": 8,
-      "start": 283,
+      "start": 308,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "R2",
       "line": 5,
-      "end": 311
+      "end": 336
     },
     {
       "by": null,
@@ -2869,11 +2869,11 @@
       "mutator": "logical-operator",
       "reason": "a mutant inside the expression gives the same result as this drop on some inputs",
       "column": 8,
-      "start": 283,
+      "start": 308,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "R2",
       "line": 5,
-      "end": 311
+      "end": 336
     },
     {
       "by": null,
@@ -2884,11 +2884,11 @@
       "mutator": "comparison-operator",
       "reason": "a lower bound of an operand makes the inputs where it differs impossible (a length is never negative)",
       "column": 8,
-      "start": 283,
+      "start": 308,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "lower-bound",
       "line": 5,
-      "end": 299
+      "end": 324
     },
     {
       "by": {
@@ -2904,11 +2904,11 @@
       "mutator": "number-literal",
       "reason": "it shifts the literal by one, as comparison-operator does",
       "column": 23,
-      "start": 298,
+      "start": 323,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "shifted-literal",
       "line": 5,
-      "end": 299
+      "end": 324
     },
     {
       "by": null,
@@ -2919,11 +2919,11 @@
       "mutator": "logical-operator",
       "reason": "a mutant inside the expression gives the same result as this drop on some inputs",
       "column": 8,
-      "start": 320,
+      "start": 345,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "R2",
       "line": 6,
-      "end": 352
+      "end": 377
     },
     {
       "by": {
@@ -2939,11 +2939,11 @@
       "mutator": "comparison-operator",
       "reason": "it makes the left operand of && truthy, which is logical-operator's drop of that operand",
       "column": 8,
-      "start": 320,
+      "start": 345,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "O3",
       "line": 6,
-      "end": 337
+      "end": 362
     },
     {
       "by": {
@@ -2959,11 +2959,11 @@
       "mutator": "string-literal",
       "reason": "a comparison-operator mutant changes the comparison on part of the inputs where this change does",
       "column": 19,
-      "start": 331,
+      "start": 356,
       "file": "test/fixtures/list/source/component.tsx",
       "rule": "O4",
       "line": 6,
-      "end": 337
+      "end": 362
     },
     {
       "by": {
@@ -3109,6 +3109,214 @@
       "rule": "O19",
       "line": 11,
       "end": 533
+    },
+    {
+      "by": null,
+      "original": "[...topics]",
+      "replacement": "topics",
+      "heuristic": true,
+      "category": "noise",
+      "mutator": "copy-removal",
+      "reason": "the declared type of the original does not allow writes, so it does not type-check",
+      "column": 10,
+      "start": 616,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "receiver-type",
+      "line": 20,
+      "end": 627
+    },
+    {
+      "by": null,
+      "original": "Object.keys(errors).toSorted()",
+      "replacement": "Object.keys(errors).sort()",
+      "heuristic": true,
+      "category": "equivalent",
+      "mutator": "copy-removal",
+      "reason": "the original is a fresh value with no other readers",
+      "column": 10,
+      "start": 718,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "fresh-copy",
+      "line": 24,
+      "end": 748
+    },
+    {
+      "by": null,
+      "original": "email, ",
+      "replacement": "",
+      "heuristic": true,
+      "category": "equivalent",
+      "mutator": "array-element",
+      "reason": "the dependency stays the same object across renders of this component",
+      "column": 7,
+      "start": 996,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "stable-identity",
+      "line": 33,
+      "end": 1003,
+      "focus": {
+        "original": "email",
+        "replacement": "",
+        "column": 7,
+        "line": 33,
+        "start": 996,
+        "end": 1001
+      }
+    },
+    {
+      "by": {
+        "column": 12,
+        "line": 45,
+        "mutator": "jsx-element",
+        "id": null
+      },
+      "original": "\"alert\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "owned",
+      "mutator": "string-literal",
+      "reason": "it gives the element its implicit role, as jsx-element's removal of the attribute does",
+      "column": 17,
+      "start": 1311,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "implicit-role",
+      "line": 45,
+      "end": 1318
+    },
+    {
+      "by": null,
+      "original": "'true'",
+      "replacement": "''",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the state a JSX attribute takes from a string in braces",
+      "column": 38,
+      "start": 1532,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 52,
+      "end": 1538
+    },
+    {
+      "by": null,
+      "original": "\"text\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "equivalent",
+      "mutator": "string-literal",
+      "reason": "an input with an empty or unknown type is a text input, which this input already is",
+      "column": 58,
+      "start": 1688,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "default-option",
+      "line": 57,
+      "end": 1694
+    },
+    {
+      "by": null,
+      "original": "'polite'",
+      "replacement": "''",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the state a JSX attribute takes from a string in braces",
+      "column": 39,
+      "start": 1917,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 63,
+      "end": 1925
+    },
+    {
+      "by": null,
+      "original": "\"/topics.svg\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the quoted value of a JSX attribute",
+      "column": 18,
+      "start": 1961,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 64,
+      "end": 1974
+    },
+    {
+      "by": null,
+      "original": "\"navigation\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "equivalent",
+      "mutator": "string-literal",
+      "reason": "it gives the element its implicit role, which the element already has",
+      "column": 17,
+      "start": 2067,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "default-option",
+      "line": 67,
+      "end": 2079
+    },
+    {
+      "by": null,
+      "original": "\"true\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the quoted value of a JSX attribute",
+      "column": 24,
+      "start": 2354,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 74,
+      "end": 2360
+    },
+    {
+      "by": null,
+      "original": "\"0 0 16 16\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the quoted value of a JSX attribute",
+      "column": 39,
+      "start": 2369,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 74,
+      "end": 2380
+    },
+    {
+      "by": null,
+      "original": "\"check\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the quoted value of a JSX attribute",
+      "column": 18,
+      "start": 2399,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 75,
+      "end": 2406
+    },
+    {
+      "by": null,
+      "original": "\"M2 8l4 4 8-8\"",
+      "replacement": "\"\"",
+      "heuristic": false,
+      "category": "noise",
+      "mutator": "string-literal",
+      "reason": "it only changes the quoted value of a JSX attribute",
+      "column": 28,
+      "start": 2409,
+      "file": "test/fixtures/list/source/form.tsx",
+      "rule": "jsx-attribute",
+      "line": 75,
+      "end": 2423
     },
     {
       "by": {
@@ -3496,6 +3704,74 @@
       "end": 453
     },
     {
+      "by": null,
+      "original": "\"group\"",
+      "replacement": "\"\"",
+      "heuristic": true,
+      "category": "invalid",
+      "mutator": "string-literal",
+      "reason": "Mootant cannot switch a mutant on in a quoted attribute value of a built-in element: Solid writes it into the template, and the code that switches mutants on into code that runs after refs",
+      "column": 15,
+      "start": 276,
+      "file": "test/fixtures/list/source/solid.tsx",
+      "rule": "invalid-target",
+      "line": 7,
+      "end": 283
+    },
+    {
+      "by": null,
+      "original": "<button type=\"button\" onClick={() => setCount(count() + 1)}>\n        Add\n      </button>",
+      "replacement": "<button type=\"button\" onClick={() => setCount(count() + 1)}>\n        \n      </button>",
+      "heuristic": true,
+      "category": "invalid",
+      "mutator": "jsx-element",
+      "reason": "Mootant cannot switch a mutant on at a child element: Solid inserts a child in braces after a marker, or passes it to a component as a function",
+      "column": 7,
+      "start": 316,
+      "file": "test/fixtures/list/source/solid.tsx",
+      "rule": "invalid-target",
+      "line": 8,
+      "end": 404,
+      "focus": {
+        "original": "Add",
+        "replacement": "",
+        "column": 9,
+        "line": 9,
+        "start": 385,
+        "end": 388
+      }
+    },
+    {
+      "by": null,
+      "original": "\"button\"",
+      "replacement": "\"submit\"",
+      "heuristic": true,
+      "category": "invalid",
+      "mutator": "string-literal",
+      "reason": "Mootant cannot switch a mutant on in a quoted attribute value of a built-in element: Solid writes it into the template, and the code that switches mutants on into code that runs after refs",
+      "column": 20,
+      "start": 329,
+      "file": "test/fixtures/list/source/solid.tsx",
+      "rule": "invalid-target",
+      "line": 8,
+      "end": 337
+    },
+    {
+      "by": null,
+      "original": "' '",
+      "replacement": "''",
+      "heuristic": true,
+      "category": "invalid",
+      "mutator": "string-literal",
+      "reason": "Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later",
+      "column": 17,
+      "start": 405,
+      "file": "test/fixtures/list/source/solid.tsx",
+      "rule": "invalid-target",
+      "line": 10,
+      "end": 408
+    },
+    {
       "by": {
         "column": 25,
         "line": 50,
@@ -3553,14 +3829,14 @@
   ],
   "summary": {
     "skippedByCategory": {
-      "equivalent": 45,
-      "noise": 16,
+      "equivalent": 49,
+      "noise": 24,
       "timeout": 0,
-      "owned": 68,
+      "owned": 69,
       "subsumed": 66,
       "duplicate": 1,
-      "invalid": 1
+      "invalid": 5
     },
-    "totalSkipped": 197
+    "totalSkipped": 214
   }
 }

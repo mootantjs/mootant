@@ -13,7 +13,7 @@ import type { Mutant } from '../../types/mutant/mutant'
 
 import { findTypeArgumentEnds } from '../instrument/find-type-argument-ends'
 import { findStatementStarts } from '../instrument/find-statement-starts'
-import { findAttributeValues } from '../instrument/find-attribute-values'
+import { findJsxBraceStarts } from '../instrument/find-jsx-brace-starts'
 import { getParserOptions } from '../parser/get-parser-options'
 import { findConstantPlaces } from './find-constant-places'
 import { createTypeChecker } from './create-type-checker'
@@ -308,7 +308,7 @@ function createErrorReader(
   let source = file.source!
   let places = {
     statementStarts: findStatementStarts(file.file, source),
-    attributeValues: findAttributeValues(file.file, source),
+    jsxBraceStarts: findJsxBraceStarts(file.file, source),
   }
   let typeArgumentEnds = findTypeArgumentEnds(file.file, source)
   let constantPlaces = findConstantPlaces(file.file, source)

@@ -298,6 +298,15 @@ describe('createSyntaxHelpers', () => {
     ).toBe(false)
   })
 
+  it('binds the tree of the program to getJsxHost', () => {
+    let file = createTestFile('let view = <p title={x}>Hi</p>', 'example.tsx')
+    let syntax = createSyntaxHelpers(file.tree, file.scopes)
+
+    expect(syntax.getJsxHost(file.find('JSXAttribute'))).toBe(
+      file.find('JSXElement'),
+    )
+  })
+
   it('binds the discarded arrow functions to isResultUnused', () => {
     let file = createTestFile('f(() => a)')
     let syntax = createSyntaxHelpers(file.tree, file.scopes, {

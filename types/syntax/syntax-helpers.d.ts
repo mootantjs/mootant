@@ -9,6 +9,8 @@ import type {
   CallExpression,
   ForStatement,
   IfStatement,
+  JSXFragment,
+  JSXElement,
   Node,
 } from 'oxc-parser'
 
@@ -48,6 +50,27 @@ export interface SyntaxHelpers {
    * program alone reads.
    */
   getMatchResultUse(node: Node): 'length' | 'first' | null
+
+  /**
+   * Element or fragment whose text would carry a replacement of a JSX node (see
+   * `Replacement.node`): the node itself for an element or fragment in a value
+   * position or among children, else the nearest element or fragment around it
+   * that is a value or a child. Removing an element or fragment from children,
+   * also by an empty text for its self-closing tag, and writing any text in its
+   * place that is not exactly one element or fragment are carried by the host
+   * of its parent instead. Null for a node that is not JSX or lies outside the
+   * runtime code; for a JSX node other than an element, a fragment, an opening
+   * tag, an attribute, a spread attribute, a text and an expression container
+   * among children, such as a closing tag, a tag or attribute name, a tag of a
+   * fragment, an empty expression or a spread child; for an expression
+   * container that is the value of an attribute; and for JSX that no element or
+   * fragment around it can carry a change of, such as JSX in the operand of
+   * `delete`. Mootant skips a change of an attribute, an opening tag, a text or
+   * a child inside such JSX; any other replacement of a node without a host,
+   * such as a closing tag, a tag name or the operand of `delete` as a whole, is
+   * a mutator error.
+   */
+  getJsxHost(node: Node): JSXFragment | JSXElement | null
 
   /**
    * Known timer call with the index of its delay argument and whether awaiting

@@ -27,11 +27,12 @@ export let recommended: Preset = {
     'regex-pattern': 'on',
     'copy-removal': 'on',
     'return-value': 'on',
+    'jsx-element': 'on',
     'method-call': 'on',
     'regex-flag': 'on',
     condition: 'on',
   },
   description:
-    'Precise, low-noise mutators without subsumed or equivalent variants.',
+    'Precise, low-noise mutators that skip the variants Mootant finds subsumed or equivalent.',
   settings: { loggers: DEFAULT_LOGGERS, coarseMutants: false, timeouts: false },
 }

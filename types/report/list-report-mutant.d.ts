@@ -16,9 +16,12 @@ export interface ListReportMutant extends ListReportDiff {
 
   /**
    * Part of the range the change amounts to, present when the mutator names
-   * one, on every mutant of kind `element` or `property` and on the removal of
-   * an argument; text reports show its position and texts, and ignore
-   * directives cover the mutant at its line rather than at `line`.
+   * one, on every mutant of kind `element` or `property`, on the removal of an
+   * argument and on a change of a JSX attribute, tag or child that Mootant
+   * places on the element around it; text reports show its position and texts,
+   * the source lines are its own when the replacement amounts to it, ignore
+   * directives cover the mutant at its line rather than at `line`, and the id
+   * and `--since` go by it.
    */
   focus?: ListReportFocus
 
@@ -51,9 +54,10 @@ export interface ListReportMutant extends ListReportDiff {
   /**
    * How the mutant will be switched on, and so how to apply it: wrap the
    * replacement in parentheses for `expression`, and these in braces in place
-   * of a quoted JSX attribute value, as in `type={("")}`; in braces for
-   * `block`; and write it as is for `element` and `property`, which remove an
-   * array element or an object member with its comma.
+   * of a quoted JSX attribute value, as in `type={("")}`, or of an element or
+   * fragment among JSX children; in braces for `block`; and write it as is for
+   * `element` and `property`, which remove an array element or an object member
+   * with its comma.
    */
   kind: MutantKind
 

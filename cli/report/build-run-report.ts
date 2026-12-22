@@ -188,7 +188,7 @@ export function buildRunReport(
     ...(result.parallelUnits && { parallelUnits: true }),
     files: list.files,
     ...(list.skipped && { skipped: list.skipped }),
-    schemaVersion: 5,
+    schemaVersion: 6,
     command: 'run',
     mutants,
   }

@@ -138,6 +138,53 @@ function describeNodes(nodes: readonly Node[], text: string): string[] {
 }
 
 describe('analyzeScopes', () => {
+  it.each(['example.jsx', 'example.tsx'])(
+    'tracks JSX tag references in source order in %s',
+    filename => {
+      let { sourceCode, find } = createTestFile(
+        'let view = <Panel onClick={Panel}><Panel.Row /></Panel>; function Panel() {}',
+        filename,
+      )
+      let binding = sourceCode.getBinding(find('FunctionDeclaration').id!)
+      let opening = find('JSXIdentifier', 'Panel')
+      expect(sourceCode.getBinding(opening)).toBe(binding)
+      expect(binding!.references).toStrictEqual([
+        opening,
+        find('Identifier', 'Panel'),
+        find('JSXIdentifier', 'Panel', 1),
+        find('JSXIdentifier', 'Panel', 2),
+      ])
+    },
+  )
+
+  it('resolves only value names in JSX', () => {
+    let { sourceCode, scopes, find } = createTestFile(
+      'let div, svg, Rect, Row, _Box; let x = <_Box Row><div /><My-tag /><svg:Rect /><div.Row /></_Box>',
+      'example.tsx',
+    )
+    expect(
+      sourceCode.getBinding(find('JSXIdentifier', '_Box'))?.references,
+    ).toHaveLength(2)
+    expect(sourceCode.getBinding(find('JSXIdentifier', 'div', 1))?.kind).toBe(
+      'let',
+    )
+    for (let name of ['div', 'svg', 'Rect', 'Row', 'My-tag']) {
+      expect(sourceCode.getBinding(find('JSXIdentifier', name))).toBeNull()
+    }
+    expect(sourceCode.getBinding(find('JSXIdentifier', 'Row', 1))).toBeNull()
+    expect(scopes.unresolved.size).toBe(0)
+  })
+
+  it('looks up no name for `this` in a JSX member tag', () => {
+    let { sourceCode, scopes, find } = createTestFile(
+      'class List { Item = () => null; render() { return <this.Item></this.Item> } }',
+      'example.tsx',
+    )
+    expect(scopes.unresolved.size).toBe(0)
+    expect(sourceCode.getBinding(find('JSXIdentifier', 'this'))).toBeNull()
+    expect(sourceCode.getBinding(find('JSXIdentifier', 'this', 1))).toBeNull()
+  })
+
   it.each([
     {
       title: 'a var used before its block declaration',

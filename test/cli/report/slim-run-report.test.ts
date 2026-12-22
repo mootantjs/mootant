@@ -39,7 +39,7 @@ describe('slimRunReport', () => {
       diagnostics: report.diagnostics,
       preset: 'recommended',
       runner: 'vitest',
-      schemaVersion: 5,
+      schemaVersion: 6,
       command: 'run',
       listed: 'all',
       mode: 'fast',

@@ -4,12 +4,12 @@ import * as vue from '@vue/compiler-dom'
 import type { Mutant } from '../../types/mutant/mutant'
 
 import { findStatementStarts } from '../../core/instrument/find-statement-starts'
-import { findAttributeValues } from '../../core/instrument/find-attribute-values'
+import { findJsxBraceStarts } from '../../core/instrument/find-jsx-brace-starts'
 import { renderBranch } from '../../core/instrument/render-branch'
 
 /**
  * Starts of the expression statements that sit in a statement list and of the
- * quoted JSX attribute values, found in one text of a file.
+ * JSX nodes that need braces, found in one text of a file.
  */
 interface ListedStatements {
   /**
@@ -18,7 +18,7 @@ interface ListedStatements {
   starts: Map<number, string>
 
   /**
-   * Offsets where quoted JSX attribute values start.
+   * Offsets where JSX hosts need braces.
    */
   values: Set<number>
 
@@ -53,8 +53,8 @@ let listedStatements = new Map<string, ListedStatements>()
  * starts an expression statement of a statement list gets the guard of that
  * statement in front, so a previous line without a semicolon does not take the
  * parentheses as call arguments; the statements of Svelte and Vue templates
- * count too. An expression in place of a quoted JSX attribute value gets braces
- * around the parentheses.
+ * count too. An expression in place of a quoted JSX attribute value or JSX
+ * element child gets braces around the parentheses.
  *
  * @param source - Text of the file the mutant belongs to.
  * @param mutant - Mutant with its range, replacement, kind and file name.
@@ -78,13 +78,13 @@ export function applyMutant(source: string, mutant: AppliedMutant): string {
 }
 
 /**
- * Finds the statement starts and the quoted JSX attribute values of a text once
- * per file name and text, so the mutants of one text do not parse it again.
+ * Finds the statement starts and the JSX brace positions of a text once per
+ * file name and text, so the mutants of one text do not parse it again.
  *
  * @param source - Text of the file the mutant belongs to.
  * @param file - Name of the file, whose extension selects the language.
  * @returns Guards by the offsets where expression statements of statement lists
- *   start, and the offsets where quoted attribute values start.
+ *   start, and the offsets where JSX hosts need braces.
  * @throws Error - When the text does not parse.
  */
 function getListedStatements(source: string, file: string): ListedStatements {
@@ -94,7 +94,7 @@ function getListedStatements(source: string, file: string): ListedStatements {
   }
   let listed = {
     starts: findStatementStarts(file, source, { svelte, vue }),
-    values: findAttributeValues(file, source),
+    values: findJsxBraceStarts(file, source),
     source,
   }
   listedStatements.set(file, listed)

@@ -38,7 +38,7 @@ export interface AgentRow {
  * the line of its focus as the slim report shows it, with `…` where it was
  * cut.
  *
- * @param rows - Rows in report order, those of a file together.
+ * @param rows - Rows in the order to print, those of a file together.
  * @returns Lines of the groups, each group after an empty line.
  */
 export function formatAgentGroups(rows: readonly AgentRow[]): string[] {

@@ -94,6 +94,38 @@ describe('renderDiff', () => {
     )
   })
 
+  it('shows only the lines of a focus that the replacement amounts to', () => {
+    let source =
+      'export let view = (\n  <form\n    role="search"\n    title="x"\n  >\n    <p>One</p>\n  </form>\n)\n'
+
+    expect(
+      renderDiff(source, getLineStarts(source), {
+        replacement:
+          '<form\n    \n    title="x"\n  >\n    <p>One</p>\n  </form>',
+        focus: { replacement: '', start: 32, end: 45 },
+        start: 22,
+        end: 88,
+      }),
+    ).toBe(
+      '<div class="removed"><span class="sign">-</span> <span class="changed">role=&quot;search&quot;</span></div><div class="added"><span class="sign">+</span> </div>',
+    )
+  })
+
+  it('puts a space where a focus at the start of the change meets the code before it', () => {
+    let source = 'return!flag\n'
+
+    expect(
+      renderDiff(source, getLineStarts(source), {
+        focus: { replacement: '', start: 6, end: 7 },
+        replacement: 'flag',
+        start: 6,
+        end: 11,
+      }),
+    ).toBe(
+      '<div class="removed"><span class="sign">-</span> return<span class="changed">!</span>flag</div><div class="added"><span class="sign">+</span> return<span class="changed"> </span>flag</div>',
+    )
+  })
+
   it('marks the whole range when the replacement differs from its focus', () => {
     let source = 'x = a ^ b & c'
 

@@ -230,4 +230,51 @@ describe('deduplicateCandidates', () => {
       ]),
     )
   })
+
+  it('prefers a built-in replacement even when the plugin uses its parent', () => {
+    let builtin = createCandidate(4, 10, 'a')
+    let same = { ...builtin, emission: 1 }
+    let host = {
+      ...createCandidate(0, 10, 'x = a'),
+      registered: { ...REGISTERED, id: 'acme/test' },
+    }
+    let different = { ...host, text: 'x = b' }
+    let copy = { ...different, emission: 1 }
+
+    expect(
+      deduplicateCandidates(
+        [host, different, copy, builtin, same],
+        'x = a && b',
+      ),
+    ).toStrictEqual({
+      duplicates: new Map([
+        [copy, different],
+        [same, builtin],
+        [host, builtin],
+      ]),
+      kept: [different, builtin],
+    })
+  })
+
+  it('reads every smallest edit once with the edits read before', () => {
+    let text = 'x = 1 + 2'
+    let first = createCandidate(4, 5, '3')
+    let second = createCandidate(8, 9, '4')
+    let edits = new Map([
+      [second, 'same'],
+      [first, 'same'],
+    ])
+
+    expect(
+      deduplicateCandidates([first, second], text, edits).kept,
+    ).toStrictEqual([first])
+  })
+
+  it('adds the smallest edits it reads to the given ones', () => {
+    let candidate = createCandidate(4, 5, '3')
+    let edits = new Map<MutantCandidate, string>()
+    deduplicateCandidates([candidate], 'x = 1', edits)
+
+    expect(edits).toStrictEqual(new Map([[candidate, '4:5:3']]))
+  })
 })

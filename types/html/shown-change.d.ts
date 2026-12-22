@@ -5,9 +5,10 @@
  */
 export interface ShownChange {
   /**
-   * Part of the range the change amounts to, when the mutator names one or the
+   * Part of the range the change amounts to, when the mutator names one, the
    * change removes an array element, an object member or an argument with its
-   * comma.
+   * comma, or Mootant places a change of a JSX attribute, tag or child on the
+   * element around it.
    */
   focus?: { replacement: string; start: number; end: number }
 

@@ -24,6 +24,11 @@ interface RangeSearch {
   candidates: readonly MutantCandidate[]
 
   /**
+   * Candidates that never count as the finer candidate.
+   */
+  copies: ReadonlySet<MutantCandidate>
+
+  /**
    * Coarse candidate being decided.
    */
   candidate: MutantCandidate
@@ -54,22 +59,29 @@ interface SolitaryOutcome {
  * Drops coarse candidates, such as a removed statement, when a finer candidate
  * lies inside one of their solitary ranges: a test that kills the finer mutant
  * is likely to observe the effect the coarse mutant erases. A finer candidate
- * counts unless it opts out with `countsForSolitary: false`, it is a variant of
- * the same mutator on the same range, it is the empty string that
- * string-literal writes over a whole element that array-element removes (see
- * `isEmptiedElement`), it was dropped itself, or it is ignored while the coarse
- * candidate will run. Its replacement says whether it opts out, else the meta
- * of its mutator, so one mutator may have mutants of both kinds (see
- * `Replacement.countsForSolitary`). Candidates are placed, ordered and told
- * apart by their targets (see `getTarget`), so the removal of an element lies
- * where its whole literal does. Coarse candidates are decided innermost first.
+ * counts unless it opts out with `countsForSolitary: false`, it is one of the
+ * given copies, it is a variant of the same mutator on the same range, it is
+ * the empty string that string-literal writes over a whole element that
+ * array-element removes (see `isEmptiedElement`), it was dropped itself, or it
+ * is ignored while the coarse candidate will run. Its replacement says whether
+ * it opts out, else the meta of its mutator, so one mutator may have mutants of
+ * both kinds (see `Replacement.countsForSolitary`). A copy is still dropped
+ * when a finer candidate lies inside its own solitary ranges. Candidates are
+ * placed, ordered and told apart by their targets (see `getTarget`), so the
+ * removal of an element lies where its whole literal does. Coarse candidates
+ * are decided innermost first.
  *
  * @param candidates - Candidates of one file in canonical order.
+ * @param copies - Candidates that give the same mutated file as another
+ *   candidate, such as a plugin candidate that makes the change of a built-in
+ *   one; they never count, so a copy cannot drop a coarse candidate, not even
+ *   the one it copies. None when omitted.
  * @returns The candidates that are kept, in canonical order, and the dropped
  *   ones with the finer candidate that dropped each.
  */
 export function applySolitaryRule(
   candidates: readonly MutantCandidate[],
+  copies: ReadonlySet<MutantCandidate> = new Set(),
 ): SolitaryOutcome {
   let dropped = new Map<MutantCandidate, MutantCandidate>()
   let ordered = candidates.toSorted(compareTargets)
@@ -83,6 +95,7 @@ export function applySolitaryRule(
         candidates: ordered,
         candidate,
         dropped,
+        copies,
         range,
       })
       if (inner !== null) {
@@ -108,7 +121,7 @@ export function applySolitaryRule(
  * @returns The first counted candidate inside the range, or null.
  */
 function findCountedCandidate(search: RangeSearch): MutantCandidate | null {
-  let { candidates, candidate, dropped, range } = search
+  let { candidates, candidate, dropped, copies, range } = search
   for (
     let index = findFirstStart(candidates, range.start);
     index < candidates.length &&
@@ -120,6 +133,7 @@ function findCountedCandidate(search: RangeSearch): MutantCandidate | null {
       inner !== candidate &&
       getTarget(inner).end <= range.end &&
       !dropped.has(inner) &&
+      !copies.has(inner) &&
       !isEmptiedElement(inner, candidate, range) &&
       countsFor(inner, candidate)
     ) {

@@ -55,6 +55,24 @@ const FILES: Record<string, string> = {
     '}',
     '',
   ].join('\n'),
+  'src/form.tsx': [
+    'function Field(props: { name: string; required?: boolean }): string {',
+    '  return props.name',
+    '}',
+    '',
+    'function Form(props: { title: string }): string {',
+    '  return props.title',
+    '}',
+    '',
+    'export function render(): string {',
+    '  return (',
+    '    <Form title="Sign in">',
+    '      Email: <Field name="email" required />',
+    '    </Form>',
+    '  )',
+    '}',
+    '',
+  ].join('\n'),
   'src/flags.ts': [
     'export function enabled(): true {',
     '  return true',
@@ -410,6 +428,51 @@ describe('checkSurvivorTypes', () => {
       empty:
         'CompileError TS2322: Type \'""\' is not assignable to type \'"large" | "small"\'.',
       small: 'Survived',
+    })
+  })
+
+  it('checks a JSX change on the element among children or the element at the root that hosts it', async () => {
+    let field = '<Field name="email" required />'
+    let form = FILES['src/form.tsx']!.slice(
+      FILES['src/form.tsx']!.indexOf('<Form'),
+      FILES['src/form.tsx']!.indexOf('</Form>') + 7,
+    )
+    let result = createResult(project, [
+      [
+        replace('src/form.tsx', field, {
+          replacement: '<Field required />',
+          id: 'nameless',
+        }),
+      ],
+      [
+        replace('src/form.tsx', field, {
+          replacement: '<Field name="email" />',
+          id: 'optional',
+        }),
+      ],
+      [
+        replace('src/form.tsx', form, {
+          replacement: form.replace(' title="Sign in"', ''),
+          id: 'untitled',
+        }),
+      ],
+      [
+        replace('src/form.tsx', form, {
+          replacement: form.replace('Email: ', ''),
+          id: 'unlabeled',
+        }),
+      ],
+    ])
+
+    let { checked } = await check(result)
+
+    expect(readVerdicts(checked)).toStrictEqual({
+      nameless:
+        "CompileError TS2741: Property 'name' is missing in type '{ required: true; }' but required in type '{ name: string; required?: boolean | undefined; }'.",
+      untitled:
+        "CompileError TS2741: Property 'title' is missing in type '{}' but required in type '{ title: string; }'.",
+      unlabeled: 'Survived',
+      optional: 'Survived',
     })
   })
 

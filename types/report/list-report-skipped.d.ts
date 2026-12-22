@@ -14,8 +14,9 @@ export interface ListReportSkipped {
   /**
    * Part of the range the change amounts to, present when the mutator names
    * one, on every removal of an array element or an object member with its
-   * comma, and on the removal of an argument; text reports show its position
-   * and texts.
+   * comma, on the removal of an argument and on a change of a JSX attribute,
+   * tag or child that Mootant places on the element around it; text reports
+   * show its position and texts, and `--since` goes by it.
    */
   focus?: ListReportFocus
 

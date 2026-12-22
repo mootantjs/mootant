@@ -214,12 +214,45 @@ describe('readImport', () => {
     ])
   })
 
-  it('reads no import of a JSX element name', () => {
-    let { scopes, find } = createTestFile(
-      "import Wait from 'a'\nlet x = <Wait />",
+  it.each([
+    ['{ Suspense }', 'Suspense', 'Suspense'],
+    ['{ Suspense as Wait }', 'Wait', 'Suspense'],
+    ['React', 'React.Suspense', 'default'],
+    ['* as React', 'React.Suspense', null],
+    ['* as ui', 'ui.layout.Panel', null],
+  ] as const)('reads the JSX import of %s', (specifier, tag, name) => {
+    let [root] = tag.split('.', 1)
+    let { sourceCode, find } = createTestFile(
+      `import ${specifier} from 'react'\nlet view = <${tag}></${tag}>`,
+      'example.tsx',
+    )
+    for (let index of [0, 1]) {
+      expect(
+        sourceCode.getImport(find('JSXIdentifier', root, index)),
+      ).toStrictEqual({
+        kind: name === null ? 'namespace' : 'named',
+        source: 'react',
+        name,
+      })
+    }
+  })
+
+  it('resolves a shadowed JSX name to the parameter instead of the import', () => {
+    let { sourceCode, find } = createTestFile(
+      "import { Suspense } from 'react'; function App(Suspense) { return <Suspense /> }",
+      'example.jsx',
+    )
+    let name = find('JSXIdentifier', 'Suspense')
+    expect(sourceCode.getImport(name)).toBeNull()
+    expect(sourceCode.getBinding(name)?.kind).toBe('parameter')
+  })
+
+  it('does not resolve a type-only import from a JSX tag', () => {
+    let { sourceCode, find } = createTestFile(
+      "import type Wait from 'a'; let x = <Wait />",
       'example.tsx',
     )
 
-    expect(readImport(scopes, find('JSXIdentifier', 'Wait'))).toBeNull()
+    expect(sourceCode.getImport(find('JSXIdentifier', 'Wait'))).toBeNull()
   })
 })

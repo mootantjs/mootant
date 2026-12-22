@@ -5,6 +5,28 @@ import { findCompilerPins } from '../../../core/syntax/find-compiler-pins'
 import { createTestFile } from '../../helpers/create-test-file'
 
 /**
+ * Scope of the packages of a translation library whose macro modules end in
+ * `/macro`.
+ */
+// spell-checker: disable-next-line
+const TRANSLATION_SCOPE = '@lingui'
+
+/**
+ * Finds the pins of the build-time macros in a JSX snippet.
+ *
+ * @param lines - Lines of the program, joined with line feeds.
+ * @returns Pinned text of every pin and whether it skips the changes inside.
+ */
+function macros(lines: string[]): (undefined | boolean | string)[][] {
+  let source = lines.join('\n')
+  let { sourceCode, tree } = createTestFile(source, 'example.tsx')
+  return findCompilerPins(tree, 'example.tsx', {
+    isDeclared: createDeclarationCheck(tree, sourceCode, null),
+    sourceCode,
+  }).map(entry => [source.slice(entry.start, entry.end), entry.inside])
+}
+
+/**
  * Finds the pins of a snippet and shows them as text.
  *
  * @param source - Text of the program.
@@ -13,11 +35,10 @@ import { createTestFile } from '../../helpers/create-test-file'
  */
 function pin(source: string, file: string): string[][] {
   let { sourceCode, tree } = createTestFile(source)
-  return findCompilerPins(
-    tree,
-    file,
-    createDeclarationCheck(tree, sourceCode, null),
-  ).map(entry => [
+  return findCompilerPins(tree, file, {
+    isDeclared: createDeclarationCheck(tree, sourceCode, null),
+    sourceCode,
+  }).map(entry => [
     source.slice(entry.start, entry.end),
     source.slice(entry.region.start, entry.region.end),
   ])
@@ -31,11 +52,10 @@ function pin(source: string, file: string): string[][] {
  */
 function changes(source: string): (undefined | string)[][] {
   let { sourceCode, tree } = createTestFile(source)
-  return findCompilerPins(
-    tree,
-    'App.svelte',
-    createDeclarationCheck(tree, sourceCode, null),
-  ).map(entry => [source.slice(entry.start, entry.end), entry.only])
+  return findCompilerPins(tree, 'App.svelte', {
+    isDeclared: createDeclarationCheck(tree, sourceCode, null),
+    sourceCode,
+  }).map(entry => [source.slice(entry.start, entry.end), entry.only])
 }
 
 /**
@@ -47,11 +67,10 @@ function changes(source: string): (undefined | string)[][] {
  */
 function reasons(source: string, file: string): string[] {
   let { sourceCode, tree } = createTestFile(source)
-  return findCompilerPins(
-    tree,
-    file,
-    createDeclarationCheck(tree, sourceCode, null),
-  ).map(entry => entry.reason)
+  return findCompilerPins(tree, file, {
+    isDeclared: createDeclarationCheck(tree, sourceCode, null),
+    sourceCode,
+  }).map(entry => entry.reason)
 }
 
 describe('findCompilerPins', () => {
@@ -286,8 +305,8 @@ describe('findCompilerPins', () => {
     ])
 
     expect(
-      findCompilerPins(tree, 'App.svelte', isDeclared).map(entry =>
-        source.slice(entry.start, entry.end),
+      findCompilerPins(tree, 'App.svelte', { isDeclared, sourceCode }).map(
+        entry => source.slice(entry.start, entry.end),
       ),
     ).toStrictEqual(['$inspect(b)', '$inspect'])
   })
@@ -371,5 +390,132 @@ describe('findCompilerPins', () => {
     ])
     expect(pin('defineProps(props)', 'Card.vue')).toHaveLength(1)
     expect(pin("defineEmits(['a'])", 'Card.vue')).toHaveLength(1)
+  })
+
+  it('pins the JSX elements, calls and tagged templates of a build-time macro', () => {
+    expect(
+      macros([
+        `import { Trans, Plural } from '${TRANSLATION_SCOPE}/react/macro'`,
+        `import { t, plural } from '${TRANSLATION_SCOPE}/core/macro'`,
+        "import fbt from 'fbt'",
+        "import styled from 'twin.macro'",
+        'let a = <Trans>Read the <a href={href}>docs</a></Trans>',
+        "let b = <Plural value={count} one='# book' other='# books' />",
+        "let c = plural(count, { one: '#', other: '#' })",
+        'let d = t`Hello`',
+        "let e = <fbt desc='greeting'>Hi <fbt:param name='name'>{name}</fbt:param></fbt>",
+        "let f = fbt('Hi', 'greeting')",
+        'let g = styled.button`color: red`',
+        'let h = <Other>{t`Bye`}</Other>',
+      ]),
+    ).toStrictEqual([
+      ['<Trans>Read the <a href={href}>docs</a></Trans>', true],
+      ["<Plural value={count} one='# book' other='# books' />", true],
+      ["plural(count, { one: '#', other: '#' })", true],
+      ['t`Hello`', true],
+      [
+        "<fbt desc='greeting'>Hi <fbt:param name='name'>{name}</fbt:param></fbt>",
+        true,
+      ],
+      ["fbt('Hi', 'greeting')", true],
+      ['styled.button`color: red`', true],
+      ['t`Bye`', true],
+    ])
+  })
+
+  it('pins a macro by the root of a member tag or callee', () => {
+    expect(
+      macros([
+        `import * as macros from '${TRANSLATION_SCOPE}/macro'`,
+        'let a = <macros.Trans.Inner>Hi</macros.Trans.Inner>',
+        'let b = macros.t`Hi`',
+        'let c = macros.plural?.(count)',
+      ]),
+    ).toStrictEqual([
+      ['<macros.Trans.Inner>Hi</macros.Trans.Inner>', true],
+      ['macros.t`Hi`', true],
+      ['macros.plural?.(count)', true],
+    ])
+  })
+
+  it.each(['./tw.macro.js', './tw.macro.cjs', 'tw/macro.js'])(
+    'pins the macro of %s',
+    source => {
+      expect(
+        macros([`import tw from '${source}'`, 'let a = tw`p-2`']),
+      ).toStrictEqual([['tw`p-2`', true]])
+    },
+  )
+
+  it('pins no name that another declaration shadows', () => {
+    expect(
+      macros([
+        `import { t, Trans } from '${TRANSLATION_SCOPE}/macro'`,
+        'let a = timers.map(t => t.delay(a + b))',
+        'function b(t) { return t`Hi` }',
+        'function c({ Trans }) { return <Trans>Hi</Trans> }',
+        'let d = t`Bye`',
+      ]),
+    ).toStrictEqual([['t`Bye`', true]])
+  })
+
+  it.each(['./tw.macro.mjs', './tw.macros.js', './macro.json'])(
+    'pins no import of %s',
+    source => {
+      expect(
+        macros([`import tw from '${source}'`, 'let a = tw`p-2`']),
+      ).toStrictEqual([])
+    },
+  )
+
+  it('pins no runtime import, type-only import, other name or other root', () => {
+    expect(
+      macros([
+        `import { Trans } from '${TRANSLATION_SCOPE}/react'`,
+        `import type { Plural } from '${TRANSLATION_SCOPE}/react/macro'`,
+        `import { type Select, t } from '${TRANSLATION_SCOPE}/core/macro'`,
+        "import { msg } from './messages.macros'",
+        'let a = <Trans>Hi</Trans>',
+        'let b = <Plural value={count} />',
+        'let c = <Select value={count} />',
+        "let d = <fbt:param name='name'>{name}</fbt:param>",
+        'let e = msg`Hi`',
+        'let f = this.t`Hi`',
+        'let g = other(t)',
+      ]),
+    ).toStrictEqual([])
+  })
+
+  it('tells why it pins a macro', () => {
+    let source = `import { Trans } from '${TRANSLATION_SCOPE}/react/macro'\nlet a = <Trans>Hi</Trans>`
+    let { sourceCode, tree } = createTestFile(source, 'example.tsx')
+
+    expect(
+      findCompilerPins(tree, 'example.tsx', {
+        isDeclared: createDeclarationCheck(tree, sourceCode, null),
+        sourceCode,
+      }),
+    ).toStrictEqual([
+      {
+        reason: `the Trans macro of ${TRANSLATION_SCOPE}/react/macro reads the code inside it as written, so the code that switches mutants on would change what the macro builds`,
+        region: { start: 52, end: 69 },
+        inside: true,
+        start: 52,
+        end: 69,
+      },
+    ])
+  })
+
+  it('pins a macro in a Svelte or Vue program as well', () => {
+    expect(
+      pin(
+        `import { t } from '${TRANSLATION_SCOPE}/core/macro'\nlet a = $state(t\`Hi\`)`,
+        'App.svelte',
+      ),
+    ).toStrictEqual([
+      ['$state(t`Hi`)', '$state(t`Hi`)'],
+      ['$state', '$state'],
+      ['t`Hi`', 't`Hi`'],
+    ])
   })
 })

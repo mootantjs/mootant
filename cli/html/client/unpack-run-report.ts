@@ -14,12 +14,14 @@ import { getSourcePosition } from '../../../core/text/get-source-position'
 import { getLineStarts } from '../../../core/text/get-line-starts'
 import { unpackReplacement } from './unpack-replacement'
 import { getDiffLines } from '../../diff/get-diff-lines'
+import { getDiffEdit } from '../../diff/get-diff-edit'
 
 /**
  * Rebuilds the run report the data of the HTML report was packed from, as
  * `mootant run --json --verbose --all` prints it, with the skipped candidates.
  * Positions, original texts and diff lines come from the sources the way the
- * run report computes them.
+ * run report computes them, the diff lines of a mutant from its focus when the
+ * focus is the whole change (see `getDiffEdit`).
  *
  * @param report - Data of the HTML report.
  * @returns Run report with every mutant and the skipped candidates.
@@ -49,11 +51,17 @@ export function unpackRunReport(report: HtmlReport): RunReport {
       mutant.killedBy === undefined ? null : tests[mutant.killedBy]!
     counts[mutant.file]! += 1
     return {
-      ...getDiffLines(source, lineStarts, {
-        start: mutant.start,
-        end: mutant.end,
-        replacement,
-      }),
+      ...getDiffLines(
+        source,
+        lineStarts,
+        getDiffEdit({
+          focus: mutant.focus,
+          start: mutant.start,
+          end: mutant.end,
+          replacement,
+          original,
+        }),
+      ),
       ...unpackFocus(mutant.focus, source, lineStarts),
       testFiles:
         decided ? null : (
@@ -139,7 +147,7 @@ export function unpackRunReport(report: HtmlReport): RunReport {
     preset: meta.preset,
     since: meta.since,
     ...(meta.parallelUnits && { parallelUnits: true }),
-    schemaVersion: 5,
+    schemaVersion: 6,
     mode: meta.mode,
     command: 'run',
     listed: 'all',

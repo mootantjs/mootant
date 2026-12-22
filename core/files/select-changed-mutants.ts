@@ -10,13 +10,16 @@ import { getMutantSite } from '../generate/get-mutant-site'
 /**
  * Keeps the mutants on changed lines, for `--since`: only the files that
  * changed, with their diagnostics, and in them the mutants and skipped
- * candidates whose lines, from the first to the last, include a changed one. A
- * skipped candidate kept this way also keeps the mutants it is left to, on
- * whatever line (see `findJustifiers`), so that a change skipped in favor of a
- * mutant on an unchanged line is still tested, as a run of every mutant tests
- * it. Every mutant of a file git does not track is kept. Lines are counted as
- * git counts them, by line feeds only, so a lone carriage return or a line
- * separator in a string does not shift them.
+ * candidates whose change spans a changed line, from its first line to its
+ * last: the focus when they have one, such as an attribute that a change of a
+ * JSX element removes, so a change elsewhere in that element does not select
+ * it, and the whole range otherwise. A skipped candidate kept this way also
+ * keeps the mutants it is left to, on whatever line (see `findJustifiers`), so
+ * that a change skipped in favor of a mutant on an unchanged line is still
+ * tested, as a run of every mutant tests it. Every mutant of a file git does
+ * not track is kept. Lines are counted as git counts them, by line feeds only,
+ * so a lone carriage return or a line separator in a string does not shift
+ * them.
  *
  * @param files - Listed files with their skipped candidates.
  * @param changed - Changed lines by real absolute path.
@@ -41,16 +44,16 @@ export function selectChangedMutants(
     let changedLines = lines
     let lineStarts = getGitLineStarts(source)
     /**
-     * Tells whether a range spans a changed line.
+     * Tells whether the change of a mutant or a skipped candidate spans a
+     * changed line: its focus when it has one, else its range.
      *
-     * @param range - Offsets of the range.
-     * @param range.start - Offset of its first character.
-     * @param range.end - Offset after its last character.
-     * @returns Whether a line of the range changed.
+     * @param entry - Mutant or skipped candidate.
+     * @returns Whether a line of its change changed.
      */
-    function isChanged(range: { start: number; end: number }): boolean {
-      let first = getSourcePosition(lineStarts, range.start).line
-      let last = getSourcePosition(lineStarts, range.end).line
+    function isChanged(entry: SkippedMutant | Mutant): boolean {
+      let { start, end } = entry.focus ?? entry
+      let first = getSourcePosition(lineStarts, start).line
+      let last = getSourcePosition(lineStarts, end).line
       for (let line = first; line <= last; line++) {
         if (changedLines.has(line)) {
           return true

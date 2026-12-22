@@ -33,6 +33,7 @@ import { findLoggingCalls } from '../syntax/find-logging-calls'
 import { getSourcePosition } from '../text/get-source-position'
 import { assignMutantIds } from '../identity/assign-mutant-ids'
 import { getSharedImports } from '../syntax/get-shared-imports'
+import { isPluginMutator } from '../plugins/is-plugin-mutator'
 import { createSourceCode } from '../text/create-source-code'
 import { getSourceBlocks } from '../parser/get-source-blocks'
 import { getSharedScopes } from '../parser/get-shared-scopes'
@@ -41,6 +42,7 @@ import { findIgnoreRule } from '../ignore/find-ignore-rule'
 import { applySolitaryRule } from './apply-solitary-rule'
 import { collectCandidates } from './collect-candidates'
 import { compareCandidates } from './compare-candidates'
+import { getCanonicalEdit } from './get-canonical-edit'
 import { getMutantRegions } from './get-mutant-regions'
 import { isLogMessage } from '../syntax/is-log-message'
 import { analyzeScopes } from '../hints/analyze-scopes'
@@ -231,13 +233,19 @@ interface FilePrograms {
  * the text of a logging call are skipped (see `isLogMessage`), the candidates
  * of every block are sorted together and every candidate gets its id before the
  * solitary rule drops coarse ones, unless the `coarseMutants` setting is on,
- * and deduplication drops duplicate ones. Kept candidates become pending
- * mutants, or ignored ones with the reason and comment of their ignore rule,
- * and on request each gets the digest of its region for the verdict cache (see
- * `getMutantRegions`). On request, the candidates that a mutator, the
- * collection, the solitary rule or deduplication did not keep are listed as
- * skipped, in canonical order, except no-ops; they never change the mutants or
- * their ids. Depends only on its input.
+ * and deduplication drops duplicate ones: of the candidates that give the same
+ * file, a built-in one is kept over a plugin one, and otherwise the first in
+ * canonical order (see `deduplicateCandidates`). The solitary rule does not
+ * count a plugin candidate that gives the file of a built-in one (see
+ * `findPluginCopies`), so such a copy never drops a coarse candidate, and when
+ * the rule drops the built-in candidate, the copy stays a mutant unless the
+ * rule drops it too. Kept candidates become pending mutants, or ignored ones
+ * with the reason and comment of their ignore rule, and on request each gets
+ * the digest of its region for the verdict cache (see `getMutantRegions`). On
+ * request, the candidates that a mutator, the collection, the solitary rule or
+ * deduplication did not keep are listed as skipped, in canonical order, except
+ * no-ops; they never change the mutants or their ids. Depends only on its
+ * input.
  *
  * @param input - File, text, active mutators, preset settings, known mutator
  *   ids and the template compilers.
@@ -271,11 +279,15 @@ export function generateFileMutants(
     .filter(candidate => changesText(candidate, source))
     .toSorted(compareCandidates)
   let ids = assignMutantIds(candidates, file, source)
+  let edits = new Map<MutantCandidate, string>()
   let solitary =
-    input.settings.coarseMutants ? null : applySolitaryRule(candidates)
+    input.settings.coarseMutants ?
+      null
+    : applySolitaryRule(candidates, findPluginCopies(candidates, source, edits))
   let deduplication = deduplicateCandidates(
     solitary?.kept ?? candidates,
     source,
+    edits,
   )
   let { kept } = deduplication
   let mutants = kept.map(candidate =>
@@ -306,7 +318,6 @@ export function generateFileMutants(
             {
               program: script!.parsed.program,
               scopes: script!.scopes,
-              tree: script!.tree,
             }
           : null,
         mutants,
@@ -381,7 +392,13 @@ function listSkipped(selection: Selection, file: string): SkippedMutant[] {
   for (let [candidate, first] of duplicates) {
     dropped.push(
       createDropped(candidate, first, {
-        reason: `it produces the same mutated file as an earlier ${first.registered.id} mutant`,
+        reason:
+          (
+            isPluginMutator(candidate.registered.id) &&
+            !isPluginMutator(first.registered.id)
+          ) ?
+            `it produces the same mutated file as the built-in ${first.registered.id} mutant`
+          : `it produces the same mutated file as an earlier ${first.registered.id} mutant`,
         rule: 'duplicate',
       }),
     )
@@ -594,6 +611,43 @@ function prepareProgram(
     parsed,
     tree,
   }
+}
+
+/**
+ * Finds the plugin candidates that give the same mutated file as a built-in
+ * candidate, which the solitary rule does not count (see `applySolitaryRule`).
+ * The smallest edit of every candidate is read once and kept for deduplication
+ * (see `getCanonicalEdit`); none is read when the file has no plugin
+ * candidate.
+ *
+ * @param candidates - Candidates of the file in canonical order.
+ * @param source - Text of the file.
+ * @param edits - Smallest edits read so far, which those read here are added
+ *   to.
+ * @returns The plugin candidates that copy a built-in candidate.
+ */
+function findPluginCopies(
+  candidates: readonly MutantCandidate[],
+  source: string,
+  edits: Map<MutantCandidate, string>,
+): Set<MutantCandidate> {
+  let plugins = candidates.filter(candidate =>
+    isPluginMutator(candidate.registered.id),
+  )
+  if (plugins.length === 0) {
+    return new Set()
+  }
+  let builtIn = new Set<string>()
+  for (let candidate of candidates) {
+    if (!isPluginMutator(candidate.registered.id)) {
+      builtIn.add(getCanonicalEdit(source, candidate, edits))
+    }
+  }
+  return new Set(
+    plugins.filter(candidate =>
+      builtIn.has(getCanonicalEdit(source, candidate, edits)),
+    ),
+  )
 }
 
 /**

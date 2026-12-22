@@ -220,7 +220,7 @@ describe('runList', () => {
     expect(JSON.parse(output)).toMatchObject({
       summary: { totalWarnings: 1, totalErrors: 1 },
       diagnostics: [skippedPath, readError],
-      schemaVersion: 5,
+      schemaVersion: 6,
     })
     expect(JSON.parse(output)).not.toHaveProperty('mutators')
     expect(consoleErrorSpy).not.toHaveBeenCalled()

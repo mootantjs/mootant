@@ -9,8 +9,6 @@ import { describe, expect, it } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { parseSync } from 'oxc-parser'
 
-import type { MutatorSetup } from '../../helpers/generate-candidates'
-
 import { installMutantRuntime } from '../../../core/runtime/install-mutant-runtime'
 import { getSyntaxFingerprint } from '../../helpers/get-syntax-fingerprint'
 import { instrumentFile } from '../../../core/instrument/instrument-file'
@@ -27,12 +25,7 @@ import { runProgram } from '../../helpers/run-program'
  * Programs whose mutants share ranges, nest, start statements and remove
  * statements, with the inputs of `f`.
  */
-const PROGRAMS: {
-  mutators?: MutatorSetup['mutators']
-  inputs: unknown[][]
-  lines: string[]
-  file: string
-}[] = [
+const PROGRAMS: { inputs: unknown[][]; lines: string[]; file: string }[] = [
   {
     lines: [
       String.raw`let word = /\b[a-z]{2}/gi`,
@@ -267,12 +260,12 @@ const PROGRAMS: {
       'let h = (type, props, ...children) => ({ type, props, children })',
       'function f(label, rest) {',
       '  return (',
-      '    <form method="post" className="form">',
-      String.raw`      <input type="password" name="secret" aria-label={label} pattern="\d+" />`,
-      `      <a href="" title="a &amp; b" data-quote='say "hi"' {...rest}>`,
+      '    <form action="/login" className="form">',
+      String.raw`      <input type="password" name="secret" aria-label={label} placeholder="\d+" />`,
+      `      <a href="" aria-label="a &amp; b" aria-description='say "hi"' {...rest}>`,
       '        x',
       '      </a>',
-      `      <b title="?a=1&b=2" lang="a${String.fromCodePoint(0xa0)}b${String.fromCodePoint(0x20_28)}c" />`,
+      `      <b id="?a=1&b=2" aria-label="a${String.fromCodePoint(0xa0)}b${String.fromCodePoint(0x20_28)}c" />`,
       '      <use xlink:href="#icon" />',
       '    </form>',
       '  )',
@@ -282,7 +275,6 @@ const PROGRAMS: {
       ['Password', {}],
       ['', { title: 'rest' }],
     ],
-    mutators: { 'string-literal': ['on', { jsxAttributes: true }] },
     file: 'example.jsx',
   },
 ]
@@ -784,18 +776,16 @@ describe('instrumentFile', () => {
     let source = [
       'export function Field({ ok }: { ok: boolean }) {',
       '  return (',
-      '    <label htmlFor="email" xlink:title="Email">',
-      '      <Input type="email" variant="primary" />',
-      '      {ok && <b title="Done" />}',
+      '    <label htmlFor="email" aria-label="Email">',
+      '      <input type="email" placeholder="Email" />',
+      '      <Link to="/help" />',
+      '      {ok && <b aria-label="Done" />}',
       '    </label>',
       '  )',
       '}',
     ].join('\n')
     let file = 'field.tsx'
-    let mutants = generateMutants(source, {
-      mutators: { 'string-literal': ['on', { jsxAttributes: true }] },
-      file,
-    })
+    let mutants = generateMutants(source, { file })
     let switched = instrumentFile({ mutants, source, file })
     let sites = [
       ...switched.matchAll(/\?\.hit(?:Any)?\((?<ids>\[[^\]]*\]|[^)]*)\)/gu),
@@ -805,26 +795,30 @@ describe('instrumentFile', () => {
       mutants
         .filter(mutant => mutant.mutator === 'string-literal')
         .map(mutant => source.slice(mutant.start, mutant.end)),
-    ).toStrictEqual(['"email"', '"Email"', '"email"', '"primary"', '"Done"'])
+    ).toStrictEqual([
+      '"email"',
+      '"Email"',
+      '"email"',
+      '"Email"',
+      '"/help"',
+      '"Done"',
+    ])
     expect(getSyntaxFingerprint(file, switched)).not.toBeNull()
     expect(sites.map(site => site[0]).toSorted(compareCodeUnits)).toStrictEqual(
       mutants.map(mutant => mutant.id).toSorted(compareCodeUnits),
     )
-    expect(switched).toContain('<b title={(globalThis.__mootant?.hit(')
+    expect(switched).toContain('<Link to={(globalThis.__mootant?.hit(')
+    expect(switched).toContain('<b aria-label={(globalThis.__mootant?.hit(')
   })
 
   it('hosts quoted JSX attribute values in braces inside the hosts of removals and statements', () => {
     let source = [
       '#!/usr/bin/env node',
-      'let items = [<li key="a" title="x" />, <li key="b" />]',
+      'let items = [<li id="a" aria-label="x" />, <li id="b" />]',
       'show(<a href="/home" />)',
     ].join('\n')
     let file = 'items.js'
-    let mutants = generateMutants(source, {
-      mutators: { 'string-literal': ['on', { jsxAttributes: true }] },
-      preset: 'strict',
-      file,
-    })
+    let mutants = generateMutants(source, { preset: 'strict', file })
     let switched = instrumentFile({ mutants, source, file })
     let sites = [
       ...switched.matchAll(/\?\.hit(?:Any)?\((?<ids>\[[^\]]*\]|[^)]*)\)/gu),
@@ -842,6 +836,72 @@ describe('instrumentFile', () => {
     expect(sites.map(site => site[0]).toSorted(compareCodeUnits)).toStrictEqual(
       mutants.map(mutant => mutant.id).toSorted(compareCodeUnits),
     )
+  })
+
+  it('hosts a child element in braces inside an element host and a literal with removals like each mutant applied alone', async () => {
+    let source = [
+      'let h = (type, props, ...children) => ({ type, props, children })',
+      'function f(a, rest) {',
+      '  let items = [<li role="note"><b>{a}</b></li>, <li {...rest}>x</li>, a]',
+      '  if (a) items.push(<p><b>{a}</b></p>)',
+      '  return items',
+      '}',
+    ].join('\n')
+    let file = 'list.jsx'
+    let children = [source.indexOf('<b>'), source.lastIndexOf('<b>')].map(
+      (start, index) =>
+        createMutant({
+          end: start + '<b>{a}</b>'.length,
+          replacement: '<em>{a}</em>',
+          id: `child${index + 1}`,
+          mutator: 'test/jsx',
+          start,
+          file,
+        }),
+    )
+    let mutants = [
+      ...generateMutants(source, { preset: 'strict', file }),
+      ...children,
+    ]
+    let switched = instrumentFile({ mutants, source, file })
+    let inputs = [
+      ['x', {}],
+      ['', { title: 't' }],
+    ]
+    let original = await runProgram(source, file, inputs)
+    let expected = await Promise.all(
+      mutants.map(mutant =>
+        runProgram(applyMutant(source, mutant), file, inputs),
+      ),
+    )
+    let actual = await Promise.all(
+      mutants.map(mutant =>
+        runSwitchedProgram({ active: mutant.id, switched, file }, inputs),
+      ),
+    )
+
+    expect(
+      mutants
+        .filter(mutant => source.startsWith('<li role', mutant.start))
+        .map(mutant => [
+          mutant.mutator,
+          source.slice(mutant.start, mutant.end),
+        ]),
+    ).toStrictEqual([
+      ['array-element', '<li role="note"><b>{a}</b></li>, '],
+      ['jsx-element', '<li role="note"><b>{a}</b></li>'],
+    ])
+    expect(switched).toContain(
+      '<li role="note">{(globalThis.__mootant?.hit("child1") ? (<em>{a}</em>) : (<b>',
+    )
+    expect(switched).toContain(
+      '<p>{(globalThis.__mootant?.hit("child2") ? (<em>{a}</em>) : (<b>',
+    )
+    expect(expected.slice(-2)).not.toContainEqual(original)
+    await expect(
+      runSwitchedProgram({ active: null, switched, file }, inputs),
+    ).resolves.toStrictEqual(original)
+    expect(actual).toStrictEqual(expected)
   })
 
   it.each([
@@ -962,9 +1022,9 @@ describe('instrumentFile', () => {
     ),
   )(
     'switches $lines.1 under $preset like each mutant applied alone',
-    async ({ mutators, preset, inputs, lines, file }) => {
+    async ({ preset, inputs, lines, file }) => {
       let source = lines.join('\n')
-      let mutants = generateMutants(source, { mutators, preset, file })
+      let mutants = generateMutants(source, { preset, file })
       let switched = instrumentFile({ mutants, source, file })
       let original = await runProgram(source, file, inputs)
       let expected = await Promise.all(
@@ -1006,6 +1066,77 @@ describe('instrumentFile', () => {
       expect(mutants.length).toBeGreaterThan(0)
       expect(result.bindings).toStrictEqual(original.bindings)
       expect(result.content).not.toMatch(MACRO_CALL_PATTERN)
+    },
+  )
+
+  it.each(['recommended', 'strict'])(
+    'switches the JSX of a Vue script in TSX under %s like each mutant applied alone',
+    async preset => {
+      let source = [
+        '<script lang="tsx">',
+        'let h = (type: unknown, props: unknown, ...children: unknown[]) => ({ type, props, children })',
+        'function f(label: string, rest: object) {',
+        '  return (',
+        '    <form action="/login">',
+        '      <input aria-label={label} placeholder="Name" {...rest} />',
+        '      <p role="status">',
+        '        Saved',
+        '      </p>',
+        '      {label}',
+        '    </form>',
+        '  )',
+        '}',
+        '</script>',
+        '',
+        '<template><i /></template>',
+      ].join('\n')
+      let file = 'form.vue'
+      let mutants = generateMutants(source, { preset, file })
+      let switched = instrumentFile({ mutants, source, file })
+      let inputs = [
+        ['Name', {}],
+        ['', { title: 't' }],
+      ]
+      let original = await runProgram(readScript(source), 'form.tsx', inputs)
+      let expected = await Promise.all(
+        mutants.map(mutant =>
+          runProgram(
+            readScript(applyMutant(source, mutant)),
+            'form.tsx',
+            inputs,
+          ),
+        ),
+      )
+      let actual = await Promise.all(
+        mutants.map(mutant =>
+          runSwitchedProgram(
+            {
+              switched: readScript(switched),
+              active: mutant.id,
+              file: 'form.tsx',
+            },
+            inputs,
+          ),
+        ),
+      )
+
+      expect(
+        mutants
+          .filter(mutant => mutant.mutator !== 'string-literal')
+          .map(mutant => mutant.mutator),
+      ).toContain('jsx-element')
+      expect(
+        mutants
+          .filter(mutant => mutant.mutator === 'string-literal')
+          .map(mutant => source.slice(mutant.start, mutant.end)),
+      ).toStrictEqual(['"/login"', '"Name"'])
+      await expect(
+        runSwitchedProgram(
+          { switched: readScript(switched), file: 'form.tsx', active: null },
+          inputs,
+        ),
+      ).resolves.toStrictEqual(original)
+      expect(actual).toStrictEqual(expected)
     },
   )
 
@@ -1303,4 +1434,14 @@ function readEventValues(source: string): string[] {
 function compileVue(source: string): ReturnType<typeof compileScript> {
   let { descriptor } = parse(source, { filename: 'box.vue' })
   return compileScript(descriptor, { inlineTemplate: false, id: 'box' })
+}
+
+/**
+ * Reads the code of the script block of a Vue component.
+ *
+ * @param source - Text of the component.
+ * @returns Text of its script block.
+ */
+function readScript(source: string): string {
+  return parse(source, { filename: 'form.vue' }).descriptor.script!.content
 }

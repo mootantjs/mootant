@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MutatorSetup } from '../../helpers/generate-candidates'
 
 import { listMutatedSources } from '../../helpers/list-mutated-sources'
+import { generateCandidates } from '../../helpers/generate-candidates'
 import { generateMutants } from '../../helpers/generate-mutants'
 import { formatMutant } from '../../helpers/format-mutant'
 import { listSkipped } from '../../helpers/list-skipped'
@@ -536,6 +537,170 @@ describe('arrayElement', () => {
   ])('keeps the undefined of an array that is read otherwise in %s', source => {
     expect(runMutator('array-element', source).map(formatMutant)).toStrictEqual(
       ['[] -> [undefined]'],
+    )
+  })
+
+  it.each([
+    'useEffect',
+    'useLayoutEffect',
+    'useInsertionEffect',
+    'useMemo',
+    'useCallback',
+  ])('keeps stable hook results in %s', hook => {
+    let source = `function View(roomId){
+        const [messages, setMessages] = useState()
+        const [, dispatch] = useReducer(reduce)
+        const [, start] = useTransition()
+        const ref = useRef()
+        ${hook}(fn, [roomId, setMessages, dispatch, start, ref] as const)
+      }`
+    expect(listMutatedSources('array-element', source)).toStrictEqual([
+      source.replace('roomId, setMessages', 'setMessages'),
+    ])
+    expect(
+      listMutatedSources('array-element', source, { skipped: true }),
+    ).toStrictEqual(
+      ['setMessages, ', 'dispatch, ', 'start, ', ', ref'].map(
+        removed =>
+          `${source.replace(removed, '')} (equivalent stable-identity)`,
+      ),
+    )
+  })
+
+  it.each<[string, string]>([
+    [
+      "import { useRef as r, useEffect as e } from 'react'; function View(){ const x = r(); e(fn, [x]) }",
+      'x',
+    ],
+    [
+      "import * as R from 'react'; function View(){ const x = R.useRef(); R.useMemo(fn, [x]) }",
+      'x',
+    ],
+    [
+      "import R from 'react'; function View(){ const x = R.useRef(); R.useCallback(fn, [x]) }",
+      'x',
+    ],
+    [
+      'function View(){ const x = React.useRef(); React.useEffect(fn, [x as Ref]) }',
+      'x as Ref',
+    ],
+    [
+      "function View(){ var x = React['useRef'](); React['useEffect'](fn, [x]) }",
+      'x',
+    ],
+  ])('recognizes React calls in %s', (source, dependency) => {
+    expect(
+      listMutatedSources('array-element', source, { skipped: true }),
+    ).toStrictEqual([
+      `${source.replace(`[${dependency}]`, '[]')} (equivalent stable-identity)`,
+    ])
+  })
+
+  it('explains the skipped removal of a stable dependency', () => {
+    let source = 'function View(){ const ref = useRef(); useEffect(fn, [ref]) }'
+    let { skipped } = generateCandidates(source)
+
+    expect(
+      skipped
+        .filter(candidate => candidate.mutator === 'array-element')
+        .map(candidate => ({
+          original: source.slice(candidate.start, candidate.end),
+          heuristic: candidate.heuristic,
+          category: candidate.category,
+          reason: candidate.reason,
+          rule: candidate.rule,
+        })),
+    ).toStrictEqual([
+      {
+        reason:
+          'the dependency stays the same object across renders of this component',
+        rule: 'stable-identity',
+        category: 'equivalent',
+        original: 'ref',
+        heuristic: true,
+      },
+    ])
+  })
+
+  it.each<{ expected: string[]; skipped: string[]; source: string }>([
+    {
+      source:
+        'function View({ deps }){ const ref = useRef(); useEffect(fn, [...deps, ref]) }',
+      expected: ['...deps, ', ', ref'],
+      skipped: [],
+    },
+    {
+      source:
+        'function View({ deps }){ const ref = useRef(); useEffect(fn, [ref, ...deps]) }',
+      expected: [', ...deps'],
+      skipped: ['ref, '],
+    },
+    {
+      source:
+        'function View({ deps }){ const ref = useRef(); const other = useRef(); useEffect(fn, [ref, ...deps, other]) }',
+      expected: ['...deps, ', ', other'],
+      skipped: ['ref, '],
+    },
+  ])(
+    'skips a stable dependency only before any spread in $source',
+    ({ expected, skipped, source }) => {
+      expect(listMutatedSources('array-element', source)).toStrictEqual(
+        expected.map(removed => source.replace(removed, '')),
+      )
+      expect(
+        listMutatedSources('array-element', source, { skipped: true }),
+      ).toStrictEqual(
+        skipped.map(
+          removed =>
+            `${source.replace(removed, '')} (equivalent stable-identity)`,
+        ),
+      )
+    },
+  )
+
+  it.each([
+    'function View(ref){ useEffect(fn, [ref]) }',
+    'function View({setX}){ useEffect(fn, [setX]) }',
+    'function View(){ const [x] = useState(); useEffect(fn, [x]) }',
+    'function View(){ const x = useEffectEvent(fn); useEffect(fn, [x]) }',
+    'function View(){ const x = useRef(); useCustom(fn, [x]) }',
+    'function View(){ const x = useRef(); useEffect(fn, [x.current]) }',
+    'function View(){ let x = useRef(); x = props.ref; useEffect(fn, [x]) }',
+    'function View(){ const x = useRef(); return function Child(){ useEffect(fn, [x]) } }',
+    'function View(){ const x = other; useEffect(fn, [x]) }',
+    'function View(){ let x; useEffect(fn, [x]) }',
+    'function View(){ const [,x] = useCustom(); useEffect(fn, [x]) }',
+    'function View(){ const {x} = useRef(); useEffect(fn, [x]) }',
+    'function View(){ const x = useRef(); useEffect([x]) }',
+    'function View(){ const x = useRef(); useEffect([x], fn) }',
+    'function View(){ const x = useRef(); useEffect(fn, [x], other) }',
+    'function View(){ const x = useRef(); getHook()(fn, [x]) }',
+    'function View(){ const x = useRef(); lib.useEffect(fn, [x]) }',
+    'function View(){ const x = useRef(); lib[key](fn, [x]) }',
+    'function View(){ const x = useRef(); React[key](fn, [x]) }',
+    'function View(){ const x = useRef(); getLib().useEffect(fn, [x]) }',
+    'function View(useRef){ const x = useRef(); useEffect(fn, [x]) }',
+    "import type { useRef } from 'other'; function View(){ const x = useRef(); useEffect(fn, [x]) }",
+    "import type React from 'other'; function View(){ const x = React.useRef(); useEffect(fn, [x]) }",
+    "import { useRef } from 'other'; function View(){ const x = useRef(); useEffect(fn, [x]) }",
+    "import * as R from 'other'; function View(){ const x = R.useRef(); useEffect(fn, [x]) }",
+    "import { R } from 'react'; function View(){ const x = R.useRef(); useEffect(fn, [x]) }",
+    'class Box { #ref(){} view(){ const x = this.#ref(); useEffect(fn, [x]) } }',
+  ])('keeps the removal in %s', source => {
+    let setup = { preset: 'strict' }
+
+    expect(
+      runMutator('array-element', source, setup).map(
+        mutant => mutant.replacement,
+      ),
+    ).toStrictEqual([''])
+    expect(listSkipped('array-element', source, setup)).toStrictEqual([])
+  })
+
+  it('keeps the removal of the effect when its only dependency is stable', () => {
+    let source = 'function View(){ const ref = useRef(); useEffect(fn, [ref]) }'
+    expect(listMutatedSources('statement-removal', source)).toContain(
+      source.replace('useEffect(fn, [ref])', '{;}'),
     )
   })
 })

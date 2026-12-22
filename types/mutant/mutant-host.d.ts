@@ -22,8 +22,13 @@ interface RangeHost {
   /**
    * Edit inside the replaced range that the mutant amounts to, which reports
    * show in place of the whole range: the one the mutator names, or, for the
-   * removal of an argument, the argument with an empty text; absent otherwise.
-   * The mutant is placed at its start (see `getMutantSite`).
+   * removal of an argument, the argument with an empty text. A change of a JSX
+   * attribute, tag or child that Mootant places on the element or fragment
+   * around it always has one: the one the mutator names, else the replaced node
+   * with the text written in its place, and for a JSX text that is not white
+   * space alone the text without the runs of white space with a line break at
+   * its ends (see `placeJsxReplacement`). Absent otherwise. The mutant is
+   * placed at its start (see `getMutantSite`).
    */
   focus?: TextEdit
 }

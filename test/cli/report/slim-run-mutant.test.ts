@@ -141,6 +141,41 @@ describe('slimRunMutant', () => {
     })
   })
 
+  it('gives a mutant to act on the position of the change its source lines show, and a killed one the start of its range', () => {
+    let [killed, , survived] = createRunReport().mutants
+    let lifted = {
+      focus: {
+        original: 'role="search"',
+        replacement: '',
+        column: 5,
+        start: 32,
+        line: 3,
+        end: 45,
+      },
+      original:
+        '<form\n    role="search"\n    title="x"\n  >\n    <p>One</p>\n  </form>',
+      replacement: '<form\n    \n    title="x"\n  >\n    <p>One</p>\n  </form>',
+      before: ['    role="search"'],
+      after: [' '.repeat(4)],
+      endColumn: 10,
+      endLine: 7,
+      column: 3,
+      start: 22,
+      line: 2,
+      end: 88,
+    }
+
+    expect(slimRunMutant({ ...survived!, ...lifted })).toMatchObject({
+      before: ['    role="search"'],
+      column: 5,
+      line: 3,
+    })
+    expect(slimRunMutant({ ...killed!, ...lifted })).toMatchObject({
+      column: 3,
+      line: 2,
+    })
+  })
+
   it('orders the fields as --json prints them', () => {
     let [killed, , survived] = createRunReport().mutants
 

@@ -26,7 +26,9 @@ export interface Binding {
 
   /**
    * Identifiers that refer to the name, in source order: reads and write
-   * targets. The identifier that declares the name is not one of them.
+   * targets, including JSX component names and roots of JSX member names. Both
+   * the opening and closing tags count. The identifier that declares the name
+   * is not one of the references.
    */
   references: Node[]
 

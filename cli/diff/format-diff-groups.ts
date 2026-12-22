@@ -16,15 +16,19 @@ import { markDiff } from './mark-diff'
  */
 export interface DiffEntry {
   /**
-   * Mutant with its position and source lines.
+   * Mutant with its position, texts and source lines.
    */
   mutant: {
     focus?: ListReportFocus
+    replacement: string
     endColumn: number
+    original: string
     mutator: string
     column: number
+    start: number
     file: string
     line: number
+    end: number
   } & ListReportDiff
 
   /**

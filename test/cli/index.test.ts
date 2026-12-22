@@ -45,6 +45,26 @@ let expected = expectedReport as ListReport
  */
 let expectedStrict = expectedStrictReport as ListReport
 
+/**
+ * Files of the oracle's report with the `recommended` preset, in its order.
+ */
+let expectedFiles = expected.files.map(listed => listed.file)
+
+/**
+ * Mutants of the oracle's report with the `recommended` preset as the text and
+ * agent formats print them: by file in the order of the report, then by the
+ * line and column of the focus when a mutant has one, else of the mutant.
+ */
+let expectedShown = expected.mutants.toSorted((left, right) => {
+  let leftPosition = left.focus ?? left
+  let rightPosition = right.focus ?? right
+  return (
+    expectedFiles.indexOf(left.file) - expectedFiles.indexOf(right.file) ||
+    leftPosition.line - rightPosition.line ||
+    leftPosition.column - rightPosition.column
+  )
+})
+
 describe('run', () => {
   let originalArgv: string[]
   let originalExitCode: typeof process.exitCode
@@ -190,6 +210,21 @@ describe('run', () => {
     expect(
       report.mutants.map(({ before, after }) => [before, after]),
     ).toStrictEqual(marked)
+    let sources = new Map(
+      await Promise.all(
+        expected.files.map(
+          async ({ file }) =>
+            [file, (await readFile(file, 'utf8')).split('\n')] as const,
+        ),
+      ),
+    )
+    expect(
+      report.mutants.filter((mutant, index) => {
+        let { cutStart, before } = expected.mutants[index]!
+        let line = sources.get(mutant.file)![mutant.line - 1]!
+        return line.slice(cutStart, cutStart + before[0]!.length) !== before[0]
+      }),
+    ).toStrictEqual([])
     expect(process.exitCode).toBeUndefined()
   })
 
@@ -245,7 +280,7 @@ describe('run', () => {
     )
   })
 
-  it('prints the same mutants in the text format', async () => {
+  it('prints the same mutants in the text format, by the position each one shows', async () => {
     await runCli('list', 'test/fixtures/list/source')
 
     let text = consoleInfoSpy.mock.calls[0]![0] as string
@@ -263,14 +298,14 @@ describe('run', () => {
       }
     }
     expect(printed.map(row => row.split(' ', 2).join(' '))).toStrictEqual(
-      expected.mutants.map(mutant => {
+      expectedShown.map(mutant => {
         let { column, line } = mutant.focus ?? mutant
         return `${mutant.file}:${line}:${column} ${mutant.mutator}`
       }),
     )
     expect(
       printed.every((row, index) =>
-        row.includes(`  ${expected.mutants[index]!.id.slice(0, length)}`),
+        row.includes(`  ${expectedShown[index]!.id.slice(0, length)}`),
       ),
     ).toBe(true)
     let { totalIgnored, totalMutants, totalFiles } = expected.summary
@@ -281,7 +316,7 @@ describe('run', () => {
     expect(process.exitCode).toBeUndefined()
   })
 
-  it('prints the same mutants, by full id and in the same order, in the agent format', async () => {
+  it('prints the same mutants, by full id and by the position each one shows, in the agent format', async () => {
     await runCli('list', 'test/fixtures/list/source', '--format', 'agent')
 
     let lines = (consoleInfoSpy.mock.calls[0]![0] as string).split('\n')
@@ -296,7 +331,7 @@ describe('run', () => {
       }
     }
     expect(printed).toStrictEqual(
-      expected.mutants.map(mutant => {
+      expectedShown.map(mutant => {
         let { column, line } = mutant.focus ?? mutant
         return `${mutant.id} ${mutant.file}:${line}:${column} ${mutant.mutator}`
       }),

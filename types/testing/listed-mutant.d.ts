@@ -8,9 +8,10 @@ export interface ListedMutant {
    * Part of the range that the mutant changes, which reports show in place of
    * the whole range, and at whose line ignore comments cover the mutant rather
    * than at `line`; present when the mutator names one, on a removal that drops
-   * one array element or object member with its comma, and on the removal of an
-   * argument. A removal that replaces the whole literal, such as that of an
-   * accessor, has none.
+   * one array element or object member with its comma, on the removal of an
+   * argument, and on a change of a JSX attribute, tag or child that Mootant
+   * places on the element around it. A removal that replaces the whole literal,
+   * such as that of an accessor, has none.
    */
   focus?: ListedFocus
 
@@ -63,8 +64,11 @@ export interface ListedMutant {
    * Stable id of the mutant, as reports give it: 12 characters from the digits
    * and the lowercase letters without i, l, o and u. It hashes `filename` as
    * `mootant list` prints the path, the declarations around the mutant, the
-   * mutator, both texts and the occurrence of the same change among them, and
-   * no offset, so an edit elsewhere in the snippet keeps it.
+   * mutator, both texts of `focus` when the mutant has one and of the whole
+   * range otherwise, and the occurrence of the same change among them, and no
+   * offset, so an edit elsewhere in the snippet keeps it, and so does an edit
+   * inside the range outside the focus, such as in the children of the element
+   * whose attribute the mutant removes.
    */
   id: string
 }

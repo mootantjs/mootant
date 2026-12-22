@@ -841,6 +841,25 @@ describe('logicalOperator', () => {
     expect(listSkipped('logical-operator', source)).toStrictEqual(expected)
   })
 
+  it('keeps the drop of a falsy default whose name a JSX tag reads', () => {
+    let source = [
+      "import { icons } from './icons'",
+      'export function Icon({ name }: { name: string }) {',
+      '  const Glyph = icons[name] ?? false',
+      '  return Glyph ? <Glyph /> : null',
+      '}',
+    ].join('\n')
+    let setup = { file: 'example.tsx' }
+
+    expect(mutate(source, setup)).toStrictEqual([
+      'icons[name] ?? false -> false',
+      'icons[name] ?? false -> icons[name]',
+    ])
+    expect(listSkipped('logical-operator', source, setup)).toStrictEqual([
+      'icons[name] ?? false -> icons[name] || false (noise nullish-swap)',
+    ])
+  })
+
   it.each<{ expected: string[]; skipped: string[]; source: string }>([
     {
       expected: [

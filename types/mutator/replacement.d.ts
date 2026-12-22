@@ -62,7 +62,7 @@ export interface Replacement {
    * argument of a call or `new` with the comma next to it: Mootant writes the
    * list without it, so `{ node: call.arguments[1], text: '' }` turns
    * `useEffect(sync, [id])` into `useEffect(sync)`. An empty text for any other
-   * expression is a mutator error.
+   * expression outside JSX children is a mutator error.
    */
   text: string
 
@@ -80,6 +80,38 @@ export interface Replacement {
    * parentheses included, and the mutant replaces the element with its comma,
    * or the whole literal, or the call, or the optional chain around a call that
    * an optional link can skip, as in `a?.b(c)`, written without it.
+   *
+   * In JSX the node may also be a `JSXAttribute`, a `JSXSpreadAttribute`, a
+   * `JSXOpeningElement` or a child (`JSXText`, `JSXExpressionContainer`,
+   * `JSXElement`, `JSXFragment`); a closing tag alone is no target, so replace
+   * the element to change both tags. Write JSX syntax in place of the node, or
+   * an empty text to remove an attribute or a child; an empty text for a
+   * self-closing tag removes its element. Mootant switches the element or
+   * fragment that hosts the change (see `syntax.getJsxHost`) and makes the
+   * replaced node the focus unless the mutator gives a narrower one; the focus
+   * of a JSX text that is not white space alone leaves out the runs of white
+   * space with a line break at its ends, and an empty text for a JSX text
+   * without a focus from the mutator removes only that focus, since JSX drops
+   * those runs anyway. An element or fragment among children hosts its own
+   * replacement, in braces, when the text reads as exactly one element or
+   * fragment; any other text in its place, such as two elements or a JSX text,
+   * and its removal, is written into the element or fragment around it. A
+   * change of a plugin mutator hosted on an element or fragment among children
+   * must leave exactly one element or fragment there: a text that closes the
+   * element around it is a mutator error. Mootant skips a change of a child
+   * that is written into the element or fragment around it, such as the removal
+   * of an element or fragment or any change of a JSX text or an expression
+   * container, when that parent has more than eight children apart from white
+   * space and empty braces, since each such change takes a copy of the parent;
+   * a text of a plugin mutator that does not read as JSX children in place of
+   * the child is still a mutator error there. It also skips a JSX change that
+   * no element or fragment can host, such as JSX in the operand of `delete`,
+   * and, in a Solid program, a change hosted in new braces among children or in
+   * an attribute of a built-in element, which Solid compiles apart from the
+   * template, and a change of a constant that stands alone in JSX braces among
+   * children or in an attribute of a built-in element, which Solid compiles as
+   * it compiles a quoted value. An empty text for an element that is the value
+   * of an attribute is a mutator error: remove the attribute instead.
    */
   node: Node
 }

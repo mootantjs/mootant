@@ -13,8 +13,8 @@ import { slimListMutant } from './slim-list-mutant'
  * reason, the message and cause of the verdict, `path` only for a batch
  * verdict, the number of covering tests, its likeliest test files, the first
  * covering test and the re-check command, each only when set. A killed or
- * timed-out mutant keeps only its position, mutator, status, the test file that
- * killed it and a batch `path`.
+ * timed-out mutant keeps only the start of its range, its mutator, status, the
+ * test file that killed it and a batch `path`.
  *
  * @param mutant - Mutant of the full report.
  * @returns The slim mutant: shortened when killed or timed out.

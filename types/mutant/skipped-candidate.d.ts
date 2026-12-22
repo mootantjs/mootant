@@ -39,8 +39,9 @@ export interface SkippedCandidate {
   /**
    * Edit inside the replaced range that the mutant amounts to, which reports
    * show in place of the whole range; set when the mutator names one, on every
-   * removal of kind `element` or `property`, and on the removal of an
-   * argument.
+   * removal of kind `element` or `property`, on the removal of an argument, and
+   * on a change of a JSX attribute, tag or child that Mootant places on the
+   * element around it.
    */
   focus?: TextEdit
 

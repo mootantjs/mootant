@@ -407,7 +407,7 @@ describe('buildListReport', () => {
         totalFiles: 4,
       },
       diagnostics: [skippedPath, parseError, readError],
-      schemaVersion: 5,
+      schemaVersion: 6,
       preset: 'strict',
       command: 'list',
       since: null,
@@ -584,5 +584,59 @@ describe('buildListReport', () => {
 
     expect(report.mutants[0]).toMatchObject({ focus: expected, column: 5 })
     expect(report.skipped![0]).toMatchObject({ focus: expected, column: 5 })
+  })
+
+  it.each([
+    {
+      mutant: {
+        replacement: '<form >\n  <p>One</p>\n</form>',
+        focus: { text: '', start: 6, end: 19 },
+        start: 0,
+        end: 41,
+      },
+      diff: {
+        before: ['<form role="search">'],
+        after: ['<form >'],
+        cutStart: 0,
+        cutEnd: 0,
+      },
+      name: 'the lines of a focus the replacement amounts to',
+    },
+    {
+      mutant: {
+        focus: { start: 47, text: '', end: 48 },
+        replacement: '',
+        start: 47,
+        end: 50,
+      },
+      diff: {
+        before: ['x = [a, b]'],
+        after: ['x = [b]'],
+        cutStart: 0,
+        cutEnd: 0,
+      },
+      name: 'the lines of a whole range whose focus leaves out a comma',
+    },
+  ])('shows $name', ({ mutant, diff }) => {
+    let source = '<form role="search">\n  <p>One</p>\n</form>\nx = [a, b]'
+    let report = buildListReport(
+      createResult([
+        {
+          mutants: [createMutant(mutant)],
+          absolute: '/repo/example.ts',
+          file: 'example.ts',
+          diagnostics: [],
+          parsed: true,
+          skipped: [],
+          source,
+        },
+      ]),
+    )
+
+    expect(report.mutants[0]).toMatchObject({
+      original: source.slice(mutant.start, mutant.end),
+      replacement: mutant.replacement,
+      ...diff,
+    })
   })
 })

@@ -156,7 +156,7 @@ describe('renderMutantRange', () => {
 
     expect(
       renderMutantRange(range!, '<a b="c" />', {
-        attributeValues: new Set([5]),
+        jsxBraceStarts: new Set([5]),
         statementStarts: new Map(),
       }),
     ).toBe(`{(${check('m1')} ? ("") : ("c"))}`)
@@ -175,7 +175,7 @@ describe('renderMutantRange', () => {
 
     expect(
       renderMutantRange(range!, '<a b="c" />', {
-        attributeValues: new Set([5]),
+        jsxBraceStarts: new Set([5]),
         statementStarts: new Map(),
       }),
     ).toBe(

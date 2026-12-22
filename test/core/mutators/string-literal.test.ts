@@ -8,20 +8,14 @@ import { listSkipped } from '../../helpers/list-skipped'
 import { runMutator } from '../../helpers/run-mutator'
 
 /**
- * Setup of a run with the `jsxAttributes` option of string-literal.
- */
-const JSX_ATTRIBUTES: MutatorSetup = {
-  mutators: { 'string-literal': ['on', { jsxAttributes: true }] },
-}
-
-/**
- * Login form whose quoted attribute values change what it does.
+ * Login form whose quoted attribute values change what it does, next to those
+ * that only change how it looks or how a test finds it.
  */
 const LOGIN_FORM = [
   'export function Login() {',
   '  return (',
-  '    <form>',
-  '      <input type="password" aria-label="Password" />',
+  '    <form className="login" data-testid="login">',
+  '      <input type="password" aria-label="Password" title="Secret" />',
   '      <a href="/reset">Reset</a>',
   '    </form>',
   '  )',
@@ -63,7 +57,11 @@ describe('stringLiteral', () => {
     { source: "invariant(ok, 'msg')", expected: [] },
     { source: "x = { 'a-b': 1 }", expected: [] },
     { source: "switch (x) { case 'x': run() }", expected: [] },
-    { source: 'x = <a href="/home" />', file: 'example.tsx', expected: [] },
+    {
+      source: 'x = <a href="/home" />',
+      expected: ['"/home" -> ""'],
+      file: 'example.tsx',
+    },
     { source: 'x = gql`query { a }`', expected: [] },
     {
       source: "function f(name: string | undefined) { x = name || 'anon' }",
@@ -338,57 +336,225 @@ describe('stringLiteral', () => {
     ])
   })
 
-  it('mutates quoted JSX attribute values with jsxAttributes', () => {
-    expect(
-      mutate(LOGIN_FORM, { ...JSX_ATTRIBUTES, file: 'example.jsx' }),
-    ).toStrictEqual(['"password" -> ""', '"Password" -> ""', '"/reset" -> ""'])
-  })
+  it.each(['recommended', 'strict'])(
+    'mutates only the quoted JSX attribute values that change what a form does in %s',
+    preset => {
+      let setup = { file: 'example.jsx', preset }
 
-  it('keeps quoted JSX attribute values skipped in strict', () => {
-    expect(
-      listSkipped('string-literal', LOGIN_FORM, {
-        file: 'example.jsx',
-        preset: 'strict',
-      }),
-    ).toStrictEqual([
-      '"password" -> "" (noise jsx-attribute)',
-      '"Password" -> "" (noise jsx-attribute)',
-      '"/reset" -> "" (noise jsx-attribute)',
-    ])
-  })
-
-  it.each<[string, string[]]>([
-    ['x = <a href="" />', ['"" -> "mootant"']],
-    ["x = <a title='Cart' />", ["'Cart' -> ''"]],
-    ['x = <a href="/search?q=a&page=2" />', ['"/search?q=a&page=2" -> ""']],
-    [
-      'x = <img alt="Logo" src="/logo.svg" />',
-      ['"Logo" -> ""', '"/logo.svg" -> ""'],
-    ],
-    ['x = <input placeholder="Email" />', ['"Email" -> ""']],
-    [
-      'x = <label htmlFor="email" id="label" />',
-      ['"email" -> ""', '"label" -> ""'],
-    ],
-    ['x = <li data-state="open" />', ['"open" -> ""']],
-    ['x = <use xlink:href="#icon" />', ['"#icon" -> ""']],
-    ['x = <path d="M0 0" fill="none" />', ['"M0 0" -> ""', '"none" -> ""']],
-    ['x = <Menu.Item key="logout" />', ['"logout" -> ""']],
-    ['x = <Button variant="primary" />', ['"primary" -> ""']],
-    [
-      'x = <Button disabled="disabled" value="x" />',
-      ['"disabled" -> ""', '"x" -> ""'],
-    ],
-  ])(
-    'mutates the quoted JSX attribute value of %s with jsxAttributes',
-    (source, expected) => {
-      expect(
-        mutate(source, { ...JSX_ATTRIBUTES, file: 'example.tsx' }),
-      ).toStrictEqual(expected)
+      expect(mutate(LOGIN_FORM, setup)).toStrictEqual([
+        '"password" -> ""',
+        '"Password" -> ""',
+        '"/reset" -> ""',
+      ])
+      expect(listSkipped('string-literal', LOGIN_FORM, setup)).toStrictEqual([
+        '"login" -> "" (noise jsx-attribute)',
+        '"login" -> "" (noise jsx-attribute)',
+        '"Secret" -> "" (noise jsx-attribute)',
+      ])
     },
   )
 
-  it('ignores a quoted JSX attribute value under an ignore comment with jsxAttributes', () => {
+  it.each<[string, string[]]>([
+    [
+      '<p id="intro" aria-describedby="hint" />',
+      ['"intro" -> ""', '"hint" -> ""'],
+    ],
+    ['<img alt="Logo" src="/logo.svg" />', ['"Logo" -> ""']],
+    [
+      '<input placeholder="Email" name="email" />',
+      ['"Email" -> ""', '"email" -> ""'],
+    ],
+    [
+      '<form action="/login" name="login" />',
+      ['"/login" -> ""', '"login" -> ""'],
+    ],
+    ['<a href="/search?q=a&page=2" />', ['"/search?q=a&page=2" -> ""']],
+    ['<label for="id" />', ['"id" -> ""']],
+    ['<label htmlFor="id"><input /></label>', ['"id" -> ""']],
+    ['<p aria-flowto="next" />', ['"next" -> ""']],
+    ['<Link to="/help" />', ['"/help" -> ""']],
+    ['<Link href="/help" />', ['"/help" -> ""']],
+    ['<svg aria-label="Logo"><title id="t" /></svg>', ['"Logo" -> ""']],
+    [
+      '<svg><foreignObject><input name="q" /></foreignObject></svg>',
+      ['"q" -> ""'],
+    ],
+    ['delete (<span role="alert" />)', ['"alert" -> ""']],
+  ])('mutates the quoted JSX attribute value of %s', (element, expected) => {
+    expect(mutate(`x = ${element}`, { file: 'example.tsx' })).toStrictEqual(
+      expected,
+    )
+  })
+
+  it.each<[string, string[]]>([
+    ['<button type="submit" />', ['"submit" -> "button"']],
+    ['<button type="button" />', ['"button" -> "submit"']],
+    ['<button type="RESET" />', ['"RESET" -> "submit"']],
+    ['<button type="menu" />', ['"menu" -> "button"']],
+    ["<button type={'submit'} />", ["'submit' -> 'button'"]],
+    ['<button type={`reset`} />', ['`reset` -> `submit`']],
+    ["<button type={'submit' as const} />", ["'submit' -> 'button'"]],
+    ["<button type={busy ? 'submit' : undefined} />", ["'submit' -> 'button'"]],
+    ["<button type={kind || 'reset'} />", ["'reset' -> 'submit'"]],
+    ['<input type="submit" />', ['"submit" -> ""']],
+    ['<input type="Email" />', ['"Email" -> ""']],
+    ["<input type={'checkbox'} />", ["'checkbox' -> ''"]],
+    ['<input type="text" />', []],
+    ['<input type="Text" />', []],
+    ['<input type="datetime" />', []],
+    ["<input type={''} />", []],
+    ['<ol type="1" />', []],
+  ])('changes the type of %s', (element, expected) => {
+    expect(mutate(`x = ${element}`, { file: 'example.tsx' })).toStrictEqual(
+      expected,
+    )
+  })
+
+  it.each<[string, string[]]>([
+    ["<a aria-current={x ? 'page' : undefined} />", ["'page' -> ''"]],
+    [
+      "<p aria-expanded={x ? 'true' : 'false'} />",
+      ["'true' -> ''", "'false' -> ''"],
+    ],
+    ["<p aria-pressed={x && 'mixed'} />", ["'mixed' -> ''"]],
+    ['<p aria-busy={x ?? `true`} />', ['`true` -> ``']],
+    [
+      "<p aria-invalid={x ? (y ? 'grammar' : 'spelling') : undefined} />",
+      ["'grammar' -> ''", "'spelling' -> ''"],
+    ],
+    [
+      "<p aria-checked={(x ? 'mixed' : 'false') as Checked} />",
+      ["'mixed' -> ''", "'false' -> ''"],
+    ],
+    ["<input defaultChecked={'on'} />", ["'on' -> ''"]],
+    ["<input disabled={x || 'disabled'} />", ["'disabled' -> ''"]],
+    [
+      "<th aria-sort={sorted ? 'ascending' : 'none'} />",
+      ["'ascending' -> ''", "'none' -> ''"],
+    ],
+    [
+      "<div aria-live={busy ? 'assertive' : 'polite'} />",
+      ["'assertive' -> ''", "'polite' -> ''"],
+    ],
+    ["<button aria-haspopup={'menu'} />", ["'menu' -> ''"]],
+    ['<div aria-modal={`true`} />', ['`true` -> ``']],
+    ["<h2 aria-level={'3'} />", ["'3' -> ''"]],
+    ["<svg aria-hidden={'true'} />", ["'true' -> ''"]],
+    [
+      "<svg><path aria-hidden={x ? 'true' : 'false'} /></svg>",
+      ["'true' -> ''", "'false' -> ''"],
+    ],
+    ["<svg><g aria-expanded={'true'} /></svg>", ["'true' -> ''"]],
+    ["<i aria-hidden={'true'} />", ["'true' -> ''"]],
+    ["<Tab aria-selected={'true'} />", ["'true' -> ''"]],
+    ["<my-menu aria-orientation={'vertical'} />", ["'vertical' -> ''"]],
+  ])(
+    'skips the strings in the braces of the attribute of %s that takes a state',
+    (element, expected) => {
+      let source = `x = ${element}`
+      let setup = { file: 'example.tsx' }
+
+      expect(mutate(source, setup)).toStrictEqual([])
+      expect(listSkipped('string-literal', source, setup)).toStrictEqual(
+        expected.map(change => `${change} (noise jsx-attribute)`),
+      )
+    },
+  )
+
+  it.each<[string, string[]]>([
+    [
+      "<a aria-label={x ? 'Open' : 'Close'} />",
+      ["'Open' -> ''", "'Close' -> ''"],
+    ],
+    [
+      "<input aria-describedby={error ? 'error' : 'hint'} />",
+      ["'error' -> ''", "'hint' -> ''"],
+    ],
+    ["<Tab aria-label={'Close'} />", ["'Close' -> ''"]],
+    ["<svg><path aria-label={'Logo'} /></svg>", ["'Logo' -> ''"]],
+    ["<p aria-flowto={'next'} />", ["'next' -> ''"]],
+    ["<a href={x ? '/a' : '/b'} />", ["'/a' -> ''", "'/b' -> ''"]],
+    ["<p role={x ? 'alert' : undefined} />", ["'alert' -> ''"]],
+    ["<div role={'navigation'} />", ["'navigation' -> ''"]],
+    ["<Nav role={'navigation'} />", ["'navigation' -> ''"]],
+    ["<nav role={x ? 'navigation' : 'region'} />", ["'region' -> ''"]],
+    [
+      '<body><div role="main"><header role={\'banner\'} /></div></body>',
+      ["'banner' -> ''"],
+    ],
+    ["<p aria-expanded={['true'][0]} />", ["'true' -> ''"]],
+    ["<p>{x ? 'true' : 'false'}</p>", ["'true' -> ''", "'false' -> ''"]],
+  ])('empties the strings in the braces of %s', (element, expected) => {
+    expect(mutate(`x = ${element}`, { file: 'example.tsx' })).toStrictEqual(
+      expected,
+    )
+  })
+
+  it.each<[string, string[]]>([
+    ["<nav role={'navigation'} />", ["'navigation' -> ''"]],
+    ['<nav role={`Navigation`} />', ['`Navigation` -> ``']],
+    ["<nav role={x ? 'navigation' : 'region'} />", ["'navigation' -> ''"]],
+    ["<nav role={kind || 'navigation'} />", ["'navigation' -> ''"]],
+    ["<li role={'listitem'} />", ["'listitem' -> ''"]],
+    ["<img role={'img'} />", ["'img' -> ''"]],
+  ])(
+    'skips a role in the braces of %s that the element has anyway',
+    (element, expected) => {
+      expect(
+        listSkipped('string-literal', `x = ${element}`, {
+          file: 'example.tsx',
+        }),
+      ).toStrictEqual(
+        expected.map(change => `${change} (equivalent default-option)`),
+      )
+    },
+  )
+
+  it.each<{ setup: MutatorSetup; source: string }>([
+    { source: 'x = <span role="alert" />', setup: {} },
+    {
+      setup: { mutators: { 'jsx-element': 'off' } },
+      source: 'x = <span role="alert" />',
+    },
+    {
+      source: [
+        'x = (',
+        '  <span',
+        '    // mootant-ignore-next-line jsx-element',
+        '    role="alert"',
+        '  />',
+        ')',
+      ].join('\n'),
+      setup: {},
+    },
+  ])(
+    'leaves the quoted role of $source to jsx-element with $setup',
+    ({ source, setup }) => {
+      let { skipped } = generateCandidates(source, {
+        ...setup,
+        file: 'example.tsx',
+      })
+
+      expect(
+        skipped
+          .filter(candidate => candidate.mutator === 'string-literal')
+          .map(({ reason, rule, by }) => ({ reason, rule, by })),
+      ).toStrictEqual([
+        {
+          by: {
+            start: source.indexOf('role'),
+            mutator: 'jsx-element',
+            id: null,
+          },
+          reason:
+            "it gives the element its implicit role, as jsx-element's removal of the attribute does",
+          rule: 'implicit-role',
+        },
+      ])
+    },
+  )
+
+  it('ignores a quoted JSX attribute value under an ignore comment', () => {
     let source = [
       'x = (',
       '  <a',
@@ -399,19 +565,18 @@ describe('stringLiteral', () => {
     ].join('\n')
 
     expect(
-      runMutator('string-literal', source, {
-        ...JSX_ATTRIBUTES,
-        file: 'example.tsx',
-      }).map(mutant => mutant.status),
+      runMutator('string-literal', source, { file: 'example.tsx' }).map(
+        mutant => mutant.status,
+      ),
     ).toStrictEqual(['Ignored'])
   })
 
-  it('drops the coarse return of a component for its quoted JSX attribute values with jsxAttributes', () => {
+  it('drops the coarse return of a component for its quoted JSX attribute values', () => {
     expect(
       listSkipped(
         'return-value',
         'function Field() { return <input type="password" /> }',
-        { ...JSX_ATTRIBUTES, file: 'example.tsx' },
+        { file: 'example.tsx' },
       ),
     ).toStrictEqual([
       '<input type="password" /> -> undefined (subsumed solitary)',
@@ -484,142 +649,207 @@ describe('stringLiteral', () => {
     expect(listSkipped('string-literal', source)).toStrictEqual(expected)
   })
 
-  it('lists a JSX attribute string as skipped', () => {
-    expect(
-      listSkipped('string-literal', 'x = <a href="x" />', {
-        file: 'example.tsx',
-      }),
-    ).toStrictEqual(['"x" -> "" (noise jsx-attribute)'])
-  })
-
   it.each<[string, string[]]>([
     [
-      'x = <b className="badge" class="tag" style="color: red" data-testid="badge" />',
+      'x = <b className="badge" class="tag" style="color: red" data-testid="badge" title="Bold" />',
       [
         '"badge" -> "" (noise jsx-attribute)',
         '"tag" -> "" (noise jsx-attribute)',
         '"color: red" -> "" (noise jsx-attribute)',
         '"badge" -> "" (noise jsx-attribute)',
+        '"Bold" -> "" (noise jsx-attribute)',
       ],
     ],
-    ['x = <Button className="wide" />', ['"wide" -> "" (noise jsx-attribute)']],
-    ['x = <p className="a\n  b" />', ['"a\n  b" -> "" (noise jsx-attribute)']],
     [
-      'x = <button disabled="disabled" />',
-      ['"disabled" -> "" (invalid invalid-target)'],
-    ],
-    [
-      'x = <input value="x" readOnly="" checked="" />',
+      'x = <Button variant="primary" name="save" />',
       [
-        '"x" -> "" (invalid invalid-target)',
-        '"" -> "mootant" (invalid invalid-target)',
-        '"" -> "mootant" (invalid invalid-target)',
+        '"primary" -> "" (noise jsx-attribute)',
+        '"save" -> "" (noise jsx-attribute)',
       ],
     ],
     [
-      'x = <input autoFocus="true" />',
-      ['"true" -> "" (invalid invalid-target)'],
-    ],
-    ['x = <my-input label="x" />', ['"x" -> "" (invalid invalid-target)']],
-    [
-      'x = <button bool:disabled="0" />',
-      ['"0" -> "" (invalid invalid-target)'],
-    ],
-    [
-      'x = <button onclick="save()" />',
-      ['"save()" -> "" (invalid invalid-target)'],
-    ],
-    ['x = <input ref="field" />', ['"field" -> "" (invalid invalid-target)']],
-    ['x = <ul classList="a" />', ['"a" -> "" (invalid invalid-target)']],
-    [
-      'x = <div innerHTML="<b>x</b>" />',
-      ['"<b>x</b>" -> "" (invalid invalid-target)'],
-    ],
-    [
-      'x = <button is="fancy-button" title="x" />',
+      'x = <a href="" aria-label="" />',
       [
-        '"fancy-button" -> "" (invalid invalid-target)',
+        '"" -> "mootant" (noise jsx-attribute)',
+        '"" -> "mootant" (noise jsx-attribute)',
+      ],
+    ],
+    [
+      'x = <div aria-hidden="false" aria-expanded="true" />',
+      [
+        '"false" -> "" (noise jsx-attribute)',
+        '"true" -> "" (noise jsx-attribute)',
+      ],
+    ],
+    [
+      'x = <th aria-sort="ascending" aria-live="polite" />',
+      [
+        '"ascending" -> "" (noise jsx-attribute)',
+        '"polite" -> "" (noise jsx-attribute)',
+      ],
+    ],
+    ['x = <svg aria-hidden="true" />', ['"true" -> "" (noise jsx-attribute)']],
+    [
+      'x = <input disabled="disabled" value="x" />',
+      [
+        '"disabled" -> "" (noise jsx-attribute)',
+        '"x" -> "" (noise jsx-attribute)',
+      ],
+    ],
+    ['x = <ol type="1" />', ['"1" -> "" (noise jsx-attribute)']],
+    [
+      'x = <svg><linearGradient id="fill" /><use href="#icon" /></svg>',
+      [
+        '"fill" -> "" (noise jsx-attribute)',
+        '"#icon" -> "" (noise jsx-attribute)',
+      ],
+    ],
+    ['x = <a xlink:href="#icon" />', ['"#icon" -> "" (noise jsx-attribute)']],
+    [
+      'x = <nav role="navigation" />',
+      ['"navigation" -> "" (equivalent default-option)'],
+    ],
+    [
+      'x = <img alt="" role="none" />',
+      [
+        '"" -> "mootant" (noise jsx-attribute)',
+        '"none" -> "" (equivalent default-option)',
+      ],
+    ],
+    ['x = <input type="text" />', ['"text" -> "" (equivalent default-option)']],
+    ['x = <span role="alert" />', ['"alert" -> "" (owned implicit-role)']],
+    [
+      'x = <a href={url} role="link" />',
+      ['"link" -> "" (owned implicit-role)'],
+    ],
+    [
+      'x = <my-status role="status" />',
+      ['"status" -> "" (invalid invalid-target)'],
+    ],
+    [
+      'x = <span role="sta&#116;us" />',
+      ['"sta&#116;us" -> "" (invalid invalid-target)'],
+    ],
+    ['x = <my-input aria-label="x" />', ['"x" -> "" (invalid invalid-target)']],
+    [
+      'x = <button is="fancy-button" name="x" />',
+      [
+        '"fancy-button" -> "" (noise jsx-attribute)',
         '"x" -> "" (invalid invalid-target)',
       ],
     ],
     [
-      String.raw`x = <input pattern="\d+" />`,
+      String.raw`x = <input placeholder="\d+" />`,
       [String.raw`"\d+" -> "" (invalid invalid-target)`],
     ],
     [
-      'x = <a title="a &amp; b" />',
+      'x = <a aria-label="a &amp; b" />',
       ['"a &amp; b" -> "" (invalid invalid-target)'],
     ],
-    ['x = <a title="a\n  b" />', ['"a\n  b" -> "" (invalid invalid-target)']],
-    ['x = <a title="a\tb" />', ['"a\tb" -> "" (invalid invalid-target)']],
+    [
+      'x = <a aria-label="a\n  b" />',
+      ['"a\n  b" -> "" (invalid invalid-target)'],
+    ],
+    ['x = <a aria-label="a\tb" />', ['"a\tb" -> "" (invalid invalid-target)']],
   ])(
-    'lists the skipped quoted JSX attribute values of %s with jsxAttributes',
+    'lists the skipped quoted JSX attribute values of %s',
     (source, expected) => {
       expect(
-        listSkipped('string-literal', source, {
-          ...JSX_ATTRIBUTES,
-          file: 'example.tsx',
-        }),
+        listSkipped('string-literal', source, { file: 'example.tsx' }),
       ).toStrictEqual(expected)
     },
   )
 
-  it('lists a quoted JSX attribute value with a backslash as noise without jsxAttributes', () => {
-    expect(
-      listSkipped('string-literal', String.raw`x = <input pattern="\d+" />`, {
-        file: 'example.tsx',
-      }),
-    ).toStrictEqual([String.raw`"\d+" -> "" (noise jsx-attribute)`])
-  })
-
   it.each<{ heuristic: boolean; source: string; reason: string; rule: string }>(
     [
       {
-        reason: 'it only changes the class of an element',
+        reason: 'it only changes the quoted value of a JSX attribute',
         source: 'x = <a className="badge" />',
         rule: 'jsx-attribute',
-        heuristic: true,
-      },
-      {
-        reason: 'it only changes the class of an element',
-        source: 'x = <a class="tag" />',
-        rule: 'jsx-attribute',
-        heuristic: true,
-      },
-      {
-        reason: 'it only changes the style of an element',
-        source: 'x = <a style="color: red" />',
-        rule: 'jsx-attribute',
-        heuristic: true,
-      },
-      {
-        reason: 'it only changes the test id of an element',
-        source: 'x = <a data-testid="row" />',
-        rule: 'jsx-attribute',
-        heuristic: true,
+        heuristic: false,
       },
       {
         reason:
           "Mootant cannot switch a mutant on for a quoted JSX attribute value that a compiler such as Solid's reads another way once it is in braces",
-        source: 'x = <button disabled="disabled" />',
+        source: 'x = <my-input aria-label="x" />',
         rule: 'invalid-target',
         heuristic: true,
       },
       {
         reason:
           'Mootant cannot switch a mutant on for a quoted JSX attribute value with a backslash, a control character such as a line break, or a character reference',
-        source: 'x = <a title="a &amp; b" />',
+        source: 'x = <a aria-label="a &amp; b" />',
         rule: 'invalid-target',
         heuristic: false,
       },
+      {
+        reason:
+          'an input with an empty or unknown type is a text input, which this input already is',
+        source: "x = <input type={'search box'} />",
+        rule: 'default-option',
+        heuristic: false,
+      },
+      {
+        reason:
+          'it only changes the state a JSX attribute takes from a string in braces',
+        source: "x = <a aria-current={'page'} />",
+        rule: 'jsx-attribute',
+        heuristic: false,
+      },
+      {
+        reason:
+          "it gives the element its implicit role, as jsx-element's removal of the attribute does",
+        source: 'x = <span role="alert" />',
+        rule: 'implicit-role',
+        heuristic: false,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: 'x = <nav role="navigation" />',
+        rule: 'default-option',
+        heuristic: false,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: "x = <nav role={'navigation'} />",
+        rule: 'default-option',
+        heuristic: false,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: 'x = <header role="banner" />',
+        rule: 'default-option',
+        heuristic: true,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: "x = <div><footer role={'contentinfo'} /></div>",
+        rule: 'default-option',
+        heuristic: true,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: 'x = <body><aside role="complementary" /></body>',
+        rule: 'default-option',
+        heuristic: false,
+      },
+      {
+        reason:
+          'it gives the element its implicit role, which the element already has',
+        source: 'x = <body><Theme><header role="banner" /></Theme></body>',
+        rule: 'default-option',
+        heuristic: true,
+      },
     ],
   )(
-    'explains the skipped quoted JSX attribute value of $source with jsxAttributes',
+    'explains the skipped string of $source',
     ({ heuristic, source, reason, rule }) => {
-      let { skipped } = generateCandidates(source, {
-        ...JSX_ATTRIBUTES,
-        file: 'example.tsx',
-      })
+      let { skipped } = generateCandidates(source, { file: 'example.tsx' })
 
       expect(
         skipped
@@ -633,24 +863,6 @@ describe('stringLiteral', () => {
     },
   )
 
-  it.each<{ setup: MutatorSetup; heuristic: boolean }>([
-    { setup: JSX_ATTRIBUTES, heuristic: true },
-    { heuristic: false, setup: {} },
-  ])(
-    'marks the skip of a class name with $setup as heuristic: $heuristic',
-    ({ heuristic, setup }) => {
-      let { skipped } = generateCandidates('x = <a className="badge" />', {
-        ...setup,
-        file: 'example.tsx',
-      })
-
-      expect(
-        skipped
-          .filter(candidate => candidate.mutator === 'string-literal')
-          .map(candidate => candidate.heuristic),
-      ).toStrictEqual([heuristic])
-    },
-  )
   it.each<[string, string[]]>([
     [
       "x = new RegExp('^a', 'g')",

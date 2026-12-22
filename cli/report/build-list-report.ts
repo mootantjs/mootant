@@ -11,6 +11,7 @@ import { getSourcePosition } from '../../core/text/get-source-position'
 import { compareDiagnostics } from '../../core/compare-diagnostics'
 import { getLineStarts } from '../../core/text/get-line-starts'
 import { getDiffLines } from '../diff/get-diff-lines'
+import { getDiffEdit } from '../diff/get-diff-edit'
 
 /**
  * Skip categories in the order the summary counts them.
@@ -28,7 +29,8 @@ const SKIP_CATEGORIES: readonly SkipCategory[] = [
 /**
  * Turns the result of a list run into the report that every formatter reads:
  * positions, original fragments, the source lines of each mutant before and
- * after it is applied, the mutators with their descriptions, counts and sorted
+ * after it is applied, those of its focus when the focus is the whole change
+ * (see `getDiffEdit`), the mutators with their descriptions, counts and sorted
  * diagnostics. When the run collected skipped candidates, the report lists them
  * with their positions and counts them by category; otherwise it has neither.
  *
@@ -54,8 +56,8 @@ export function buildListReport(result: ListResult): ListReport {
     for (let mutant of fileMutants.mutants) {
       let startPosition = getSourcePosition(lineStarts, mutant.start)
       let endPosition = getSourcePosition(lineStarts, mutant.end)
-      counts.set(mutant.mutator, counts.get(mutant.mutator)! + 1)
-      mutants.push({
+      let focus = createFocusEntry(mutant, source, lineStarts)
+      let entry = {
         original: source.slice(mutant.start, mutant.end),
         replacement: mutant.replacement,
         endColumn: endPosition.column,
@@ -72,8 +74,16 @@ export function buildListReport(result: ListResult): ListReport {
         kind: mutant.kind,
         end: mutant.end,
         id: mutant.id,
-        ...getDiffLines(source, lineStarts, mutant),
-        ...createFocusEntry(mutant, source, lineStarts),
+      }
+      counts.set(mutant.mutator, counts.get(mutant.mutator)! + 1)
+      mutants.push({
+        ...entry,
+        ...getDiffLines(
+          source,
+          lineStarts,
+          getDiffEdit({ ...entry, ...focus }),
+        ),
+        ...focus,
       })
     }
     for (let candidate of fileMutants.skipped) {
@@ -118,7 +128,7 @@ export function buildListReport(result: ListResult): ListReport {
     diagnostics: sortedDiagnostics,
     preset: result.preset,
     since: result.since,
-    schemaVersion: 5,
+    schemaVersion: 6,
     command: 'list',
     mutants,
   }

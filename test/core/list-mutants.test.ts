@@ -794,7 +794,7 @@ describe('listMutants', () => {
       }
     })
 
-    it('follows a skip through the duplicate it names to the mutant that runs, with its id', async () => {
+    it('follows a skip to the built-in mutant that runs over a plugin mutant with the same change, with its id', async () => {
       let app = path.join(repository.root, 'app')
       let negation: Plugin = {
         mutators: {
@@ -841,11 +841,11 @@ describe('listMutants', () => {
         )
 
         /**
-         * The removal is owned by boolean-literal's `true`, which duplicates
-         * the plugin's mutant.
+         * The removal is owned by boolean-literal's `true`, which is kept over
+         * the plugin's mutant that makes the same change.
          */
         expect(since.map(mutant => mutant.change)).toStrictEqual([
-          '2 acme/negate-false !false -> !true',
+          '2 boolean-literal false -> true',
         ])
         expect(skipped).toStrictEqual([
           '3 statement-removal door.open() -> ; O19',

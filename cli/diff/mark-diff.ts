@@ -3,6 +3,12 @@ import type { ListReportDiff } from '../../types/report/list-report-diff'
 
 import { splitGraphemes } from '../terminal/get-display-width'
 import { narrowChange } from './narrow-change'
+import { getDiffEdit } from './get-diff-edit'
+
+/**
+ * Line terminator: CRLF, CR, LF, U+2028 or U+2029, as source lines are split.
+ */
+const LINE_TERMINATOR_PATTERN = /\r\n|[\n\r\u{2028}\u{2029}]/u
 
 /**
  * Source lines of a mutant before and after it is applied, with the changed
@@ -47,18 +53,24 @@ export interface MarkedGrapheme {
 }
 
 /**
- * Marks the characters a mutant changes in its source lines. With a focus that
- * the replacement applies as it is, the focus is marked, such as the edited
- * part of a regular expression; otherwise the part of the range that differs,
- * widened to whole words and operators, so `a ?? B` and `a || b` mark `??` and
- * `||` rather than the whole expression. Columns count from the start of the
- * line, so a line cut at its start shifts them.
+ * Marks the characters a mutant changes in its source lines, which are those of
+ * its focus when the focus is the whole change and those of its range otherwise
+ * (see `getDiffEdit`). With a focus that the replacement applies as it is, the
+ * focus is marked, such as the edited part of a regular expression; otherwise
+ * the part of the shown focus or range that differs, widened to whole words and
+ * operators, so `a ?? B` and `a || b` mark `??` and `||` rather than the whole
+ * expression. Columns count from the start of the line, so a line cut at its
+ * start shifts them.
  *
  * @param mutant - Mutant with its position and source lines.
  * @param mutant.before - Source lines before the mutant.
  * @param mutant.after - Source lines after the mutant.
  * @param mutant.cutStart - Code units left out at the start of the first line.
  * @param mutant.cutEnd - Code units left out at the end of the last line.
+ * @param mutant.replacement - Text written in place of `original`.
+ * @param mutant.original - Source text the mutant replaces.
+ * @param mutant.start - Offset of the first replaced character.
+ * @param mutant.end - Offset just past the last replaced character.
  * @param mutant.column - 1-based column of the first replaced character.
  * @param mutant.endColumn - 1-based column past the last replaced character.
  * @param mutant.line - 1-based line of the first replaced character.
@@ -68,31 +80,38 @@ export interface MarkedGrapheme {
 export function markDiff(
   mutant: {
     focus?: ListReportFocus
+    replacement: string
     endColumn: number
+    original: string
     column: number
+    start: number
     line: number
+    end: number
   } & ListReportDiff,
 ): MarkedDiff {
-  let { cutStart, cutEnd } = mutant
+  let { cutStart, cutEnd, focus } = mutant
+  let shown =
+    focus && getDiffEdit(mutant) !== mutant ?
+      { endColumn: getEndColumn(focus), ...focus }
+    : mutant
   let before = mutant.before.join('\n')
   let after = mutant.after.join('\n')
-  let start = mutant.column - 1 - cutStart
+  let start = shown.column - 1 - cutStart
   let lastCut = mutant.before.length === 1 ? cutStart : 0
-  let trail = mutant.before.at(-1)!.length - (mutant.endColumn - 1 - lastCut)
+  let trail = mutant.before.at(-1)!.length - (shown.endColumn - 1 - lastCut)
   let ranges = {
     replacementEnd: after.length - trail,
     originalEnd: before.length - trail,
   }
   let narrow = true
-  let { focus } = mutant
   if (focus) {
     let focusStart =
       mutant.before
-        .slice(0, focus.line - mutant.line)
+        .slice(0, focus.line - shown.line)
         .reduce((offset, text) => offset + text.length + 1, 0) +
       focus.column -
       1 -
-      (focus.line === mutant.line ? cutStart : 0)
+      (focus.line === shown.line ? cutStart : 0)
     let focusEnd = focusStart + focus.original.length
     if (
       after ===
@@ -150,4 +169,16 @@ function splitLines(
     }
   }
   return lines
+}
+
+/**
+ * Finds the column just past the last character of a focus, from its position
+ * and its text, over the line breaks the source lines are split at.
+ *
+ * @param focus - Focus of a mutant.
+ * @returns 1-based column past its last character on its last line.
+ */
+function getEndColumn(focus: ListReportFocus): number {
+  let lines = focus.original.split(LINE_TERMINATOR_PATTERN)
+  return (lines.length === 1 ? focus.column : 1) + lines.at(-1)!.length
 }

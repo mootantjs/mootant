@@ -16,6 +16,7 @@ import { collapseLineBreaks } from './collapse-line-breaks'
 import { formatAgentChange } from './format-agent-change'
 import { formatAgentGroups } from './format-agent-groups'
 import { pluralize } from '../../core/text/pluralize'
+import { sortByLocation } from './sort-by-location'
 import { slimRunMutant } from './slim-run-mutant'
 
 /**
@@ -42,14 +43,15 @@ interface KeptDetails {
 /**
  * Formats a run report for an AI agent: one line of settings and counts, the
  * command to run mutants again, a legend and the diagnostics, then the mutants
- * of the slim report (`slimRunMutant`) in its order, grouped by file under the
- * declaration and source line of their focus (`formatAgentGroups`). A row has
- * the id, position, mutator and status, the number of covering tests of a
- * survivor, the change (`formatAgentChange`) and the reason of an ignored
- * mutant. A survivor gets the test files to extend and the first covering test,
- * a mutant without coverage the test files, each only when it differs from the
- * one above in the file; an error or compile error gets its message. A killed
- * or timed-out mutant, listed with `--all`, is one row with the test file that
+ * of the slim report (`slimRunMutant`), grouped by file under the declaration
+ * and source line of their focus (`formatAgentGroups`) and within a file by the
+ * position they show, as in the text format (`sortByLocation`). A row has the
+ * id, position, mutator and status, the number of covering tests of a survivor,
+ * the change (`formatAgentChange`) and the reason of an ignored mutant. A
+ * survivor gets the test files to extend and the first covering test, a mutant
+ * without coverage the test files, each only when it differs from the one above
+ * in the file; an error or compile error gets its message. A killed or
+ * timed-out mutant, listed with `--all`, is one row with the test file that
  * killed it. A line break in any field shows as `⏎` (`collapseLineBreaks`), so
  * that each line stays one record.
  *
@@ -72,7 +74,7 @@ export function formatRunAgentReport(
     lines.push(formatAgentDiagnostic(diagnostic))
   }
   let kept: KeptDetails = { extend: '', near: '', file: '' }
-  let rows = report.mutants.map(mutant => getRow(mutant, kept))
+  let rows = sortByLocation(report.mutants).map(mutant => getRow(mutant, kept))
   return [...lines, ...formatAgentGroups(rows)]
     .map(collapseLineBreaks)
     .join('\n')

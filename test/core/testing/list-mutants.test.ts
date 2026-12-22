@@ -433,7 +433,7 @@ describe('listMutants', () => {
           line: 1,
         },
         reason:
-          'it produces the same mutated file as an earlier array-element mutant',
+          'it produces the same mutated file as the built-in array-element mutant',
         mutator: 'acme/dependencies',
         category: 'duplicate',
         original: '[roomId]',
@@ -697,6 +697,104 @@ describe('listMutants', () => {
           })
         },
       )
+    },
+  )
+
+  it.each([
+    {
+      skip: {
+        mutator: 'probe/remove',
+        by: 'statement-removal',
+        rule: 'duplicate',
+      },
+      name: 'prefers the original statement removal',
+      kept: ['statement-removal'],
+      code: 'sub.unsubscribe();',
+    },
+    {
+      kept: [
+        'probe/remove',
+        'arithmetic-operator',
+        'number-literal',
+        'number-literal',
+      ],
+      skip: {
+        mutator: 'statement-removal',
+        by: 'arithmetic-operator',
+        rule: 'solitary',
+      },
+      name: 'keeps a plugin copy of a statement removal that the solitary rule drops',
+      code: 'sub.unsubscribe(1 + 2);',
+    },
+  ])('$name', async ({ code, kept, skip }) => {
+    let { mutants, skipped } = await listMutants({
+      plugins: {
+        probe: {
+          mutators: {
+            remove: {
+              create: () => ({
+                ExpressionStatement: node => [
+                  { countsForSolitary: true, text: ';', node },
+                ],
+              }),
+              meta: { description: 'Removes a statement.' },
+            },
+          },
+        },
+      },
+      mutators: { 'probe/remove': 'on' },
+      extends: ['recommended'],
+      skipped: true,
+      code,
+    })
+    expect(mutants.map(mutant => mutant.mutator)).toStrictEqual(kept)
+    expect(skipped).toMatchObject([
+      {
+        by: {
+          id: mutants.find(mutant => mutant.mutator === skip.by)!.id,
+          mutator: skip.by,
+        },
+        mutator: skip.mutator,
+        rule: skip.rule,
+      },
+    ])
+  })
+
+  it.each(['recommended', 'strict'])(
+    'prefers the built-in nested edit in %s',
+    async preset => {
+      let { mutants, skipped } = await listMutants({
+        plugins: {
+          probe: {
+            mutators: {
+              change: {
+                create: ({ sourceCode }) => ({
+                  JSXElement: node => [
+                    {
+                      text: sourceCode.getText(node).replace('a && b', 'a'),
+                      node,
+                    },
+                  ],
+                }),
+                meta: { description: 'Changes a disabled condition.' },
+              },
+            },
+          },
+        },
+        code: 'const button = <button disabled={a && b}/>',
+        mutators: { 'probe/change': 'on' },
+        filename: 'button.tsx',
+        extends: [preset],
+        skipped: true,
+      })
+      let original = mutants.find(candidate => candidate.replacement === 'a')!
+      expect(original.mutator).toBe('logical-operator')
+      expect(
+        skipped!.find(skip => skip.mutator === 'probe/change'),
+      ).toMatchObject({
+        by: { mutator: 'logical-operator', id: original.id },
+        rule: 'duplicate',
+      })
     },
   )
 })

@@ -113,4 +113,49 @@ describe('unpackRunReport', () => {
       }),
     )
   })
+
+  it('shows the lines of a focus that the replacement amounts to', () => {
+    let result = createRunResult()
+    let [file] = result.files
+    let source = file!.source!
+    let start = source.indexOf('export function fits')
+    let end = source.indexOf('}', start) + 1
+    let focus = {
+      end: source.indexOf('size < limit') + 'size < limit'.length,
+      start: source.indexOf('size < limit'),
+      text: 'size <= limit',
+    }
+    Object.assign(file!.mutants[2]!, {
+      replacement: `${source.slice(start, focus.start)}${focus.text}${source.slice(focus.end, end)}`,
+      start,
+      focus,
+      end,
+    })
+    let unpacked = unpackRunReport(
+      buildHtmlReport(result, {
+        command: 'mootant run src --html',
+        date: '2026-10-27T10:05:00.000Z',
+        recheck: 'mootant run src',
+        version: '1.2.3',
+        project: 'cart',
+        idLength: 4,
+      }),
+    )
+
+    expect(
+      unpacked.mutants.find(mutant => mutant.id === 'survived0001'),
+    ).toMatchObject({
+      after: ['  return size <= limit'],
+      before: ['  return size < limit'],
+      endLine: 5,
+      line: 3,
+    })
+    expect(unpacked).toStrictEqual(
+      buildRunReport(result, {
+        recheck: 'mootant run src',
+        skipped: true,
+        all: true,
+      }),
+    )
+  })
 })

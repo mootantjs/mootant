@@ -178,8 +178,8 @@ has ended. If you rerun on a smaller path, list the rest as not reached.
    and wait for the exit. Read its problems. An `Error:` line in the log, not an
    `error:` line of the report: report it with the lines under it and stop; if
    it says `Unknown option '--format'`, take `--json` as `<format>` and `json`
-   as `<ext>`, and run again instead. A JSON `schemaVersion` other than 3, 4 or
-   5: stop, this skill does not fit this Mootant. No mutants to act on and no
+   as `<ext>`, and run again instead. A JSON `schemaVersion` other than 3, 4, 5
+   or 6: stop, this skill does not fit this Mootant. No mutants to act on and no
    errors: say so and stop.
 3. **Ledger.** One row per full id; the report keeps the rest. A `Survived` or
    `NoCoverage` mutant starts as `pending`. Any other status already settles the

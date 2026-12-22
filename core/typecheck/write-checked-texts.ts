@@ -13,9 +13,9 @@ interface HostPlaces {
   statementStarts: ReadonlyMap<number, string>
 
   /**
-   * Offsets where quoted JSX attribute values start (`findAttributeValues`).
+   * Offsets where JSX hosts need braces (`findJsxBraceStarts`).
    */
-  attributeValues: ReadonlySet<number>
+  jsxBraceStarts: ReadonlySet<number>
 }
 
 /**
@@ -26,11 +26,12 @@ interface HostPlaces {
  * around it (`separateReplacement`). Both keep what keeps the code the same
  * program: the guard of a statement start, which stops a previous line without
  * a semicolon from taking a parenthesized host as call arguments, braces in
- * place of a quoted JSX attribute value, and braces around the replacement of a
- * `block`, which keep its declarations in its block. TypeScript reads the forms
- * differently only where parentheses change its analysis, such as a condition
- * of `true` in parentheses, which it does not take as always true. The removal
- * of an element or a member is written as is in both.
+ * place of a quoted JSX attribute value or JSX element child, and braces around
+ * the replacement of a `block`, which keep its declarations in its block.
+ * TypeScript reads the forms differently only where parentheses change its
+ * analysis, such as a condition of `true` in parentheses, which it does not
+ * take as always true. The removal of an element or a member is written as is
+ * in both.
  *
  * @param source - Text of the file as read.
  * @param mutant - Mutant to apply.
@@ -52,7 +53,7 @@ export function writeCheckedTexts(
     let guard = places.statementStarts.get(mutant.start) ?? ''
     tested = `${guard}(${mutant.replacement})`
     shown = `${guard}${separateReplacement(source, mutant)}`
-    if (places.attributeValues.has(mutant.start)) {
+    if (places.jsxBraceStarts.has(mutant.start)) {
       tested = `{${tested}}`
       shown = `{${shown}}`
     }

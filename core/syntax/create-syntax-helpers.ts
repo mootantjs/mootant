@@ -46,6 +46,7 @@ import { isLogMessage } from './is-log-message'
 import { isTimerDelay } from './is-timer-delay'
 import { getChainRoot } from './get-chain-root'
 import { advancesLoop } from './advances-loop'
+import { getJsxHost } from './get-jsx-host'
 import { isLoopTest } from './is-loop-test'
 
 /**
@@ -170,6 +171,7 @@ export function createSyntaxHelpers(
     getChainRoot: node => getChainRoot(tree, node),
     advancesLoop: node => advancesLoop(tree, node),
     isRuntimeNode: node => tree.slots.has(node),
+    getJsxHost: node => getJsxHost(tree, node),
     isLoopTest: node => isLoopTest(tree, node),
     unwrapParentheses,
     unwrapExpression,

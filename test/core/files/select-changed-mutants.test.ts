@@ -77,6 +77,21 @@ const JUSTIFIED: Plugin = {
 }
 
 /**
+ * Plugin that removes every JSX attribute, a change that Mootant places on the
+ * element around the attribute, with the attribute as its focus.
+ */
+const ATTRIBUTES: Plugin = {
+  mutators: {
+    strip: {
+      create: () => ({
+        JSXAttribute: node => [{ text: '', node }],
+      }),
+      meta: { description: 'Removes an attribute.' },
+    },
+  },
+}
+
+/**
  * Warning of the file.
  */
 let warning: Diagnostic = {
@@ -421,6 +436,89 @@ describe('selectChangedMutants', () => {
       { mutator: 'acme/drop', start: 0, id: null },
     ])
   })
+
+  it('selects mutants and skipped candidates by the lines of their focus', () => {
+    let file = createFile('/repo/src/a.ts', SOURCE, {})
+    file.mutants = [
+      createMutant({
+        focus: { end: offset('1') + 1, start: offset('1'), text: '0' },
+        end: offset('let c') + 3,
+        start: offset('let a'),
+        id: 'aside',
+      }),
+      createMutant({
+        focus: { end: offset('3') + 1, start: offset('3'), text: '0' },
+        end: offset('let d') + 3,
+        start: offset('let a'),
+        id: 'inside',
+      }),
+    ]
+    file.skipped = [
+      {
+        ...createSkipped(offset('let a'), offset('let d')),
+        focus: { end: offset('4') + 1, start: offset('4'), text: '0' },
+      },
+      {
+        ...createSkipped(offset('let c'), offset('let c') + 3),
+        focus: { end: offset('3') + 1, start: offset('3'), text: '0' },
+      },
+    ]
+
+    let [selected] = selectChangedMutants(
+      [file],
+      new Map([['/repo/src/a.ts', new Set([3])]]),
+      true,
+    )
+
+    expect(selected!.mutants.map(mutant => mutant.id)).toStrictEqual(['inside'])
+    expect(selected!.skipped).toStrictEqual([file.skipped[1]])
+  })
+
+  it.each([
+    { expected: ['role="search"'], line: 2 },
+    { expected: [], line: 3 },
+    { expected: ['title="two"'], line: 4 },
+    { expected: [], line: 5 },
+  ])(
+    'selects the changes that Mootant places on a JSX element by their lines, line $line changed',
+    ({ expected, line }) => {
+      let code = [
+        'export let view = (',
+        '  <form role="search">',
+        '    <p>One</p>',
+        '    <p title="two">Two</p>',
+        '  </form>',
+        ')',
+        '',
+      ].join('\n')
+      let listing = generateListing(
+        prepareListing({
+          mutators: { 'acme/strip': 'on' },
+          plugins: { acme: ATTRIBUTES },
+          filename: 'view.tsx',
+          skipped: true,
+          code,
+        }),
+        { compilers: { svelte: null, vue: null }, diagnostics: [] },
+      )
+
+      let [selected] = selectChangedMutants(
+        [{ ...listing, absolute: '/repo/view.tsx' }],
+        new Map([['/repo/view.tsx', new Set([line])]]),
+        true,
+      )
+
+      expect(listing.mutants.map(mutant => mutant.start)).toStrictEqual([
+        code.indexOf('<form'),
+        code.indexOf('<p title'),
+      ])
+      expect(
+        selected!.mutants.map(mutant =>
+          code.slice(mutant.focus!.start, mutant.focus!.end),
+        ),
+      ).toStrictEqual(expected)
+    },
+  )
 
   it('drops the skipped candidates unless they are listed', () => {
     let changed = createFile('/repo/src/a.ts', SOURCE, { a: [0, 1] })

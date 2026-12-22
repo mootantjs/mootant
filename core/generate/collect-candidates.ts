@@ -1,4 +1,4 @@
-import type { CallExpression, Node } from 'oxc-parser'
+import type { JSXOpeningElement, CallExpression, Node } from 'oxc-parser'
 
 import type { RegisteredSkipRule } from '../../types/mutant/registered-skip-rule'
 import type { TemplateExpression } from '../../types/source/template-expression'
@@ -28,20 +28,27 @@ import { getComponentFramework } from '../parser/get-component-framework'
 import { getListRemovalRange } from '../text/get-list-removal-range'
 import { groupJoinedElements } from '../text/group-joined-elements'
 import { resolveRelativeId } from '../plugins/resolve-relative-id'
+import { isWholeJsxElement } from '../syntax/is-whole-jsx-element'
 import { getSourcePosition } from '../text/get-source-position'
 import { findCompilerPins } from '../syntax/find-compiler-pins'
+import { isPluginMutator } from '../plugins/is-plugin-mutator'
 import { isValuePosition } from '../syntax/is-value-position'
 import { readReplacementText } from './read-replacement-text'
 import { readLiteralType } from '../syntax/read-literal-type'
+import { placeJsxReplacement } from './place-jsx-replacement'
 import { validateReplacement } from './validate-replacement'
+import { isSolidProgram } from '../syntax/is-solid-program'
+import { isIntrinsicTag } from '../syntax/is-intrinsic-tag'
 import { findClosestName } from '../text/find-closest-name'
 import { findIgnoreRule } from '../ignore/find-ignore-rule'
 import { getReplacementKind } from './get-replacement-kind'
 import { parseExpression } from '../text/parse-expression'
 import { getScopePath } from '../identity/get-scope-path'
+import { getContextSlot } from '../tree/get-context-slot'
 import { groupReplacement } from './group-replacement'
 import { fitTemplateText } from './fit-template-text'
 import { findListRemoval } from './find-list-removal'
+import { nameNodeType } from '../text/name-node-type'
 import { getMutantSite } from './get-mutant-site'
 import { skipRules } from '../skips/skip-rules'
 import { isRecord } from '../plugins/is-record'
@@ -57,7 +64,10 @@ const TEMPLATE_SCOPE = '<template>'
 /**
  * Most copies of one literal that removals which replace the whole literal may
  * take; above it, none of them becomes a mutant, so the switched file and the
- * reports hold at most this many copies of the literal for them.
+ * reports hold at most this many copies of the literal for them. It also bounds
+ * the children of an element or fragment, apart from white space and empty
+ * braces, whose changes take copies of it: above it, no change of a child that
+ * the host of the parent carries becomes a mutant.
  */
 const MAX_LITERAL_COPIES = 8
 
@@ -80,6 +90,77 @@ const UNWRAPPED_CALL_SKIP: CoreNote = {
     'the mutant switch cannot wrap the call the argument is removed from where it stands',
   rule: 'invalid-target',
 }
+
+/**
+ * Skip of a change of a JSX node that no element or fragment around it can
+ * host, such as JSX in the operand of `delete` (see `getJsxHost`).
+ */
+const NO_JSX_HOST_SKIP: CoreNote = {
+  reason:
+    'Mootant cannot switch a mutant on in JSX that is neither a value nor a child of other JSX, such as the operand of delete',
+  rule: 'invalid-target',
+}
+
+/**
+ * Skip of a change that the mutant switch hosts in new JSX braces in a Solid
+ * program, at a quoted attribute value of a built-in element. Solid's compiler
+ * writes a quoted value into the template of the element and sets a value in
+ * braces in an effect that runs after refs and directives, so the attribute
+ * would change its time even with no mutant on. A component gets a prop in
+ * braces as a getter, which reads the same.
+ */
+const SOLID_ATTRIBUTE_SKIP: CoreNote = {
+  reason:
+    'Mootant cannot switch a mutant on in a quoted attribute value of a built-in element: Solid writes it into the template, and the code that switches mutants on into code that runs after refs',
+  rule: 'invalid-target',
+  heuristic: true,
+}
+
+/**
+ * Skip of a change that the mutant switch hosts in new JSX braces in a Solid
+ * program, at an element or fragment among children. Solid's compiler builds a
+ * child element into the template of its parent, and inserts a child in braces
+ * after a marker or passes it to a component as a function, even with no mutant
+ * on.
+ */
+const SOLID_CHILD_SKIP: CoreNote = {
+  reason:
+    'Mootant cannot switch a mutant on at a child element: Solid inserts a child in braces after a marker, or passes it to a component as a function',
+  rule: 'invalid-target',
+  heuristic: true,
+}
+
+/**
+ * Skip of a change of a constant that stands alone in JSX braces in a Solid
+ * program, such as `{'Save'}` among children or `type={'email'}` on a built-in
+ * element. Solid's compiler reads such a constant as it reads a quoted value,
+ * and the switch around it as code, which it runs after refs or passes to a
+ * component as a function. A constant prop of a component is kept: the
+ * component gets the switch as a getter, which reads the same.
+ */
+const SOLID_CONSTANT_SKIP: CoreNote = {
+  reason:
+    'Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later',
+  rule: 'invalid-target',
+  heuristic: true,
+}
+
+/**
+ * Violation of a change of a plugin mutator that the mutant switch hosts in
+ * braces at an element or fragment among children, when the change parses but
+ * does not read as exactly one element or fragment, such as a text that closes
+ * the element around it.
+ */
+const CHILD_TEXT_VIOLATION =
+  'returned a text that does not leave one JSX element or fragment in place of a JSX child.'
+
+/**
+ * Violation of a change of a plugin mutator that would take a copy of an
+ * element or fragment with many children, when its text does not read as JSX
+ * children in place of the child, such as a text that closes the parent.
+ */
+const CHILDREN_TEXT_VIOLATION =
+  'returned a text that does not parse as JSX children in place of a JSX child.'
 
 /**
  * Skip of the removal of an argument of a `super` call. The mutant switch would
@@ -224,8 +305,10 @@ interface VisitorEntry {
  * `countsForSolitary` other than true or false, become mutator errors and cost
  * only that mutator, visit or replacement. A replacement that would move code
  * its framework compiler reads where it stands, such as a Svelte rune call, the
- * name of a rune or a Vue compiler macro, is dropped, and so is the removal of
- * an argument from a Svelte rune whose number of arguments the compiler checks
+ * name of a rune or a Vue compiler macro, or that replaces a node inside the
+ * JSX element, call or tagged template of a build-time macro, such as `<Trans>`
+ * or `<fbt>`, short of the whole of it, is dropped, and so is the removal of an
+ * argument from a Svelte rune whose number of arguments the compiler checks
  * (see `CompilerPin.only`). A replacement that only changes a literal in the
  * delay of a known timer call, such as `1000` turned into `1001`, or that
  * removes such a delay from the end of its call, is skipped as noise, even when
@@ -255,6 +338,36 @@ interface VisitorEntry {
  * language of the file and in the function around the node (see
  * `readReplacementText`). The texts of built-in mutators are not checked.
  *
+ * A change of a JSX attribute, opening tag or child is hosted by an element or
+ * fragment, with the replaced node as its default focus (see
+ * `placeJsxReplacement`); the host takes the same checks as any expression. A
+ * change that no element or fragment can host, such as JSX in the operand of
+ * `delete`, is skipped. A change of a plugin mutator that an element or
+ * fragment among children hosts, which the switch writes in braces, must leave
+ * exactly one element or fragment there; any other is a mutator error. A change
+ * of a child that the host of its parent carries, such as the removal of an
+ * element or fragment, a new text or a changed expression container, takes a
+ * copy of the parent; when the parent has more than eight children apart from
+ * white space and empty braces, none of those changes becomes a candidate, and
+ * each is skipped as the child with the text of the mutator, without a copy.
+ * The text of a plugin mutator is still checked there, without the copy, as the
+ * children of a fragment where the child stands, so a text that does not read
+ * as JSX children, such as one that closes the parent, is a mutator error
+ * whatever the size of the parent. In a Solid program (see `isSolidProgram`) a
+ * change that the switch would host in new JSX braces is skipped, even with no
+ * mutant on: at a quoted attribute value of a built-in element, which Solid's
+ * compiler writes into the template while it sets a value in braces after refs,
+ * and at an element or fragment among children, which it inserts after a marker
+ * or passes to a component as a function. So is a change of a constant that
+ * stands alone in JSX braces among children or in an attribute of a built-in
+ * element, which the compiler reads as it reads a quoted value. A component
+ * gets a prop in braces as a getter, which reads the same, and JSX at the root
+ * of a value needs no braces: both keep their changes. Such a change that its
+ * visitor skips as left to another mutant, under a rule of the `owned`
+ * category, such as the quoted role that string-literal leaves to jsx-element,
+ * takes the Solid skip instead, since Mootant could not switch it on there
+ * either.
+ *
  * A replacement with an empty text for an element of an array literal, a member
  * of an object literal or an argument of a call or `new` removes that element
  * with the comma next to it (see `findListRemoval` and `getListRemovalRange`).
@@ -276,10 +389,11 @@ interface VisitorEntry {
  * wrap the call in an expression, and so is the removal of an argument of a
  * call that the switch cannot wrap where it stands, such as the operand of
  * `delete`, both without a mutator error. Every check that looks at the
- * replaced node, such as the template filter, compiler pins and loop advances,
- * looks at the literal or the call of a removal, as it does for a replacement
- * of the whole node. In a Vue template, a removal that would join the text
- * around it into the delimiter of the template code is skipped.
+ * replaced node, such as the template filter, the compiler pins of Svelte and
+ * Vue and loop advances, looks at the literal or the call of a removal, as it
+ * does for a replacement of the whole node. In a Vue template, a removal that
+ * would join the text around it into the delimiter of the template code is
+ * skipped.
  *
  * @param input - Mutators, parsed file, runtime tree, ignore rules and shared
  *   context services.
@@ -418,7 +532,7 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
         }
       )
     let reading =
-      registered.id.includes('/') ?
+      isPluginMutator(registered.id) ?
         readReplacementText(written.text, written.node, { parsed, tree })
       : undefined
     let { node, text } = groupReplacement(written, { parsed, tree }, reading)
@@ -431,6 +545,31 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
         ...pickFocus(written),
       },
       reading,
+    }
+  }
+  /**
+   * Reads the change of a JSX replacement that is not written on a host: the
+   * replaced node with the text of the mutator, which no element or fragment
+   * can host, or which changes a child that would take a copy of a parent with
+   * many children, such as an element or a text removed from it.
+   *
+   * @param proposal - Replacement the visitor returned.
+   * @param lifted - The replacement on the host of the parent, whose focus the
+   *   change of such a child keeps, or null for a change without a host.
+   * @returns Range, text and focus of the change; the kind of the change of a
+   *   child is `expression`, and the kind of a change without a host is null.
+   */
+  function readWrittenChange(
+    proposal: Replacement,
+    lifted: Replacement | null,
+  ): Change {
+    let { start, end } = proposal.node
+    return {
+      ...pickFocus(lifted ?? proposal),
+      kind: lifted ? 'expression' : null,
+      text: proposal.text,
+      start,
+      end,
     }
   }
   /**
@@ -494,19 +633,90 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     return fit.kind === 'fit' ? { text: change.text, kind: 'fit' } : fit
   }
   /**
+   * Finds why Solid's compiler would not run a change as listed, were the file
+   * a Solid program: the mutant switch would put new JSX braces around a quoted
+   * attribute value of a built-in element or around an element or fragment
+   * among children, or a conditional in place of a constant that stands alone
+   * in JSX braces among children or in an attribute of a built-in element.
+   *
+   * @param target - Node the change replaces.
+   * @returns The skip of the change in a Solid program, or null when Solid runs
+   *   it as listed.
+   */
+  function getSolidNote(target: Node): CoreNote | null {
+    let { parent, key } = tree.slots.get(target)!
+    if (target.type === 'JSXElement' || target.type === 'JSXFragment') {
+      return key === 'children' ? SOLID_CHILD_SKIP : null
+    }
+    if (
+      target.type !== 'Literal' &&
+      (target.type !== 'TemplateLiteral' || target.expressions.length > 0)
+    ) {
+      return null
+    }
+    if (parent?.type === 'JSXAttribute') {
+      return isBuiltInAttribute(tree, parent) ? SOLID_ATTRIBUTE_SKIP : null
+    }
+    let container = getContextSlot(tree, target).parent
+    if (container?.type !== 'JSXExpressionContainer') {
+      return null
+    }
+    let slot = tree.slots.get(container)!
+    return (
+        slot.parent?.type !== 'JSXAttribute' ||
+          isBuiltInAttribute(tree, slot.parent)
+      ) ?
+        SOLID_CONSTANT_SKIP
+      : null
+  }
+  /**
+   * Tells whether the program is a Solid program (see `isSolidProgram`),
+   * deciding it once, when a change first needs it.
+   *
+   * @returns Whether Solid's compiler builds the JSX of the program.
+   */
+  function isSolid(): boolean {
+    solid ??= isSolidProgram(parsed, tree)
+    return solid
+  }
+  /**
+   * Tells whether the text of a change of a child of an element or fragment
+   * reads as JSX children where the child stands: as the children of a
+   * fragment, in the language of the file and in the function around the child
+   * (see `readReplacementText`). The copy of the parent that the change takes
+   * reads it the same way, so the check needs no copy.
+   *
+   * @param proposal - Replacement of a JSX text, an expression container, an
+   *   element or fragment among children, or the self-closing tag of such an
+   *   element.
+   * @returns Whether the text leaves the children of the parent whole.
+   */
+  function readsAsChildren(proposal: Replacement): boolean {
+    let text = `<>${proposal.text}</>`
+    return isWholeJsxElement(
+      readReplacementText(text, proposal.node, { parsed, tree }),
+      text,
+    )
+  }
+  /**
    * Turns one replacement of a visit into a candidate, or into a skipped
    * replacement when it is not accepted; in a template, a replacement of a host
    * or of anything but an expression is dropped without a trace.
    *
    * @param registered - Mutator whose visitor returned the replacement.
    * @param node - Visited node, which a mutator error is reported at.
-   * @param replacement - Replacement the visitor returned.
+   * @param proposal - Replacement the visitor returned.
    */
   function addReplacement(
     registered: ActiveMutator,
     node: Node,
-    replacement: Replacement,
+    proposal: Replacement,
   ): void {
+    let placed =
+      proposal.node.type.startsWith('JSX') ?
+        placeJsxReplacement(proposal, { parsed, tree })
+      : { replacement: proposal, copies: null }
+    let replacement = placed.replacement ?? proposal
     let removal = findListRemoval(tree, replacement, svelteTemplate)
     let target = removal?.target ?? replacement.node
     if (
@@ -515,17 +725,29 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     ) {
       return
     }
-    let copied = false
+    let copied: 'element' | 'literal' | null = null
     if (
       removal !== null &&
       removal.kind !== 'argument' &&
       !removal.narrow &&
       removal.copies > MAX_LITERAL_COPIES
     ) {
-      copied = true
+      copied = 'literal'
       removal = { ...removal, narrow: true }
     }
-    let { reading, change } = readChange(registered, replacement, removal)
+    if (placed.copies !== null && placed.copies > MAX_LITERAL_COPIES) {
+      copied = 'element'
+    }
+    let { reading, change } =
+      copied !== 'element' && placed.replacement ?
+        readChange(registered, replacement, removal)
+      : {
+          change: readWrittenChange(
+            proposal,
+            copied === 'element' ? replacement : null,
+          ),
+          reading: undefined,
+        }
     let delayed =
       removal?.kind === 'argument' ?
         removal.index === removal.list.arguments.length - 1 &&
@@ -553,7 +775,15 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       } else if (delayed) {
         skip(registered, change, TIMER_DELAY_SKIP)
       } else {
-        keepSkipped(registered, change, { ...replacement.skip, rule })
+        let solidNote =
+          rule.category === 'owned' && tree.slots.has(target) ?
+            getSolidNote(target)
+          : null
+        if (solidNote !== null && isSolid()) {
+          skip(registered, change, solidNote)
+        } else {
+          keepSkipped(registered, change, { ...replacement.skip, rule })
+        }
       }
       return
     }
@@ -565,6 +795,10 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       skip(registered, change, UNWRAPPED_CALL_SKIP)
       return
     }
+    if (!placed.replacement) {
+      skip(registered, change, NO_JSX_HOST_SKIP)
+      return
+    }
     let empty =
       removal === null &&
       replacement.text === '' &&
@@ -572,8 +806,31 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       tree.slots.has(target)
     let violation =
       empty ?
-        `returned an empty text for a ${target.type} node; only an element of an array literal, a member of an object literal or an argument of a call or \`new\` is removed with an empty text.`
-      : validateReplacement(tree, target, change)
+        describeEmptyText(tree, target)
+      : validateReplacement(
+          tree,
+          target,
+          replacement === proposal ? change : (
+            { ...change, original: proposal.node }
+          ),
+        )
+    if (
+      violation === null &&
+      copied === 'element' &&
+      isPluginMutator(registered.id) &&
+      !readsAsChildren(proposal)
+    ) {
+      violation = CHILDREN_TEXT_VIOLATION
+    }
+    if (
+      violation === null &&
+      reading !== undefined &&
+      reading !== null &&
+      isJsxChild(tree, target) &&
+      !isWholeJsxElement(reading, change.text)
+    ) {
+      violation = CHILD_TEXT_VIOLATION
+    }
     if (violation === null && removal === null && reading === null) {
       violation = `returned a text that does not parse as ${change.kind === 'block' ? 'a statement list inside braces' : 'an expression inside parentheses'} in place of its node.`
     }
@@ -601,9 +858,13 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       return
     }
     let { start, end } = target
-    let pin = pins.find(
-      entry =>
-        start <= entry.start &&
+    let replaced = proposal.node
+    let pin = pins.find(entry =>
+      entry.inside ?
+        entry.start <= replaced.start &&
+        replaced.end <= entry.end &&
+        replaced.end - replaced.start < entry.end - entry.start
+      : start <= entry.start &&
         entry.end <= end &&
         entry.region.start <= start &&
         end <= entry.region.end &&
@@ -617,6 +878,11 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
         rule: 'compiler-macro',
         reason: pin.reason,
       })
+      return
+    }
+    let solidNote = getSolidNote(target)
+    if (solidNote !== null && isSolid()) {
+      skip(registered, change, solidNote)
       return
     }
     let delimiter = input.expressions?.findLast(
@@ -649,9 +915,16 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       })
       return
     }
-    if (copied) {
+    if (copied === 'literal') {
       skip(registered, change, {
         reason: `removing it takes a copy of the whole literal, which Mootant does not make for a literal with more than ${MAX_LITERAL_COPIES} such ${change.kind === 'element' ? 'elements' : 'members'}`,
+        rule: 'literal-copies',
+      })
+      return
+    }
+    if (copied === 'element') {
+      skip(registered, change, {
+        reason: `${proposal.text === '' ? 'removing' : 'changing'} it takes a copy of the element or fragment it is a child of, which Mootant does not make for one with more than ${MAX_LITERAL_COPIES} children apart from white space and empty braces`,
         rule: 'literal-copies',
       })
       return
@@ -680,11 +953,15 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       ...host,
     })
   }
-  let pins = findCompilerPins(
-    tree,
-    parsed.file,
-    createDeclarationCheck(tree, services.sourceCode, input.expressions),
-  )
+  let solid: boolean | null = null
+  let pins = findCompilerPins(tree, parsed.file, {
+    isDeclared: createDeclarationCheck(
+      tree,
+      services.sourceCode,
+      input.expressions,
+    ),
+    sourceCode: services.sourceCode,
+  })
   let hosts = input.hosts ?? null
   let svelteTemplate =
     hosts !== null && getComponentFramework(parsed.file) === 'svelte'
@@ -804,6 +1081,25 @@ function describeUnknownRule(
 }
 
 /**
+ * Words the error of an empty text for an expression that no list holds: the
+ * value of a JSX attribute goes with its attribute, and no other expression is
+ * removed by an empty text.
+ *
+ * @param tree - Runtime tree of the file.
+ * @param target - Expression the empty text replaces.
+ * @returns The violation, worded to follow `Mutator "<id>" `.
+ */
+function describeEmptyText(tree: TreeIndex, target: Node): string {
+  if (
+    (target.type === 'JSXElement' || target.type === 'JSXFragment') &&
+    tree.slots.get(target)!.parent!.type === 'JSXAttribute'
+  ) {
+    return `returned an empty text for a ${target.type} node that is the value of a JSX attribute; replace the JSXAttribute with an empty text to remove it.`
+  }
+  return `returned an empty text for ${nameNodeType(target.type)} node; only a JSX attribute or child, an element of an array literal, a member of an object literal or an argument of a call or \`new\` is removed with an empty text.`
+}
+
+/**
  * Builds a mutator error of the file.
  *
  * @param parsed - Parsed file.
@@ -890,4 +1186,33 @@ function getSolitaryRanges(
     return null
   }
   return nodes.map(({ start, end }) => ({ start, end }))
+}
+
+/**
+ * Tells whether a node is an element or fragment among JSX children, which the
+ * mutant switch hosts in braces.
+ *
+ * @param tree - Runtime tree of the file.
+ * @param node - Node a change replaces.
+ * @returns Whether the node is such a child.
+ */
+function isJsxChild(tree: TreeIndex, node: Node): boolean {
+  return (
+    (node.type === 'JSXElement' || node.type === 'JSXFragment') &&
+    tree.slots.get(node)!.key === 'children'
+  )
+}
+
+/**
+ * Tells whether an attribute belongs to a built-in element (see
+ * `isIntrinsicTag`). Solid's compiler reads a capitalized tag with a hyphen as
+ * a component, whose props this check takes for attributes too.
+ *
+ * @param tree - Runtime tree.
+ * @param attribute - JSX attribute.
+ * @returns Whether the tag of its element names a built-in element.
+ */
+function isBuiltInAttribute(tree: TreeIndex, attribute: Node): boolean {
+  let element = tree.slots.get(attribute)!.parent as JSXOpeningElement
+  return isIntrinsicTag(element.name)
 }

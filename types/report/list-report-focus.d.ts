@@ -1,8 +1,11 @@
 /**
  * Part of a mutant's range that the mutant changes, such as the edited part of
- * a regular expression pattern or a removed array element without its comma.
- * Apply the mutant with `original` and `replacement` of the mutant; the focus
- * only says where to look.
+ * a regular expression pattern, a removed array element without its comma, or a
+ * JSX attribute, tag or child whose change Mootant places on the element around
+ * it. Apply the mutant with `original` and `replacement` of the mutant; the
+ * focus only says where to look. Reports show the lines of the focus when the
+ * replacement amounts to it (see `ListReportDiff`), and the id and `--since` go
+ * by the focus rather than by the whole range.
  */
 export interface ListReportFocus {
   /**

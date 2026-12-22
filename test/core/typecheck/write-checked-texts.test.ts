@@ -10,7 +10,7 @@ import { createMutant } from '../../helpers/create-mutant'
  */
 const NO_PLACES = {
   statementStarts: new Map<number, string>(),
-  attributeValues: new Set<number>(),
+  jsxBraceStarts: new Set<number>(),
 }
 
 /**
@@ -57,7 +57,7 @@ describe('writeCheckedTexts', () => {
     let mutant = replace(source, 'c.d()', { replacement: 'c.e()' })
     let places = {
       statementStarts: new Map([[mutant.start, ';']]),
-      attributeValues: new Set<number>(),
+      jsxBraceStarts: new Set<number>(),
     }
 
     expect(writeCheckedTexts(source, mutant, places)).toStrictEqual({
@@ -71,12 +71,28 @@ describe('writeCheckedTexts', () => {
     let mutant = replace(source, '"large"', { replacement: '""' })
     let places = {
       statementStarts: new Map<number, string>(),
-      attributeValues: new Set([mutant.start]),
+      jsxBraceStarts: new Set([mutant.start]),
     }
 
     expect(writeCheckedTexts(source, mutant, places)).toStrictEqual({
       tested: 'let view = <Button size={("")} />\n',
       shown: 'let view = <Button size={""} />\n',
+    })
+  })
+
+  it('writes braces around an element among JSX children', () => {
+    let source = 'let view = <Form>Email: <Field name="email" /></Form>\n'
+    let mutant = replace(source, '<Field name="email" />', {
+      replacement: '<Field />',
+    })
+    let places = {
+      statementStarts: new Map<number, string>(),
+      jsxBraceStarts: new Set([mutant.start]),
+    }
+
+    expect(writeCheckedTexts(source, mutant, places)).toStrictEqual({
+      tested: 'let view = <Form>Email: {(<Field />)}</Form>\n',
+      shown: 'let view = <Form>Email: {<Field />}</Form>\n',
     })
   })
 

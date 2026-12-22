@@ -24,9 +24,9 @@ interface Placement {
   statementStarts: ReadonlyMap<number, string>
 
   /**
-   * Offsets where quoted JSX attribute values start, whose hosts need braces.
+   * Offsets in JSX where expression hosts need braces.
    */
-  attributeValues: ReadonlySet<number>
+  jsxBraceStarts: ReadonlySet<number>
 
   /**
    * How the code of the group reaches the mutant runtime.
@@ -58,23 +58,23 @@ type RemovalMutant = Extract<Mutant, { kind: 'property' | 'element' }>
  * copy of the literal that leaves the active element out (see `renderCopy`). An
  * expression group or a group of removals that starts a statement of a
  * statement list gets the guard of that statement in front. An expression group
- * at a quoted JSX attribute value is hosted in braces, where a conditional
- * expression may stand for the value. A group that follows a lone `>`, `>>` or
- * `>>>` of TypeScript is hosted in an array that it is read from, as
- * `[(host)][0]`, since TypeScript would read its parentheses as the arguments
- * of type arguments that the `>` ends; reading an element calls nothing that
- * tests may replace. A group there that is called or tags a template is popped
- * from the array instead, as `[(host)].pop()`, since the element read would get
- * the array as its `this`, while the popped value, like the parenthesized one,
- * carries none.
+ * at a quoted JSX attribute value or element child is hosted in braces, where a
+ * conditional expression may stand for the value. A group that follows a lone
+ * `>`, `>>` or `>>>` of TypeScript is hosted in an array that it is read from,
+ * as `[(host)][0]`, since TypeScript would read its parentheses as the
+ * arguments of type arguments that the `>` ends; reading an element calls
+ * nothing that tests may replace. A group there that is called or tags a
+ * template is popped from the array instead, as `[(host)].pop()`, since the
+ * element read would get the array as its `this`, while the popped value, like
+ * the parenthesized one, carries none.
  *
  * @param range - Group to render.
  * @param source - Text of the file the mutants belong to.
  * @param context - Where the group sits.
  * @param context.statementStarts - Guards by the offsets where the expression
  *   statements of statement lists start (see `findStatementStarts`).
- * @param context.attributeValues - Offsets where quoted JSX attribute values
- *   start (see `findAttributeValues`); none when omitted.
+ * @param context.jsxBraceStarts - Offsets where JSX hosts need braces (see
+ *   `findJsxBraceStarts`), none when omitted.
  * @param context.typeArgumentEnds - Offsets where the right operands of a lone
  *   `>`, `>>` or `>>>` of TypeScript start, each with the ends of the nodes
  *   that start there and are called (see `findTypeArgumentEnds`); none when
@@ -89,13 +89,13 @@ export function renderMutantRange(
   context: {
     typeArgumentEnds?: ReadonlyMap<number, ReadonlySet<number>>
     statementStarts: ReadonlyMap<number, string>
-    attributeValues?: ReadonlySet<number>
+    jsxBraceStarts?: ReadonlySet<number>
     syntax?: SiteSyntax
   },
 ): string {
   return renderRange(range, source, {
     typeArgumentEnds: context.typeArgumentEnds ?? new Map(),
-    attributeValues: context.attributeValues ?? new Set(),
+    jsxBraceStarts: context.jsxBraceStarts ?? new Set(),
     syntax: context.syntax ?? getSiteSyntax(false),
     statementStarts: context.statementStarts,
     guarded: true,
@@ -107,8 +107,8 @@ export function renderMutantRange(
  *
  * @param range - Group to render.
  * @param source - Text of the file the mutants belong to.
- * @param placement - Statement starts, ends of type arguments, quoted attribute
- *   values, runtime syntax and whether the host may need a guard.
+ * @param placement - Statement starts, ends of type arguments, JSX brace
+ *   positions, runtime syntax and whether the host may need a guard.
  * @returns Text that replaces the range.
  */
 function renderRange(
@@ -116,7 +116,7 @@ function renderRange(
   source: string,
   placement: Placement,
 ): string {
-  let { typeArgumentEnds, attributeValues, statementStarts, guarded, syntax } =
+  let { typeArgumentEnds, statementStarts, jsxBraceStarts, guarded, syntax } =
     placement
   let { runtime, quote } = syntax
   let original = ''
@@ -154,7 +154,7 @@ function renderRange(
   if (called) {
     return called.has(range.end) ? `[${host}].pop()` : `[${host}][0]`
   }
-  return attributeValues.has(range.start) ? `{${host}}` : host
+  return jsxBraceStarts.has(range.start) ? `{${host}}` : host
 }
 
 /**

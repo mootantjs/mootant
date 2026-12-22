@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest'
 
-import { findAttributeValues } from '../../../core/instrument/find-attribute-values'
+import { findJsxBraceStarts } from '../../../core/instrument/find-jsx-brace-starts'
 
 /**
  * Byte order mark at the start of a text read as UTF-8.
  */
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
 
-describe('findAttributeValues', () => {
+describe('findJsxBraceStarts', () => {
   it('finds the quoted values of JSX attributes', () => {
     let source = `x = <a b="c" d={'e'} f=<g /> h i:j='k' />`
 
-    expect([...findAttributeValues('example.tsx', source)]).toStrictEqual([
+    expect([...findJsxBraceStarts('example.tsx', source)]).toStrictEqual([
       source.indexOf('"c"'),
       source.indexOf("'k'"),
+    ])
+  })
+
+  it('includes direct child elements and fragments but no values already in braces', () => {
+    let source = '<form><><input />{ok && <label />}</>text{more}</form>'
+
+    expect([...findJsxBraceStarts('example.jsx', source)]).toStrictEqual([
+      source.indexOf('<>'),
+      source.indexOf('<input'),
     ])
   })
 
@@ -27,7 +36,7 @@ describe('findAttributeValues', () => {
       '</script>',
     ].join('\n')
 
-    expect([...findAttributeValues('Example.vue', source)]).toStrictEqual([
+    expect([...findJsxBraceStarts('Example.vue', source)]).toStrictEqual([
       source.indexOf('"d"'),
       source.indexOf("'h'"),
     ])
@@ -35,15 +44,12 @@ describe('findAttributeValues', () => {
 
   it('counts offsets after a byte order mark', () => {
     expect([
-      ...findAttributeValues(
-        'example.tsx',
-        `${BYTE_ORDER_MARK}x = <a b="c" />`,
-      ),
+      ...findJsxBraceStarts('example.tsx', `${BYTE_ORDER_MARK}x = <a b="c" />`),
     ]).toStrictEqual([10])
   })
 
   it('throws when the text does not parse', () => {
-    expect(() => findAttributeValues('example.tsx', 'let =')).toThrow(
+    expect(() => findJsxBraceStarts('example.tsx', 'let =')).toThrow(
       'The original text of example.tsx does not parse.',
     )
   })

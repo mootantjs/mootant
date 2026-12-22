@@ -934,12 +934,101 @@ describe('collectCandidates', () => {
       'block',
     ])
     expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
-      'Mutator "first" returned an empty text for a Identifier node; only an element of an array literal, a member of an object literal or an argument of a call or `new` is removed with an empty text.',
+      'Mutator "first" returned an empty text for an Identifier node; only a JSX attribute or child, an element of an array literal, a member of an object literal or an argument of a call or `new` is removed with an empty text.',
     ])
     expect(
       skipped.map(candidate => [candidate.rule, candidate.text]),
     ).toStrictEqual([['invalid-target', '']])
   })
+
+  it.each([
+    ['x = -a', 'a UnaryExpression'],
+    ['x = i++', 'an UpdateExpression'],
+    ['x = [a]', 'an ArrayExpression'],
+  ])('names the node of an empty text in %s as %s', (code, words) => {
+    let { diagnostics } = collect(
+      [code],
+      [
+        activate('first', 0, () => ({
+          AssignmentExpression: node => [{ node: node.right, text: '' }],
+        })),
+      ],
+    )
+
+    expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
+      `Mutator "first" returned an empty text for ${words} node; only a JSX attribute or child, an element of an array literal, a member of an object literal or an argument of a call or \`new\` is removed with an empty text.`,
+    ])
+  })
+
+  it.each<{
+    message: string | null
+    count: number
+    text: string
+    rule: string
+    id: string
+  }>([
+    {
+      message:
+        'Mutator "acme/jsx" returned a text that does not parse as an expression inside parentheses in place of its node.',
+      rule: 'invalid-target',
+      text: '</p><p>',
+      id: 'acme/jsx',
+      count: 2,
+    },
+    {
+      message:
+        'Mutator "acme/jsx" returned a text that does not parse as JSX children in place of a JSX child.',
+      rule: 'invalid-target',
+      text: '</p><p>',
+      id: 'acme/jsx',
+      count: 9,
+    },
+    {
+      message:
+        'Mutator "acme/jsx" returned a text that does not parse as JSX children in place of a JSX child.',
+      rule: 'invalid-target',
+      id: 'acme/jsx',
+      text: '{',
+      count: 9,
+    },
+    {
+      rule: 'literal-copies',
+      id: 'acme/jsx',
+      message: null,
+      text: 'Good',
+      count: 9,
+    },
+    {
+      rule: 'literal-copies',
+      text: '</p><p>',
+      message: null,
+      id: 'first',
+      count: 9,
+    },
+  ])(
+    'checks the text that $id writes for a child of a parent with $count children: $text',
+    ({ message, count, text, rule, id }) => {
+      let items = Array.from(
+        { length: count - 1 },
+        (_, index) => `<i>${index}</i>`,
+      )
+      let { diagnostics, candidates, skipped } = collect(
+        [`x = <p>${items.join('')}Bad</p>`],
+        [
+          activate(id, 0, () => ({
+            JSXText: node => (node.value === 'Bad' ? [{ text, node }] : []),
+          })),
+        ],
+        { file: 'example.jsx', skipped: true },
+      )
+
+      expect(candidates).toStrictEqual([])
+      expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual(
+        message === null ? [] : [message],
+      )
+      expect(skipped.map(candidate => candidate.rule)).toStrictEqual([rule])
+    },
+  )
 
   it('reports an empty text for an argument outside the runtime code as a node there', () => {
     let { diagnostics } = collect(
@@ -2237,6 +2326,227 @@ describe('collectCandidates', () => {
       ]),
     ).toStrictEqual([
       ['template-text', 5, "it would write ', which ends the attribute value"],
+    ])
+  })
+
+  it.each([
+    ["import { createSignal } from 'solid-js'", true],
+    ['', false],
+  ])(
+    'skips the changes that need new JSX braces after %j: %s',
+    (header, solid) => {
+      let source = [
+        header,
+        'let view = (',
+        '  <p title="a" lang={\'en\'}>',
+        "    {'Hi'} <b hidden>{count + 1}</b>",
+        // eslint-disable-next-line no-template-curly-in-string
+        '    <Card label="b" size={2}>{\'c\'}{`d`}{`e${f}`}</Card>',
+        '  </p>',
+        ')',
+      ]
+      let { diagnostics, candidates, skipped } = collect(
+        source,
+        [
+          activate('first', 0, () => ({
+            JSXAttribute: node =>
+              node.name.name === 'hidden' || node.name.name === 'lang' ?
+                [{ text: '', node }]
+              : [],
+            Literal: node => [
+              { text: typeof node.value === 'number' ? '0' : "'z'", node },
+            ],
+            BinaryExpression: node => [{ text: 'count - 1', node }],
+          })),
+          activate('acme/templates', 1, () => ({
+            TemplateLiteral: node => [{ text: "'z'", node }],
+          })),
+        ],
+        { file: 'view.tsx', skipped: true },
+      )
+      let text = source.join('\n')
+      let kept = [
+        ["lang={'en'}", 'first'],
+        ['count + 1', 'first'],
+        ['1', 'first'],
+        ['"b"', 'first'],
+        ['2', 'first'],
+        // eslint-disable-next-line no-template-curly-in-string
+        ['`e${f}`', 'acme/templates'],
+      ]
+      let solidSkips = [
+        [
+          '"a"',
+          'first',
+          'Mootant cannot switch a mutant on in a quoted attribute value of a built-in element: Solid writes it into the template, and the code that switches mutants on into code that runs after refs',
+        ],
+        [
+          "'en'",
+          'first',
+          'Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later',
+        ],
+        [
+          "'Hi'",
+          'first',
+          'Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later',
+        ],
+        [
+          'hidden',
+          'first',
+          'Mootant cannot switch a mutant on at a child element: Solid inserts a child in braces after a marker, or passes it to a component as a function',
+        ],
+        [
+          "'c'",
+          'first',
+          'Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later',
+        ],
+        [
+          '`d`',
+          'acme/templates',
+          'Mootant cannot switch a mutant on at a constant in JSX braces: Solid compiles it as it compiles a quoted value, and the code that switches mutants on as code that runs later',
+        ],
+      ]
+
+      expect(diagnostics).toStrictEqual([])
+      expect(
+        candidates.map(candidate => [
+          text.slice(
+            candidate.focus?.start ?? candidate.start,
+            candidate.focus?.end ?? candidate.end,
+          ),
+          candidate.registered.id,
+        ]),
+      ).toStrictEqual(
+        solid ? kept : (
+          [
+            ...kept,
+            ...solidSkips.map(([original, id]) => [original, id]),
+          ].toSorted((a, b) => text.indexOf(a[0]!) - text.indexOf(b[0]!))
+        ),
+      )
+      expect(
+        skipped.map(candidate => [
+          text.slice(
+            candidate.focus?.start ?? candidate.start,
+            candidate.focus?.end ?? candidate.end,
+          ),
+          candidate.registered.id,
+          candidate.reason,
+          candidate.rule,
+          candidate.heuristic,
+        ]),
+      ).toStrictEqual(
+        solid ?
+          solidSkips.map(entry => [...entry, 'invalid-target', true])
+        : [],
+      )
+    },
+  )
+
+  it.each([
+    [
+      "import { createSignal } from 'solid-js'",
+      'invalid-target',
+      'Mootant cannot switch a mutant on in a quoted attribute value of a built-in element: Solid writes it into the template, and the code that switches mutants on into code that runs after refs',
+    ],
+    ['', 'implicit-role', 'it is left to second'],
+  ])(
+    'skips a quoted value that its visitor leaves to another mutant after %j by %s',
+    (header, rule, reason) => {
+      let { diagnostics, candidates, skipped } = collect(
+        [header, 'let view = <div><span role="status" title="a" /></div>'],
+        [
+          activate('first', 0, () => ({
+            JSXAttribute: node => [
+              {
+                skip:
+                  node.name.name === 'role' ?
+                    {
+                      by: { mutator: 'second', node },
+                      reason: 'it is left to second',
+                      rule: 'implicit-role',
+                    }
+                  : {
+                      reason: 'it only changes a title',
+                      rule: 'jsx-attribute',
+                    },
+                node: node.value!,
+                text: '""',
+              },
+            ],
+          })),
+        ],
+        { file: 'view.tsx', skipped: true },
+      )
+
+      expect(diagnostics).toStrictEqual([])
+      expect(candidates).toStrictEqual([])
+      expect(
+        skipped.map(candidate => [candidate.rule, candidate.reason]),
+      ).toStrictEqual([
+        [rule, reason],
+        ['jsx-attribute', 'it only changes a title'],
+      ])
+    },
+  )
+
+  it('keeps a skip that its visitor leaves to another mutant at a node outside the runtime code', () => {
+    let { diagnostics, skipped } = collect(
+      [
+        "import { createSignal } from 'solid-js'",
+        'let view = <span role="status" />',
+      ],
+      [
+        activate('first', 0, () => ({
+          JSXAttribute: node => [
+            {
+              skip: { reason: 'it is left to second', rule: 'implicit-role' },
+              node: { ...node.value! },
+              text: '""',
+            },
+          ],
+        })),
+      ],
+      { file: 'view.tsx', skipped: true },
+    )
+
+    expect(diagnostics).toStrictEqual([])
+    expect(skipped.map(candidate => candidate.rule)).toStrictEqual([
+      'implicit-role',
+    ])
+  })
+
+  it('skips the replacement of a node inside a build-time macro, short of the whole macro', () => {
+    // spell-checker: disable-next-line
+    let source = '@lingui/react/macro'
+    let { diagnostics, candidates, skipped } = collect(
+      [
+        `import { Trans } from '${source}'`,
+        'let view = <p><Trans>Read <a href={href}>docs</a></Trans>{1}</p>',
+      ],
+      [
+        activate('first', 0, () => ({
+          JSXElement: (node, parent) =>
+            parent?.type === 'JSXElement' ? [{ text: '', node }] : [],
+          Literal: node => [{ text: '0', node }],
+          JSXText: node => [{ text: '', node }],
+        })),
+      ],
+      { file: 'view.tsx', skipped: true },
+    )
+    let reason = `the Trans macro of ${source} reads the code inside it as written, so the code that switches mutants on would change what the macro builds`
+
+    expect(diagnostics).toStrictEqual([])
+    expect(candidates.map(candidate => candidate.text)).toStrictEqual([
+      '<p>{1}</p>',
+      '0',
+    ])
+    expect(
+      skipped.map(candidate => [candidate.rule, candidate.reason]),
+    ).toStrictEqual([
+      ['compiler-macro', reason],
+      ['compiler-macro', reason],
+      ['compiler-macro', reason],
     ])
   })
 })

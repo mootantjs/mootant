@@ -4,8 +4,8 @@ import type { Mutant } from '../../types/mutant/mutant'
 import { getComponentFramework } from '../parser/get-component-framework'
 import { findTypeArgumentEnds } from './find-type-argument-ends'
 import { scanScriptBlocks } from '../parser/scan-script-blocks'
-import { findAttributeValues } from './find-attribute-values'
 import { findStatementStarts } from './find-statement-starts'
+import { findJsxBraceStarts } from './find-jsx-brace-starts'
 import { groupMutantRanges } from './group-mutant-ranges'
 import { renderMutantRange } from './render-mutant-range'
 import { getSiteSyntax } from './get-site-syntax'
@@ -42,11 +42,11 @@ interface InstrumentFileInput {
  * its mutants. Mutants of one range share a host; nested ranges are hosted
  * inside the original branch of the outer one. The removals of the elements or
  * members of one array or object literal share a host around the literal. A
- * mutant of a quoted JSX attribute value is hosted in braces, and one after a
- * lone `>`, `>>` or `>>>` of TypeScript in an array (see
- * `findTypeArgumentEnds`). A mutant in the template of a Vue component, outside
- * its script blocks, reaches the runtime through `Math`. No source map is
- * made.
+ * mutant of a quoted JSX attribute value or JSX element child is hosted in
+ * braces, and one after a lone `>`, `>>` or `>>>` of TypeScript in an array
+ * (see `findTypeArgumentEnds`). A mutant in the template of a Vue component,
+ * outside its script blocks, reaches the runtime through `Math`. No source map
+ * is made.
  *
  * @param input - File name, text, mutants and template compilers.
  * @returns The switched text, or the text as is when there are no mutants.
@@ -61,7 +61,7 @@ export function instrumentFile(input: InstrumentFileInput): string {
   let ranges = groupMutantRanges(mutants)
   let statementStarts = findStatementStarts(file, source, compilers)
   let typeArgumentEnds = findTypeArgumentEnds(file, source, compilers)
-  let attributeValues = findAttributeValues(file, source)
+  let jsxBraceStarts = findJsxBraceStarts(file, source)
   let vue = getComponentFramework(file) === 'vue'
   let scripts = vue ? scanScriptBlocks(source, 'vue') : []
   let switched = ''
@@ -76,8 +76,8 @@ export function instrumentFile(input: InstrumentFileInput): string {
     switched += renderMutantRange(range, source, {
       syntax: getSiteSyntax(template),
       typeArgumentEnds,
-      attributeValues,
       statementStarts,
+      jsxBraceStarts,
     })
     cursor = range.end
   }

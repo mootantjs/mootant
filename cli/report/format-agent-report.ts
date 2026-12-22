@@ -9,6 +9,7 @@ import { formatAgentChange } from './format-agent-change'
 import { formatAgentGroups } from './format-agent-groups'
 import { pluralize } from '../../core/text/pluralize'
 import { slimListMutant } from './slim-list-mutant'
+import { sortByLocation } from './sort-by-location'
 
 /**
  * Mark between the fields of the first line and before the reason of a row.
@@ -29,14 +30,14 @@ const SKIPPED_LEGEND =
 
 /**
  * Formats a list report for an AI agent: one line with the preset and the
- * counts, a legend and the diagnostics, then the mutants in report order,
- * grouped by file under the declaration and source line of their focus
- * (`formatAgentGroups`), each with its id, position, mutator, change
- * (`formatAgentChange`) and, when ignored, its reason. A report with skipped
- * candidates ends with them, one row each with its category, rule and reason,
- * and the id of the mutant it is left to when that is listed. A line break in
- * any field shows as `⏎` (`collapseLineBreaks`), so that each line stays one
- * record.
+ * counts, a legend and the diagnostics, then the mutants, grouped by file under
+ * the declaration and source line of their focus (`formatAgentGroups`), each
+ * with its id, position, mutator, change (`formatAgentChange`) and, when
+ * ignored, its reason. A report with skipped candidates ends with them, one row
+ * each with its category, rule and reason, and the id of the mutant it is left
+ * to when that is listed. Within a file, rows go by the position they show, as
+ * in the text format (`sortByLocation`). A line break in any field shows as `⏎`
+ * (`collapseLineBreaks`), so that each line stays one record.
  *
  * @param report - Report of a list run.
  * @returns Lines joined with line breaks.
@@ -63,13 +64,16 @@ export function formatAgentReport(report: ListReport): string {
   for (let diagnostic of report.diagnostics) {
     lines.push(formatAgentDiagnostic(diagnostic))
   }
-  lines = [...lines, ...formatAgentGroups(report.mutants.map(getMutantRow))]
+  lines = [
+    ...lines,
+    ...formatAgentGroups(sortByLocation(report.mutants).map(getMutantRow)),
+  ]
   if (report.skipped && report.skipped.length > 0) {
     lines = [
       ...lines,
       '',
       SKIPPED_LEGEND,
-      ...formatAgentGroups(report.skipped.map(getSkippedRow)),
+      ...formatAgentGroups(sortByLocation(report.skipped).map(getSkippedRow)),
     ]
   }
   return lines.map(collapseLineBreaks).join('\n')

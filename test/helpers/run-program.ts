@@ -8,6 +8,21 @@ import { transformWithOxc } from 'vite'
 const TIME_LIMIT = 1000
 
 /**
+ * Pragma of a program whose JSX the automatic runtime builds.
+ */
+const AUTOMATIC_PRAGMA = /@jsxRuntime\s+automatic/u
+
+/**
+ * Text in front of a program whose JSX the automatic runtime builds, which the
+ * compiled program then requires: it serves the element functions and
+ * `Fragment` of the runtime and `createElement`, which the runtime calls for a
+ * key after a spread, from the functions the program declares.
+ */
+const AUTOMATIC_RUNTIME =
+  // spell-checker: disable-next-line
+  "function require(name) { return name.endsWith('/jsx-runtime') ? { Fragment, jsxs, jsx } : { createElement } }"
+
+/**
  * Worker that runs programs, created on the first run and again after a run
  * hangs; it resolves once the worker has loaded its modules.
  */
@@ -22,7 +37,11 @@ let queue: Promise<unknown> = Promise.resolve()
  * Runs a program that declares a function `f` on every input, the way the
  * catalog's differential run executes an idiom and each of its mutants (12.6).
  * TypeScript is stripped first, and JSX becomes calls of `h`, which a program
- * with JSX declares. Each input runs in a fresh instance of the program in a
+ * with JSX declares. In a program with the `@jsxRuntime automatic` pragma
+ * anywhere, even after code in front of it, it becomes calls of the element
+ * functions of the runtime, `jsx` and its form for static children, with
+ * `Fragment`, and of `createElement` for a key after a spread, which such a
+ * program declares. Each input runs in a fresh instance of the program in a
  * worker thread, so a run that hangs, even after an `await`, is ended without
  * stopping the tests; its output is `hung`. The output of an input describes,
  * with reference identity:
@@ -56,13 +75,18 @@ export async function runProgram(
   file: string,
   inputs: unknown[][],
 ): Promise<string[]> {
+  let automatic = AUTOMATIC_PRAGMA.test(source)
   let { code } = await transformWithOxc(source, file, {
-    jsx: { runtime: 'classic', pragma: 'h' },
+    jsx:
+      automatic ?
+        { runtime: 'automatic' }
+      : { runtime: 'classic', pragma: 'h' },
   })
+  let compiled = automatic ? `${AUTOMATIC_RUNTIME}\n${code}` : code
   let previous = queue
   let runs = (async () => {
     await previous
-    return runInputs(code, inputs)
+    return runInputs(compiled, inputs)
   })()
   queue = runs
   return runs

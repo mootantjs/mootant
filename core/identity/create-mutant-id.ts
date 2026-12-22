@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
  */
 interface MutantIdentity {
   /**
-   * Replacement text with line breaks normalized to LF.
+   * Text written in place of `original`, with line breaks normalized to LF.
    */
   replacement: string
 
@@ -16,7 +16,8 @@ interface MutantIdentity {
   occurrence: number
 
   /**
-   * Replaced text with line breaks normalized to LF.
+   * Text the change replaces, with line breaks normalized to LF: the focus of
+   * the mutant when it has one, else its whole range (see `assignMutantIds`).
    */
   original: string
 
@@ -37,8 +38,10 @@ interface MutantIdentity {
 }
 
 /**
- * Version tag hashed into every id; a change of the identity inputs needs a new
- * tag.
+ * Version tag hashed into every id. It changes only when an id that an earlier
+ * version gave could name another mutant. Ids whose inputs change, such as
+ * those of mutants with a focus or of removals narrowed to the removed element,
+ * change by themselves.
  */
 const IDENTITY_TAG = 'mootant:mutant-id:v1'
 

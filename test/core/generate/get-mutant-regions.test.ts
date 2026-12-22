@@ -14,13 +14,13 @@ import { createTestFile } from '../../helpers/create-test-file'
  */
 function regionsOf(lines: string[], texts: string[]): string[] {
   let source = lines.join('\n')
-  let { parsed, scopes, tree } = createTestFile(source, 'example.tsx')
+  let { parsed, scopes } = createTestFile(source, 'example.tsx')
   let mutants = texts.map((text, index) => ({
     start: source.indexOf(text),
     id: `m${index}`,
   }))
   let regions = getMutantRegions({
-    program: { program: parsed.program, scopes, tree },
+    program: { program: parsed.program, scopes },
     mutants,
     source,
   })
@@ -227,6 +227,143 @@ describe('getMutantRegions', () => {
     expect(regionWith('Title', 'Start', 'Spare')).not.toBe(region)
   })
 
+  it('takes in the top-level assignments to properties of a name a statement uses', () => {
+    /**
+     * Finds the region of the mutant of `App` with texts of the statements
+     * around `Menu`.
+     *
+     * @param texts - Texts that differ from the defaults.
+     * @param texts.item - Text of `Menu.Item`; `one` by default.
+     * @param texts.label - Display name of `Menu.Item`; `Item` by default.
+     * @param texts.other - Text of the statements that write no property of
+     *   `Menu`; `a` by default.
+     * @returns Region of the mutant.
+     */
+    function regionWith(texts: {
+      label?: string
+      other?: string
+      item?: string
+    }): string {
+      let { label = 'Item', item = 'one', other = 'a' } = texts
+      return regionsOf(
+        [
+          'function Menu(props: any) { return <ul>{props.children}</ul> }',
+          `Menu.Item = function Item() { return <li>${item}</li> }`,
+          `Menu!.Item.displayName = '${label}'`,
+          `register(Menu, '${other}')`,
+          `getMenu().title = '${other}'`,
+          `window.title = '${other}'`,
+          'export function App(props: { open: boolean }) {',
+          "  return <Menu.Item>{props.open && 'open'}</Menu.Item>",
+          '}',
+        ],
+        ["props.open && 'open'"],
+      )[0]!
+    }
+    let region = regionWith({})
+
+    expect(regionWith({ other: 'b' })).toBe(region)
+    expect(regionWith({ item: 'two' })).not.toBe(region)
+    expect(regionWith({ label: 'Entry' })).not.toBe(region)
+  })
+
+  it('ties an assignment to a property of a name only to the declaration of the name, and a reader of the name to every such assignment', () => {
+    /**
+     * Finds the regions of the mutants in the methods `a` and `c` of `Foo` with
+     * texts of the other statements.
+     *
+     * @param texts - Texts that differ from the defaults.
+     * @param texts.other - Text that method `b` returns; `'b' + 2` by default.
+     * @param texts.body - Body of `Foo`; empty by default.
+     * @returns Regions of the mutants in `a` and `c`.
+     */
+    function regionsWith(texts: { other?: string; body?: string }): string[] {
+      let { other = "'b' + 2", body = '' } = texts
+      return regionsOf(
+        [
+          `function Foo() {${body}}`,
+          "Foo.prototype.a = function () { return 'a' + 1 }",
+          `Foo.prototype.b = function () { return ${other} }`,
+          'Foo.prototype.c = function () { return new Foo() }',
+        ],
+        ["'a' + 1", 'new Foo()'],
+      )
+    }
+    let [method, reader] = regionsWith({})
+    let changed = regionsWith({ other: "'b' + 3" })
+
+    expect(changed[0]).toBe(method)
+    expect(changed[1]).not.toBe(reader)
+    expect(regionsWith({ body: ' void 0 ' })[0]).not.toBe(method)
+  })
+
+  it.each([100, 1000])(
+    'gives each of %i assignments to properties of one name a region of its own',
+    count => {
+      let lines = [
+        'function Foo() {}',
+        'function helper() { return 7 * 3 }',
+        ...Array.from(
+          { length: count },
+          (_, index) =>
+            `Foo.prototype.m${index} = function () { return ${index} + 1 }`,
+        ),
+      ]
+      let regions = regionsOf(lines, [
+        '7 * 3',
+        ...Array.from({ length: count }, (_, index) => `return ${index} + 1`),
+      ])
+
+      expect(new Set(regions)).toHaveProperty('size', count + 1)
+    },
+  )
+
+  it.each(
+    [50, 100, 1000].flatMap(count => [
+      {
+        line: 'Foo.prototype.m# = function () { return new Foo(# + 1) }',
+        first: 'function Foo() {}',
+        count,
+      },
+      {
+        line: 'export function f#() { count++; return count > # + 1 }',
+        first: 'let count = 0',
+        count,
+      },
+    ]),
+  )(
+    'gives $count statements such as `$line` one region and others their own',
+    ({ count, first, line }) => {
+      let lines = [
+        first,
+        'function helper() { return 7 * 3 }',
+        ...Array.from({ length: count }, (_, index) =>
+          line.replaceAll('#', String(index)),
+        ),
+      ]
+      let [helper, ...group] = regionsOf(lines, [
+        '7 * 3',
+        ...Array.from({ length: count }, (_, index) => `${index} + 1`),
+      ])
+
+      expect(new Set(group)).toHaveProperty('size', 1)
+      expect(group).not.toContain(helper)
+    },
+  )
+
+  it('ignores names hidden by a parameter or used only as intrinsic tags', () => {
+    let app =
+      'function App(Header, ui) { return <main><Header /><ui.Menu />{value + 1}</main> }'
+    let declarations = [
+      'function Header() { return <h1 /> }',
+      'const ui = { Menu: () => <div /> }',
+      'const main = () => <footer />',
+    ]
+    expect(regionsOf([...declarations, app], ['value + 1'])).toStrictEqual(
+      regionsOf([app], ['value + 1']),
+    )
+  })
+
   it('gives every mutant the whole text as its region in a component or an opaque program', () => {
     let lines = [
       'function f(a: number) { return a + 1 }',
@@ -237,9 +374,9 @@ describe('getMutantRegions', () => {
       { start: source.indexOf('a + 1'), id: 'a' },
       { start: source.indexOf('eval'), id: 'b' },
     ]
-    let { parsed, scopes, tree } = createTestFile(source, 'example.ts')
+    let { parsed, scopes } = createTestFile(source, 'example.ts')
     let opaque = getMutantRegions({
-      program: { program: parsed.program, scopes, tree },
+      program: { program: parsed.program, scopes },
       mutants,
       source,
     })
@@ -255,47 +392,44 @@ describe('getMutantRegions', () => {
     expect(edited.get('a')).not.toBe(component.get('a'))
   })
 
-  it.each([
-    {
-      lines: [
-        'let count = 0',
-        ...Array.from(
-          { length: 400 },
-          (_, index) =>
-            `export function f${index}() { count++; return count > ${index} }`,
-        ),
-      ],
-      title: 'many statements write one name',
-    },
-    {
-      lines: [
-        'const a0 = s.length',
-        ...Array.from(
-          { length: 600 },
-          (_, index) => `const a${index + 1} = a${index} + 1`,
-        ),
-      ],
-      title: 'every statement follows a long chain of names',
-    },
-  ])(
-    'gives every mutant the whole text as its region when $title',
-    ({ lines }) => {
-      let source = lines.join('\n')
-      let { parsed, scopes, tree } = createTestFile(source, 'example.ts')
-      let regions = getMutantRegions({
-        mutants: lines.map((line, index) => ({
-          start: source.indexOf(line),
-          id: `m${index}`,
-        })),
-        program: { program: parsed.program, scopes, tree },
-        source,
-      })
+  it('gives each statement of a chain of 400 names a region of its own', () => {
+    let lines = [
+      'const a0 = s.length',
+      ...Array.from(
+        { length: 400 },
+        (_, index) => `const a${index + 1} = a${index} + 1`,
+      ),
+    ]
 
-      expect(new Set(regions.values())).toStrictEqual(
-        new Set([createDigest([source])]),
-      )
-    },
-  )
+    expect(new Set(regionsOf(lines, lines))).toHaveProperty(
+      'size',
+      lines.length,
+    )
+  })
+
+  it('gives every mutant the whole text as its region when every statement follows a long chain of names', () => {
+    let lines = [
+      'const a0 = s.length',
+      ...Array.from(
+        { length: 600 },
+        (_, index) => `const a${index + 1} = a${index} + 1`,
+      ),
+    ]
+    let source = lines.join('\n')
+    let { parsed, scopes } = createTestFile(source, 'example.ts')
+    let regions = getMutantRegions({
+      mutants: lines.map((line, index) => ({
+        start: source.indexOf(line),
+        id: `m${index}`,
+      })),
+      program: { program: parsed.program, scopes },
+      source,
+    })
+
+    expect(new Set(regions.values())).toStrictEqual(
+      new Set([createDigest([source])]),
+    )
+  })
 
   it('gives no regions to a file without mutants', () => {
     expect(

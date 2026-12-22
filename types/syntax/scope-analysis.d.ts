@@ -22,15 +22,18 @@ export interface ScopeAnalysis {
 
   /**
    * Binding of every resolved reference and of every binding identifier.
-   * Globals and undeclared names are missing.
+   * References include the `JSXIdentifier` of a component tag and the root of a
+   * member tag, such as `ui` in `<ui.Panel />`, in opening and closing tags
+   * (see `SourceCode.getBinding`). Globals and undeclared names are missing.
    */
   bindings: ReadonlyMap<Node, Binding>
 
   /**
-   * Identifiers resolved by name, references and the names of `typeof` type
-   * queries, that no declaration of the program binds: globals, undeclared
-   * names and, in a component, names that another program of the file
-   * declares.
+   * Identifiers resolved by name, references (JSX component tags and roots of
+   * member tags included, `this` in `<this.Panel />` not) and the names of
+   * `typeof` type queries, that no declaration of the program binds: globals,
+   * undeclared names and, in a component, names that another program of the
+   * file declares.
    */
   unresolved: ReadonlySet<Node>
 

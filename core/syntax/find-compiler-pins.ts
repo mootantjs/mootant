@@ -1,7 +1,15 @@
-import type { IdentifierReference, CallExpression, Node } from 'oxc-parser'
+import type {
+  IdentifierReference,
+  JSXMemberExpression,
+  JSXElementName,
+  CallExpression,
+  Program,
+  Node,
+} from 'oxc-parser'
 
 import type { CompilerPin } from '../../types/syntax/compiler-pin'
 import type { SourceRange } from '../../types/source/source-range'
+import type { SourceCode } from '../../types/source/source-code'
 import type { TreeIndex } from '../../types/syntax/tree-index'
 
 import { getComponentFramework } from '../parser/get-component-framework'
@@ -9,6 +17,8 @@ import { getEnclosingFunction } from './get-enclosing-function'
 import { unwrapExpression } from '../tree/unwrap-expression'
 import { getContextSlot } from '../tree/get-context-slot'
 import { isVueMacroCall } from './is-vue-macro-call'
+import { isIntrinsicTag } from './is-intrinsic-tag'
+import { getMemberRoot } from './get-member-root'
 import { getRawSlot } from '../tree/get-raw-slot'
 import { readRunePath } from './read-rune-path'
 import { isRuneCall } from './is-rune-call'
@@ -21,6 +31,30 @@ import { getSlot } from '../tree/get-slot'
  * matches modules.
  */
 const SVELTE_FILE_PATTERN = /\.svelte(?:(?:\.[^./\\]+)*\.[jt]s)?$/u
+
+/**
+ * Module of a build-time macro, which a compiler plugin reads as written where
+ * the code uses it: `fbt`, or a module whose name ends in `.macro` or `/macro`,
+ * also with a `.js` or `.cjs` extension, as `babel-plugin-macros` matches its
+ * modules, such as `twin.macro` or `./tw.macro.js`, and so do the macro modules
+ * of translation libraries.
+ */
+const MACRO_SOURCE = /^fbt$|[./]macro(?:\.c?js)?$/u
+
+/**
+ * Name that a program imports from the module of a build-time macro.
+ */
+interface MacroImport {
+  /**
+   * Import specifier that declares the name.
+   */
+  specifier: Node
+
+  /**
+   * Module of the import, such as `fbt`.
+   */
+  source: string
+}
 
 /**
  * Callee paths of the Svelte runes that the compiler accepts only as a
@@ -73,26 +107,46 @@ let runeNames = new Set([
  * A call of a name that is declared, in the program or by a block of a template
  * around it, is no rune (see `createDeclarationCheck`). In a Vue component
  * every compiler macro call is pinned within its top-level statement, and so is
- * a static model name of `defineModel`, which the compiler reads as written.
- * Other files have no pins.
+ * a static model name of `defineModel`, which the compiler reads as written. In
+ * any program that imports a build-time macro (see `MACRO_SOURCE`), the JSX
+ * element, call or tagged template whose tag, callee or the root of either
+ * refers to a name of that import, such as `<Trans>`, `fbt(…)` or a tagged
+ * template of `t`, is pinned all through (see `CompilerPin.inside`): the macro
+ * reads it, and all that is inside it, as written. A name that another
+ * declaration shadows there, such as a parameter `t`, is no macro, as the scope
+ * analysis tells. A built-in tag, such as `<fbt>`, refers to no declaration, so
+ * its name alone decides. Other programs have no pins; a program without such
+ * an import costs one look at its top-level statements.
  *
  * @param tree - Runtime tree of the program.
  * @param file - Path of the file, whose extension tells the framework.
- * @param isDeclared - Tells whether the compiler reads a name as declared.
+ * @param names - What the names of the program refer to.
+ * @param names.isDeclared - Tells whether the compiler reads a name as
+ *   declared.
+ * @param names.sourceCode - Source code of the program, which tells the
+ *   declaration a name refers to.
  * @returns Pins in tree order.
  */
 export function findCompilerPins(
   tree: TreeIndex,
   file: string,
-  isDeclared: (node: Node) => boolean,
+  names: {
+    sourceCode: Pick<SourceCode, 'getBinding'>
+    isDeclared(node: Node): boolean
+  },
 ): CompilerPin[] {
+  let { sourceCode, isDeclared } = names
   let svelte = SVELTE_FILE_PATTERN.test(file)
   let vue = getComponentFramework(file) === 'vue'
+  let macros = findMacroImports(tree.order[0] as Program)
   let pins: CompilerPin[] = []
-  if (!svelte && !vue) {
+  if (!svelte && !vue && macros.size === 0) {
     return pins
   }
   for (let node of tree.order) {
+    if (macros.size > 0) {
+      pins.push(...getMacroPins(node, macros, sourceCode))
+    }
     if (
       svelte &&
       node.type === 'CallExpression' &&
@@ -233,6 +287,63 @@ function getCheckedRunePins(
 }
 
 /**
+ * Pins a JSX element, a call or a tagged template that uses a build-time macro
+ * by its tag, its callee or the root of either, within itself and all that is
+ * inside it. The root must refer to the import of the macro; a built-in tag,
+ * which refers to no declaration, must only have its name.
+ *
+ * @param node - Node of the runtime tree.
+ * @param macros - Import of each name the program imports from a macro module,
+ *   by the name.
+ * @param sourceCode - Source code of the program, which tells the declaration a
+ *   name refers to.
+ * @returns Pin of the node, if it uses such a name.
+ */
+function getMacroPins(
+  node: Node,
+  macros: ReadonlyMap<string, MacroImport>,
+  sourceCode: Pick<SourceCode, 'getBinding'>,
+): CompilerPin[] {
+  let bound = true
+  let root: Node
+  switch (node.type) {
+    case 'TaggedTemplateExpression':
+      root = getMemberRoot(node.tag)
+      break
+    case 'CallExpression':
+      root = getMemberRoot(node.callee)
+      break
+    case 'JSXElement':
+      root = getTagRoot(node.openingElement.name)
+      bound = !isIntrinsicTag(node.openingElement.name)
+      break
+    default:
+      return []
+  }
+  let name =
+    root.type === 'Identifier' || root.type === 'JSXIdentifier' ?
+      root.name
+    : null
+  let macro = name === null ? undefined : macros.get(name)
+  if (
+    macro === undefined ||
+    (bound && sourceCode.getBinding(root)?.declaration !== macro.specifier)
+  ) {
+    return []
+  }
+  return [
+    {
+      ...createPin(
+        node,
+        node,
+        `the ${name} macro of ${macro.source} reads the code inside it as written, so the code that switches mutants on would change what the macro builds`,
+      ),
+      inside: true,
+    },
+  ]
+}
+
+/**
  * Pins the name at the root of a rune call, such as `$effect` in
  * `$effect.pre(fn)`, within the parentheses and types around it. The Svelte
  * compiler requires a rune name to be called (`rune_missing_parentheses`), and
@@ -266,6 +377,37 @@ function getRuneNamePins(
       'it would part the name of a Svelte rune from the call the compiler requires it in',
     ),
   ]
+}
+
+/**
+ * Finds the names that a program imports from the modules of build-time macros
+ * (see `MACRO_SOURCE`), type-only imports aside.
+ *
+ * @param program - Root of the program.
+ * @returns Specifier and module of each such name, by the local name.
+ */
+function findMacroImports(program: Program): Map<string, MacroImport> {
+  let names = new Map<string, MacroImport>()
+  for (let statement of program.body) {
+    if (
+      statement.type === 'ImportDeclaration' &&
+      statement.importKind !== 'type' &&
+      MACRO_SOURCE.test(statement.source.value)
+    ) {
+      for (let specifier of statement.specifiers) {
+        if (
+          specifier.type !== 'ImportSpecifier' ||
+          specifier.importKind !== 'type'
+        ) {
+          names.set(specifier.local.name, {
+            source: statement.source.value,
+            specifier,
+          })
+        }
+      }
+    }
+  }
+  return names
 }
 
 /**
@@ -353,6 +495,21 @@ function getWrittenNode(tree: TreeIndex, node: Node): Node {
     slot = getRawSlot(tree, written)
   }
   return written
+}
+
+/**
+ * Finds the root of a JSX tag: the tag itself, or the innermost object of a
+ * member tag, such as `macros` in `macros.Trans`.
+ *
+ * @param name - Name of an opening tag.
+ * @returns The root name, or the namespaced name of a namespaced tag.
+ */
+function getTagRoot(name: JSXElementName): Node {
+  let current: JSXMemberExpression['object'] | JSXElementName = name
+  while (current.type === 'JSXMemberExpression') {
+    current = current.object
+  }
+  return current
 }
 
 /**

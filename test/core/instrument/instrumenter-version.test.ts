@@ -4,6 +4,6 @@ import { INSTRUMENTER_VERSION } from '../../../core/instrument/instrumenter-vers
 
 describe('INSTRUMENTER_VERSION', () => {
   it('is a positive integer', () => {
-    expect(INSTRUMENTER_VERSION).toBe(3)
+    expect(INSTRUMENTER_VERSION).toBe(4)
   })
 })

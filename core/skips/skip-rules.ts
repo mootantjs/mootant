@@ -89,6 +89,10 @@ export let skipRules = {
     category: 'equivalent',
     heuristic: true,
   },
+  'stable-identity': {
+    category: 'equivalent',
+    heuristic: true,
+  },
   'any-character': {
     category: 'equivalent',
     heuristic: false,
@@ -259,6 +263,10 @@ export let skipRules = {
   },
   'jsx-attribute': {
     category: 'noise',
+    heuristic: false,
+  },
+  'implicit-role': {
+    category: 'owned',
     heuristic: false,
   },
   'empty-match': {

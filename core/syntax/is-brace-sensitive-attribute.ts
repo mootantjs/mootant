@@ -91,7 +91,10 @@ let solidNames = new Set([
 const EVENT_PATTERN = /^on/u
 
 /**
- * First letter of the tag of a built-in JSX element.
+ * First letter of the tag of a built-in JSX element as the compiler of Solid
+ * reads it. Solid takes a capitalized tag with a hyphen, such as `My-input`,
+ * for a component, while TypeScript and Babel take it for a built-in element
+ * (see `isIntrinsicTag`); this check follows Solid, whose compiler it guards.
  */
 const BUILT_IN_TAG_PATTERN = /^[a-z]/u
 

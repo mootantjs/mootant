@@ -113,7 +113,8 @@ export interface SlimRunReportSummary extends Pick<
  * Result of `mootant run` as `--json` prints it: the fields of the full report
  * (`RunReport`) an agent needs to write killing tests, without offsets, timing,
  * cache and routing details, mutator descriptions, files, the full lists of
- * covering tests and fields that are null. Every field has the meaning it has
+ * covering tests and fields that are null. Every field but the position of a
+ * mutant with source lines (see `SlimListReportMutant`) has the meaning it has
  * in the full report, which `--json --verbose` prints.
  */
 export interface SlimRunReport extends Pick<
@@ -144,7 +145,7 @@ export interface SlimRunReport extends Pick<
   /**
    * Version of the report shape, the same as of the full report.
    */
-  schemaVersion: 5
+  schemaVersion: 6
 
   /**
    * Command that produced the report.
@@ -157,7 +158,7 @@ export interface SlimRunReport extends Pick<
  * `--all`.
  */
 export interface SlimRunReportKill extends Pick<
-  SlimListReportMutant,
+  RunReportMutant,
   'mutator' | 'column' | 'file' | 'line' | 'id'
 > {
   /**

@@ -148,7 +148,11 @@ describe('formatRunAgentReport', () => {
       { testFiles: {}, test: null, tests: 0 },
       { file: 'src/size.ts' },
     ])
-    report.mutants.splice(1, 0, createRunReport().mutants[0]!)
+    report.mutants.splice(1, 0, {
+      ...createRunReport().mutants[0]!,
+      column: 10,
+      line: 4,
+    })
 
     expect(getRows(format(report))).toMatchInlineSnapshot(`
       [
@@ -159,7 +163,7 @@ describe('formatRunAgentReport', () => {
         "    extend: test/cart.test.ts, test/other.test.ts",
         "    near: test/cart.test.ts:12 "fits > small sizes"",
         "@ top level",
-        "  killed000001 1:19 string-literal Killed in test/cart.test.ts (batch)",
+        "  killed000001 4:10 string-literal Killed in test/cart.test.ts (batch)",
         "@ fits",
         "4|  return size < limit",
         "  survived0002 4:10 comparison-operator Survived tests=2  size < limit → size <= limit",
@@ -182,6 +186,96 @@ describe('formatRunAgentReport', () => {
         "    near: test/cart.test.ts:12 "fits > small sizes"",
       ]
     `)
+  })
+
+  it('prints the source line of a focus below the first line of the change', () => {
+    let report = createSurvivors([
+      {
+        focus: {
+          original: 'role="search"',
+          replacement: '',
+          column: 5,
+          start: 32,
+          line: 3,
+          end: 45,
+        },
+        original:
+          '<form\n    role="search"\n    title="x"\n  >\n    <p>One</p>\n  </form>',
+        replacement:
+          '<form\n    \n    title="x"\n  >\n    <p>One</p>\n  </form>',
+        before: ['    role="search"'],
+        after: [' '.repeat(4)],
+        mutator: 'acme/strip',
+        file: 'src/view.tsx',
+        endColumn: 10,
+        scope: 'view',
+        endLine: 7,
+        column: 3,
+        start: 22,
+        line: 2,
+        end: 88,
+      },
+    ])
+
+    expect(getRows(format(report))).toStrictEqual([
+      'src/view.tsx',
+      '@ view',
+      '3|    role="search"',
+      '  survived0001 3:5 acme/strip Survived tests=2  role="search" → ∅',
+      '    extend: test/cart.test.ts, test/other.test.ts',
+      '    near: test/cart.test.ts:12 "fits > small sizes"',
+    ])
+  })
+
+  it('lists the rows of each file by the position they show, as the text format does', () => {
+    let report = createSurvivors([
+      {
+        focus: {
+          original: 'role="search"',
+          replacement: '',
+          column: 5,
+          start: 32,
+          line: 3,
+          end: 45,
+        },
+        original: '<form\n    role="search"\n  />',
+        replacement: '<form\n    \n  />',
+        before: ['    role="search"'],
+        after: [' '.repeat(4)],
+        mutator: 'jsx-element',
+        file: 'src/view.tsx',
+        endColumn: 5,
+        endLine: 4,
+        column: 3,
+        start: 22,
+        line: 2,
+        end: 50,
+      },
+      {
+        file: 'src/view.tsx',
+        before: ['  <form'],
+        mutator: 'acme/tag',
+        replacement: 'div',
+        after: ['  <div'],
+        original: 'form',
+        endColumn: 8,
+        column: 4,
+        start: 23,
+        line: 2,
+        end: 27,
+      },
+    ])
+
+    expect(getRows(format(report))).toStrictEqual([
+      'src/view.tsx',
+      '@ top level',
+      '2|  <form',
+      '  survived0002 2:4 acme/tag Survived tests=2  form → div',
+      '    extend: test/cart.test.ts, test/other.test.ts',
+      '    near: test/cart.test.ts:12 "fits > small sizes"',
+      '3|    role="search"',
+      '  survived0001 3:5 jsx-element Survived tests=2  role="search" → ∅',
+    ])
   })
 
   it('leaves out the test files of a mutant without coverage when the survivor above named them', () => {

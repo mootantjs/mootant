@@ -230,6 +230,7 @@ export function groupReplacement(
   let slot = tree.slots.get(node)
   if (
     !slot ||
+    slot.key === 'children' ||
     getReplacementKind(node) !== 'expression' ||
     text === parsed.text.slice(node.start, node.end)
   ) {

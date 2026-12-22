@@ -43,6 +43,47 @@ interface SnippetCandidates {
 }
 
 /**
+ * Parses a snippet and turns the first argument of every call, a `+`
+ * expression, into a candidate that swaps the operator as a change of the whole
+ * call, with the argument as its focus.
+ *
+ * @param lines - Source lines, joined with line feeds.
+ * @returns Candidates in canonical order and the parsed file.
+ */
+function createFocusCandidates(lines: string[]): SnippetCandidates {
+  let { parsed, tree } = createTestFile(lines.join('\n'), 'src/math.ts')
+  let candidates: MutantCandidate[] = []
+  for (let node of tree.order) {
+    if (node.type !== 'CallExpression') {
+      continue
+    }
+    let [argument] = node.arguments as { start: number; end: number }[]
+    let original = parsed.text.slice(argument!.start, argument!.end)
+    let focus = {
+      text: original.replace('+', '-'),
+      start: argument!.start,
+      end: argument!.end,
+    }
+    candidates.push({
+      text:
+        parsed.text.slice(node.start, focus.start) +
+        focus.text +
+        parsed.text.slice(focus.end, node.end),
+      scope: getScopePath(tree, node),
+      emission: candidates.length,
+      registered: ARITHMETIC,
+      kind: 'expression',
+      start: node.start,
+      ignoreRule: null,
+      solitary: null,
+      end: node.end,
+      focus,
+    })
+  }
+  return { candidates, parsed }
+}
+
+/**
  * Parses a snippet and turns every `+` expression into a candidate that swaps
  * the operator, for each given mutator.
  *
@@ -100,9 +141,26 @@ function listIds(
 }
 
 /**
+ * Lists the ids of the candidates with a focus of a snippet in canonical order.
+ *
+ * @param lines - Source lines.
+ * @returns Ids in canonical order.
+ */
+function listFocusIds(lines: string[]): string[] {
+  let { candidates, parsed } = createFocusCandidates(lines)
+  let ids = assignMutantIds(candidates, parsed.file, parsed.text)
+  return candidates.map(candidate => ids.get(candidate)!)
+}
+
+/**
  * Function `add` of the test vectors.
  */
 const ADD = ['export function add(a, b) {', '  return a + b', '}']
+
+/**
+ * Function `add` with a call whose argument is the focus of a mutant.
+ */
+const CALL = ['export function add(a, b) {', '  return use(a + b, 1)', '}']
 
 describe('assignMutantIds', () => {
   it('reproduces the test vector of a mutant in a function', () => {
@@ -327,6 +385,46 @@ describe('assignMutantIds', () => {
     { name: 'the file is moved', file: 'src/lib/math.ts', lines: ADD },
   ])('changes the id when $name', ({ lines, file }) => {
     expect(listIds(lines, file)).not.toStrictEqual(listIds(ADD))
+  })
+
+  it('hashes a mutant with a focus by the texts of its focus', () => {
+    expect(listFocusIds(CALL)).toStrictEqual([
+      createMutantId({
+        mutator: 'arithmetic-operator',
+        replacement: 'a - b',
+        path: 'src/math.ts',
+        original: 'a + b',
+        occurrence: 0,
+        scope: 'add',
+      }),
+    ])
+    // spell-checker: disable-next-line
+    expect(listFocusIds(CALL)).toStrictEqual(['rxef04cnhtr7'])
+  })
+
+  it('keeps the id of a mutant with a focus after an edit of its range outside the focus', () => {
+    expect(
+      listFocusIds([
+        'export function add(a, b) {',
+        '  return apply(a + b, [2, 3])',
+        '}',
+      ]),
+    ).toStrictEqual(listFocusIds(CALL))
+  })
+
+  it('counts occurrences of mutants with a focus by the texts of the focus', () => {
+    let ids = listFocusIds([
+      'export function add(a, b) {',
+      '  return [use(a + b, 1), apply(a + b)]',
+      '}',
+    ])
+
+    expect(ids).toStrictEqual([
+      // spell-checker: disable-next-line
+      'rxef04cnhtr7',
+      // spell-checker: disable-next-line
+      'k9910akyremp',
+    ])
   })
 
   it('keeps the id of a mutant when another mutator duplicates it', () => {

@@ -17,8 +17,9 @@ import type { TryCause } from '../run/try-cause'
 export interface HtmlReportMutant {
   /**
    * Part of the range the change amounts to, as offsets and the text written in
-   * its place, when the mutator names one or the mutant removes an array
-   * element, an object member or an argument.
+   * its place, when the mutator names one, the mutant removes an array element,
+   * an object member or an argument, or Mootant places a change of a JSX
+   * attribute, tag or child on the element around it.
    */
   focus?: { replacement: string; start: number; end: number }
 
@@ -159,8 +160,9 @@ export interface HtmlReportSkipped {
 
   /**
    * Part of the range the change amounts to, as offsets and the text written in
-   * its place, when the mutator names one or the mutant removes an array
-   * element, an object member or an argument.
+   * its place, when the mutator names one, the mutant removes an array element,
+   * an object member or an argument, or Mootant places a change of a JSX
+   * attribute, tag or child on the element around it.
    */
   focus?: { replacement: string; start: number; end: number }
 

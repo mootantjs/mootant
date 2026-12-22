@@ -1,7 +1,8 @@
 import type { ShownChange } from '../../../types/html/shown-change'
 
-import { separateReplacement } from '../../../core/text/separate-replacement'
 import { getSourcePosition } from '../../../core/text/get-source-position'
+import { separateDiffEdit } from '../../diff/separate-diff-edit'
+import { getDiffEdit } from '../../diff/get-diff-edit'
 import { getLineEnd } from './get-line-end'
 import { escapeHtml } from './escape-html'
 
@@ -53,12 +54,13 @@ const MAX_ROWS = 8
 
 /**
  * Renders a change as the lines it touches before and after it, as `-` and `+`
- * rows with the changed part marked: the focus of the change when the mutator
- * names one and the replacement amounts to it, else the whole range, with a
- * space where its replacement would merge with the text next to it (see
- * `separateReplacement`). Every row loses the indentation of the first line, a
- * long line keeps only the text near the change, and a side of many lines keeps
- * its first six and its last one.
+ * rows with the changed part marked: the lines and the part of its focus when
+ * the replacement amounts to the focus (see `getDiffEdit`), such as an
+ * attribute that a change of a large JSX element removes, else those of the
+ * whole range, with a space where the text would merge with the code around the
+ * change (see `separateDiffEdit`). Every row loses the indentation of the first
+ * line, a long line keeps only the text near the change, and a side of many
+ * lines keeps its first six and its last one.
  *
  * @param source - Text of the file.
  * @param lineStarts - Offset where each line of the file starts.
@@ -70,27 +72,22 @@ export function renderDiff(
   lineStarts: readonly number[],
   change: ShownChange,
 ): string {
-  let shown = separateReplacement(source, change)
-  let { focus } = change
-  let [start, end, replacement] =
-    (
-      focus &&
-      shown ===
-        `${source.slice(change.start, focus.start)}${focus.replacement}${source.slice(focus.end, change.end)}`
-    ) ?
-      [focus.start, focus.end, focus.replacement]
-    : [change.start, change.end, shown]
-  let lineStart = lineStarts.findLast(offset => offset <= change.start)!
+  let edit = getDiffEdit({
+    ...change,
+    original: source.slice(change.start, change.end),
+  })
+  let { start, end } = edit
+  let lineStart = lineStarts.findLast(offset => offset <= start)!
   let lineEnd = getLineEnd(
     source,
     lineStarts,
-    getSourcePosition(lineStarts, change.end).line,
+    getSourcePosition(lineStarts, end).line,
   )
   let indent = /^[\t ]*/u.exec(source.slice(lineStart, start))![0].length
   let head = dedent(cutHead(source.slice(lineStart + indent, start)), indent)
   let tail = dedent(cutTail(source.slice(end, lineEnd)), indent)
   let removed = dedent(source.slice(start, end), indent)
-  let added = dedent(replacement, indent)
+  let added = dedent(separateDiffEdit(source, edit), indent)
   return `${renderSide('-', 'removed', [{ text: head }, { text: removed, changed: true }, { text: tail }])}${renderSide('+', 'added', [{ text: head }, { changed: true, text: added }, { text: tail }])}`
 }
 

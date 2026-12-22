@@ -1038,6 +1038,40 @@ describe('returnValue', () => {
     ).toStrictEqual([])
   })
 
+  it.each([
+    {
+      declaration: 'const Icon = big ? () => <b /> : () => <i />',
+      render: 'mount(<Icon />)',
+      returned: 'Icon',
+    },
+    {
+      declaration: 'const ui = { Panel: big ? () => <b /> : () => <i /> }',
+      render: 'mount(<ui.Panel />)',
+      returned: 'ui.Panel',
+    },
+  ])(
+    'keeps the default of a returned local that a JSX tag also renders in $render',
+    ({ declaration, returned, render }) => {
+      let lines = [
+        'export function make(big: boolean) {',
+        `  ${declaration}`,
+        `  ${render}`,
+        `  return ${returned}`,
+        '}',
+      ]
+      let setup = { file: 'example.tsx' }
+
+      expect(listMutantTexts('return-value', lines, setup)).toStrictEqual([
+        '<b /> -> undefined',
+        '<i /> -> undefined',
+        `${returned} -> undefined`,
+      ])
+      expect(
+        listSkipped('return-value', lines.join('\n'), setup),
+      ).toStrictEqual([])
+    },
+  )
+
   it.each<{ expected: string[]; file?: string; code: string }>([
     {
       code: 'function f(items, onItem) { let count = 0; for (let item of items) onItem(item, ++count); return count }',

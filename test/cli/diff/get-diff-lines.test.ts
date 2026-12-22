@@ -54,6 +54,25 @@ describe('getDiffLines', () => {
     })
   })
 
+  it('writes the focus of a change as the change writes it, joined to the text around it', () => {
+    let source = 'a()\nlet re = /e?mail/u.test(s)\nb()'
+    let start = source.indexOf('/')
+
+    expect(
+      getDiffLines(source, getLineStarts(source), {
+        change: { replacement: '/email/u', end: start + 9, start },
+        end: source.indexOf('?') + 1,
+        start: source.indexOf('?'),
+        replacement: '',
+      }),
+    ).toStrictEqual({
+      before: ['let re = /e?mail/u.test(s)'],
+      after: ['let re = /email/u.test(s)'],
+      cutStart: 0,
+      cutEnd: 0,
+    })
+  })
+
   it('gives every line a change spans, with any line breaks', () => {
     expect(
       diff('if (a) {\r\n  b()\r\n}\r\nc()', 'if (a) {\r\n  b()\r\n}', ';'),

@@ -180,10 +180,17 @@ function createCoarse(
  * Applies the rule to candidates sorted in canonical order.
  *
  * @param candidates - Candidates in any order.
+ * @param copies - Candidates that never count; none when omitted.
  * @returns Kept candidates.
  */
-function apply(candidates: MutantCandidate[]): MutantCandidate[] {
-  return applySolitaryRule(candidates.toSorted(compareCandidates)).kept
+function apply(
+  candidates: MutantCandidate[],
+  copies: MutantCandidate[] = [],
+): MutantCandidate[] {
+  return applySolitaryRule(
+    candidates.toSorted(compareCandidates),
+    new Set(copies),
+  ).kept
 }
 
 describe('applySolitaryRule', () => {
@@ -500,6 +507,46 @@ describe('applySolitaryRule', () => {
       applySolitaryRule([removal, emptied, index].toSorted(compareCandidates))
         .dropped,
     ).toStrictEqual(new Map([[removal, index]]))
+  })
+
+  it('does not count a copy inside a coarse candidate', () => {
+    let coarse = createCoarse(0, 10)
+    let copy = createCandidate({ registered: PLUGIN, start: 2, end: 5 })
+
+    expect(apply([coarse, copy], [copy])).toStrictEqual([coarse, copy])
+  })
+
+  it('does not count a copy of the coarse candidate itself', () => {
+    let coarse = createCoarse(0, 10)
+    let copy = createCandidate({ registered: PLUGIN, start: 0, end: 10 })
+
+    expect(apply([coarse, copy])).toStrictEqual([copy])
+    expect(apply([coarse, copy], [copy])).toStrictEqual([coarse, copy])
+  })
+
+  it('counts a finer candidate after a copy', () => {
+    let coarse = createCoarse(0, 20)
+    let copy = createCandidate({ registered: PLUGIN, start: 2, end: 5 })
+    let fine = createCandidate({ start: 7, end: 9 })
+
+    expect(
+      applySolitaryRule(
+        [coarse, copy, fine].toSorted(compareCandidates),
+        new Set([copy]),
+      ).dropped,
+    ).toStrictEqual(new Map([[coarse, fine]]))
+  })
+
+  it('drops a copy with a finer candidate inside its own solitary range', () => {
+    let copy = createCandidate({
+      solitary: [[0, 10]],
+      registered: PLUGIN,
+      start: 0,
+      end: 10,
+    })
+    let fine = createCandidate({ start: 2, end: 5 })
+
+    expect(apply([copy, fine], [copy])).toStrictEqual([fine])
   })
 
   it('names the finer candidate that dropped each coarse candidate', () => {

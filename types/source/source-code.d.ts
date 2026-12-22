@@ -72,17 +72,21 @@ export interface SourceCode {
    * in another file or, in a Vue component, a namespace of the same name in the
    * other script block adds may hide the import where this method returns it.
    * So may a declaration in the body of a function for a `typeof` query in its
-   * return type, type parameters or parameter types. Not resolved yet, so null
-   * too: JSX element names and names in the template of a component, even those
-   * a script block imports.
+   * return type, type parameters or parameter types. JSX tag names follow the
+   * same rules as in `getBinding`. Names in the template of a component are not
+   * resolved, even those a script block imports.
    */
   getImport(identifier: Node): ImportedName | null
 
   /**
    * Declaration that an identifier refers to or declares, in the same program:
    * the file, or the script block or template of a component that holds the
-   * identifier. Null for globals, undeclared names, names that another block of
-   * the component declares, and nodes that are not identifiers.
+   * identifier. In an opening or closing JSX tag, pass the `JSXIdentifier` of a
+   * component or the root of a member name, such as `ui` in `<ui.Panel />`. A
+   * simple tag starting with a lowercase ASCII letter or containing a hyphen is
+   * intrinsic. Intrinsic tags, namespaced tags and `this` in `<this.Panel />`
+   * read no binding. Null for globals, undeclared names, names that another
+   * block of the component declares, and nodes that are not identifiers.
    */
   getBinding(identifier: Node): Binding | null
 

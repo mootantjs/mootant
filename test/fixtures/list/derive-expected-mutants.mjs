@@ -12,6 +12,14 @@
  * next to it, an empty replacement and the element itself as `focus`, which the
  * oracle finds at its first occurrence inside the original text.
  *
+ * A change of a JSX attribute, tag or child that Mootant places on the element
+ * around it is written as that element (kind `expression`), the changed text
+ * inside it as `focus`, found at its `focusNth` occurrence (0 when omitted),
+ * and the text written in its place as `focusReplacement`, without a
+ * replacement: the oracle writes the element with the focus replaced. A mutant
+ * with a focus is identified by its focus, and when its replacement amounts to
+ * the focus, its source lines are those of the focus.
+ *
  * It never imports the implementation; which mutants exist is decided by the
  * expectations alone. Run it by hand from any directory, as `node
  * test/fixtures/list/derive-expected-mutants.mjs`.
@@ -65,6 +73,8 @@ const DESCRIPTIONS = {
     'Forces a condition that is not a logical expression to true or false.',
   'copy-removal':
     'Changes an input array or object in place instead of updating a copy.',
+  'jsx-element':
+    'Drops forwarded JSX props or changes what an element displays and how it behaves.',
   'logical-operator':
     'Drops one operand of &&, || or ??, swaps ?? and || where falsy values differ, or makes a whole condition constant.',
   'method-call':
@@ -90,7 +100,7 @@ const DESCRIPTIONS = {
 }
 
 /**
- * The 20 core mutator ids, copied from the catalog (section 0.1).
+ * The core mutator ids, copied from the catalog (section 0.1).
  */
 const CORE_MUTATOR_IDS = [
   'arithmetic-operator',
@@ -101,6 +111,7 @@ const CORE_MUTATOR_IDS = [
   'comparison-operator',
   'condition',
   'copy-removal',
+  'jsx-element',
   'logical-operator',
   'method-call',
   'missing-await',
@@ -250,8 +261,10 @@ function normalizeLineBreaks(text) {
  *   empty without any.
  * @param {string} identity.mutator - Id of the mutator, such as
  *   `string-literal`.
- * @param {string} identity.original - Replaced text, LF line breaks.
- * @param {string} identity.replacement - Written text, LF line breaks.
+ * @param {string} identity.original - Replaced text, LF line breaks: the focus
+ *   of the mutant when it has one, else its whole original text.
+ * @param {string} identity.replacement - Written text, LF line breaks: the text
+ *   written in place of the focus when the mutant has one.
  * @param {number} identity.occurrence - Earlier mutants of the same file with
  *   the same scope, mutator, original and replacement.
  * @returns {string} Twelve base32 characters.
@@ -434,14 +447,17 @@ function validateExpectation(expectation, files) {
   if (!Object.hasOwn(DESCRIPTIONS, expectation.mutator)) {
     fail(expectation, `Unknown mutator ${expectation.mutator}.`)
   }
-  if (typeof expectation.replacement !== 'string') {
-    fail(expectation, 'The replacement must be a string.')
-  }
   if (!KINDS.includes(expectation.kind)) {
     fail(expectation, `The kind must be one of ${KINDS.join(', ')}.`)
   }
   let removal =
     expectation.kind === 'element' || expectation.kind === 'property'
+  let hosted = expectation.focusReplacement !== undefined
+  if (hosted) {
+    validateHostedChange(expectation)
+  } else if (typeof expectation.replacement !== 'string') {
+    fail(expectation, 'The replacement must be a string.')
+  }
   if (
     removal &&
     (expectation.replacement !== '' ||
@@ -454,8 +470,14 @@ function validateExpectation(expectation, files) {
       'A removal has an empty replacement and a focus inside its original text.',
     )
   }
-  if (!removal && expectation.focus !== undefined) {
-    fail(expectation, 'Only a removal has a focus.')
+  if (!removal && !hosted && expectation.focus !== undefined) {
+    fail(
+      expectation,
+      'Only a removal or a change placed on a JSX element has a focus.',
+    )
+  }
+  if (!hosted && expectation.focusNth !== undefined) {
+    fail(expectation, 'Only a change placed on a JSX element has a focusNth.')
   }
   if (expectation.scope !== null && typeof expectation.scope !== 'string') {
     fail(expectation, 'The scope must be a string or null.')
@@ -507,6 +529,82 @@ function validateStatus(expectation) {
   ) {
     fail(expectation, 'An ignored mutant names its directive and position.')
   }
+}
+
+/**
+ * Checks a change that Mootant places on the JSX element around it: an
+ * expression whose focus lies inside the element, with the text written in
+ * place of the focus and no replacement of its own.
+ *
+ * @param {object} expectation - Expectation to check.
+ * @throws {Error} When the fields do not fit together.
+ */
+function validateHostedChange(expectation) {
+  let { focusReplacement, replacement, original, focus, kind } = expectation
+  if (typeof original !== 'string' || original === '') {
+    fail(expectation, 'The original text must be a non-empty string.')
+  }
+  if (kind !== 'expression' || replacement !== undefined) {
+    fail(
+      expectation,
+      'A change placed on a JSX element is an expression whose replacement the oracle writes.',
+    )
+  }
+  if (typeof focusReplacement !== 'string') {
+    fail(expectation, 'The focusReplacement must be a string.')
+  }
+  if (typeof focus !== 'string' || focus === '') {
+    fail(expectation, 'The focus must be a non-empty string.')
+  }
+  let nth = expectation.focusNth ?? 0
+  if (!Number.isSafeInteger(nth) || nth < 0) {
+    fail(expectation, 'The focusNth must be a non-negative integer.')
+  }
+  if (getFocusOffset(expectation) === -1) {
+    fail(
+      expectation,
+      `Match ${nth} of the focus is not inside the original text.`,
+    )
+  }
+}
+
+/**
+ * Finds the focus of an expectation inside its original text: the element
+ * itself for a removal, at its first occurrence, and the `focusNth` occurrence
+ * for a change placed on a JSX element.
+ *
+ * @param {object} expectation - Expectation with a focus.
+ * @returns {number} UTF-16 offset of the focus in the original text, -1 when
+ *   the match does not exist.
+ */
+function getFocusOffset(expectation) {
+  let { original, focus } = expectation
+  let offset = original.indexOf(focus)
+  for (let nth = expectation.focusNth ?? 0; nth > 0 && offset !== -1; nth--) {
+    offset = original.indexOf(focus, offset + 1)
+  }
+  return offset
+}
+
+/**
+ * Writes the replacement of an expectation: as given, or for a change placed on
+ * a JSX element, the element with the text of the change in place of the
+ * focus.
+ *
+ * @param {object} expectation - Valid expectation.
+ * @returns {string} Text written in place of the original text.
+ */
+function getReplacement(expectation) {
+  if (expectation.focusReplacement === undefined) {
+    return expectation.replacement
+  }
+  let { focusReplacement, original, focus } = expectation
+  let offset = getFocusOffset(expectation)
+  return (
+    original.slice(0, offset) +
+    focusReplacement +
+    original.slice(offset + focus.length)
+  )
 }
 
 /**
@@ -603,15 +701,25 @@ function buildReport(expectations, sources, preset) {
   let seen = new Map()
   let mutants = entries.map(entry => {
     let { expectation, source, start, file, end } = entry
-    let original = normalizeLineBreaks(expectation.original)
-    let replacement = normalizeLineBreaks(expectation.replacement)
+    let replacement = getReplacement(expectation)
+    let focusReplacement = expectation.focusReplacement ?? ''
+    let identity =
+      expectation.focus === undefined ?
+        {
+          replacement: normalizeLineBreaks(replacement),
+          original: normalizeLineBreaks(expectation.original),
+        }
+      : {
+          replacement: normalizeLineBreaks(focusReplacement),
+          original: normalizeLineBreaks(expectation.focus),
+        }
     let scope = expectation.scope ?? ''
     let key = JSON.stringify([
       file,
       scope,
       expectation.mutator,
-      original,
-      replacement,
+      identity.original,
+      identity.replacement,
     ])
     let occurrence = expectation.occurrence ?? seen.get(key) ?? 0
     seen.set(key, occurrence + 1)
@@ -620,16 +728,23 @@ function buildReport(expectations, sources, preset) {
     let focusStart =
       expectation.focus === undefined ?
         null
-      : start + expectation.original.indexOf(expectation.focus)
+      : start + getFocusOffset(expectation)
     let focusPosition =
       focusStart === null ? null : getPosition(source.lineStarts, focusStart)
+    let focusEnd =
+      focusStart === null ? null : focusStart + expectation.focus.length
+    let shown =
+      focusStart !== null &&
+      replacement ===
+        source.text.slice(start, focusStart) +
+          focusReplacement +
+          source.text.slice(focusEnd, end)
     return {
       id: createMutantId({
+        ...identity,
         mutator: expectation.mutator,
         path: file,
-        replacement,
         occurrence,
-        original,
         scope,
       }),
       mutator: expectation.mutator,
@@ -643,16 +758,18 @@ function buildReport(expectations, sources, preset) {
       scope: expectation.scope,
       kind: expectation.kind,
       original: source.text.slice(start, end),
-      replacement: expectation.replacement,
-      ...getDiff(source, start, end, expectation.replacement),
+      replacement,
+      ...(shown ?
+        getDiff(source, focusStart, focusEnd, focusReplacement)
+      : getDiff(source, start, end, replacement)),
       ...(focusStart !== null && {
         focus: {
           original: expectation.focus,
-          replacement: '',
+          replacement: focusReplacement,
           column: focusPosition.column,
           line: focusPosition.line,
           start: focusStart,
-          end: focusStart + expectation.focus.length,
+          end: focusEnd,
         },
       }),
       status: expectation.status,
@@ -680,7 +797,7 @@ function buildReport(expectations, sources, preset) {
     .toSorted(compareDiagnostics)
 
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     command: 'list',
     preset,
     since: null,

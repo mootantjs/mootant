@@ -3630,6 +3630,19 @@ describe('generateFileMutants', () => {
     expect(generate(lines, mutators)).not.toHaveProperty('regions')
   })
 
+  it('groups the mutants of a component by file for the verdict cache', () => {
+    let { regions, mutants } = generateFileMutants({
+      mutators: [activate('arithmetic', 0, ARITHMETIC)],
+      source: '<script>const result = a + b</script>',
+      file: 'src/Example.vue',
+      settings: SETTINGS,
+      knownMutatorIds,
+      regions: true,
+    })
+    expect(regions!.size).toBe(1)
+    expect(regions!.has(mutants[0]!.id)).toBe(true)
+  })
+
   it('answers isEnabled and isActive with the ignore directives of the file', () => {
     let answers: string[] = []
     let probe: Mutator = {
@@ -4712,6 +4725,197 @@ describe('generateFileMutants', () => {
     ).toStrictEqual([
       ['solitary', { mutator: 'probe', start: 4, id: null }],
       ['duplicate', { id: result.mutants[0]!.id, mutator: 'probe', start: 0 }],
+    ])
+  })
+
+  it('skips the changes that can only change a log message', () => {
+    let empty: Mutator = {
+      create: () => ({
+        Literal: node =>
+          typeof node.value === 'string' ? [{ text: "''", node }] : [],
+      }),
+      meta: { description: 'Empty.' },
+    }
+    let result = generateFileMutants({
+      settings: Object.freeze({
+        coarseMutants: false,
+        loggers: ['console'],
+        templates: true,
+        timeouts: false,
+      }),
+      mutators: [activate('removal', 0, REMOVAL), activate('empty', 1, empty)],
+      source: "console.log('done')",
+      file: 'src/example.ts',
+      knownMutatorIds,
+      skipped: true,
+    })
+
+    expect(result.mutants).toStrictEqual([])
+    expect(
+      result.skipped.map(candidate => [
+        candidate.mutator,
+        candidate.rule,
+        candidate.reason,
+      ]),
+    ).toStrictEqual([
+      ['removal', 'log-message', 'it only removes a log message'],
+      ['empty', 'log-message', 'it only changes the text of a log message'],
+    ])
+  })
+
+  it('keeps a plugin copy of a built-in mutant that the solitary rule drops', () => {
+    let copy: Mutator = {
+      create: () => ({
+        ExpressionStatement(node) {
+          return [{ text: '', node }]
+        },
+      }),
+      meta: { description: 'Copy.' },
+    }
+    let result = generate(
+      ['f(1 + 2)'],
+      [
+        activate('arithmetic', 0, ARITHMETIC),
+        activate('removal', 1, REMOVAL),
+        activate('acme/remove', 2, copy),
+      ],
+      { skipped: true },
+    )
+    let arithmetic = result.mutants.find(
+      mutant => mutant.mutator === 'arithmetic',
+    )!
+
+    expect(result.mutants.map(mutant => mutant.mutator)).toStrictEqual([
+      'acme/remove',
+      'arithmetic',
+    ])
+    expect(
+      result.skipped.map(candidate => [candidate.mutator, candidate.by]),
+    ).toStrictEqual([
+      ['removal', { mutator: 'arithmetic', id: arithmetic.id, start: 2 }],
+    ])
+  })
+
+  it('drops a plugin copy as a duplicate of the built-in mutant it copies', () => {
+    let copy: Mutator = {
+      create: () => ({
+        ExpressionStatement(node) {
+          return [{ text: '', node }]
+        },
+      }),
+      meta: { description: 'Copy.' },
+    }
+    let result = generate(
+      ['f(a)'],
+      [activate('removal', 0, REMOVAL), activate('acme/remove', 1, copy)],
+      { skipped: true },
+    )
+
+    expect(result.mutants.map(mutant => mutant.mutator)).toStrictEqual([
+      'removal',
+    ])
+    expect(
+      result.skipped.map(candidate => [
+        candidate.mutator,
+        candidate.reason,
+        candidate.by,
+      ]),
+    ).toStrictEqual([
+      [
+        'acme/remove',
+        'it produces the same mutated file as the built-in removal mutant',
+        { id: result.mutants[0]!.id, mutator: 'removal', start: 0 },
+      ],
+    ])
+  })
+
+  it('names the built-in mutant left of two that make the change of a plugin copy', () => {
+    let blank: Mutator = {
+      create: () => ({
+        ExpressionStatement(node) {
+          return [{ text: '', node }]
+        },
+      }),
+      meta: { description: 'Blank.' },
+    }
+    let result = generate(
+      ['f(1 + 2)'],
+      [
+        activate('arithmetic', 0, ARITHMETIC),
+        activate('removal', 1, REMOVAL),
+        activate('blank', 2, blank),
+        activate('acme/remove', 3, blank),
+      ],
+      { skipped: true },
+    )
+    let ids = new Map(result.mutants.map(mutant => [mutant.mutator, mutant.id]))
+
+    expect([...ids.keys()]).toStrictEqual(['blank', 'arithmetic'])
+    expect(
+      result.skipped.map(candidate => [
+        candidate.mutator,
+        candidate.rule,
+        candidate.by,
+      ]),
+    ).toStrictEqual([
+      [
+        'removal',
+        'solitary',
+        { id: ids.get('blank'), mutator: 'blank', start: 0 },
+      ],
+      [
+        'acme/remove',
+        'duplicate',
+        { id: ids.get('blank'), mutator: 'blank', start: 0 },
+      ],
+    ])
+  })
+
+  it('does not let a plugin copy drop a coarse mutant that the copied mutant leaves', () => {
+    let optional: Mutator = {
+      ...ARITHMETIC,
+      meta: { description: 'Optional.', countsForSolitary: false },
+    }
+    let swap: Mutator = {
+      create: context => ({
+        BinaryExpression(node) {
+          return [
+            { text: context.sourceCode.replaceOperator(node, '-'), node },
+            {
+              text: context.sourceCode.replaceOperator(node, '*'),
+              countsForSolitary: false,
+              node,
+            },
+          ]
+        },
+      }),
+      meta: { description: 'Swap.' },
+    }
+    let result = generate(
+      ['f(1 + 2)'],
+      [
+        activate('removal', 0, REMOVAL),
+        activate('optional', 1, optional),
+        activate('acme/swap', 2, swap),
+      ],
+      { skipped: true },
+    )
+
+    expect(
+      result.mutants.map(mutant => `${mutant.mutator} ${mutant.replacement}`),
+    ).toStrictEqual(['removal ', 'optional 1 - 2', 'acme/swap 1 * 2'])
+    expect(
+      result.skipped.map(candidate => [
+        candidate.replacement,
+        candidate.reason,
+        candidate.by?.id,
+      ]),
+    ).toStrictEqual([
+      [
+        '1 - 2',
+        'it produces the same mutated file as the built-in optional mutant',
+        result.mutants[1]!.id,
+      ],
     ])
   })
 

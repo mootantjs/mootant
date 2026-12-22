@@ -8,6 +8,7 @@ import type {
   ModuleExportName,
   ExportSpecifier,
   TSModuleBlock,
+  JSXIdentifier,
   TSEnumMember,
   Program,
   Class,
@@ -19,6 +20,7 @@ import type { NodeSlot } from '../../types/syntax/node-slot'
 import type { Binding } from '../../types/syntax/binding'
 
 import { unwrapExpression } from '../tree/unwrap-expression'
+import { isIntrinsicTag } from '../syntax/is-intrinsic-tag'
 import { isNamePosition } from '../tree/is-name-position'
 import { walkTree } from '../tree/walk-tree'
 
@@ -164,6 +166,27 @@ interface MemberSymbol {
 }
 
 /**
+ * Identifier found during the walk that may refer to a declaration.
+ */
+interface PendingName {
+  /**
+   * Identifier to resolve.
+   */
+  identifier: JSXIdentifier | Identifier
+
+  /**
+   * Whether the identifier reads or writes the value; false for the name of a
+   * `typeof x` type query, which is resolved but not counted as a use.
+   */
+  isReference: boolean
+
+  /**
+   * Scope the identifier sits in.
+   */
+  scope: Scope
+}
+
+/**
  * Namespace, module, global or enum declaration that owns a body, with the
  * namespaces and enums whose members the body sees.
  */
@@ -179,27 +202,6 @@ interface MemberOwner {
    * declaration; none for a global or module declaration.
    */
   symbols: MemberSymbol[]
-}
-
-/**
- * Identifier found during the walk that may refer to a declaration.
- */
-interface PendingName {
-  /**
-   * Identifier to resolve.
-   */
-  identifier: Identifier
-
-  /**
-   * Whether the identifier reads or writes the value; false for the name of a
-   * `typeof x` type query, which is resolved but not counted as a use.
-   */
-  isReference: boolean
-
-  /**
-   * Scope the identifier sits in.
-   */
-  scope: Scope
 }
 
 /**
@@ -395,6 +397,12 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
     recordOpacity(node, outer.scope, analysis)
     if (node.type === 'Identifier') {
       recordName(node, slot, analysis)
+    } else if (node.type === 'JSXIdentifier' && isTagReference(node, slot)) {
+      analysis.names.push({
+        scope: outer.scope,
+        isReference: true,
+        identifier: node,
+      })
     }
     return true
   })
@@ -1148,6 +1156,27 @@ function enterNamedScope(
     analysis,
   )
   return scope
+}
+
+/**
+ * Only component tags read a value (see `isIntrinsicTag`). A dotted tag reads
+ * its root even if it starts with a lowercase letter, as in `<ui.Panel />`,
+ * unless the root is `this`, as in `<this.Panel />`, which names no binding.
+ *
+ * @param identifier - A name in JSX.
+ * @param slot - Raw slot of the name.
+ * @returns Whether to look up the name in the enclosing scopes.
+ */
+function isTagReference(identifier: JSXIdentifier, slot: NodeSlot): boolean {
+  let parent = slot.parent!
+  if (parent.type === 'JSXMemberExpression') {
+    return slot.key === 'object' && identifier.name !== 'this'
+  }
+  return (
+    (parent.type === 'JSXOpeningElement' ||
+      parent.type === 'JSXClosingElement') &&
+    !isIntrinsicTag(identifier)
+  )
 }
 
 /**

@@ -201,7 +201,7 @@ describe('buildRunReport', () => {
       runnerVersion: '5.0.4',
       preset: 'recommended',
       runner: 'vitest',
-      schemaVersion: 5,
+      schemaVersion: 6,
       command: 'run',
       mode: 'fast',
     })
