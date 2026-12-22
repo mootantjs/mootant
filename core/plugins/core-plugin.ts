@@ -16,6 +16,7 @@ import { numberLiteral } from '../mutators/number-literal'
 import { missingAwait } from '../mutators/missing-await'
 import { arrayElement } from '../mutators/array-element'
 import { regexPattern } from '../mutators/regex-pattern'
+import { copyRemoval } from '../mutators/copy-removal'
 import { returnValue } from '../mutators/return-value'
 import { methodCall } from '../mutators/method-call'
 import { recommended } from '../presets/recommended'
@@ -45,6 +46,7 @@ export let corePlugin: Plugin = {
     'array-element': arrayElement,
     'missing-await': missingAwait,
     'regex-pattern': regexPattern,
+    'copy-removal': copyRemoval,
     'return-value': returnValue,
     'method-call': methodCall,
     'regex-flag': regexFlag,

@@ -55,6 +55,12 @@
       "mutants": 31
     },
     {
+      "id": "copy-removal",
+      "description": "Changes an input array or object in place instead of updating a copy.",
+      "url": "https://mootant.org/mutators/copy-removal",
+      "mutants": 0
+    },
+    {
       "id": "logical-operator",
       "description": "Drops one operand of &&, || or ??, swaps ?? and || where falsy values differ, or makes a whole condition constant.",
       "url": "https://mootant.org/mutators/logical-operator",

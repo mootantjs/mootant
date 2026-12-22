@@ -233,6 +233,10 @@ export let skipRules = {
     category: 'equivalent',
     heuristic: true,
   },
+  'fresh-copy': {
+    category: 'equivalent',
+    heuristic: true,
+  },
   'loop-advance': {
     category: 'timeout',
     heuristic: false,

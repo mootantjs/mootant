@@ -25,6 +25,7 @@ export let recommended: Preset = {
     'array-element': 'on',
     'missing-await': 'on',
     'regex-pattern': 'on',
+    'copy-removal': 'on',
     'return-value': 'on',
     'method-call': 'on',
     'regex-flag': 'on',

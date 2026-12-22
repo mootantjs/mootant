@@ -63,6 +63,8 @@ const DESCRIPTIONS = {
     "Moves a comparison's boundary or literal, flips its direction, or makes it constant: the minimal set that subsumes all other comparison mutants.",
   condition:
     'Forces a condition that is not a logical expression to true or false.',
+  'copy-removal':
+    'Changes an input array or object in place instead of updating a copy.',
   'logical-operator':
     'Drops one operand of &&, || or ??, swaps ?? and || where falsy values differ, or makes a whole condition constant.',
   'method-call':
@@ -98,6 +100,7 @@ const CORE_MUTATOR_IDS = [
   'boolean-literal',
   'comparison-operator',
   'condition',
+  'copy-removal',
   'logical-operator',
   'method-call',
   'missing-await',
