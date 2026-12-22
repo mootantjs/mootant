@@ -12,6 +12,7 @@ import type { TypeInference } from '../../types/hints/type-inference'
 import type { InferredType } from '../../types/hints/inferred-type'
 import type { ValueKind } from '../../types/hints/value-kind'
 
+import { findTypeParameterOwner } from './find-type-parameter-owner'
 import { inferExpressionType } from './infer-expression-type'
 import { unionInferredTypes } from './union-inferred-types'
 import { createInferredType } from './create-inferred-type'
@@ -448,27 +449,6 @@ function inferTypeOperator(
     default:
       return inferAnnotationType(operand, inference)
   }
-}
-
-/**
- * Finds the innermost node that declares a type parameter of the name and
- * contains the reference.
- *
- * @param type - Type reference.
- * @param name - Referenced name.
- * @param inference - Recursion context of the provider.
- * @returns The owner, or undefined when no type parameter of the name is in
- *   scope.
- */
-function findTypeParameterOwner(
-  type: Node,
-  name: string,
-  inference: TypeInference,
-): undefined | Node {
-  let owners = inference.scopes.typeParameters.get(name) ?? []
-  return owners.findLast(
-    owner => owner.start <= type.start && type.end <= owner.end,
-  )
 }
 
 /**

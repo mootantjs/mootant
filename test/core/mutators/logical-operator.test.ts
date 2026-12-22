@@ -925,6 +925,20 @@ describe('logicalOperator', () => {
     },
   )
 
+  it.each([
+    'export function g({ count = 0 }: { count?: number }) { return count || 10 }',
+    'const START = 0; export function g({ count = START }: { count?: number }) { return count || 10 }',
+  ])(
+    'keeps both drops when an annotated default makes the left side a number in %s',
+    source => {
+      expect(mutate(source)).toStrictEqual([
+        'count || 10 -> 10',
+        'count || 10 -> count',
+      ])
+      expect(listSkipped('logical-operator', source)).toStrictEqual([])
+    },
+  )
+
   it.each<{ expected: string[]; skipped: string[]; source: string }>([
     {
       skipped: [

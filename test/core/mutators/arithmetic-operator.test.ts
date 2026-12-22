@@ -42,6 +42,11 @@ describe('arithmeticOperator', () => {
       setup: { file: 'example.js' },
     },
     {
+      source:
+        'export function total({ price, tax }: { price: number; tax: number }) { return price + tax }',
+      expected: [{ replacement: 'price - tax', original: 'price + tax' }],
+    },
+    {
       expected: [
         { replacement: 'a * b ** 2', original: 'a / b ** 2' },
         { replacement: '(b * 2)', original: 'b ** 2' },

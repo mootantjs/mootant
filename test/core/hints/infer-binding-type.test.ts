@@ -46,9 +46,134 @@ describe('inferBindingType', () => {
     ["function f(x: string = 'a') {}", ['string']],
     ['function f(x = c ? 1 : undefined) {}', ['number']],
     ['function f({ x }) {}', null],
+    ['function f({ x }: any) {}', null],
+    ['function f({ x }: { x: number }) {}', ['number']],
+    ['function f({ x }: { x?: number }) {}', ['number', 'undefined']],
+    ['function f({ x = 100 }: { x?: number }) {}', ['number']],
+    ['function f({ x = 1 }: { x: number | undefined }) {}', ['number']],
+    [
+      'function f({ x = undefined }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    ['function f({ x = 1 }: { x?: any }) {}', null],
+    ['function f({ x = null }: { x?: number | null }) {}', ['null', 'number']],
+    ['function f({ x = -1 }: { x?: number }) {}', ['number']],
+    ['function f({ x = a * 2 }: { x?: number }) {}', ['number']],
+    ['function f({ x = `a` }: { x?: string }) {}', ['string']],
+    ['function f({ x = ([] as number[]) }: { x?: number[] }) {}', ['array']],
+    ['function f({ x = {} }: { x?: { a?: number } }) {}', ['object']],
+    ['function f({ x = () => {} }: { x?: () => void }) {}', ['function']],
+    ['function f({ x = function () {} }: { x?: () => void }) {}', ['function']],
+    ['function f({ x = class {} }: { x?: new () => object }) {}', ['function']],
+    ['function f({ x = new Set() }: { x?: Set<string> }) {}', ['object']],
+    ['function f({ x = void 0 }: { x?: number }) {}', ['number', 'undefined']],
+    [
+      'function f({ y = 1, x = y }: { x?: number; y?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    ['function f({ x = load() }: { x?: number }) {}', ['number', 'undefined']],
+    [
+      'function f({ x = c ? 1 : 2 }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      'const start = 0; function f({ x = start }: { x?: number }) {}',
+      ['number'],
+    ],
+    [
+      'const start = -1; function f({ x = (start as number) }: { x?: number }) {}',
+      ['number'],
+    ],
+    [
+      'const noop = () => {}; function f({ x = noop }: { x?: () => void }) {}',
+      ['function'],
+    ],
+    [
+      'function noop() {} function f({ x = noop }: { x?: () => void }) {}',
+      ['function'],
+    ],
+    [
+      'class Empty {} function f({ x = Empty }: { x?: new () => object }) {}',
+      ['function'],
+    ],
+    [
+      'let start = 0; function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      "import { start } from './start'; function f({ x = start }: { x?: number }) {}",
+      ['number', 'undefined'],
+    ],
+    [
+      'const zero = 0; const start = zero; function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      'const start = undefined; function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      'const start = load(); function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      'const { start } = { start: undefined }; function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    [
+      'declare const start: number; function f({ x = start }: { x?: number }) {}',
+      ['number', 'undefined'],
+    ],
+    ['function f({ x }: { x?: number } = {}) {}', ['number', 'undefined']],
+    ['function f({ count: x }: { count: number }) {}', ['number']],
+    [
+      'function f({ user: { age: x } }: { user: { age: number } }) {}',
+      ['number'],
+    ],
+    ['function f({ [key]: x }: { key: number }) {}', null],
+    ['function f({ y: [x] }: { y: number[] }) {}', null],
+    ['function f({ x }: { x }) {}', null],
+    ['function f({ x }: { x(): void }) {}', null],
+    ['function f({ x }: { [x]: number }) {}', null],
+    ['interface Props { x: string[] }; let f = ({x}: Props) => x', ['array']],
+    ['type Props = { x: string }; let f = ({x}: (Props)) => x', ['string']],
+    [
+      'type A = { x: number }; let f = ({x}: A & { y: boolean }) => x',
+      ['number'],
+    ],
+    ['function f({x}: {x: string} & {x: string | number}) {}', null],
+    ['function f({x}: {x: string | number} & {x: string}) {}', null],
+    [
+      'type A = { x?: number }; type B = { x: number }; function f({x}: A & B) {}',
+      null,
+    ],
+    ['type A = { x: number }; function f({x}: A & A) {}', ['number']],
+    [
+      'interface A { x: number }; interface B extends A {}; let f = ({x}: B) => x',
+      ['number'],
+    ],
+    [
+      'interface A extends B {}; interface B extends A {}; let f = ({x}: A) => x',
+      null,
+    ],
+    ['type A = A; let f = ({x}: A) => x', null],
+    ['type A = { x: number }; function f<A>({x}: A) {}', null],
+    ['type A = { x: number }; function f({x}: Readonly<A>) {}', null],
+    ['type A = { x: number }; function f({x}: PropsWithChildren<A>) {}', null],
+    ['function f({x}: React.Props) {}', null],
+    ["import type { Props } from './props'; function f({x}: Props) {}", null],
+    ['const f: FC<Props> = ({x}) => x', null],
+    [
+      'type Box<T> = T & { x?: number }; function f({ x }: Box<{ x: number }>) {}',
+      null,
+    ],
     ['function f({ a: [x] }) {}', null],
     ['function f([a, ...x]) {}', ['array']],
     ['function f({ a, ...x }) {}', ['object']],
+    ['function f({ a, ...x }: { a: number; b: string }) {}', ['object']],
+    ['function f([a, ...x]: number[]) {}', ['array']],
+    ['function f({ a: [...x] }: { a: number[] }) {}', ['array']],
+    ['function f({ a, ...x }: { a: number }): void; function f() {}', null],
     ['function f({ a: { ...x } }) {}', ['object']],
     ['function f({ x } = {}) {}', null],
     ['function f([...x] = []) {}', ['array']],
@@ -58,6 +183,25 @@ describe('inferBindingType', () => {
     ['class A { constructor(public x = 1) {} }', ['number']],
   ])('infers the parameter in %s', (source, expected) => {
     expect(inferKinds(source)).toStrictEqual(expected)
+  })
+
+  it('infers a default that reads a long chain of defaults without following it', () => {
+    let names = [
+      'x',
+      ...Array.from({ length: 1000 }, (_, index) => `a${index}`),
+    ]
+    let defaults = names.map((name, index) =>
+      index < names.length - 1 ?
+        `${name} = ${names[index + 1]}`
+      : `${name} = 1`,
+    )
+    let members = names.map(name => `${name}?: number`)
+
+    expect(
+      inferKinds(
+        `function f({ ${defaults.join(', ')} }: { ${members.join('; ')} }) {}`,
+      ),
+    ).toStrictEqual(['number', 'undefined'])
   })
 
   it.each([

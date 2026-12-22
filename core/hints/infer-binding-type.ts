@@ -1,8 +1,10 @@
 import type {
+  TSPropertySignature,
   FormalParameterRest,
   VariableDeclarator,
   AssignmentPattern,
   BindingPattern,
+  ObjectPattern,
   Node,
 } from 'oxc-parser'
 
@@ -12,13 +14,31 @@ import type { TreeIndex } from '../../types/syntax/tree-index'
 import type { ValueKind } from '../../types/hints/value-kind'
 import type { Binding } from '../../types/syntax/binding'
 
+import { findTypeParameterOwner } from './find-type-parameter-owner'
 import { unwrapParentheses } from '../tree/unwrap-parentheses'
 import { inferAnnotationType } from './infer-annotation-type'
+import { unwrapExpression } from '../tree/unwrap-expression'
 import { unionInferredTypes } from './union-inferred-types'
 import { createInferredType } from './create-inferred-type'
 import { NON_NULLISH_KINDS } from './non-nullish-kinds'
 import { getAssertedType } from './get-asserted-type'
-import { walkTree } from '../tree/walk-tree'
+
+/**
+ * Types of the expressions that are never undefined, whatever they read:
+ * literals, templates, object and array literals, functions, classes, `new`
+ * expressions and binary operations.
+ */
+let definedValueTypes = new Set<string>([
+  'ArrowFunctionExpression',
+  'FunctionExpression',
+  'BinaryExpression',
+  'ObjectExpression',
+  'ArrayExpression',
+  'ClassExpression',
+  'TemplateLiteral',
+  'NewExpression',
+  'Literal',
+])
 
 /**
  * Infers the type of a same-file name from its declaration: an annotation, an
@@ -50,6 +70,158 @@ export function inferBindingType(
     default:
       return createInferredType(null)
   }
+}
+
+/**
+ * Searches type literals and local interfaces, including their base types.
+ * Follow each declaration once. Leave multiple signatures for the same name and
+ * references with type arguments to a type checker.
+ *
+ * @param type - Type of the current object in the pattern.
+ * @param name - Property as named before renaming.
+ * @param inference - Recursion context of the provider.
+ * @returns The sole property signature, or null if missing or ambiguous.
+ */
+function findProperty(
+  type: Node,
+  name: string,
+  inference: TypeInference,
+): TSPropertySignature | null {
+  let { typeReferences } = inference.scopes
+  let pending = [type]
+  let seen = new Set<Node>()
+  let match: TSPropertySignature | null = null
+  while (pending.length > 0) {
+    let node = pending.pop()!
+    if (seen.has(node)) {
+      continue
+    }
+    seen.add(node)
+    switch (node.type) {
+      case 'TSTypeAliasDeclaration':
+      case 'TSParenthesizedType':
+        pending.push(node.typeAnnotation)
+        break
+      case 'TSInterfaceDeclaration':
+      case 'TSTypeLiteral': {
+        let members =
+          node.type === 'TSTypeLiteral' ? node.members : node.body.body
+        for (let member of members) {
+          if (
+            member.type === 'TSPropertySignature' &&
+            !member.computed &&
+            member.key.type === 'Identifier' &&
+            member.key.name === name
+          ) {
+            if (match) {
+              return null
+            }
+            match = member
+          }
+        }
+        if (node.type === 'TSInterfaceDeclaration') {
+          for (let base of node.extends) {
+            pending.push(base)
+          }
+        }
+        break
+      }
+      case 'TSInterfaceHeritage':
+      case 'TSTypeReference': {
+        let id =
+          node.type === 'TSTypeReference' ? node.typeName : node.expression
+        let declaration = typeReferences.get(id)
+        /**
+         * A reference with type arguments is not followed: the search reads a
+         * declaration as written, and the arguments may add members, as `T`
+         * does in `type Box<T> = T & { x?: number }`.
+         */
+        if (
+          declaration &&
+          !node.typeArguments &&
+          id.type === 'Identifier' &&
+          !findTypeParameterOwner(node, id.name, inference)
+        ) {
+          pending.push(declaration)
+        }
+        break
+      }
+      case 'TSIntersectionType':
+        for (let part of node.types) {
+          pending.push(part)
+        }
+        break
+      default:
+        break
+    }
+  }
+  return match
+}
+
+/**
+ * Reads an object parameter's annotation one property at a time, including
+ * renamed and nested properties. A default that is never undefined by its
+ * syntax or by the declaration of the name it reads (see `isDefinedDefault`)
+ * removes undefined; any other default keeps undefined for an optional
+ * property, as its value is not inferred. A rest element is an array or an
+ * object by its pattern, whatever the annotation says.
+ *
+ * @param pattern - Destructuring pattern of the parameter.
+ * @param identifier - Identifier that declares the name.
+ * @param inference - Recursion context of the provider.
+ * @returns Kinds allowed by the property, or unknown for unsupported patterns
+ *   and for a rest element outside the runtime tree, such as one of an
+ *   overload.
+ */
+function inferDestructuredType(
+  pattern: Node,
+  identifier: Node,
+  inference: TypeInference,
+): InferredType {
+  let { slots } = inference.tree
+  let rest = slots.get(identifier)?.parent
+  if (rest?.type === 'RestElement') {
+    return createInferredType([
+      slots.get(rest)!.parent!.type === 'ArrayPattern' ? 'array' : 'object',
+    ])
+  }
+  let current = pattern.type === 'AssignmentPattern' ? pattern.left : pattern
+  if (current.type !== 'ObjectPattern' || !current.typeAnnotation) {
+    return createInferredType(null)
+  }
+  let type = current.typeAnnotation.typeAnnotation
+  while (current.type === 'ObjectPattern') {
+    let field: ObjectPattern['properties'][number] = current.properties.find(
+      item => item.start <= identifier.start && item.end >= identifier.end,
+    )!
+    if (
+      field.type !== 'Property' ||
+      field.computed ||
+      field.key.type !== 'Identifier'
+    ) {
+      break
+    }
+    let member = findProperty(type, field.key.name, inference)
+    if (!member?.typeAnnotation) {
+      break
+    }
+    type = member.typeAnnotation.typeAnnotation
+    let value: Node = field.value
+    let fallback = value.type === 'AssignmentPattern' ? value.right : null
+    current = value.type === 'AssignmentPattern' ? value.left : value
+    if (current === identifier) {
+      let inferred = inferAnnotationType(type, inference)
+      if (fallback && isDefinedDefault(fallback, inference)) {
+        return createInferredType(
+          inferred.kinds?.filter(kind => kind !== 'undefined') ?? null,
+        )
+      }
+      return member.optional ?
+          unionInferredTypes([inferred, createInferredType(['undefined'])])
+        : inferred
+    }
+  }
+  return createInferredType(null)
 }
 
 /**
@@ -153,7 +325,7 @@ function inferParameterType(
     default:
       break
   }
-  return inferDestructuredType(parameter, identifier)
+  return inferDestructuredType(parameter, identifier, inference)
 }
 
 /**
@@ -203,6 +375,39 @@ function inferWriteType(
 }
 
 /**
+ * Tells whether the default value of a destructured name is never undefined: a
+ * value that is never undefined by its syntax (see `isDefinedValue`), or,
+ * through parentheses and TypeScript expression wrappers, a name that a
+ * function or class declares or that a `const` declares with such a value as
+ * its initializer. The name is followed one step only, without inferring its
+ * value, so a name declared any other way may be undefined: an import, a `let`
+ * or `var`, a parameter, a destructured `const`, or a `const` whose initializer
+ * is another name.
+ *
+ * @param value - Default value of a destructured name.
+ * @param inference - Recursion context of the provider.
+ * @returns Whether the default cannot be undefined.
+ */
+function isDefinedDefault(value: Node, inference: TypeInference): boolean {
+  let node = unwrapExpression(value)
+  if (node.type !== 'Identifier') {
+    return isDefinedValue(node)
+  }
+  let binding = inference.scopes.bindings.get(node)
+  switch (binding?.kind) {
+    case 'function':
+    case 'class':
+      return true
+    case 'const': {
+      let { init, id } = binding.declaration as VariableDeclarator
+      return id === binding.identifier && init !== null && isDefinedValue(init)
+    }
+    default:
+      return false
+  }
+}
+
+/**
  * Infers the type of a parameter with a default value. Without an annotation it
  * is the default's type without `undefined` in TypeScript, where the compiler
  * checks what callers pass, and unknown in JavaScript, where the default says
@@ -231,25 +436,6 @@ function inferDefaultedType(
 }
 
 /**
- * Infers the type of a name inside a destructured parameter. Only rest elements
- * are known: an array rest is an array, an object rest an object.
- *
- * @param pattern - Destructuring pattern of the parameter.
- * @param identifier - Identifier that declares the name.
- * @returns `array` or `object` for a rest element, otherwise unknown.
- */
-function inferDestructuredType(pattern: Node, identifier: Node): InferredType {
-  let kinds: ValueKind[] = []
-  walkTree(pattern, (node, slot) => {
-    if (node.type === 'RestElement' && node.argument === identifier) {
-      kinds.push(slot.parent!.type === 'ArrayPattern' ? 'array' : 'object')
-    }
-    return true
-  })
-  return createInferredType(kinds)
-}
-
-/**
  * Finds the loop whose head declares a variable.
  *
  * @param tree - Runtime tree of the file.
@@ -267,6 +453,25 @@ function getLoopHead(
   }
   let { parent, key } = tree.slots.get(declaration)!
   return key === 'left' ? parent : null
+}
+
+/**
+ * Tells from its syntax alone whether a value is never undefined: a literal, a
+ * template, an object or array literal, a function, a class, a `new`
+ * expression, or a unary or binary operation other than `void`, through
+ * parentheses and TypeScript expression wrappers. A name, a call or any other
+ * expression may be undefined, as its value is not inferred.
+ *
+ * @param value - Default value of a destructured name, or the initializer of
+ *   the `const` that such a default names.
+ * @returns Whether the value cannot be undefined.
+ */
+function isDefinedValue(value: Node): boolean {
+  let node = unwrapExpression(value)
+  return (
+    definedValueTypes.has(node.type) ||
+    (node.type === 'UnaryExpression' && node.operator !== 'void')
+  )
 }
 
 /**
