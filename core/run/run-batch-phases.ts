@@ -1,4 +1,4 @@
-import type { AdapterSession } from '../../types/adapter/adapter-session'
+import type { BatchSession } from '../../types/adapter/adapter-session'
 import type { PlannedTry, RunState } from '../../types/run/run-state'
 import type { MutantState } from '../../types/run/mutant-state'
 import type { BatchPlan } from '../../types/adapter/batch-plan'
@@ -43,7 +43,7 @@ const PHASE_RUNS: Exclude<RunKind, 'dry'>[] = [
  * @param state - State of the run, updated in place.
  */
 export async function runBatchPhases(
-  session: AdapterSession,
+  session: BatchSession,
   state: RunState,
 ): Promise<void> {
   await runPhase(
@@ -108,7 +108,7 @@ export async function runBatchPhases(
  * @param tries - Mutants to try, each in one test.
  */
 async function runPhase(
-  session: AdapterSession,
+  session: BatchSession,
   state: RunState,
   tries: PlannedTry[],
 ): Promise<void> {
@@ -150,7 +150,7 @@ async function runPhase(
  * @returns Tries that went missing.
  */
 async function runBatchOnce(
-  session: AdapterSession,
+  session: BatchSession,
   state: RunState,
   work: {
     kind: Exclude<RunKind, 'dry'>

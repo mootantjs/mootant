@@ -28,6 +28,7 @@ import type {
   IsolatedResult,
   IsolatedFacts,
 } from '../../types/adapter/isolated-result'
+import type { AdapterContext } from '../../types/adapter/adapter-context'
 import type { IsolatedPlan } from '../../types/adapter/isolated-plan'
 import type { RunCacheFile } from '../../types/cache/run-cache-file'
 import type { DrySnapshot } from '../../types/cache/dry-snapshot'
@@ -308,6 +309,42 @@ describe('runMutants', () => {
         cwd: root,
       }),
     ).rejects.toThrow('Tests fail without mutants')
+    expect(fake.closed).toBe(1)
+  })
+
+  it('lets the failure of a run through when the session then fails to close', async () => {
+    let [add] = ids['src/math.ts']!
+    let { error, fake } = await interrupt(() => ({
+      tests: [
+        {
+          file: path.join(root, 'test/math.test.ts'),
+          covers: [add!],
+          dry: 'failing',
+          id: 'math',
+        },
+      ],
+      closeError: new Error("Jest's workers did not stop."),
+    }))
+
+    expect(String(error)).toContain('Tests fail without mutants')
+    expect(fake.closed).toBe(1)
+  })
+
+  it('rejects with the error of the close when the session of a run that went through fails to close', async () => {
+    let [add] = ids['src/math.ts']!
+    let closeError = new Error("Jest's workers did not stop.")
+    let { error, fake } = await interrupt(() => ({
+      tests: [
+        {
+          file: path.join(root, 'test/math.test.ts'),
+          covers: [add!],
+          id: 'math',
+        },
+      ],
+      closeError,
+    }))
+
+    expect(error).toBe(closeError)
     expect(fake.closed).toBe(1)
   })
 
@@ -1376,6 +1413,92 @@ describe('runMutants', () => {
     await expect(stat(workDirectory)).rejects.toThrow('ENOENT')
   })
 
+  it.each([
+    { close: () => Promise.resolve(), ending: 'resolves', fast: false },
+    { close: () => Promise.resolve(), ending: 'resolves', fast: true },
+    {
+      close: () => Promise.reject(new Error('The pool is gone.')),
+      ending: 'rejects',
+      fast: false,
+    },
+    {
+      close: () => {
+        throw new Error('The pool is gone.')
+      },
+      ending: 'throws',
+      fast: false,
+    },
+  ])(
+    'rejects a session of an adapter with batch mode whose runBatch is no function before the dry run and closes it once when its close $ending (fast: $fast)',
+    async ({ close, fast }) => {
+      let workDirectory = ''
+      let session = {
+        listTestFiles: vi.fn<() => Promise<string[]>>(),
+        close: vi.fn<() => Promise<void>>(close),
+        runIsolated: vi.fn(),
+        dryRun: vi.fn(),
+        runBatch: null,
+      }
+      useRunConfig({
+        runner: {
+          start: (context: AdapterContext) => {
+            ;({ workDirectory } = context)
+            return Promise.resolve(session)
+          },
+          name: 'acme',
+          batch: true,
+        } as never,
+      })
+
+      await expect(
+        runMutants({ paths: ['src'], builtIns: {}, cwd: root, fast }),
+      ).rejects.toThrow(
+        'The test runner adapter "acme" is invalid: "batch" is true, so its session must have a "runBatch" function.',
+      )
+      expect(session.listTestFiles).not.toHaveBeenCalled()
+      expect(session.dryRun).not.toHaveBeenCalled()
+      expect(session.close).toHaveBeenCalledExactlyOnceWith()
+      await expect(stat(workDirectory)).rejects.toThrow('ENOENT')
+    },
+  )
+
+  it('runs fast mode isolated and calls no runBatch when the session of an adapter without batch mode still has one', async () => {
+    let [add] = ids['src/math.ts']!
+    let fake = createFakeAdapter({
+      tests: [
+        {
+          file: path.join(root, 'test/math.test.ts'),
+          kills: { [add!]: 'expected 3 to be -1' },
+          covers: [add!],
+          id: 'math',
+        },
+      ],
+      batch: false,
+    })
+    let runBatch = vi.fn(() =>
+      Promise.reject(new Error('The acme adapter has no batch mode.')),
+    )
+    useRunConfig({
+      runner: {
+        start: async context =>
+          Object.assign(await fake.adapter.start(context), { runBatch }),
+        name: 'acme',
+        batch: false,
+      },
+    })
+
+    let result = await runMutants({
+      paths: ['src/math.ts'],
+      builtIns: {},
+      fast: true,
+      cwd: root,
+    })
+
+    expect(result.mode).toBe('isolated')
+    expect(result.results).toMatchObject([{ status: 'Killed' }])
+    expect(runBatch).not.toHaveBeenCalled()
+  })
+
   describe('with a signal', () => {
     /**
      * Builds a project whose test kills the mutant of `src/math.ts`.
@@ -1454,6 +1577,66 @@ describe('runMutants', () => {
       expect(error).toBe(controller.signal.reason)
     })
 
+    it('rejects with the error of the close when the session of the interrupted run fails to close', async () => {
+      let closeError = new Error('The pool is gone.')
+      let { error, fake } = await interrupt(aborting =>
+        createWorld({
+          onDry: result => {
+            aborting.abort()
+            return result
+          },
+          closeError,
+        }),
+      )
+
+      expect(error).toBe(closeError)
+      expect(fake.closed).toBe(1)
+    })
+
+    it.each(['dry-end', 'run-start'])(
+      'rejects with the reason of the signal when the adapter frees what the getter of runBatch needs at a signal that comes with %s',
+      async kind => {
+        let reason = new Error('Interrupted.')
+        let controller = new AbortController()
+        let fake = createFakeAdapter(createWorld())
+        useRunConfig({
+          runner: {
+            start: async (context: AdapterContext) => {
+              let session = await fake.adapter.start(context)
+              context.signal!.addEventListener('abort', () => {
+                Object.defineProperty(session, 'runBatch', {
+                  get: () => {
+                    throw new Error('The pool is gone.')
+                  },
+                })
+              })
+              return session
+            },
+            name: 'fake',
+            batch: true,
+          } as never,
+        })
+
+        await expect(
+          runMutants({
+            onProgress: event => {
+              if (event.kind === kind) {
+                controller.abort(reason)
+              }
+            },
+            signal: controller.signal,
+            paths: ['src'],
+            builtIns: {},
+            fast: true,
+            cwd: root,
+          }),
+        ).rejects.toBe(reason)
+        expect(fake.calls.dry).toHaveLength(1)
+        expect(fake.calls.batch).toStrictEqual([])
+        expect(fake.closed).toBe(1)
+      },
+    )
+
     it('runs no later batch run once the signal aborts during one in fast mode', async () => {
       let { controller, error, fake } = await interrupt(
         aborting =>
@@ -1472,41 +1655,43 @@ describe('runMutants', () => {
       expect(fake.closed).toBe(1)
     })
 
-    it('asks nothing of a session that starts after the signal and closes it', async () => {
-      let reason = new Error('Interrupted.')
-      let controller = new AbortController()
-      let workDirectory = ''
-      let session = {
-        close: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-        listTestFiles: vi.fn<() => Promise<string[]>>(),
-        runIsolated: vi.fn(),
-        runBatch: vi.fn(),
-        dryRun: vi.fn(),
-      }
-      useRunConfig({
-        runner: {
-          start: context => {
-            ;({ workDirectory } = context)
-            controller.abort(reason)
-            return Promise.resolve(session)
-          },
-          name: 'late',
-          batch: false,
-        },
-      })
+    it.each([{ batch: false }, { batch: true }])(
+      'asks nothing of a session without runBatch that starts after the signal and closes it (batch: $batch)',
+      async ({ batch }) => {
+        let reason = new Error('Interrupted.')
+        let controller = new AbortController()
+        let workDirectory = ''
+        let session = {
+          close: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+          listTestFiles: vi.fn<() => Promise<string[]>>(),
+          runIsolated: vi.fn(),
+          dryRun: vi.fn(),
+        }
+        useRunConfig({
+          runner: {
+            start: (context: AdapterContext) => {
+              ;({ workDirectory } = context)
+              controller.abort(reason)
+              return Promise.resolve(session)
+            },
+            name: 'late',
+            batch,
+          } as never,
+        })
 
-      await expect(
-        runMutants({
-          signal: controller.signal,
-          paths: ['src'],
-          builtIns: {},
-          cwd: root,
-        }),
-      ).rejects.toBe(reason)
-      expect(session.listTestFiles).not.toHaveBeenCalled()
-      expect(session.close).toHaveBeenCalledExactlyOnceWith()
-      await expect(stat(workDirectory)).rejects.toThrow('ENOENT')
-    })
+        await expect(
+          runMutants({
+            signal: controller.signal,
+            paths: ['src'],
+            builtIns: {},
+            cwd: root,
+          }),
+        ).rejects.toBe(reason)
+        expect(session.listTestFiles).not.toHaveBeenCalled()
+        expect(session.close).toHaveBeenCalledExactlyOnceWith()
+        await expect(stat(workDirectory)).rejects.toThrow('ENOENT')
+      },
+    )
   })
 
   describe('with the cache', () => {

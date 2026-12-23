@@ -1,11 +1,14 @@
+import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { IsolatedResult } from '../../types/adapter/isolated-result'
 import type { AdapterContext } from '../../types/adapter/adapter-context'
 import type { DryRunRequest } from '../../types/adapter/dry-run-request'
 import type { DryRunResult } from '../../types/adapter/dry-run-result'
 import type { IsolatedPlan } from '../../types/adapter/isolated-plan'
 import type { CacheInputs } from '../../types/adapter/cache-inputs'
+import type { BatchResult } from '../../types/adapter/batch-result'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
+import type { BatchPlan } from '../../types/adapter/batch-plan'
 
 /**
  * What the sessions of a recorded adapter were given and gave.
@@ -56,10 +59,16 @@ export function recordAdapter(
   }
   return {
     adapter: {
-      start: async context => {
+      start: async (context): Promise<AdapterSession> => {
         record.context = context
         let session = await adapter.start(context)
         return {
+          get runBatch():
+            ((plan: BatchPlan) => Promise<BatchResult>) | undefined {
+            return session.runBatch === undefined ?
+                undefined
+              : plan => session.runBatch!(plan)
+          },
           runIsolated: async plan => {
             await onIsolated?.(plan)
             let result = await session.runIsolated(plan)
@@ -89,7 +98,6 @@ export function recordAdapter(
           get workers(): undefined | number {
             return session.workers
           },
-          runBatch: plan => session.runBatch(plan),
           close: () => session.close(),
         }
       },
@@ -105,7 +113,7 @@ export function recordAdapter(
       get name(): string {
         return adapter.name
       },
-    },
+    } as TestAdapter,
     record,
   }
 }

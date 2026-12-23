@@ -32,6 +32,7 @@ import { getDrySnapshotKey } from './cache/get-dry-snapshot-key'
 import { resolveMutantIds } from './identity/resolve-mutant-ids'
 import { createDrySnapshot } from './cache/create-dry-snapshot'
 import { markOutsideMutants } from './run/mark-outside-mutants'
+import { assertBatchSession } from './run/assert-batch-session'
 import { checkDrySnapshot } from './cache/check-dry-snapshot'
 import { applyCachedBatch } from './cache/apply-cached-batch'
 import { applyCachedUnits } from './cache/apply-cached-units'
@@ -291,16 +292,18 @@ interface Executed {
  * of the options aborts, nothing more starts: a signal while the mutants are
  * listed or a saved dry run is checked starts no test runner, and the session
  * asks nothing more of a started one (`guardSession`), whose adapter stops what
- * runs; the session still closes and the work directory is still removed.
+ * runs; the session still closes and the work directory is still removed. When
+ * the session fails to close, a failed run still throws its own error; any
+ * other run, an interrupted one too, throws the error of the close.
  *
  * @param options - Paths, configuration, adapters and run settings.
  * @returns Verdicts, diagnostics and timings, before they are formatted.
- * @throws Error - When the configuration, the paths, a `--mutant` id or the
- *   adapter is invalid, when another output of the command is the HTML report,
- *   when the changed lines cannot be read from git, when the test runner cannot
- *   start, or when tests fail without mutants; the reason of the signal of the
- *   options once it aborted before the last run of the test runner or the type
- *   check of survivors ended.
+ * @throws Error - When the configuration, the paths, a `--mutant` id, the
+ *   adapter or its session is invalid, when another output of the command is
+ *   the HTML report, when the changed lines cannot be read from git, when the
+ *   test runner cannot start, or when tests fail without mutants; the reason of
+ *   the signal of the options once it aborted before the last run of the test
+ *   runner or the type check of survivors ended.
  */
 export async function runMutants(
   options: RunMutantsOptions,
@@ -376,11 +379,12 @@ export async function runMutants(
   })
   let resolved = await resolveAdapter(run.runner, root, options.builtIns)
   let { adapter } = resolved
+  let { batch } = adapter
   if (resolved.note !== null) {
     report({ message: resolved.note, kind: 'note' })
   }
-  let fast = requestedFast && adapter.batch
-  if (requestedFast && !adapter.batch) {
+  let fast = requestedFast && batch
+  if (requestedFast && !batch) {
     report({
       message: `${adapter.name} has no batch mode, so fast mode runs every mutant isolated, as a run without --fast does.`,
       kind: 'note',
@@ -516,15 +520,25 @@ export async function runMutants(
       signal,
       root,
     })
-    let session = guardSession(opened, signal)
     let executed: Executed
     try {
+      signal.throwIfAborted()
+      if (batch) {
+        assertBatchSession(opened, adapter.name)
+      }
+      let session = guardSession(opened, signal)
       executed = await execute({ ...shared, switched, session, live })
     } catch (error) {
-      await session.close()
+      try {
+        await opened.close()
+      } catch (closeError) {
+        if (error === signal.reason) {
+          throw closeError
+        }
+      }
       throw error
     }
-    let late: unknown = await session.close()
+    let late: unknown = await opened.close()
     let closing = Array.isArray(late) ? (late as Diagnostic[]) : null
     let { result } = executed
     if (snapshots !== null) {
@@ -787,6 +801,7 @@ async function execute(context: {
 
   let batchStarted = performance.now()
   if (fast) {
+    assertBatchSession(session, context.adapter.name)
     await runBatchPhases(session, state)
     applyCachedUnits(state)
   }

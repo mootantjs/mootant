@@ -29,9 +29,10 @@ export interface AdapterSession {
 
   /**
    * Executes a batch plan in one run of the test runner. Only called when the
-   * adapter has `batch`.
+   * adapter has `batch`, whose sessions must have it (`BatchSession`); optional
+   * for the others.
    */
-  runBatch(plan: BatchPlan): Promise<BatchResult>
+  runBatch?(plan: BatchPlan): Promise<BatchResult>
 
   /**
    * Stops the test runner and frees its resources. Safe to call twice. It may
@@ -70,4 +71,14 @@ export interface AdapterSession {
    * else the available parallelism minus one, when omitted.
    */
   workers?: number
+}
+
+/**
+ * Session of an adapter with batch mode (`BatchAdapter`).
+ */
+export interface BatchSession extends AdapterSession {
+  /**
+   * Executes a batch plan in one run of the test runner.
+   */
+  runBatch(plan: BatchPlan): Promise<BatchResult>
 }

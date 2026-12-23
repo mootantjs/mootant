@@ -224,8 +224,6 @@ export async function startMochaSession(
       handle.groups.clear()
       return Promise.resolve([...handle.state.teardownErrors.values()])
     },
-    runBatch: () =>
-      Promise.reject(new Error('The mocha adapter has no batch mode.')),
     diagnostics: [...command.diagnostics, ...warnings, ...unit.diagnostics],
     runIsolated: plan => runIsolated(handle, plan),
     dryRun: request => runDry(handle, request),

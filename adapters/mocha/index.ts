@@ -1,5 +1,5 @@
 import type { MochaAdapterOptions } from './types/mocha-adapter-options'
-import type { TestAdapter } from '../../types/adapter/test-adapter'
+import type { IsolatedAdapter } from '../../types/adapter/test-adapter'
 
 import { startMochaSession } from './start-mocha-session'
 import { version } from '../../package.json'
@@ -16,7 +16,9 @@ export type { MochaAdapterOptions } from './types/mocha-adapter-options'
  * @returns Adapter named `mocha` with parallel units, without batch mode, and
  *   with mootant's version.
  */
-export function mochaAdapter(options: MochaAdapterOptions = {}): TestAdapter {
+export function mochaAdapter(
+  options: MochaAdapterOptions = {},
+): IsolatedAdapter {
   return {
     start: context => startMochaSession(context, options),
     parallelUnits: true,

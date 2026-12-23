@@ -3,6 +3,7 @@ import type { Mock } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { AdapterSession } from '../../../types/adapter/adapter-session'
+import type { BatchResult } from '../../../types/adapter/batch-result'
 
 import { guardSession } from '../../../core/run/guard-session'
 
@@ -58,7 +59,7 @@ describe('guardSession', () => {
     await expect(guarded.runIsolated({ units: [] })).resolves.toStrictEqual({
       units: [],
     })
-    await expect(guarded.runBatch({ units: [] })).resolves.toStrictEqual({
+    await expect(guarded.runBatch!({ units: [] })).resolves.toStrictEqual({
       units: [],
     })
     await expect(guarded.dryRun({} as never)).resolves.toStrictEqual({
@@ -76,13 +77,18 @@ describe('guardSession', () => {
       workers: 3,
     })
     expect(session.runIsolated).toHaveBeenCalledExactlyOnceWith({ units: [] })
+    expect(session.runBatch).toHaveBeenCalledExactlyOnceWith({ units: [] })
     expect(session.close).toHaveBeenCalledExactlyOnceWith()
   })
 
-  it('leaves out the cache inputs of a session without them', () => {
-    let guarded = guardSession(createSession(), createSignal())
+  it('leaves out the cache inputs and the batch runs of a session without them', () => {
+    let guarded = guardSession(
+      createSession({ runBatch: undefined }),
+      createSignal(),
+    )
 
     expect(guarded.cacheInputs).toBeUndefined()
+    expect(guarded.runBatch).toBeUndefined()
   })
 
   it('makes no call once the signal aborted, but still closes', async () => {
@@ -95,7 +101,7 @@ describe('guardSession', () => {
 
     await expect(guarded.listTestFiles()).rejects.toBe(reason)
     await expect(guarded.runIsolated({ units: [] })).rejects.toBe(reason)
-    await expect(guarded.runBatch({ units: [] })).rejects.toBe(reason)
+    await expect(guarded.runBatch!({ units: [] })).rejects.toBe(reason)
     await expect(guarded.dryRun({} as never)).rejects.toBe(reason)
     await expect(guarded.cacheInputs!()).rejects.toBe(reason)
     await guarded.close()
@@ -107,6 +113,28 @@ describe('guardSession', () => {
     expect(cacheInputs).not.toHaveBeenCalled()
     expect(session.close).toHaveBeenCalledExactlyOnceWith()
   })
+
+  it.each([
+    {
+      get: () => {
+        throw new Error('The pool is gone.')
+      },
+      name: 'fails',
+    },
+    { name: 'gives nothing', get: () => undefined },
+  ])(
+    'rejects a batch run with the reason when the getter of runBatch $name once the signal aborted',
+    async ({ get }) => {
+      let controller = new AbortController()
+      let session = Object.defineProperty(createSession(), 'runBatch', { get })
+      let guarded = guardSession(session, controller.signal)
+      controller.abort()
+
+      await expect(guarded.runBatch!({ units: [] })).rejects.toBe(
+        controller.signal.reason,
+      )
+    },
+  )
 
   it('waits for a call the signal interrupts and drops what it gives', async () => {
     let controller = new AbortController()
@@ -154,7 +182,7 @@ describe('guardSession', () => {
       createSignal(),
     )
 
-    await expect(guarded.runBatch({ units: [] })).rejects.toThrow(
+    await expect(guarded.runBatch!({ units: [] })).rejects.toThrow(
       'Vitest stopped.',
     )
   })
@@ -208,6 +236,27 @@ describe('guardSession', () => {
       #workers = 2
 
       /**
+       * Runs a batch plan on the workers of the instance, the last of which
+       * crashes.
+       *
+       * @returns Result with the crash.
+       */
+      public runBatch(): Promise<BatchResult> {
+        return Promise.resolve({
+          incomplete: [
+            {
+              message: `Worker ${this.#workers} crashed.`,
+              reason: 'crash',
+              unit: 0,
+            },
+          ],
+          hookErrors: [],
+          tries: [],
+          late: [],
+        })
+      }
+
+      /**
        * Gives the inputs of the cache from the instance.
        *
        * @returns Inputs without settings, with the test files.
@@ -234,7 +283,6 @@ describe('guardSession', () => {
     }
     let session = Object.assign(new ClassSession(), {
       runIsolated: vi.fn(),
-      runBatch: vi.fn(),
       dryRun: vi.fn(),
       close: vi.fn(),
     })
@@ -256,16 +304,26 @@ describe('guardSession', () => {
     await expect(guarded.listTestFiles()).resolves.toStrictEqual([
       '/repo/test/b.test.ts',
     ])
+    await expect(guarded.runBatch!({ units: [] })).resolves.toMatchObject({
+      incomplete: [{ message: 'Worker 3 crashed.' }],
+    })
   })
 
-  it('reads the facts of a session that change after it was wrapped', () => {
-    let session = createSession({ workers: 1 })
+  it('reads the facts of a session and whether it has cacheInputs and runBatch each time', () => {
+    let session: AdapterSession = createSession({
+      runBatch: undefined,
+      workers: 1,
+    })
     let guarded = guardSession(session, createSignal())
+    session.cacheInputs = () => Promise.resolve({ settings: null, files: [] })
+    session.runBatch = () => Promise.reject(new Error('Vitest stopped.'))
     session.workers = 4
     session.version = '30.2.0'
     session.diagnostics = []
 
     expect(guarded).toMatchObject({
+      cacheInputs: expect.any(Function) as () => void,
+      runBatch: expect.any(Function) as () => void,
       version: '30.2.0',
       diagnostics: [],
       workers: 4,

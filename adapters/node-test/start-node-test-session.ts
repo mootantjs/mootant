@@ -242,8 +242,6 @@ export async function startNodeTestSession(
       handle.groups.clear()
       return Promise.resolve()
     },
-    runBatch: () =>
-      Promise.reject(new Error('The node-test adapter has no batch mode.')),
     listTestFiles: () => Promise.resolve([...files, ...setup]),
     runIsolated: plan => runIsolated(handle, plan),
     cacheInputs: () => Promise.resolve(inputs),

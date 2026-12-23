@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
-import type { AdapterSession } from '../../../types/adapter/adapter-session'
+import type { BatchSession } from '../../../types/adapter/adapter-session'
 import type { MutantResult } from '../../../types/run/mutant-result'
 
 import { startVitestSession } from '../../../adapters/vitest/start-vitest-session'
@@ -178,7 +178,7 @@ describe('vitestAdapter', () => {
   })
 
   it("creates a batch adapter with parallel units and mootant's version that starts a Vitest session", async () => {
-    let session = {} as AdapterSession
+    let session = {} as BatchSession
     vi.mocked(startVitestSession).mockResolvedValue(session)
     let context = {} as AdapterContext
     let adapter = vitestAdapter({ config: 'vitest.unit.ts' })

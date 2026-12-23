@@ -1,5 +1,5 @@
+import type { IsolatedAdapter } from '../../types/adapter/test-adapter'
 import type { JestAdapterOptions } from './types/jest-adapter-options'
-import type { TestAdapter } from '../../types/adapter/test-adapter'
 
 import { startJestSession } from './start-jest-session'
 import { version } from '../../package.json'
@@ -17,7 +17,7 @@ export type { JestAdapterOptions } from './types/jest-adapter-options'
  *   environment variables, and whether every unit gets a new worker.
  * @returns Adapter named `jest` without batch mode and with mootant's version.
  */
-export function jestAdapter(options: JestAdapterOptions = {}): TestAdapter {
+export function jestAdapter(options: JestAdapterOptions = {}): IsolatedAdapter {
   return {
     start: context => startJestSession(context, options),
     name: 'jest',

@@ -1,5 +1,7 @@
 import type { AdapterSession } from '../../types/adapter/adapter-session'
+import type { BatchResult } from '../../types/adapter/batch-result'
 import type { CacheInputs } from '../../types/adapter/cache-inputs'
+import type { BatchPlan } from '../../types/adapter/batch-plan'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
 
 /**
@@ -10,9 +12,12 @@ import type { Diagnostic } from '../../types/mutant/diagnostic'
  * count. A running call is awaited, not cut short: the adapter ends it
  * (`AdapterContext.signal`), so `close` never runs alongside it and no
  * rejection is left unhandled. `close` passes through. The facts of the session
- * (`diagnostics`, `version`, `workers`) and whether it has `cacheInputs` are
- * read from the session itself each time, so a session that keeps them in
- * getters of its class or changes them later reads the same through the guard.
+ * (`diagnostics`, `version`, `workers`) and whether it has `cacheInputs` and
+ * `runBatch` are read from the session itself each time, so a session that
+ * keeps them in getters of its class or changes them later reads the same
+ * through the guard. Once the signal aborted, `runBatch` is not read at all, as
+ * the adapter may have dropped it or what its getter needs: the guard then
+ * always has it, and a call throws the reason.
  *
  * @param session - Session the adapter started.
  * @param signal - Signal that interrupts the run.
@@ -39,6 +44,11 @@ export function guardSession(
     }
   }
   return {
+    get runBatch(): ((plan: BatchPlan) => Promise<BatchResult>) | undefined {
+      return !signal.aborted && session.runBatch === undefined ?
+          undefined
+        : plan => guard(() => session.runBatch!(plan))
+    },
     get cacheInputs(): (() => Promise<CacheInputs>) | undefined {
       return session.cacheInputs === undefined ?
           undefined
@@ -56,7 +66,6 @@ export function guardSession(
     runIsolated: plan => guard(() => session.runIsolated(plan)),
     listTestFiles: () => guard(() => session.listTestFiles()),
     dryRun: request => guard(() => session.dryRun(request)),
-    runBatch: plan => guard(() => session.runBatch(plan)),
     close: () => session.close(),
   }
 }

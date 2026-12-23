@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
-import type { TestAdapter } from '../../../types/adapter/test-adapter'
+import type { IsolatedAdapter } from '../../../types/adapter/test-adapter'
 import type { MutantResult } from '../../../types/run/mutant-result'
 import type { Diagnostic } from '../../../types/mutant/diagnostic'
 
@@ -95,7 +95,7 @@ let typescript = typeof process.features.typescript === 'string'
 async function runBasic(
   root: string,
   mutants: string[],
-  adapter: TestAdapter = mochaAdapter(),
+  adapter: IsolatedAdapter = mochaAdapter(),
 ): Promise<BasicRun> {
   let listing = await listMutants({ paths: ['src'], cwd: root })
   let listed = listing.files.flatMap(file => file.mutants)

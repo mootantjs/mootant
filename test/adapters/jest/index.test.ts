@@ -1,15 +1,24 @@
 import {
+  expectTypeOf,
+  beforeEach,
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import {
   appendFile,
   writeFile,
   readFile,
   mkdtemp,
   mkdir,
 } from 'node:fs/promises'
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import type { IsolatedAdapter } from '../../../types/adapter/test-adapter'
 import type { DryRunResult } from '../../../types/adapter/dry-run-result'
 import type { RunEvent } from '../../../types/run/run-event'
 
@@ -141,6 +150,7 @@ describe('jestAdapter', { timeout: 60_000 }, () => {
   it("creates an adapter with mootant's version, no batch mode and no parallel units", () => {
     expect(jestAdapter()).toMatchObject({ name: 'jest', batch: false, version })
     expect(jestAdapter()).not.toHaveProperty('parallelUnits')
+    expectTypeOf(jestAdapter).returns.toEqualTypeOf<IsolatedAdapter>()
   })
 
   it.each([

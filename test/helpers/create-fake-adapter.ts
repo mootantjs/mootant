@@ -92,6 +92,11 @@ export interface FakeWorld {
   outside?: string[]
 
   /**
+   * What `close` rejects with; it resolves when omitted.
+   */
+  closeError?: Error
+
+  /**
    * Tests in file order.
    */
   tests: FakeTest[]
@@ -107,7 +112,8 @@ export interface FakeWorld {
   version?: string
 
   /**
-   * Whether the adapter has batch mode; true when omitted.
+   * Whether the adapter has batch mode, and its session `runBatch`; true when
+   * omitted.
    */
   batch?: boolean
 }
@@ -302,7 +308,7 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
       },
       batch: world.batch ?? true,
       name: 'fake',
-    },
+    } as TestAdapter,
     calls: { isolated: [], batch: [], dry: [] },
     context: null,
     closed: 0,
@@ -472,6 +478,9 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
     },
     close: () => {
       fake.closed += 1
+      if (world.closeError !== undefined) {
+        return Promise.reject<Diagnostic[]>(world.closeError)
+      }
       return world.closeDiagnostics === undefined ?
           Promise.resolve()
         : Promise.resolve(world.closeDiagnostics)
@@ -480,6 +489,9 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
       Promise.resolve(
         world.testFiles ?? [...new Set(world.tests.map(test => test.file))],
       ),
+  }
+  if (world.batch === false) {
+    delete session.runBatch
   }
 
   /**

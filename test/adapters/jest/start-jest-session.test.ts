@@ -814,9 +814,7 @@ describe('startJestSession', { timeout: 60_000 }, () => {
       let root = await createProject()
       let session = await start(root)
 
-      await expect(session.runBatch({} as never)).rejects.toThrow(
-        'The jest adapter has no batch mode.',
-      )
+      expect(session).not.toHaveProperty('runBatch')
     })
 
     it('runs isolated units on a worker, and rejects the running and the later ones with the error of a host that died', async () => {

@@ -311,9 +311,7 @@ describe('startMochaSession', () => {
     await expect(session.runIsolated({ units: [] })).resolves.toStrictEqual({
       units: [],
     })
-    await expect(session.runBatch({ units: [] })).rejects.toThrow(
-      new Error('The mocha adapter has no batch mode.'),
-    )
+    expect(session).not.toHaveProperty('runBatch')
     await expect(session.close()).resolves.toStrictEqual([])
   })
 

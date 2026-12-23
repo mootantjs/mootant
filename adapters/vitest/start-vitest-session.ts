@@ -12,8 +12,8 @@ import type {
   VitestHandle,
 } from './types/vitest-session-state'
 import type { VitestAdapterOptions } from './types/vitest-adapter-options'
-import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { AdapterContext } from '../../types/adapter/adapter-context'
+import type { BatchSession } from '../../types/adapter/adapter-session'
 
 import { installMutantRuntime } from '../../core/runtime/install-mutant-runtime'
 import { createInterleavedSequencer } from './create-interleaved-sequencer'
@@ -61,7 +61,7 @@ import { runDry } from './run-dry'
 export async function startVitestSession(
   context: AdapterContext,
   options: VitestAdapterOptions,
-): Promise<AdapterSession> {
+): Promise<BatchSession> {
   let { root } = context
   let prefork = readPreforkSwitch()
   let detection = await detectVitest(root)

@@ -219,9 +219,7 @@ describe('startNodeTestSession', () => {
         env: { A: '1' },
       },
     })
-    await expect(session.runBatch({ units: [] })).rejects.toThrow(
-      'The node-test adapter has no batch mode.',
-    )
+    expect(session).not.toHaveProperty('runBatch')
     await expect(session.close()).resolves.toBeUndefined()
     await session.runIsolated({ units: [] })
 

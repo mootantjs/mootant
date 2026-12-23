@@ -1,4 +1,4 @@
-import type { AdapterSession } from '../../types/adapter/adapter-session'
+import type { BatchSession } from '../../types/adapter/adapter-session'
 import type { DrySnapshot } from '../../types/cache/dry-snapshot'
 
 import { createDryReuseMiss } from './create-dry-reuse-miss'
@@ -12,7 +12,7 @@ import { createDryReuseMiss } from './create-dry-reuse-miss'
  * @param snapshot - Saved dry run of an earlier run that still holds.
  * @returns Session without a test runner.
  */
-export function createSnapshotSession(snapshot: DrySnapshot): AdapterSession {
+export function createSnapshotSession(snapshot: DrySnapshot): BatchSession {
   let { session } = snapshot
   /**
    * Refuses a run of the test runner.

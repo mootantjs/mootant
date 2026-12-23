@@ -1,3 +1,4 @@
+import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { DryRunRequest } from '../../types/adapter/dry-run-request'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 
@@ -19,12 +20,12 @@ export function shortenDryRuns(
 ): TestAdapter {
   return {
     ...adapter,
-    start: async context => {
+    start: async (context): Promise<AdapterSession> => {
       let session = await adapter.start(context)
       return {
         ...session,
         dryRun: request => session.dryRun({ ...request, timeouts }),
       }
     },
-  }
+  } as TestAdapter
 }

@@ -302,8 +302,6 @@ export async function startJestSession(
       })()
       return closing
     },
-    runBatch: () =>
-      Promise.reject(new Error('The jest adapter has no batch mode.')),
     runIsolated: plan => raceDeath(runIsolated(handle, plan)),
     dryRun: request => raceDeath(runDry(handle, request)),
     listTestFiles: () => listJestTestFiles(shared),

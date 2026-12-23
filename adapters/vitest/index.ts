@@ -1,5 +1,5 @@
 import type { VitestAdapterOptions } from './types/vitest-adapter-options'
-import type { TestAdapter } from '../../types/adapter/test-adapter'
+import type { BatchAdapter } from '../../types/adapter/test-adapter'
 
 import { startVitestSession } from './start-vitest-session'
 import { version } from '../../package.json'
@@ -14,7 +14,9 @@ export type { VitestAdapterOptions } from './types/vitest-adapter-options'
  * @returns Adapter named `vitest` with batch mode, parallel units and mootant's
  *   version.
  */
-export function vitestAdapter(options: VitestAdapterOptions = {}): TestAdapter {
+export function vitestAdapter(
+  options: VitestAdapterOptions = {},
+): BatchAdapter {
   return {
     start: context => startVitestSession(context, options),
     parallelUnits: true,

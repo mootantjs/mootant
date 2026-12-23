@@ -1,7 +1,8 @@
-import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { LimitSettings, RunState } from '../../types/run/run-state'
+import type { BatchSession } from '../../types/adapter/adapter-session'
 import type { FakeAdapter, FakeWorld } from './create-fake-adapter'
 
+import { assertBatchSession } from '../../core/run/assert-batch-session'
 import { createRunState } from '../../core/run/create-run-state'
 import { createFakeAdapter } from './create-fake-adapter'
 import { readDryRun } from '../../core/run/read-dry-run'
@@ -22,7 +23,7 @@ interface TestRun {
   /**
    * Session of the fake adapter, after the dry run.
    */
-  session: AdapterSession
+  session: BatchSession
 
   /**
    * Fake adapter with its calls; the dry run is not among them.
@@ -73,6 +74,7 @@ export async function createTestRun(
     concurrency: null,
     root: '/',
   })
+  assertBatchSession(session, fake.adapter.name)
   let dry = await session.dryRun({
     timeouts: { file: 60_000, test: 60_000 },
     related: ['/src/a.ts'],
