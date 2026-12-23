@@ -29,6 +29,7 @@ import { getListRemovalRange } from '../text/get-list-removal-range'
 import { groupJoinedElements } from '../text/group-joined-elements'
 import { resolveRelativeId } from '../plugins/resolve-relative-id'
 import { isWholeJsxElement } from '../syntax/is-whole-jsx-element'
+import { getThrownMessage } from '../plugins/get-thrown-message'
 import { getSourcePosition } from '../text/get-source-position'
 import { findCompilerPins } from '../syntax/find-compiler-pins'
 import { isPluginMutator } from '../plugins/is-plugin-mutator'
@@ -982,7 +983,7 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
           createMutatorError(
             parsed,
             node,
-            `Mutator "${registered.id}" failed on ${node.type}: ${(error as Error).message}`,
+            `Mutator "${registered.id}" failed on ${node.type}: ${getThrownMessage(error)}`,
           ),
         )
         continue
@@ -1032,7 +1033,7 @@ function createVisitorTable(
         createMutatorError(
           parsed,
           null,
-          `Mutator "${registered.id}" failed while preparing the file: ${(error as Error).message}`,
+          `Mutator "${registered.id}" failed while preparing the file: ${getThrownMessage(error)}`,
         ),
       )
       continue

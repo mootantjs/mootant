@@ -551,6 +551,30 @@ describe('collectCandidates', () => {
     ])
   })
 
+  it.each<[string, unknown, string]>([
+    ['null', null, 'it threw a value without a message.'],
+    ['a text', 'Bad literal.', 'Bad literal.'],
+  ])('names the mutators that throw %s', (_title, thrown, message) => {
+    let { diagnostics } = collect(
+      ['f(1)'],
+      [
+        activate('first', 0, () => {
+          throw thrown as Error
+        }),
+        activate('second', 1, () => ({
+          Literal() {
+            throw thrown as Error
+          },
+        })),
+      ],
+    )
+
+    expect(diagnostics.map(diagnostic => diagnostic.message)).toStrictEqual([
+      `Mutator "first" failed while preparing the file: ${message}`,
+      `Mutator "second" failed on Literal: ${message}`,
+    ])
+  })
+
   it('drops only the invalid replacement of a visit', () => {
     let { diagnostics, candidates } = collect(
       ['let x = 1', 'x = a + b'],
