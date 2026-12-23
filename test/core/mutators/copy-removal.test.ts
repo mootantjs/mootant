@@ -32,6 +32,10 @@ describe('copyRemoval', () => {
       'function f() { var xs = [1]; return xs.toSorted() }',
       'function f() { var xs = [1]; return xs.sort() }',
     ],
+    [
+      "declare const xs = 'cba'; function f() { return [...xs].sort() }",
+      "declare const xs = 'cba'; function f() { return xs.sort() }",
+    ],
     ['xs.toReversed()', 'xs.reverse()'],
     ['xs?.toReversed().join()', 'xs?.reverse().join()'],
     ['let a = { ...o, k: v }', 'let a = Object.assign(o, { k: v })'],

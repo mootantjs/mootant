@@ -308,7 +308,8 @@ function getTypeSkip(copy: Copy, context: MutatorContext): CoreNote | null {
  * returns a new array (see `freshMethods`), `slice` on a receiver that the type
  * hints make an array, and a call of a global that builds a new value, such as
  * `Object.keys`, `Array.from`, `JSON.parse` or `structuredClone`. Method names
- * are a guess: any object may define a method of the same name.
+ * are a guess: any object may define a method of the same name. A name declared
+ * outside the runtime tree, such as by a `declare` statement, is not local.
  *
  * @param input - Original value.
  * @param kind - Copy operation, which tells whether an array or an object is
@@ -330,7 +331,8 @@ function isFresh(
       !binding ||
       !source ||
       binding.writes.length > 0 ||
-      binding.references.length !== 1
+      binding.references.length !== 1 ||
+      !syntax.isRuntimeNode(binding.declaration)
     ) {
       return false
     }

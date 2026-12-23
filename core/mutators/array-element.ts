@@ -157,10 +157,11 @@ function getHookName(callee: Node, context: MutatorContext): string {
 /**
  * Matches a local ref or the stable second result of a state, reducer or
  * transition hook. Any reassignment invalidates the match. Values inherited
- * from another component may change independently. `isStableHookValue` of
- * `@mootant/plugin-react` makes the same match for the skips of the plugin,
- * such as `react/stable-dependencies` for an effect list whose elements all
- * match; a fix to one of the two belongs in both.
+ * from another component may change independently. A name declared outside the
+ * runtime tree, such as by a `declare` statement, is not local.
+ * `isStableHookValue` of `@mootant/plugin-react` makes the same match for the
+ * skips of the plugin, such as `react/stable-dependencies` for an effect list
+ * whose elements all match; a fix to one of the two belongs in both.
  *
  * @param element - Dependency as written.
  * @param owner - Function containing the consumer hook.
@@ -181,6 +182,7 @@ function isStableDependency(
   if (
     declaration.type !== 'VariableDeclarator' ||
     !declaration.init ||
+    !syntax.isRuntimeNode(declaration) ||
     syntax.getEnclosingFunction(declaration) !== owner
   ) {
     return false

@@ -668,6 +668,8 @@ describe('arrayElement', () => {
     'function View(){ let x = useRef(); x = props.ref; useEffect(fn, [x]) }',
     'function View(){ const x = useRef(); return function Child(){ useEffect(fn, [x]) } }',
     'function View(){ const x = other; useEffect(fn, [x]) }',
+    "declare const x = 'dev'; function View(){ useEffect(fn, [x]) }",
+    'declare const x = useRef(); function View(){ useEffect(fn, [x]) }',
     'function View(){ let x; useEffect(fn, [x]) }',
     'function View(){ const [,x] = useCustom(); useEffect(fn, [x]) }',
     'function View(){ const {x} = useRef(); useEffect(fn, [x]) }',
