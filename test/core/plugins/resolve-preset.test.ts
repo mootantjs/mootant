@@ -280,7 +280,32 @@ describe('resolvePreset', () => {
         timeouts: false,
         loggers: [],
       },
+      sources: new Map(),
       mutators: [],
+    })
+  })
+
+  it('names the preset that each mutator takes its setting from', () => {
+    let registry = createRegistry({
+      top: {
+        mutators: { 'string-literal': 'off', 'acme/no-await': 'on' },
+        extends: ['base', 'middle'],
+        description: 'Top.',
+      },
+      middle: {
+        mutators: { 'method-call': ['on', { anyReceiver: true }] },
+        description: 'Middle.',
+      },
+      base: BASE,
+    })
+
+    expect(
+      Object.fromEntries(resolvePreset(registry, 'top').sources),
+    ).toStrictEqual({
+      'boolean-literal': 'base',
+      'method-call': 'middle',
+      'string-literal': 'top',
+      'acme/no-await': 'top',
     })
   })
 

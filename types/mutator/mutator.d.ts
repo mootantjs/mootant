@@ -15,7 +15,8 @@ export interface Mutator<Options extends object = object> {
   create(context: MutatorContext<Options>): MutatorVisitors
 
   /**
-   * Description, page, default options and solitary rule participation.
+   * Description, page, default options, their check and solitary rule
+   * participation.
    */
   meta: MutatorMeta<Options>
 }

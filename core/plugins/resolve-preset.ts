@@ -12,6 +12,12 @@ import { compareCodeUnits } from '../compare-code-units'
  */
 export interface ResolvedPreset {
   /**
+   * Id of the preset whose setting each mentioned mutator takes, keyed by
+   * mutator id.
+   */
+  sources: ReadonlyMap<string, string>
+
+  /**
    * Settings merged through `extends`, with `coarseMutants: false`, `templates:
    * true`, `timeouts: false` and no `loggers` unless a preset sets them,
    * frozen.
@@ -41,6 +47,11 @@ interface PresetCollection {
   settings: Partial<PresetSettings>
 
   /**
+   * Id of the preset that gave the setting of each mutator in `mutators`.
+   */
+  sources: Map<string, string>
+
+  /**
    * Ids of the presets being collected, outermost first, to detect cycles.
    */
   chain: string[]
@@ -55,7 +66,8 @@ interface PresetCollection {
  *
  * @param registry - Mutators and presets of the loaded plugins.
  * @param presetId - Id of the preset to apply, such as `recommended`.
- * @returns Active mutators in rank order and the merged settings.
+ * @returns Active mutators in rank order, the merged settings and the preset
+ *   that each mutator takes its setting from.
  * @throws Error - When the preset is unknown, extends an unknown preset,
  *   extends itself or refers to an unknown mutator.
  */
@@ -69,6 +81,7 @@ export function resolvePreset(
 
   let collection: PresetCollection = {
     mutators: new Map(),
+    sources: new Map(),
     settings: {},
     chain: [],
   }
@@ -102,6 +115,7 @@ export function resolvePreset(
       ...settings,
       loggers: Object.freeze([...settings.loggers]),
     }),
+    sources: collection.sources,
     mutators,
   }
 }
@@ -149,6 +163,7 @@ function collectPreset(
       )
     }
     collection.mutators.set(mutatorId, setting)
+    collection.sources.set(mutatorId, presetId)
   }
   collection.settings = { ...collection.settings, ...preset.settings }
 }

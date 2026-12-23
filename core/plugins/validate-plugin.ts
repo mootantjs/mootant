@@ -28,12 +28,13 @@ const SKIP_CATEGORIES: Record<SkipCategory, true> = {
 /**
  * Checks the shape of a plugin loaded at runtime: an object with a `mutators`
  * object of mutators, each with a `create` function and a `meta` object with a
- * description and an optional `http` or `https` address, optional skip rules
- * with a category and a heuristic flag, and optional presets with a
- * description, mutator settings with only known options of a built-in mutator,
- * `extends` and settings. Names, and a preset that names one mutator twice once
- * its `./` ids are expanded, are checked when the plugin is registered; the
- * other ids of its presets when a preset is applied.
+ * description, an optional function that checks the options of the mutator and
+ * an optional `http` or `https` address, optional skip rules with a category
+ * and a heuristic flag, and optional presets with a description, mutator
+ * settings with only known options of a built-in mutator, `extends` and
+ * settings. Names, and a preset that names one mutator twice once its `./` ids
+ * are expanded, are checked when the plugin is registered; the other ids of its
+ * presets when a preset is applied.
  *
  * @param value - Default export of a plugin package, or a plugin object.
  * @param namespace - Namespace the plugin is loaded under.
@@ -46,6 +47,51 @@ export function validatePlugin(value: unknown, namespace: string): Plugin {
     throw new Error(`Plugin "${namespace}" is invalid: ${problem}.`)
   }
   return value as Plugin
+}
+
+/**
+ * Finds what is wrong with the shape of a mutator.
+ *
+ * @param value - Mutator to check.
+ * @returns Description of the first problem, or null when there is none.
+ */
+function getMutatorProblem(value: unknown): string | null {
+  if (!isRecord(value)) {
+    return 'must be an object'
+  }
+  if (typeof value['create'] !== 'function') {
+    return 'has no create function'
+  }
+  let { meta } = value
+  if (!isRecord(meta) || typeof meta['description'] !== 'string') {
+    return 'has no meta.description'
+  }
+  if (
+    meta['defaultOptions'] !== undefined &&
+    !isRecord(meta['defaultOptions'])
+  ) {
+    return 'has meta.defaultOptions that is not an object'
+  }
+  if (
+    meta['validateOptions'] !== undefined &&
+    typeof meta['validateOptions'] !== 'function'
+  ) {
+    return 'has meta.validateOptions that is not a function'
+  }
+  if (
+    meta['countsForSolitary'] !== undefined &&
+    typeof meta['countsForSolitary'] !== 'boolean'
+  ) {
+    return 'has meta.countsForSolitary that is not true or false'
+  }
+  let { url } = meta
+  if (url !== undefined && typeof url !== 'string') {
+    return 'has meta.url that is not a string'
+  }
+  if (typeof url === 'string' && !isWebAddress(url)) {
+    return 'has meta.url that is not an http or https address'
+  }
+  return null
 }
 
 /**
@@ -86,45 +132,6 @@ function getPresetProblem(value: unknown): string | null {
     if (problem !== null) {
       return `has invalid settings: ${problem}`
     }
-  }
-  return null
-}
-
-/**
- * Finds what is wrong with the shape of a mutator.
- *
- * @param value - Mutator to check.
- * @returns Description of the first problem, or null when there is none.
- */
-function getMutatorProblem(value: unknown): string | null {
-  if (!isRecord(value)) {
-    return 'must be an object'
-  }
-  if (typeof value['create'] !== 'function') {
-    return 'has no create function'
-  }
-  let { meta } = value
-  if (!isRecord(meta) || typeof meta['description'] !== 'string') {
-    return 'has no meta.description'
-  }
-  if (
-    meta['defaultOptions'] !== undefined &&
-    !isRecord(meta['defaultOptions'])
-  ) {
-    return 'has meta.defaultOptions that is not an object'
-  }
-  if (
-    meta['countsForSolitary'] !== undefined &&
-    typeof meta['countsForSolitary'] !== 'boolean'
-  ) {
-    return 'has meta.countsForSolitary that is not true or false'
-  }
-  let { url } = meta
-  if (url !== undefined && typeof url !== 'string') {
-    return 'has meta.url that is not a string'
-  }
-  if (typeof url === 'string' && !isWebAddress(url)) {
-    return 'has meta.url that is not an http or https address'
   }
   return null
 }

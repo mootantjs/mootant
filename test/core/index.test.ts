@@ -7,9 +7,11 @@ import type {
   BatchAdapter,
   BatchSession,
   CacheInputs,
+  MutatorMeta,
   TestAdapter,
   Diagnostic,
   RunInputs,
+  Mutator,
 } from '../../core/index'
 
 import { resolveSwitchedText } from '../../core/instrument/resolve-switched-text'
@@ -81,5 +83,29 @@ describe('package entry', () => {
       (AdapterSession['diagnostics'] & {})[number]
     >().toEqualTypeOf<Diagnostic>()
     expectTypeOf<IsolatedFacts['inputs'] & {}>().toEqualTypeOf<RunInputs>()
+  })
+
+  it('gives the check of options any values and takes a text or null', () => {
+    /**
+     * Check of the options of a mutator with one option.
+     */
+    type Check = MutatorMeta<{ round: boolean }>['validateOptions'] & {}
+
+    expectTypeOf<Check>().toEqualTypeOf<
+      (
+        options: Readonly<Record<string, unknown> & { round?: unknown }>,
+      ) => string | null
+    >()
+    expectTypeOf<(options: object) => null>().toExtend<Check>()
+    expectTypeOf<(options: { round: boolean }) => null>().not.toExtend<Check>()
+    expectTypeOf<(options: { round?: boolean }) => null>().not.toExtend<Check>()
+  })
+
+  it('lets generic code give a mutator the type of one with fewer options', () => {
+    expectTypeOf(
+      <Options extends { round: boolean }>(
+        mutator: Mutator<Options>,
+      ): Mutator<{ round: boolean }> => mutator,
+    ).toBeFunction()
   })
 })

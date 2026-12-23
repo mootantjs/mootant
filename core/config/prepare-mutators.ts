@@ -3,6 +3,7 @@ import type { ActiveMutator } from '../../types/mutator/active-mutator'
 import type { Config } from '../../types/config/config'
 
 import { createMutatorRegistry } from '../plugins/create-mutator-registry'
+import { assertMutatorOptions } from '../plugins/assert-mutator-options'
 import { getUnknownIdHint } from '../plugins/get-unknown-id-hint'
 import { findClosestName } from '../text/find-closest-name'
 import { validatePlugin } from '../plugins/validate-plugin'
@@ -56,14 +57,16 @@ const RUN_PRESET_ID = 'mootant:run'
  * the mutator settings and settings of the configuration, which win. The error
  * about an unknown id tells when it starts with `./`, which only a plugin
  * writes, or names a namespace that no plugin is registered as (see
- * `getUnknownIdHint`).
+ * `getUnknownIdHint`). The options of the plugin mutators that end up on are
+ * checked last, once each (see `assertMutatorOptions`), so those of a preset
+ * that the configuration overrides are not checked.
  *
  * @param config - Plugins, presets, mutator settings and settings of the run.
- * @param origin - Where the mutator settings come from, as the message about an
- *   unknown mutator names it, such as the path of the configuration file.
+ * @param origin - Where the mutator settings come from, as the messages about
+ *   them name it, such as the path of the configuration file.
  * @returns Active mutators, settings and known mutator ids of the run.
- * @throws Error - When a plugin is invalid, or a preset or mutator id is
- *   unknown.
+ * @throws Error - When a plugin is invalid, a preset or mutator id is unknown,
+ *   or a mutator that is on rejects its options.
  */
 export function prepareMutators(
   config: MutatorConfig,
@@ -100,6 +103,13 @@ export function prepareMutators(
     settings: config.settings ?? {},
     extends: config.extends,
   })
-  let { mutators, settings } = resolvePreset(registry, RUN_PRESET_ID)
+  let { mutators, settings, sources } = resolvePreset(registry, RUN_PRESET_ID)
+  for (let active of mutators) {
+    let presetId = sources.get(active.id)!
+    assertMutatorOptions(
+      active,
+      presetId === RUN_PRESET_ID ? origin : `preset "${presetId}"`,
+    )
+  }
   return { knownMutatorIds: new Set(known), mutators, settings }
 }

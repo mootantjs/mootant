@@ -33,6 +33,7 @@ describe('validatePlugin', () => {
           meta: {
             defaultOptions: { deep: false },
             description: 'Swaps a thing.',
+            validateOptions: () => null,
             countsForSolitary: false,
           },
         },
@@ -94,6 +95,16 @@ describe('validatePlugin', () => {
       },
       'mutator "swap" has meta.defaultOptions that is not an object',
     ],
+    ...[null, true, { round: 'boolean' }].map(
+      (validateOptions): [unknown, string] => [
+        {
+          mutators: {
+            swap: { ...MUTATOR, meta: { description: 'x', validateOptions } },
+          },
+        },
+        'mutator "swap" has meta.validateOptions that is not a function',
+      ],
+    ),
     [
       {
         mutators: {

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { GitRepository } from '../helpers/create-git-repository'
+import type { Mutator } from '../../types/mutator/mutator'
 import type { Plugin } from '../../types/config/plugin'
 
 import { installFakeFileSystem } from '../helpers/install-fake-file-system'
@@ -216,6 +217,40 @@ describe('listMutants', () => {
         // spell-checker: disable-next-line
         'Unknown preset "recomended". Did you mean "recommended"? Available presets: recommended.',
       )
+    })
+
+    it('rejects options that a plugin mutator rejects and creates no visitors', async () => {
+      let create = vi.fn<Mutator['create']>(() => ({}))
+      installFakeFileSystem({ '/repo/a.ts': 'x = 1' })
+      vi.mocked(loadConfig).mockResolvedValue({
+        config: {
+          plugins: {
+            money: {
+              mutators: {
+                rounding: {
+                  meta: {
+                    validateOptions: () => '"rounds" is not an option',
+                    description: 'Rounds down.',
+                  },
+                  create,
+                },
+              },
+            },
+          },
+          mutators: { 'money/rounding': ['on', { rounds: true }] },
+        },
+        file: '/repo/mootant.config.ts',
+        directory: '/repo',
+      })
+
+      await expect(
+        listMutants({ paths: ['a.ts'], cwd: '/repo' }),
+      ).rejects.toThrow(
+        new Error(
+          'Invalid configuration in mootant.config.ts: the options of "money/rounding" are invalid: "rounds" is not an option',
+        ),
+      )
+      expect(create).not.toHaveBeenCalled()
     })
 
     it('rejects missing paths', async () => {

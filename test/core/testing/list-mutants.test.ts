@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import type { MutatorSetting } from '../../../types/mutator/mutator-setting'
 import type { ListedMutant } from '../../../types/testing/listed-mutant'
 import type { SkipCategory } from '../../../types/mutant/skip-category'
 import type { ListedFocus } from '../../../types/testing/listed-focus'
 import type { ListedSkip } from '../../../types/testing/listed-skip'
+import type { Mutator } from '../../../types/mutator/mutator'
 import type { Plugin } from '../../../types/config/plugin'
 
 import expectedStrictSkipped from '../../fixtures/list/expected-skipped-strict.json'
@@ -196,6 +198,39 @@ const FOCUSED: Plugin = {
       }),
       meta: { description: 'Forgets the dependencies.' },
     },
+  },
+}
+
+/**
+ * Mutator that rounds down in place of `Math.trunc` and, with `round`, of
+ * `Math.round`, and checks its options.
+ */
+let rounding: Mutator<{ round: boolean }> = {
+  create: vi.fn<Mutator<{ round: boolean }>['create']>(context => ({
+    CallExpression(node) {
+      let { sourceCode, options } = context
+      let callee = sourceCode.getText(node.callee)
+      let rounds = options.round && callee === 'Math.round'
+      return rounds || callee === 'Math.trunc' ?
+          [
+            {
+              text: sourceCode.getText(node).replace(callee, 'Math.floor'),
+              node,
+            },
+          ]
+        : []
+    },
+  })),
+  meta: {
+    validateOptions({ round, ...others }) {
+      let unknown = Object.keys(others).at(0)
+      if (unknown !== undefined) {
+        return `"${unknown}" is not an option, use "round"`
+      }
+      return typeof round === 'boolean' ? null : '"round" is not true or false'
+    },
+    defaultOptions: { round: false },
+    description: 'Rounds down.',
   },
 }
 
@@ -457,6 +492,50 @@ describe('listMutants', () => {
       mutants.map(mutant => [mutant.mutator, mutant.replacement]),
     ).toStrictEqual([['renamed/arguments', 'save()']])
   })
+
+  it.each<[MutatorSetting, string[]]>([
+    ['on', ['Math.trunc(b)']],
+    [
+      ['on', { round: true }],
+      ['Math.round(a)', 'Math.trunc(b)'],
+    ],
+    [['on', { round: false }], ['Math.trunc(b)']],
+  ])(
+    'lists the mutants of a plugin mutator that accepts its setting %j',
+    async (setting, originals) => {
+      let { diagnostics, mutants } = await listMutants({
+        plugins: { cash: { mutators: { rounding } } },
+        mutators: { 'cash/rounding': setting },
+        code: 'Math.round(a) + Math.trunc(b)',
+      })
+
+      expect(mutants.map(mutant => mutant.original)).toStrictEqual(originals)
+      expect(diagnostics).toStrictEqual([])
+    },
+  )
+
+  it.each<[MutatorSetting, string]>([
+    [['on', { rounds: true }], '"rounds" is not an option, use "round"'],
+    [['on', { round: 'false' }], '"round" is not true or false'],
+  ])(
+    'creates no visitors of a plugin mutator that rejects its setting %j',
+    async (setting, problem) => {
+      vi.mocked(rounding.create).mockClear()
+
+      await expect(
+        listMutants({
+          plugins: { cash: { mutators: { rounding } } },
+          mutators: { 'cash/rounding': setting },
+          code: 'Math.round(a)',
+        }),
+      ).rejects.toThrow(
+        new Error(
+          `Invalid configuration in the options of listMutants: the options of "cash/rounding" are invalid: ${problem}`,
+        ),
+      )
+      expect(rounding.create).not.toHaveBeenCalled()
+    },
+  )
 
   it('lists the removal of an argument with the argument as its focus', async () => {
     let { mutants } = await listMutants({
