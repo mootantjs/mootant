@@ -2,6 +2,7 @@ import type { IsolatedAdapter } from '../../types/adapter/test-adapter'
 import type { JestAdapterOptions } from './types/jest-adapter-options'
 
 import { startJestSession } from './start-jest-session'
+import { bindOptions } from '../shared/bind-options'
 import { version } from '../../package.json'
 
 export type { JestAdapterOptions } from './types/jest-adapter-options'
@@ -19,7 +20,7 @@ export type { JestAdapterOptions } from './types/jest-adapter-options'
  */
 export function jestAdapter(options: JestAdapterOptions = {}): IsolatedAdapter {
   return {
-    start: context => startJestSession(context, options),
+    ...bindOptions(options, startJestSession),
     name: 'jest',
     batch: false,
     version,

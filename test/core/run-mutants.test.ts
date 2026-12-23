@@ -31,6 +31,7 @@ import type {
 import type { AdapterContext } from '../../types/adapter/adapter-context'
 import type { IsolatedPlan } from '../../types/adapter/isolated-plan'
 import type { RunCacheFile } from '../../types/cache/run-cache-file'
+import type { CacheInputs } from '../../types/adapter/cache-inputs'
 import type { DrySnapshot } from '../../types/cache/dry-snapshot'
 import type { FakeWorld } from '../helpers/create-fake-adapter'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
@@ -1999,6 +2000,50 @@ describe('runMutants', () => {
       }
     })
 
+    it.each([
+      { change: 'sets', outside: false },
+      { change: 'removes', outside: true },
+      { change: 'overwrites', outside: true, left: 'any' },
+    ])(
+      'starts the test runner once a variable that the configuration $change as it loads has another value',
+      async ({ outside, left }) => {
+        /**
+         * Runs the project in a process of its own, as far as the variable
+         * goes: it has the value only before the configuration loads or only
+         * after.
+         *
+         * @param suite - Value of the variable.
+         * @returns Whether the test runner started.
+         */
+        async function runSuite(suite: string): Promise<boolean> {
+          vi.stubEnv('MOOTANT_SUITE', outside ? suite : undefined)
+          vi.mocked(loadConfig).mockImplementationOnce(() => {
+            vi.stubEnv('MOOTANT_SUITE', outside ? left : suite)
+            return Promise.resolve(null)
+          })
+          try {
+            let { fake } = await run(
+              createWorld({
+                onDry: result => {
+                  vi.stubEnv('NODE_ENV', 'set by the test runner')
+                  return result
+                },
+              }),
+            )
+            return fake.context !== null
+          } finally {
+            /* Cspell:disable-next-line */
+            vi.unstubAllEnvs()
+          }
+        }
+
+        await expect(runSuite('strict')).resolves.toBe(true)
+        await expect(runSuite('strict')).resolves.toBe(false)
+        await expect(runSuite('quick')).resolves.toBe(true)
+        await expect(runSuite('quick')).resolves.toBe(false)
+      },
+    )
+
     it('falls back to the test runner when the saved dry run cannot be replayed', async () => {
       await run(createWorld())
       let snapshot = JSON.parse(
@@ -2581,6 +2626,159 @@ describe('runMutants', () => {
         cwd.mockRestore()
       }
     })
+
+    it('starts the test runner for other settings of the adapter, and not for equal ones', async () => {
+      /**
+       * Runs the project with an adapter that tells settings.
+       *
+       * @param settings - Settings of the adapter.
+       * @returns Whether the test runner started.
+       */
+      async function runWith(settings: unknown): Promise<boolean> {
+        let { fake } = await run(createWorld({ settings }))
+        return fake.context !== null
+      }
+
+      await expect(runWith({ files: ['a', 'b'] })).resolves.toBe(true)
+      await expect(runWith({ files: ['a', 'b'] })).resolves.toBe(false)
+      await expect(runWith({ files: ['b', 'a'] })).resolves.toBe(true)
+      await expect(runWith({ files: ['b', 'a'] })).resolves.toBe(false)
+      await expect(runWith({ files: ['a', 'b'] })).resolves.toBe(true)
+    })
+
+    it('saves the settings of the adapter and of its session only as hashes', async () => {
+      let secret = { env: { TOKEN: 'secret-value' } }
+      let world = createWorld({
+        cacheInputs: { settings: secret, files: [] },
+        settings: secret,
+      })
+      await run(world)
+      let saved = [
+        await readFile(snapshotFile(), 'utf8'),
+        await readFile(cacheFile(), 'utf8'),
+      ]
+      let { fake } = await run(world)
+
+      expect(saved.join('\n')).not.toContain('secret-value')
+      expect(fake.context).toBeNull()
+    })
+
+    it('saves no dry run when the settings of the adapter changed while it ran', async () => {
+      let world = createWorld({
+        onIsolated: result => {
+          world.settings = { port: 2 }
+          return result
+        },
+        settings: { port: 1 },
+      })
+      await run(createWorld({ settings: { port: 2 } }))
+      await rm(cacheFile())
+      await run(world)
+
+      await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
+
+      let { fake } = await run(createWorld({ settings: { port: 1 } }))
+
+      expect(fake.context).not.toBeNull()
+      expect(fake.calls.isolated).toStrictEqual([])
+    })
+
+    it('saves no dry run when the adapter started with other settings than it told at first, even once they are back', async () => {
+      let quick = { files: ['quick'] }
+      let world = createWorld({ settings: quick })
+      await run(createWorld({ settings: { files: ['all'] } }))
+      await run(world, {
+        onProgress: event => {
+          if (event.kind === 'note' && event.message.includes('dry run')) {
+            world.settings = { files: ['strict'] }
+          } else if (event.kind === 'dry-end') {
+            world.settings = quick
+          }
+        },
+      })
+
+      await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
+    })
+
+    it('asks for the settings in the same step as it starts the adapter', async () => {
+      let { adapter } = createFakeAdapter(createWorld())
+      let { start } = adapter
+      let steps: boolean[] = []
+      let told = false
+      adapter.getSessionSettings = () => {
+        told = true
+        queueMicrotask(() => {
+          told = false
+        })
+        return {}
+      }
+      adapter.start = context => {
+        steps.push(told)
+        return start(context)
+      }
+      await run(createWorld(), { builtIns: createBuiltIns('fake', adapter) })
+
+      expect(steps).toStrictEqual([true])
+    })
+
+    it('counts cache inputs that the object of a session does not own, as the getters of a class', async () => {
+      let files = [
+        { file: path.join(root, 'test/math.test.ts'), environment: ['SUITE'] },
+      ]
+      /**
+       * Runs the project with an adapter that has no `getSessionSettings`.
+       *
+       * @param suite - Hash of the value of `SUITE`.
+       * @returns Whether a mutant ran.
+       */
+      async function runSuite(suite: string): Promise<boolean> {
+        let given = {
+          environment: { '': { SUITE: suite } },
+          settings: null,
+          files: [],
+        }
+        let { fake } = await run(
+          createWorld({
+            cacheInputs: Object.create(given) as CacheInputs,
+            settings: null,
+            files,
+          }),
+        )
+        return fake.calls.isolated.length > 0
+      }
+
+      await expect(runSuite('strict')).resolves.toBe(true)
+      await expect(runSuite('strict')).resolves.toBe(false)
+      await expect(runSuite('quick')).resolves.toBe(true)
+    })
+
+    it.each<[string, unknown]>([
+      ['has no getSessionSettings', null],
+      ['tells a promise', Promise.resolve({ files: ['a'] })],
+      ['tells a function', { setup: () => 1, files: ['a'] }],
+      ['nests the undefined of one that cannot tell', { inner: undefined }],
+      ['nests the null of one that cannot tell', { inner: null }],
+      [
+        'gives an item of an array through a getter',
+        Object.defineProperty([], 0, { enumerable: true, get: () => 'a' }),
+      ],
+    ])(
+      'starts an adapter that %s in every run, reuses its verdicts and saves no dry run',
+      async (_name, settings) => {
+        let first = await runNoted(createWorld({ settings }))
+        let second = await runNoted(createWorld({ settings }))
+
+        expect(first.fake.context).not.toBeNull()
+        expect(first.notes).toStrictEqual([])
+        expect(second.fake.context).not.toBeNull()
+        expect(second.fake.calls.isolated).toStrictEqual([])
+        expect(second.result.runs).toStrictEqual({ dry: 1 })
+        expect(second.notes).toStrictEqual([
+          'Reused cached verdicts for 3 of 4 mutants.',
+        ])
+        await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
+      },
+    )
 
     it('counts the time it takes to save the dry run in the last phase', async () => {
       let actual = await vi.importActual<{

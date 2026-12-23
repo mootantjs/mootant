@@ -21,6 +21,7 @@ import { getComponentFramework } from './parser/get-component-framework'
 import { createSnapshotSession } from './cache/create-snapshot-session'
 import { checkSurvivorTypes } from './typecheck/check-survivor-types'
 import { selectChangedMutants } from './files/select-changed-mutants'
+import { hashAdapterSettings } from './cache/hash-adapter-settings'
 import { createDryReuseMiss } from './cache/create-dry-reuse-miss'
 import { getDrySnapshotPath } from './cache/get-dry-snapshot-path'
 import { loadSvelteCompiler } from './parser/load-svelte-compiler'
@@ -219,8 +220,10 @@ interface DrySnapshots {
   tree(): Promise<ProjectTree | null>
 
   /**
-   * Environment variables of the main process as the run started, before the
-   * test runner could set any.
+   * Environment variables of the main process, each with its value as the run
+   * started and once the configuration loaded, as JSON text, before the test
+   * runner could set any. The configuration may set a variable, and it may hand
+   * on the value of one that it then changes or removes.
    */
   environment: NodeJS.ProcessEnv
 
@@ -229,6 +232,12 @@ interface DrySnapshots {
    * run with the test runner, which saves its own.
    */
   replay: DrySnapshot | null
+
+  /**
+   * Hash of the settings of the adapter as the run looks for a saved dry run
+   * (`hashAdapterSettings`).
+   */
+  settings: string
 }
 
 /**
@@ -277,13 +286,14 @@ interface Executed {
  * survivors in TypeScript files of a project with `tsconfig.json` are checked
  * with the project's TypeScript, and those whose mutant adds a type error end
  * with `CompileError` (`checkSurvivorTypes`), never cached, in replayed runs
- * too; its time joins the total. Unless the cache is off, in fast mode, or with
- * `--since` or `--mutant`, a run first tries to decide its mutants from the dry
- * run an earlier run saved and cached verdicts, without starting the test
- * runner (`replayDrySnapshot`); a run that starts it hashes everything under
- * the project root first, and once its session closed with nothing to tell,
- * saves its own dry run, leaving out its work directory, which may lie in the
- * project, or removes the saved one when it cannot be replayed
+ * too; its time joins the total. Unless the cache is off, in fast mode, with
+ * `--since` or `--mutant`, or with an adapter that cannot tell its settings
+ * before it starts (`hashAdapterSettings`), a run first tries to decide its
+ * mutants from the dry run an earlier run saved and cached verdicts, without
+ * starting the test runner (`replayDrySnapshot`); a run that starts it hashes
+ * everything under the project root first, and once its session closed with
+ * nothing to tell, saves its own dry run, leaving out its work directory, which
+ * may lie in the project, or removes the saved one when it cannot be replayed
  * (`saveDrySnapshot`), with a note that names a path that changed during the
  * run; the time it takes counts in the isolated phase. With parallel units, an
  * adapter that runs them may run the isolated units of one test file at the
@@ -445,10 +455,24 @@ export async function runMutants(
     tree ??= hashProjectTree(root, outputs)
     return tree
   }
-  let snapshots: DrySnapshots | null =
+  let settings =
     !fast && !picked && since === null && runSettings.cache ?
-      { tree: hashTree, replay: null, environment }
+      hashAdapterSettings(adapter)
     : null
+  let snapshots: DrySnapshots | null =
+    settings === null ? null : (
+      {
+        environment: Object.fromEntries(
+          Object.keys({ ...environment, ...process.env }).map(name => [
+            name,
+            JSON.stringify([environment[name], process.env[name]]),
+          ]),
+        ),
+        tree: hashTree,
+        replay: null,
+        settings,
+      }
+    )
   let shared = {
     diagnostics: listing.diagnostics,
     listed: listing.files,
@@ -492,6 +516,12 @@ export async function runMutants(
   try {
     let switched: SwitchedFile[] = []
     let live: { state: RunState | null } = { state: null }
+    /**
+     * Asked in the same step as the start, so nothing can change the settings
+     * between the two.
+     */
+    let unchanged =
+      settings !== null && hashAdapterSettings(adapter) === settings
     let opened = await adapter.start({
       onUnitEnd:
         options.onProgress === undefined ?
@@ -527,7 +557,13 @@ export async function runMutants(
         assertBatchSession(opened, adapter.name)
       }
       let session = guardSession(opened, signal)
-      executed = await execute({ ...shared, switched, session, live })
+      executed = await execute({
+        ...shared,
+        snapshots: unchanged ? snapshots : null,
+        switched,
+        session,
+        live,
+      })
     } catch (error) {
       try {
         await opened.close()
@@ -607,9 +643,13 @@ export async function runMutants(
  * @param context.live - Holder of the state of the run once it exists, so the
  *   units that end count in the live verdict counts.
  * @param context.snapshots - How the run reuses and saves its dry run, or null
- *   for a run that does neither. A run that replays a saved dry run whose
- *   inputs `replayDrySnapshot` checked, with a session that runs nothing
- *   (`createSnapshotSession`), compares its key first and throws
+ *   for a run that does neither, such as one whose adapter started with other
+ *   settings than it told before (`hashAdapterSettings`): the key would put its
+ *   dry run under settings it did not run with. For the same reason a run does
+ *   not save its dry run when the settings differ once its mutants ended, as
+ *   when a wrapper sets an option in its `start`. A run that replays a saved
+ *   dry run whose inputs `replayDrySnapshot` checked, with a session that runs
+ *   nothing (`createSnapshotSession`), compares its key first and throws
  *   (`createDryReuseMiss`) when it differs or a mutant needs the test runner.
  * @returns Result of the run, with its dry run to save when it may be replayed.
  * @throws Error - Named `DryReuseMissError` (`createDryReuseMiss`) when a
@@ -686,6 +726,7 @@ async function execute(context: {
           concurrency: runSettings.concurrency,
           parallelUnits: context.parallelUnits,
         },
+        settings: snapshots.settings,
         switched: context.switched,
         adapter: context.adapter,
         related,
@@ -748,6 +789,7 @@ async function execute(context: {
     stored === null ?
       { warning: null, inputs: null, cache: null }
     : await prepareRunCache({
+        saved: replay === null ? null : replay.session.inputs,
         switched: context.switched.map(entry => entry.file),
         parallelUnits: context.parallelUnits,
         incremental: runSettings.incremental,
@@ -839,7 +881,11 @@ async function execute(context: {
     })
     if (skipped !== null) {
       diagnostics.push(skipped)
-    } else if (snapshots !== null && replay === null) {
+    } else if (
+      snapshots !== null &&
+      replay === null &&
+      hashAdapterSettings(context.adapter) === snapshots.settings
+    ) {
       snapshot = createDrySnapshot({
         environment: snapshots.environment,
         tree: await snapshots.tree(),

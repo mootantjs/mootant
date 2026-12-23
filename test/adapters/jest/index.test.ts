@@ -20,6 +20,7 @@ import path from 'node:path'
 
 import type { IsolatedAdapter } from '../../../types/adapter/test-adapter'
 import type { DryRunResult } from '../../../types/adapter/dry-run-result'
+import type { JestAdapterOptions } from '../../../adapters/jest/index'
 import type { RunEvent } from '../../../types/run/run-event'
 
 import { createJestReferenceArguments } from '../../helpers/create-jest-reference-arguments'
@@ -28,6 +29,7 @@ import { runJestBothWays } from '../../helpers/run-jest-both-ways'
 import { runOnWorker } from '../../../adapters/jest/run-on-worker'
 import { createJestScope } from '../../helpers/create-jest-scope'
 import { getTestId } from '../../../adapters/shared/get-test-id'
+import { listOptionKeys } from '../../helpers/list-option-keys'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { shortenDryRuns } from '../../helpers/shorten-dry-runs'
 import { getJestMajors } from '../../helpers/get-jest-majors'
@@ -151,6 +153,20 @@ describe('jestAdapter', { timeout: 60_000 }, () => {
     expect(jestAdapter()).toMatchObject({ name: 'jest', batch: false, version })
     expect(jestAdapter()).not.toHaveProperty('parallelUnits')
     expectTypeOf(jestAdapter).returns.toEqualTypeOf<IsolatedAdapter>()
+  })
+
+  it('gives a saved dry run another key with any other option', () => {
+    let keys = listOptionKeys<JestAdapterOptions>(
+      jestAdapter,
+      { env: { MODE: 'a' }, freshWorkers: true, command: 'jest' },
+      {
+        command: 'jest --config jest.unit.js',
+        freshWorkers: false,
+        env: { MODE: 'b' },
+      },
+    )
+
+    expect([...new Set(keys)]).toHaveLength(5)
   })
 
   it.each([

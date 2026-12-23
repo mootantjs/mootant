@@ -10,6 +10,8 @@ describe('vitestAdapter', () => {
       args: [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run'],
       timeout: 20_000,
     }),
+    createFileAdapter: name =>
+      vitestAdapter({ config: `vitest.${name}.config.js` }),
     createAdapter: () => vitestAdapter(),
     packages: { vitest: 'vitest' },
     variant: 'vitest',

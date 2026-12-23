@@ -30,7 +30,7 @@ let snapshot: DrySnapshot = {
     errors: [],
   },
   session: {
-    inputs: { settings: {}, files: [] },
+    inputs: { settings: 'hash', environment: {}, files: [] },
     diagnostics: [],
     version: null,
     workers: null,

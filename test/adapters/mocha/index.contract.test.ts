@@ -41,6 +41,8 @@ describe('mochaAdapter', () => {
       packages: {
         mocha: { 10: 'mocha-10', 11: 'mocha-11', 12: 'mocha' }[major],
       },
+      createFileAdapter: name =>
+        mochaAdapter({ command: `mocha test/${name}.test.js` }),
       createAdapter: () => mochaAdapter(),
       variant: 'mocha',
     })

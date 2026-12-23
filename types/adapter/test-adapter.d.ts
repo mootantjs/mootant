@@ -56,6 +56,26 @@ interface AdapterFields {
   start(context: AdapterContext): Promise<AdapterSession>
 
   /**
+   * Tells what a session started at the moment of the call would run the tests
+   * with beyond the files of the project and the environment variables set by
+   * then, such as the options of the factory, in strings, booleans, finite
+   * numbers, arrays and plain objects. A run reuses the dry run an earlier run
+   * saved, without starting the adapter, only while the value is the same. It
+   * asks again right before `start` and after the last mutant, and saves its
+   * own dry run only if the value stayed the same; a session should run with a
+   * copy of what was told, since a change that is undone by the end goes
+   * unseen. Nothing but a hash of the value is saved. Optional: without it, or
+   * when it throws or its value is or holds anything else, such as undefined,
+   * null, a function or a promise, the adapter cannot tell, so every run starts
+   * it. Cached verdicts do not depend on the value: what changes them belongs
+   * in `AdapterSession.cacheInputs` too. An adapter that takes over the members
+   * of another one with a `start` of its own needs a `getSessionSettings` of
+   * its own, which holds what the other one tells, as it is, in a member of its
+   * value, since undefined leaves no trace in a spread or in JSON text.
+   */
+  getSessionSettings?(): unknown
+
+  /**
    * Whether the adapter runs isolated units of one test file at the same time
    * when the context allows it (`AdapterContext.parallelUnits`). Optional;
    * without it the core never allows it, and a run that asks for it notes so.

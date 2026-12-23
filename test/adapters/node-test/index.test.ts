@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type * as SpareProcesses from '../../../adapters/shared/create-spare-processes'
+import type { NodeTestAdapterOptions } from '../../../adapters/node-test/index'
 import type { AdapterSession } from '../../../types/adapter/adapter-session'
 import type { MutantResult } from '../../../types/run/mutant-result'
 import type { RunInputs } from '../../../types/adapter/run-inputs'
@@ -38,6 +39,7 @@ import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { createWorkDirectory } from '../../../core/run/create-work-directory'
 import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
 import { nodeTestAdapter } from '../../../adapters/node-test/index'
+import { listOptionKeys } from '../../helpers/list-option-keys'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { shortenDryRuns } from '../../helpers/shorten-dry-runs'
 import { describeMutant } from '../../helpers/describe-mutant'
@@ -308,6 +310,28 @@ describe('nodeTestAdapter', () => {
     await nodeTestAdapter().start(context)
 
     expect(vi.mocked(startNodeTestSession).mock.calls[1]![1]).toStrictEqual({})
+  })
+
+  it('gives a saved dry run another key with any other option', () => {
+    let keys = listOptionKeys<NodeTestAdapterOptions>(
+      nodeTestAdapter,
+      {
+        execArgv: ['--conditions=a', '--conditions=b'],
+        files: ['test/a.test.js', 'test/b.test.js'],
+        env: { MODE: 'a' },
+        node: '/a/node',
+        command: 'bnt',
+      },
+      {
+        execArgv: ['--conditions=b', '--conditions=a'],
+        files: ['test/b.test.js', 'test/a.test.js'],
+        command: 'node --test',
+        env: { MODE: 'b' },
+        node: '/b/node',
+      },
+    )
+
+    expect([...new Set(keys)]).toHaveLength(7)
   })
 
   describe('dry runs', () => {

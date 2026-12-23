@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { CacheInputs } from '../../../types/adapter/cache-inputs'
+import type { HashedInputs } from '../../../types/cache/hashed-inputs'
 import type { FileMutants } from '../../../types/mutant/file-mutants'
 import type { StoredCache } from '../../../types/cache/stored-cache'
 import type { Diagnostic } from '../../../types/mutant/diagnostic'
@@ -23,6 +24,7 @@ import type { RunCache } from '../../../types/cache/run-cache'
 
 import { createTestRun, TEST_LIMITS } from '../../helpers/create-test-run'
 import { prepareRunCache } from '../../../core/cache/prepare-run-cache'
+import { createDigest } from '../../../core/cache/create-digest'
 
 vi.mock(import('node:fs/promises'), async importOriginal => {
   let actual = await importOriginal()
@@ -43,6 +45,8 @@ let root = ''
  * @param world - Changes to the simulated project.
  * @param run - How the run goes.
  * @param run.stored - Entries and inputs of the cache file; empty by default.
+ * @param run.saved - What the session of a replayed dry run said verdicts
+ *   depend on; the session is asked by default.
  * @param run.started - Start of the run; by default no file changed during it.
  * @param run.incremental - Whether the run is incremental; false by default.
  * @param run.parallelUnits - Whether units of one test file run at once; left
@@ -56,6 +60,7 @@ async function prepare(
     parallelUnits?: boolean
     incremental?: boolean
     stored?: StoredCache
+    saved?: HashedInputs
     started?: number
     fast?: boolean
   } = {},
@@ -65,6 +70,7 @@ async function prepare(
     started = Number.POSITIVE_INFINITY,
     incremental = false,
     parallelUnits,
+    saved = null,
     fast = false,
   } = run
   let file = path.join(root, 'a.test.ts')
@@ -104,6 +110,7 @@ async function prepare(
     session,
     started,
     now: 1,
+    saved,
     fast,
     root,
     dry,
@@ -173,6 +180,20 @@ function createInputs(): CacheInputs {
   }
 }
 
+/**
+ * Builds what the cache keeps of what a session said.
+ *
+ * @param inputs - Cache inputs of the session.
+ * @returns The inputs with a hash in place of the settings.
+ */
+function hashInputs(inputs: CacheInputs): HashedInputs {
+  return {
+    environment: {},
+    ...inputs,
+    settings: createDigest([inputs.settings]),
+  }
+}
+
 describe('prepareRunCache', () => {
   beforeAll(async () => {
     root = await realpath(await mkdtemp(path.join(tmpdir(), 'mootant-prep-')))
@@ -197,7 +218,7 @@ describe('prepareRunCache', () => {
         await prepare({
           cacheInputs: {
             files: [path.join(root, 'vitest.config.ts')],
-            settings: {},
+            settings: undefined,
           },
         })
       ).cache,
@@ -363,6 +384,37 @@ describe('prepareRunCache', () => {
     await expect(reuses(cache!, withMode('m2'))).resolves.toBe(false)
   })
 
+  it('takes the cache inputs by name, so members the object does not own, as the getters of a class, count and others do not', async () => {
+    let given = createInputs()
+    let { inputs, cache } = await prepare({
+      cacheInputs: Object.assign(Object.create(given) as CacheInputs, {
+        command: 'node --test --token=secret-value',
+      }),
+    })
+
+    expect(inputs).toStrictEqual(hashInputs(given))
+    await expect(reuses(cache!)).resolves.toBe(true)
+  })
+
+  it('takes what a replayed dry run saved instead of asking the session', async () => {
+    let file = path.join(root, 'a.test.ts')
+    let { state } = await createTestRun(
+      { tests: [{ covers: ['m1'], id: 'a1', file }] },
+      { mutants: ['m1'], isolate: true },
+    )
+    let { inputs, cache } = await prepare({
+      cacheInputs: { ...createInputs(), settings: { pool: 'forks' } },
+    })
+    let stored = { entries: cache!.entries, inputs: cache!.inputs }
+    let replayed = await prepare({}, { saved: inputs!, stored })
+
+    expect(replayed.inputs).toBe(inputs)
+    expect(replayed.cache!.lookupUnit(state.mutants.get('m1')!, file)).toBe(
+      'survived',
+    )
+    await expect(reuses(stored)).resolves.toBe(false)
+  })
+
   it('gives no cache and no warning without cache inputs or test file dependencies', async () => {
     await expect(prepare({ cacheInputs: undefined })).resolves.toStrictEqual({
       warning: null,
@@ -374,7 +426,7 @@ describe('prepareRunCache', () => {
         files: [{ file: path.join(root, 'a.test.ts'), dependencies: null }],
       }),
     ).resolves.toStrictEqual({
-      inputs: createInputs(),
+      inputs: hashInputs(createInputs()),
       warning: null,
       cache: null,
     })
@@ -409,14 +461,14 @@ describe('prepareRunCache', () => {
     await expect(
       prepare({ files: [{ dependencies: ['/dev/null'], file: a }] }),
     ).resolves.toStrictEqual({
-      inputs: createInputs(),
+      inputs: hashInputs(createInputs()),
       warning: device,
       cache: null,
     })
     await expect(prepare({ cacheInputs: inputs })).resolves.toStrictEqual({
+      inputs: hashInputs(inputs),
       warning: device,
       cache: null,
-      inputs,
     })
   })
 
@@ -503,7 +555,7 @@ describe('prepareRunCache', () => {
         ),
       ).resolves.toStrictEqual({
         warning: skipped(`helper.ts ${reason}`),
-        inputs: createInputs(),
+        inputs: hashInputs(createInputs()),
         cache: null,
       })
 
@@ -516,7 +568,7 @@ describe('prepareRunCache', () => {
         ),
       ).resolves.toStrictEqual({
         warning: skipped(`the root of the project ${reason}`),
-        inputs: createInputs(),
+        inputs: hashInputs(createInputs()),
         cache: null,
       })
 
@@ -526,7 +578,7 @@ describe('prepareRunCache', () => {
         prepare({}, { started: Date.now() + 1 }),
       ).resolves.toStrictEqual({
         warning: skipped(`vitest.config.ts ${reason}`),
-        inputs: createInputs(),
+        inputs: hashInputs(createInputs()),
         cache: null,
       })
     } finally {

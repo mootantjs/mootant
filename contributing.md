@@ -261,6 +261,7 @@ adapter happens to do. The scenarios live in
   hand, also in fast mode (adapters with `batch`) and with parallel units
   (adapters with `parallelUnits`);
 - units of one test file never at the same time without parallel units;
+- a saved dry run reused only with the same options of the adapter;
 - a load error, a failed suite hook, a suite hook past its own timeout, a test
   within its own timeout in the dry run, an endless loop, a process crash and a
   one-off kill from outside;
@@ -271,8 +272,9 @@ adapter happens to do. The scenarios live in
 
 The fixture has one `src/`, one `lib/` and a folder of equivalent tests per test
 runner, with the same test and suite names. Each run of mootant happens once per
-test file, on its own copy, and the scenarios read its results and what the
-adapter reported through the public contract.
+test file, on its own copy (the runs that reuse a dry run share one), and the
+scenarios read its results and what the adapter reported through the public
+contract.
 
 When an adapter breaks the contract in a known way, its test file passes the
 scenario to `describeAdapterContract` as a divergence, with a reference: a bug,
@@ -288,8 +290,9 @@ To add an adapter:
    `test/setup.js` and a default test timeout of 1 second.
 2. Add `test/adapters/<adapter>/index.contract.test.ts` with one `describe`
    named after the factory of the adapter. It calls `describeAdapterContract`
-   with the folder, the packages the copies link to, how to create the adapter
-   and how a plain run of the test runner goes.
+   with the folder, the packages the copies link to, how to create the adapter,
+   also with options that run one test file, and how a plain run of the test
+   runner goes.
 3. Run the file alone:
    `pnpm exec vitest --run test/adapters/<adapter>/index.contract.test.ts`. Fix
    each failing scenario in the adapter, or add it as a divergence with a

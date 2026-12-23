@@ -13,9 +13,13 @@ describe('validateAdapter', () => {
 
     expect(validateAdapter(adapter, 'jest-like')).toBe(adapter)
 
-    let parallel = { ...adapter, parallelUnits: true }
+    let full = {
+      ...adapter,
+      getSessionSettings: () => ({}),
+      parallelUnits: true,
+    }
 
-    expect(validateAdapter(parallel, 'jest-like')).toBe(parallel)
+    expect(validateAdapter(full, 'jest-like')).toBe(full)
   })
 
   it.each<[unknown, string]>([
@@ -37,6 +41,10 @@ describe('validateAdapter', () => {
     [
       { start: () => null, parallelUnits: 1, name: 'jest', batch: true },
       '"parallelUnits" must be true or false',
+    ],
+    [
+      { getSessionSettings: {}, start: () => null, name: 'jest', batch: true },
+      '"getSessionSettings" must be a function',
     ],
   ])('rejects %o', (value, problem) => {
     expect(() => validateAdapter(value, 'acme')).toThrow(

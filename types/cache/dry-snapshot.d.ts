@@ -1,6 +1,6 @@
 import type { DryRunResult } from '../adapter/dry-run-result'
-import type { CacheInputs } from '../adapter/cache-inputs'
 import type { Diagnostic } from '../mutant/diagnostic'
+import type { HashedInputs } from './hashed-inputs'
 
 /**
  * What a run saw of its test runner up to the end of its dry phase, saved next
@@ -18,7 +18,7 @@ export interface DrySnapshot {
     diagnostics: Diagnostic[]
     version: string | null
     workers: number | null
-    inputs: CacheInputs
+    inputs: HashedInputs
   }
 
   /**
@@ -33,12 +33,12 @@ export interface DrySnapshot {
   }
 
   /**
-   * Environment variables of the main process as the run started, before the
-   * test runner could set any (`listVariableHashes`): each one test code read,
-   * in the dry run or in a unit whose evidence the cache holds, and `*` for all
-   * but those that change from shell to shell, with the hash of the value, or
-   * null when unset, as the names of other values (`DryFile.environment`)
-   * always are.
+   * Environment variables of the main process, each with its value as the run
+   * started and once the configuration loaded, before the test runner could set
+   * any (`listVariableHashes`): each one test code read, in the dry run or in a
+   * unit whose evidence the cache holds, and `*` for all but those that change
+   * from shell to shell, with a hash of both values, or null when unset, as the
+   * names of other values (`DryFile.environment`) always are.
    */
   variables: [string, string | null][]
 

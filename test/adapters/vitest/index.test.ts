@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
+import type { VitestAdapterOptions } from '../../../adapters/vitest/index'
 import type { BatchSession } from '../../../types/adapter/adapter-session'
 import type { MutantResult } from '../../../types/run/mutant-result'
 
 import { startVitestSession } from '../../../adapters/vitest/start-vitest-session'
 import { createWorkDirectory } from '../../../core/run/create-work-directory'
+import { listOptionKeys } from '../../helpers/list-option-keys'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { vitestAdapter } from '../../../adapters/vitest/index'
 import { runMutants } from '../../../core/run-mutants'
@@ -197,6 +199,16 @@ describe('vitestAdapter', () => {
     await vitestAdapter().start(context)
 
     expect(startVitestSession).toHaveBeenLastCalledWith(context, {})
+  })
+
+  it('gives a saved dry run another key with any other option', () => {
+    let keys = listOptionKeys<VitestAdapterOptions>(
+      vitestAdapter,
+      { config: 'vitest.unit.ts' },
+      { config: 'vitest.e2e.ts' },
+    )
+
+    expect([...new Set(keys)]).toHaveLength(3)
   })
 
   it('runs every mutant of a project isolated by default', async () => {

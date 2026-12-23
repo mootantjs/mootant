@@ -11,6 +11,15 @@ import { createDrySnapshot } from '../../../core/cache/create-dry-snapshot'
 import { CACHE_VERSION } from '../../../core/cache/cache-version'
 
 /**
+ * What the session of the runs said every verdict depends on.
+ */
+let inputs = {
+  settings: 'hash of the settings',
+  files: ['/p/vitest.config.ts'],
+  environment: {},
+}
+
+/**
  * Warning of a session that started.
  */
 let warning: Diagnostic = {
@@ -94,10 +103,10 @@ function create(
       changes.tree === undefined ?
         { entries: new Map(), hash: 'tree' }
       : changes.tree,
-    inputs: { files: ['/p/vitest.config.ts'], settings: { pool: 'forks' } },
     environment: { HOME: '/home', MODE: 'test', PWD: '/p' },
     testFiles: ['/p/a.test.ts', '/p/b.test.ts'],
     key: 'key',
+    inputs,
   })
 }
 
@@ -136,12 +145,6 @@ describe('createDrySnapshot', () => {
         ['/p/src/b.ts', 'hs'],
         ['/p/vitest.config.ts', null],
       ],
-      session: {
-        inputs: { files: ['/p/vitest.config.ts'], settings: { pool: 'forks' } },
-        diagnostics: [warning],
-        version: '5.0.0',
-        workers: 3,
-      },
       phase: {
         dry: expect.objectContaining({ mismatched: [] }) as never,
         errors: [['src/c.ts', 'broken']],
@@ -152,6 +155,12 @@ describe('createDrySnapshot', () => {
         MODE: 'test',
         PWD: '/p',
       }),
+      session: {
+        diagnostics: [warning],
+        version: '5.0.0',
+        workers: 3,
+        inputs,
+      },
       testFiles: ['/p/a.test.ts', '/p/b.test.ts'],
       version: CACHE_VERSION,
       tree: 'tree',
@@ -170,10 +179,10 @@ describe('createDrySnapshot', () => {
     expect(
       create({ session: { listTestFiles: () => [] } as never })!.session,
     ).toStrictEqual({
-      inputs: { files: ['/p/vitest.config.ts'], settings: { pool: 'forks' } },
       diagnostics: [],
       version: null,
       workers: null,
+      inputs,
     })
   })
 

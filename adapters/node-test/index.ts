@@ -2,6 +2,7 @@ import type { NodeTestAdapterOptions } from './types/node-test-adapter-options'
 import type { IsolatedAdapter } from '../../types/adapter/test-adapter'
 
 import { startNodeTestSession } from './start-node-test-session'
+import { bindOptions } from '../shared/bind-options'
 import { version } from '../../package.json'
 
 export type { NodeTestAdapterOptions } from './types/node-test-adapter-options'
@@ -19,7 +20,7 @@ export function nodeTestAdapter(
   options: NodeTestAdapterOptions = {},
 ): IsolatedAdapter {
   return {
-    start: context => startNodeTestSession(context, options),
+    ...bindOptions(options, startNodeTestSession),
     parallelUnits: true,
     name: 'node-test',
     batch: false,

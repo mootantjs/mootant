@@ -2,6 +2,7 @@ import type { MochaAdapterOptions } from './types/mocha-adapter-options'
 import type { IsolatedAdapter } from '../../types/adapter/test-adapter'
 
 import { startMochaSession } from './start-mocha-session'
+import { bindOptions } from '../shared/bind-options'
 import { version } from '../../package.json'
 
 export type { MochaAdapterOptions } from './types/mocha-adapter-options'
@@ -20,7 +21,7 @@ export function mochaAdapter(
   options: MochaAdapterOptions = {},
 ): IsolatedAdapter {
   return {
-    start: context => startMochaSession(context, options),
+    ...bindOptions(options, startMochaSession),
     parallelUnits: true,
     name: 'mocha',
     batch: false,

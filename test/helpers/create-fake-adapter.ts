@@ -87,6 +87,12 @@ export interface FakeWorld {
   unserved?: string[]
 
   /**
+   * What the adapter tells before it starts (`getSessionSettings`), an empty
+   * object when omitted; with null it has no `getSessionSettings`.
+   */
+  settings?: unknown
+
+  /**
    * Ids of the mutants the runner evaluates outside its workers.
    */
   outside?: string[]
@@ -301,6 +307,10 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
     adapter: {
       ...(world.parallelUnits !== undefined && {
         parallelUnits: world.parallelUnits,
+      }),
+      ...(world.settings !== null && {
+        getSessionSettings: () =>
+          world.settings === undefined ? {} : world.settings,
       }),
       start: context => {
         fake.context = context

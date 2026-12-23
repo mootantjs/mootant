@@ -2,6 +2,7 @@ import type { VitestAdapterOptions } from './types/vitest-adapter-options'
 import type { BatchAdapter } from '../../types/adapter/test-adapter'
 
 import { startVitestSession } from './start-vitest-session'
+import { bindOptions } from '../shared/bind-options'
 import { version } from '../../package.json'
 
 export type { VitestAdapterOptions } from './types/vitest-adapter-options'
@@ -18,7 +19,7 @@ export function vitestAdapter(
   options: VitestAdapterOptions = {},
 ): BatchAdapter {
   return {
-    start: context => startVitestSession(context, options),
+    ...bindOptions(options, startVitestSession),
     parallelUnits: true,
     name: 'vitest',
     batch: true,

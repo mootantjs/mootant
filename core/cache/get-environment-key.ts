@@ -40,9 +40,10 @@ interface EnvironmentInput {
   limits: LimitSettings
 
   /**
-   * Settings of the test runner that change verdicts (`CacheInputs`).
+   * Settings of the test runner that change verdicts, as the cache keeps them
+   * (`HashedInputs`).
    */
-  settings: unknown
+  settings: string
 
   /**
    * Absolute paths of the files every verdict depends on, such as the test
@@ -84,7 +85,7 @@ export function getEnvironmentKey(input: EnvironmentInput): string {
     RUNTIME_VERSION,
     input.runner,
     files,
-    input.settings ?? null,
+    input.settings,
     input.limits,
     input.mutators,
     process.versions.node.split('.', 1)[0],

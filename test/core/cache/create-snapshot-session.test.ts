@@ -8,24 +8,24 @@ import { createDryReuseMiss } from '../../../core/cache/create-dry-reuse-miss'
 /**
  * Builds a saved dry run with the given session.
  *
- * @param session - Session of the saved run.
+ * @param session - Session of the saved run, without its inputs.
  * @returns The saved dry run.
  */
-function createSnapshot(session: DrySnapshot['session']): DrySnapshot {
+function createSnapshot(
+  session: Omit<DrySnapshot['session'], 'inputs'>,
+): DrySnapshot {
   return { testFiles: ['/p/a.test.ts'], session } as DrySnapshot
 }
 
 describe('createSnapshotSession', () => {
   it('tells what the saved session told', async () => {
-    let inputs = { files: ['/p/vitest.config.ts'], settings: {} }
     let session = createSnapshotSession(
-      createSnapshot({ version: '5.0.0', diagnostics: [], workers: 3, inputs }),
+      createSnapshot({ version: '5.0.0', diagnostics: [], workers: 3 }),
     )
 
     await expect(session.listTestFiles()).resolves.toStrictEqual([
       '/p/a.test.ts',
     ])
-    await expect(session.cacheInputs!()).resolves.toBe(inputs)
     expect(session).toMatchObject({
       version: '5.0.0',
       diagnostics: [],
@@ -36,12 +36,7 @@ describe('createSnapshotSession', () => {
 
   it('leaves out a version and workers the saved session did not tell', () => {
     let session = createSnapshotSession(
-      createSnapshot({
-        inputs: { settings: {}, files: [] },
-        diagnostics: [],
-        version: null,
-        workers: null,
-      }),
+      createSnapshot({ diagnostics: [], version: null, workers: null }),
     )
 
     expect(Object.hasOwn(session, 'version')).toBe(false)
@@ -50,12 +45,7 @@ describe('createSnapshotSession', () => {
 
   it('refuses to run anything', async () => {
     let session = createSnapshotSession(
-      createSnapshot({
-        inputs: { settings: {}, files: [] },
-        diagnostics: [],
-        version: null,
-        workers: null,
-      }),
+      createSnapshot({ diagnostics: [], version: null, workers: null }),
     )
 
     let miss = createDryReuseMiss('some mutants have no cached verdict')

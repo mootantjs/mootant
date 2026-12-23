@@ -1,6 +1,6 @@
 import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { DryRunResult } from '../../types/adapter/dry-run-result'
-import type { CacheInputs } from '../../types/adapter/cache-inputs'
+import type { HashedInputs } from '../../types/cache/hashed-inputs'
 import type { ProjectTree } from '../../types/cache/project-tree'
 import type { DrySnapshot } from '../../types/cache/dry-snapshot'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
@@ -27,8 +27,9 @@ interface SnapshotInput {
   }
 
   /**
-   * Environment variables of the main process as the run started, before the
-   * test runner could set any, such as `NODE_ENV`.
+   * Environment variables of the main process, each with its value as the run
+   * started and once the configuration loaded, before the test runner could set
+   * any, such as `NODE_ENV`.
    */
   environment: NodeJS.ProcessEnv
 
@@ -47,7 +48,7 @@ interface SnapshotInput {
    * What the session said every verdict depends on, as `prepareRunCache` asked
    * it once.
    */
-  inputs: CacheInputs
+  inputs: HashedInputs
 
   /**
    * Test files and setup files of the session.

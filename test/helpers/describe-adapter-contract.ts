@@ -251,6 +251,27 @@ let scenarios = [
   }),
 
   /**
+   * `TestAdapter.getSessionSettings`: a run replays the dry run of an earlier
+   * one only when the adapter would start with the same options, whatever
+   * object holds them.
+   */
+  defineScenario('other-options', {
+    check: ({ cached, quick, store }) => {
+      expect(store).toMatchObject({ passed: true, score: 100 })
+      expect(quick).toMatchObject({ passed: false, score: 66.67 })
+      expect(cached).toStrictEqual([
+        { ...store, started: true },
+        { ...store, started: false },
+        { ...quick, started: true },
+        { ...quick, started: false },
+        { ...store, started: true },
+      ])
+    },
+    title:
+      'reuses the dry run of an earlier run only with the same options (BUG-946)',
+  }),
+
+  /**
    * `IsolatedFacts.loadError`: the message of the load failure.
    */
   defineScenario('load-error', {

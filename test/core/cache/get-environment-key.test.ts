@@ -20,8 +20,8 @@ const INPUTS: Parameters<typeof getEnvironmentKey>[0] = {
   mutators: { mutators: [['a', {}]], preset: 'recommended', settings: {} },
   runner: { adapter: 'vitest', version: '0.1.0', runner: '5.0.4' },
   files: ['/p/vitest.config.ts', '/p/.env'],
-  settings: [{ pool: 'forks' }],
   limits: TEST_LIMITS,
+  settings: 'a',
   build: 'b1',
   root: '/p',
 }
@@ -50,7 +50,7 @@ describe('getEnvironmentKey', () => {
     ['a file hash', { hashes: new Map([['/p/vitest.config.ts', 'h2']]) }],
     ['a created file', { hashes: new Map([['/p/.env', 'h3']]) }],
     ['the files', { files: ['/p/vitest.config.ts'] }],
-    ['the settings of the test runner', { settings: undefined }],
+    ['the settings of the test runner', { settings: 'b' }],
     [
       'the runner',
       { runner: { adapter: 'vitest', runner: '5.0.4', version: null } },

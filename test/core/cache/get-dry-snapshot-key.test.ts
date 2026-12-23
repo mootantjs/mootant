@@ -19,6 +19,7 @@ const INPUTS: Parameters<typeof getDrySnapshotKey>[0] = {
   adapter: { version: '0.1.0', name: 'vitest' } as never,
   context: { parallelUnits: false, concurrency: null },
   related: ['/p/src/a.ts', '/p/src/b.ts'],
+  settings: 'hash of the settings',
   limits: TEST_LIMITS,
   root: '/p',
 }
@@ -82,7 +83,12 @@ describe('getDrySnapshotKey', () => {
     ['the lack of one', { setup: { ...INPUTS.setup, file: null } }],
     ['the concurrency', { context: { ...INPUTS.context, concurrency: 2 } }],
     ['parallel units', { context: { ...INPUTS.context, parallelUnits: true } }],
-    ['the adapter', { adapter: { name: 'jest' } as never }],
+    [
+      'the name of the adapter',
+      { adapter: { version: '0.1.0', name: 'jest' } as never },
+    ],
+    ['the version of the adapter', { adapter: { name: 'vitest' } as never }],
+    ['the settings of the adapter', { settings: 'another hash' }],
     ['the root', { root: '/q' }],
   ])('changes with %s', (_name, fields) => {
     expect(getKey(fields)).not.toBe(getKey())

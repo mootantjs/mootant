@@ -5,8 +5,8 @@ import path from 'node:path'
 import type { AdapterSession } from '../../types/adapter/adapter-session'
 import type { ActiveMutator } from '../../types/mutator/active-mutator'
 import type { DryRunResult } from '../../types/adapter/dry-run-result'
-import type { CacheInputs } from '../../types/adapter/cache-inputs'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
+import type { HashedInputs } from '../../types/cache/hashed-inputs'
 import type { FileMutants } from '../../types/mutant/file-mutants'
 import type { StoredCache } from '../../types/cache/stored-cache'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
@@ -64,7 +64,13 @@ interface PrepareInput {
   switched: readonly string[]
 
   /**
-   * Live test runner after the dry run.
+   * What the session of a replayed dry run said every verdict depends on, or
+   * null in a run with a live session, which is asked.
+   */
+  saved: HashedInputs | null
+
+  /**
+   * Live test runner after the dry run, or what stands in for it in a replay.
    */
   session: AdapterSession
 
@@ -129,16 +135,16 @@ interface PrepareInput {
  */
 interface PreparedCache {
   /**
+   * What the session said every verdict depends on, asked once, or null when
+   * the adapter cannot tell.
+   */
+  inputs: HashedInputs | null
+
+  /**
    * A `cache-skipped` warning that names a file which changed during the run or
    * has unknown content, or null.
    */
   warning: Diagnostic | null
-
-  /**
-   * What the session said every verdict depends on (`cacheInputs`), asked once,
-   * or null when the adapter cannot tell.
-   */
-  inputs: CacheInputs | null
 
   /**
    * Cache of the run, or null.
@@ -182,10 +188,10 @@ export async function prepareRunCache(
   input: PrepareInput,
 ): Promise<PreparedCache> {
   let { session, setup, root, dry } = input
-  if (session.cacheInputs === undefined) {
+  let inputs = input.saved ?? (await readInputs(session))
+  if (inputs === null) {
     return { warning: null, inputs: null, cache: null }
   }
-  let inputs = await session.cacheInputs()
   let lockfile = findLockfile(root)
   let files = [
     ...inputs.files,
@@ -262,7 +268,7 @@ export async function prepareRunCache(
   if (unsure !== undefined) {
     return skip(unsure)
   }
-  let variables = inputs.environment ?? {}
+  let variables = inputs.environment
   let environment = getEnvironmentKey({
     mutators: {
       mutators: setup.mutators.map(mutator => [mutator.id, mutator.options]),
@@ -343,4 +349,27 @@ export async function prepareRunCache(
     root,
   })
   return { warning: null, inputs, cache }
+}
+
+/**
+ * Asks a live session what every verdict depends on
+ * (`AdapterSession.cacheInputs`). Takes each member by name, as an object of a
+ * class may give them in getters, and nothing else the object holds.
+ *
+ * @param session - Live test runner after the dry run.
+ * @returns What the cache uses of the answer, or null when the adapter cannot
+ *   tell.
+ */
+async function readInputs(
+  session: AdapterSession,
+): Promise<HashedInputs | null> {
+  if (session.cacheInputs === undefined) {
+    return null
+  }
+  let inputs = await session.cacheInputs()
+  return {
+    settings: createDigest([inputs.settings]),
+    environment: inputs.environment ?? {},
+    files: inputs.files,
+  }
 }

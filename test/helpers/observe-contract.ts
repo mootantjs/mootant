@@ -3,10 +3,12 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import type { IsolatedFacts } from '../../types/adapter/isolated-result'
+import type { RunReportMutant } from '../../types/report/run-report'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 import type { MutantResult } from '../../types/run/mutant-result'
 import type { RunResult } from '../../types/run/run-result'
 
+import { buildRunReport } from '../../cli/report/build-run-report'
 import { compareCodeUnits } from '../../core/compare-code-units'
 import { copyContractFixture } from './copy-contract-fixture'
 import { interruptHungUnit } from './interrupt-hung-unit'
@@ -92,6 +94,19 @@ interface ContractObservations {
   >
 
   /**
+   * Runs of the mutants of `src/store.js` in one copy, each with an adapter of
+   * its own whose options pick the test file: one with `test/store.test.js` and
+   * one with `test/quick.test.js`, which misses a mutant, without the cache,
+   * then five with the cache, in a row: twice with the first file, twice with
+   * the second, then with the first again.
+   */
+  'other-options'(): Promise<{
+    cached: ReportedRun[]
+    quick: ReportedRun
+    store: ReportedRun
+  }>
+
+  /**
    * Files `listTestFiles` gave, test and setup files the run left out of
    * mutation, and mutants it ran in test files.
    */
@@ -160,6 +175,14 @@ interface ContractSetup {
   reference(root: string): { timeout: number; args: string[] }
 
   /**
+   * Creates the adapter of a run with options that run only one test file.
+   *
+   * @param name - Name of the test file, such as `quick` for
+   *   `test/quick.test.js`.
+   */
+  createFileAdapter(name: string): TestAdapter
+
+  /**
    * Packages of the copies, as `copyContractFixture` takes them.
    */
   packages?: Record<string, string>
@@ -173,6 +196,31 @@ interface ContractSetup {
    * Folder of the test runner in the contract fixture.
    */
   variant: string
+}
+
+/**
+ * What the report of a run tells, and whether the run started the test runner.
+ */
+interface ReportedRun {
+  /**
+   * Every mutant of the report with its verdict.
+   */
+  mutants: Pick<RunReportMutant, 'killedIn' | 'status' | 'id'>[]
+
+  /**
+   * Total score, or null.
+   */
+  score: number | null
+
+  /**
+   * Whether the adapter started a session.
+   */
+  started: boolean
+
+  /**
+   * Whether the run passed, so the exit code of the command is 0.
+   */
+  passed: boolean
 }
 
 /**
@@ -248,9 +296,10 @@ type BothWays = Awaited<ReturnType<typeof runBothWays>>
 
 /**
  * Prepares the runs of the contract suite of one test runner, each on its own
- * copy of the contract fixture and each started on first use, and reads from
- * them what each scenario looks at. Scenarios that share a run share one call
- * of it, and every scenario reads its run once.
+ * copy of the contract fixture, but for those of `other-options`, which share
+ * one, and each started on first use, and reads from them what each scenario
+ * looks at. Scenarios that share a run share one call of it, and every scenario
+ * reads its run once.
  *
  * @param setup - How the test runner runs the fixture.
  * @returns A function per scenario that gives what the scenario looks at, and a
@@ -285,13 +334,17 @@ export function observeContract(
    * Runs mutants of a copy with a recording adapter.
    *
    * @param root - Root of the copy.
-   * @param options - Paths of the run and, optionally, its mutants.
+   * @param options - Paths of the run and, optionally, its mutants, threshold
+   *   and whether it uses the cache, which it does not when omitted.
    * @param recorded - Recording adapter and its record.
    * @returns The run with what the adapter recorded.
    */
   async function run(
     root: string,
-    options: Pick<Parameters<typeof runMutants>[0], 'mutantIds' | 'paths'>,
+    options: Pick<
+      Parameters<typeof runMutants>[0],
+      'mutantIds' | 'threshold' | 'cache' | 'paths'
+    >,
     recorded: ReturnType<typeof recordAdapter>,
   ): Promise<RecordedRun> {
     return {
@@ -353,6 +406,50 @@ export function observeContract(
   )
 
   return {
+    'other-options': once(async () => {
+      let root = await copy(['store', 'quick'])
+      /**
+       * Runs the mutants with a new adapter.
+       *
+       * @param name - Name of the test file the options of the adapter pick.
+       * @param cache - Whether the run uses the cache.
+       * @returns What the report of the run tells.
+       */
+      async function report(
+        name: string,
+        cache: boolean,
+      ): Promise<ReportedRun> {
+        let { record, result } = await run(
+          root,
+          { paths: ['src/store.js'], threshold: 80, cache },
+          recordAdapter(setup.createFileAdapter(name)),
+        )
+        let { mutants, summary } = buildRunReport(result, {
+          recheck: 'mootant run src',
+          all: true,
+        })
+        return {
+          mutants: mutants.map(({ killedIn, status, id }) => ({
+            killedIn,
+            status,
+            id,
+          })),
+          started: record.context !== null,
+          passed: summary.passed,
+          score: summary.score,
+        }
+      }
+      let store = await report('store', false)
+      let quick = await report('quick', false)
+      let cached = [
+        await report('store', true),
+        await report('store', true),
+        await report('quick', true),
+        await report('quick', true),
+        await report('store', true),
+      ]
+      return { cached, quick, store }
+    }),
     'own-timeout': once(async () => {
       let root = await copy(['long'])
       let mutant = await findMutantId(root, 'src/delay.js | condition | false')

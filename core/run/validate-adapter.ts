@@ -6,7 +6,8 @@ import { isRecord } from '../plugins/is-record'
 /**
  * Checks the shape of a test runner adapter given in the configuration: an
  * object with a kebab-case `name`, a boolean `batch`, a `start` function and,
- * when present, a string `version` and a boolean `parallelUnits`.
+ * when present, a string `version`, a boolean `parallelUnits` and a
+ * `getSessionSettings` function.
  *
  * @param value - Adapter object of the configuration.
  * @param source - Where it came from, for messages, such as `run.runner`.
@@ -50,6 +51,12 @@ function getAdapterProblem(value: unknown): string | null {
     typeof value['parallelUnits'] !== 'boolean'
   ) {
     return '"parallelUnits" must be true or false'
+  }
+  if (
+    value['getSessionSettings'] !== undefined &&
+    typeof value['getSessionSettings'] !== 'function'
+  ) {
+    return '"getSessionSettings" must be a function'
   }
   return null
 }

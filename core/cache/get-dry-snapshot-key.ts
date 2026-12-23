@@ -17,10 +17,12 @@ import { getBuildId } from './get-build-id'
 /**
  * Builds the key of a saved dry run (`DrySnapshot`) over what the dry run was
  * asked to do and how the run reads it: the versions of mootant, its build, the
- * cache, the instrumenter and the runtime; the adapter; the version of Node.js
- * with the platform; the project root and the configuration file, whose text
- * the hash of the project tree takes in, so a run of another configuration in
- * the same root never replays it; the working directory, which configuration
+ * cache, the instrumenter and the runtime; the adapter with the hash of its
+ * settings, which a configuration may compute from something that neither its
+ * text nor the environment shows, such as the branch of git; the version of
+ * Node.js with the platform; the project root and the configuration file, whose
+ * text the hash of the project tree takes in, so a run of another configuration
+ * in the same root never replays it; the working directory, which configuration
  * and tests may read; what the test runner starts with: the concurrency, which
  * a global setup may read, the number of cores a default one comes from, and
  * whether units run in parallel; the try limits; the preset and its mutators;
@@ -36,6 +38,8 @@ import { getBuildId } from './get-build-id'
  * @param input.related - Absolute paths of the files the dry run relates tests
  *   to, in order.
  * @param input.limits - How try limits grow from the dry run.
+ * @param input.settings - Hash of the settings of the adapter
+ *   (`hashAdapterSettings`).
  * @param input.adapter - Adapter of the run.
  * @param input.root - Project root.
  * @returns SHA-256 in hex.
@@ -52,6 +56,7 @@ export function getDrySnapshotKey(input: {
   related: readonly string[]
   limits: LimitSettings
   adapter: TestAdapter
+  settings: string
   root: string
 }): string {
   let { context, setup, root } = input
@@ -61,7 +66,7 @@ export function getDrySnapshotKey(input: {
     getBuildId(),
     INSTRUMENTER_VERSION,
     RUNTIME_VERSION,
-    [input.adapter.name, input.adapter.version ?? null],
+    [input.adapter.name, input.adapter.version ?? null, input.settings],
     [process.version, process.platform, process.arch],
     root,
     setup.file === null ? null : getPortablePath(setup.file, root),

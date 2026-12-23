@@ -17,8 +17,9 @@ import { hashFiles } from './hash-files'
  *
  * @param snapshot - Saved dry run of an earlier run.
  * @param run - Environment, root and tree of this run.
- * @param run.environment - Environment variables of the main process as the run
- *   started, before a test runner could set any.
+ * @param run.environment - Environment variables of the main process, each with
+ *   its value as the run started and once the configuration loaded, before a
+ *   test runner could set any.
  * @param run.root - Project root, for the paths of the reason and the hash of
  *   its names (`hashFiles`).
  * @param run.tree - Hashes everything under the project root, once per run.

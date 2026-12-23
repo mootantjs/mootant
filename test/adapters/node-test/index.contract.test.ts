@@ -97,6 +97,8 @@ describe('nodeTestAdapter', () => {
         args: ['--test', '--test-timeout=1000', '--import', './test/setup.js'],
         timeout: 4000,
       }),
+      createFileAdapter: name =>
+        nodeTestAdapter({ files: [`test/${name}.test.js`] }),
       createAdapter: () => nodeTestAdapter(),
       variant: 'node-test',
     },

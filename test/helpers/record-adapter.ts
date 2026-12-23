@@ -101,6 +101,11 @@ export function recordAdapter(
           close: () => session.close(),
         }
       },
+      get getSessionSettings(): (() => unknown) | undefined {
+        return adapter.getSessionSettings === undefined ?
+            undefined
+          : () => adapter.getSessionSettings!()
+      },
       get parallelUnits(): undefined | boolean {
         return adapter.parallelUnits
       },

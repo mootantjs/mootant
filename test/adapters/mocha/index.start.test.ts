@@ -14,8 +14,10 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
+import type { MochaAdapterOptions } from '../../../adapters/mocha/index'
 
 import { createMochaScope } from '../../helpers/create-mocha-scope'
+import { listOptionKeys } from '../../helpers/list-option-keys'
 import { mochaAdapter } from '../../../adapters/mocha/index'
 import { buildPreload } from '../../helpers/build-preload'
 import { version } from '../../../package.json'
@@ -97,6 +99,16 @@ describe('mochaAdapter', { timeout: 60_000 }, () => {
 
   afterAll(async () => {
     await built.remove()
+  })
+
+  it('gives a saved dry run another key with any other option', () => {
+    let keys = listOptionKeys<MochaAdapterOptions>(
+      mochaAdapter,
+      { env: { MODE: 'a' }, command: 'mocha' },
+      { command: 'mocha --parallel', env: { MODE: 'b' } },
+    )
+
+    expect([...new Set(keys)]).toHaveLength(4)
   })
 
   it('starts from the test script that calls node_modules/.bin/mocha, without its redirect and with a warning for its lone variable', async () => {
