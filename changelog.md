@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.6.0
+
+[compare changes](https://github.com/mootantjs/mootant/compare/v0.5.0...v0.6.0)
+
+### 🚀 Features
+
+- Infer types of destructured parameters
+  ([e92a5e2b](https://github.com/mootantjs/mootant/commit/e92a5e2b))
+- Add copy removal mutator
+  ([883d127a](https://github.com/mootantjs/mootant/commit/883d127a))
+- ⚠️ Mutate jsx elements and attributes
+  ([f850bcff](https://github.com/mootantjs/mootant/commit/f850bcff))
+- ⚠️ Require batch runs only from batch adapters
+  ([b461c497](https://github.com/mootantjs/mootant/commit/b461c497))
+- Let plugins check mutator options
+  ([f92c6b9f](https://github.com/mootantjs/mootant/commit/f92c6b9f))
+
+### 🏎 Performance Improvements
+
+- Load only the chosen command
+  ([e4abe9ce](https://github.com/mootantjs/mootant/commit/e4abe9ce))
+- Speed up cached runs of large projects
+  ([15b53b70](https://github.com/mootantjs/mootant/commit/15b53b70))
+
+### 🐞 Bug Fixes
+
+- Name the mutator whatever a plugin throws
+  ([e0f760b3](https://github.com/mootantjs/mootant/commit/e0f760b3))
+- Rerun tests when adapter options change
+  ([50bb716f](https://github.com/mootantjs/mootant/commit/50bb716f))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️ Mutate jsx elements and attributes
+  ([f850bcff](https://github.com/mootantjs/mootant/commit/f850bcff))
+- ⚠️ Require batch runs only from batch adapters
+  ([b461c497](https://github.com/mootantjs/mootant/commit/b461c497))
+
+### ❤️ Contributors
+
+- Azat S. ([@azat-io](https://github.com/azat-io))
+
 ## v0.5.0
 
 [compare changes](https://github.com/mootantjs/mootant/compare/v0.4.0...v0.5.0)
