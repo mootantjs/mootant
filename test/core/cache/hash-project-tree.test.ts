@@ -5,6 +5,7 @@ import {
   realpath,
   mkdtemp,
   symlink,
+  rename,
   mkdir,
   rm,
 } from 'node:fs/promises'
@@ -120,6 +121,59 @@ describe('hashProjectTree', () => {
       ]),
     )
     expect(tree?.hash).toBe(await hashTree([]))
+  })
+
+  it('gives the same hash in whatever order a directory lists its entries', async () => {
+    await writeFile(path.join(root, 'src/b.ts'), 'b')
+    let first = await hashTree([])
+    vi.mocked(readdir).mockImplementation((async (
+      directory: string,
+      options: { withFileTypes: true },
+    ) => {
+      let entries = await actual.readdir(directory, options)
+      return entries.toReversed()
+    }) as never)
+
+    await expect(hashTree([])).resolves.toBe(first)
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'tells files apart whose paths differ only in a slash and a backslash',
+    async () => {
+      let nested = path.join(root, 'a/b/c.ts')
+      let named = path.join(root, String.raw`a/b\c.ts`)
+      await mkdir(path.dirname(nested), { recursive: true })
+      await writeFile(named, 'one')
+      let first = await hashTree([])
+      await rename(named, nested)
+      let moved = await hashTree([])
+      await writeFile(named, 'two')
+      let both = await hashProjectTree(root, [])
+      await writeFile(nested, 'two')
+      await writeFile(named, 'one')
+      let swapped = await hashTree([])
+
+      expect(moved).not.toBe(first)
+      expect([...both!.entries.keys()]).toStrictEqual(
+        expect.arrayContaining(['a/b/c.ts', String.raw`a/b\c.ts`]),
+      )
+      expect(swapped).not.toBe(both!.hash)
+    },
+  )
+
+  it('counts a file each time its directory lists it, as names that are not UTF-8 can read alike', async () => {
+    let first = await hashTree([])
+    vi.mocked(readdir).mockImplementation((async (
+      directory: string,
+      options: { withFileTypes: true },
+    ) => {
+      let entries = await actual.readdir(directory, options)
+      return [...entries, ...entries.filter(entry => entry.isFile())]
+    }) as never)
+    let twice = await hashTree([])
+
+    expect(twice).not.toBeNull()
+    expect(twice).not.toBe(first)
   })
 
   it('counts a pipe by its name, and gives no hash when a directory cannot be listed or a link cannot be read', async () => {

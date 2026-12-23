@@ -19,6 +19,7 @@ import {
   rm,
 } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -28,18 +29,18 @@ import { hashFiles } from '../../../core/cache/hash-files'
 
 vi.mock(import('node:fs/promises'), async importOriginal => ({
   ...(await importOriginal()),
-  readFile: vi.fn(),
   readdir: vi.fn(),
-  stat: vi.fn(),
 }))
 
 vi.mock(import('node:fs'), async importOriginal => ({
   ...(await importOriginal()),
+  readFile: vi.fn() as never,
   createReadStream: vi.fn(),
+  stat: vi.fn() as never,
 }))
 
-let { readFile, readdir, stat } = await import('node:fs/promises')
-let { createReadStream } = await import('node:fs')
+let { createReadStream, readFile, stat } = await import('node:fs')
+let { readdir } = await import('node:fs/promises')
 let actual = await vi.importActual<typeof FilePromises>('node:fs/promises')
 let actualSystem = await vi.importActual<typeof FileSystem>('node:fs')
 
@@ -47,6 +48,20 @@ let actualSystem = await vi.importActual<typeof FileSystem>('node:fs')
  * Directory with the files of the tests.
  */
 let directory = ''
+
+/**
+ * Makes every path look like a file of a size.
+ *
+ * @param size - Size in bytes.
+ */
+function setSize(size: number): void {
+  vi.mocked(stat).mockImplementation(((
+    _file: string,
+    done: (error: null, stats: unknown) => void,
+  ) => {
+    done(null, { isDirectory: () => false, isFile: () => true, size })
+  }) as never)
+}
 
 describe('hashFiles', () => {
   beforeAll(async () => {
@@ -64,11 +79,11 @@ describe('hashFiles', () => {
       actualSystem.createReadStream,
     )
     vi.mocked(readFile).mockReset()
-    vi.mocked(readFile).mockImplementation(actual.readFile)
+    vi.mocked(readFile).mockImplementation(actualSystem.readFile)
     vi.mocked(readdir).mockReset()
     vi.mocked(readdir).mockImplementation(actual.readdir)
     vi.mocked(stat).mockReset()
-    vi.mocked(stat).mockImplementation(actual.stat)
+    vi.mocked(stat).mockImplementation(actualSystem.stat)
   })
 
   afterAll(async () => {
@@ -95,24 +110,46 @@ describe('hashFiles', () => {
     expect(hashes.get(path.join(directory, '1.ts'))).not.toBe(hashes.get(first))
   })
 
+  it('hashes the bytes of a file, also of an empty one and of one that is not UTF-8 text', async () => {
+    let file = path.join(directory, 'edited.txt')
+    let contents = [[], [0xfe], [0xff]].map(bytes => Buffer.from(bytes))
+    await writeFile(file, contents[0]!)
+    let empty = (await hashFiles([file], directory)).get(file)
+    await writeFile(file, contents[1]!)
+    let before = (await hashFiles([file], directory)).get(file)
+    await writeFile(file, contents[2]!)
+    let edited = (await hashFiles([file], directory)).get(file)
+    await rm(file)
+
+    expect([empty, before, edited]).toStrictEqual(
+      contents.map(content =>
+        createHash('sha256').update(content).digest('hex'),
+      ),
+    )
+  })
+
   it('gives null for files that cannot be read', async () => {
+    let locked = path.join(directory, '0.ts')
     vi.mocked(readdir).mockRejectedValueOnce(new Error('EACCES'))
+    vi.mocked(readFile).mockImplementationOnce(((
+      _file: string,
+      done: (error: Error) => void,
+    ) => {
+      done(new Error('EACCES'))
+    }) as never)
     let hashes = await hashFiles(
-      [path.join(directory, 'missing.ts'), directory],
+      [path.join(directory, 'missing.ts'), directory, locked],
       directory,
     )
 
-    expect([...hashes.values()]).toStrictEqual([null, null])
+    expect([...hashes.values()]).toStrictEqual([null, null, null])
   })
 
   it('reads a large file as a stream, with the hash of a whole read', async () => {
     let file = path.join(directory, 'chunks.txt')
     await writeFile(file, 'one two three')
     let whole = (await hashFiles([file], directory)).get(file)
-    let real = await actual.stat(file)
-    vi.mocked(stat).mockResolvedValue(
-      Object.assign(real, { size: 16 * 1024 * 1024 + 1 }),
-    )
+    setSize(16 * 1024 * 1024 + 1)
     let streamed = (await hashFiles([file], directory)).get(file)
     vi.mocked(createReadStream).mockImplementation(
       () =>
@@ -231,22 +268,20 @@ describe('hashFiles', () => {
   )
 
   it('reads at most 32 files at once', async () => {
-    vi.mocked(stat).mockResolvedValue({
-      isDirectory: () => false,
-      isFile: () => true,
-      size: 0,
-    } as never)
+    setSize(0)
     let reading = 0
     let most = 0
-    vi.mocked(readFile).mockImplementation(async () => {
+    vi.mocked(readFile).mockImplementation(((
+      _file: string,
+      done: (error: null, content: Buffer) => void,
+    ) => {
       reading += 1
       most = Math.max(most, reading)
-      await new Promise(resolve => {
-        setTimeout(resolve, 1)
-      })
-      reading -= 1
-      return Buffer.from('')
-    })
+      setTimeout(() => {
+        reading -= 1
+        done(null, Buffer.from(''))
+      }, 1)
+    }) as never)
     let hashes = await hashFiles(
       Array.from({ length: 40 }, (_value, index) =>
         path.join(directory, `${index}.ts`),

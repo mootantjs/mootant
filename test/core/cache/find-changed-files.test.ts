@@ -47,13 +47,14 @@ describe('findChangedFiles', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  it('finds files modified at or after a moment, in chunks', async () => {
+  it('finds files modified at or after a moment', async () => {
     let names = Array.from({ length: 70 }, (_value, index) => `${index}.ts`)
+    let times = [1_000_000, 2_000_000, 3_000_000]
     await Promise.all(
       names.map(async (name, index) => {
         let file = path.join(root, name)
         await writeFile(file, name)
-        let time = new Date(index % 2 === 0 ? 1_000_000 : 3_000_000)
+        let time = new Date(times[index % 3]!)
         await utimes(file, time, time)
       }),
     )
@@ -66,7 +67,7 @@ describe('findChangedFiles', () => {
     )
 
     expect([...changed].toSorted()).toStrictEqual(
-      files.filter((_file, index) => index % 2 === 1).toSorted(),
+      files.filter((_file, index) => index % 3 > 0).toSorted(),
     )
   })
 

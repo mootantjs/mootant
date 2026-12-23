@@ -7,8 +7,7 @@ import path from 'node:path'
 import type { ProjectTree } from '../../types/cache/project-tree'
 
 import { compareCodeUnits } from '../compare-code-units'
-import { getPortablePath } from './get-portable-path'
-import { runInChunks } from './run-in-chunks'
+import { runWithLimit } from './run-with-limit'
 import { hashFiles } from './hash-files'
 
 /**
@@ -23,7 +22,7 @@ const SKIPPED = new Set(['node_modules', '.pnpm-store', '.mootant', '.git'])
  * Most directories listed or links read at once, so a large project does not
  * run out of file descriptors.
  */
-const CHUNK_SIZE = 32
+const READ_LIMIT = 32
 
 /**
  * Hashes everything under the project root with its contents, so that adding,
@@ -54,21 +53,34 @@ export async function hashProjectTree(
   let unread = 0
   let files: string[] = []
   let links: string[] = []
+  let start = path.join(root, path.sep).length
   /**
-   * Lists directories a chunk at a time, then the directories found in them.
+   * Builds the path of an entry from the root, with `/` separators. Every path
+   * here starts with the root, and cutting it off takes less time than
+   * `path.relative`. A backslash in a name on POSIX stays, so the file `a\b.ts`
+   * is told from `a/b.ts`.
+   *
+   * @param file - Absolute path.
+   * @returns Path such as `src/cart.ts`, empty for the root.
+   */
+  function getName(file: string): string {
+    return file.slice(start).replaceAll(path.sep, '/')
+  }
+  /**
+   * Lists directories, a few at a time, then the directories found in them.
    *
    * @param directories - Absolute paths of the directories.
    * @returns Resolves when every directory under them is listed.
    */
   async function walk(directories: string[]): Promise<void> {
     let found: string[] = []
-    await runInChunks(directories, CHUNK_SIZE, async directory => {
+    await runWithLimit(directories, READ_LIMIT, async directory => {
       let listed = await readEntries(directory)
       if (listed === null) {
         unread += 1
         return
       }
-      entries.push([getPortablePath(directory, root), 'directory', null])
+      entries.push([getName(directory), 'directory', null])
       for (let entry of listed) {
         let file = path.join(directory, entry.name)
         if (skipped.has(file)) {
@@ -90,19 +102,19 @@ export async function hashProjectTree(
     }
   }
   await walk([root])
-  await runInChunks(links, CHUNK_SIZE, async link => {
+  await runWithLimit(links, READ_LIMIT, async link => {
     let target = await readTarget(link)
     if (target === null) {
       unread += 1
     }
-    entries.push([getPortablePath(link, root), 'link', target])
+    entries.push([getName(link), 'link', target])
   })
   if (unread > 0) {
     return null
   }
   let hashes = await hashFiles(files, root)
   for (let file of files) {
-    entries.push([getPortablePath(file, root), 'file', hashes.get(file)!])
+    entries.push([getName(file), 'file', hashes.get(file)!])
   }
   let sorted = entries.toSorted(([left], [right]) =>
     compareCodeUnits(left, right),

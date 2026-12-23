@@ -1,16 +1,17 @@
-import { readFile, realpath, readdir, stat } from 'node:fs/promises'
-import { createReadStream } from 'node:fs'
-import { createHash } from 'node:crypto'
+import { createReadStream, readFile, stat } from 'node:fs'
+import { realpath, readdir } from 'node:fs/promises'
+import { createHash, hash } from 'node:crypto'
+import { promisify } from 'node:util'
 
 import { compareCodeUnits } from '../compare-code-units'
+import { runWithLimit } from './run-with-limit'
 import { UNKNOWN_HASH } from './unknown-hash'
-import { runInChunks } from './run-in-chunks'
 
 /**
  * Most files read at once, so a large project does not run out of file
  * descriptors.
  */
-const CHUNK_SIZE = 32
+const READ_LIMIT = 32
 
 /**
  * Size in bytes above which a file is read as a stream rather than whole, so a
@@ -27,6 +28,18 @@ const STREAM_SIZE = 16 * 1024 * 1024
  * do.
  */
 const LEFT_OUT = new Set(['node_modules', '.mootant'])
+
+/**
+ * Tells what a path is and its size. Together with `readContent` it runs for
+ * every file of a project, where the functions of `node:fs` take less time than
+ * those of `node:fs/promises`.
+ */
+let readStats = promisify(stat)
+
+/**
+ * Reads a file whole.
+ */
+let readContent = promisify(readFile)
 
 /**
  * Hashes the contents of files, each file once, a few at a time, a large one as
@@ -52,7 +65,7 @@ export async function hashFiles(
 ): Promise<Map<string, string | null>> {
   let hashes = new Map<string, string | null>()
   let roots = new Set([await realpath(root), root])
-  await runInChunks([...new Set(paths)], CHUNK_SIZE, async file => {
+  await runWithLimit([...new Set(paths)], READ_LIMIT, async file => {
     hashes.set(file, await hashPath(file, roots))
   })
   return hashes
@@ -73,18 +86,16 @@ async function hashPath(
   roots: ReadonlySet<string>,
 ): Promise<string | null> {
   try {
-    let kind = await stat(file)
+    let kind = await readStats(file)
     if (kind.isFile() && kind.size <= STREAM_SIZE) {
-      return createHash('sha256')
-        .update(await readFile(file))
-        .digest('hex')
+      return hash('sha256', await readContent(file))
     }
     if (kind.isFile()) {
-      let hash = createHash('sha256')
+      let content = createHash('sha256')
       for await (let chunk of createReadStream(file)) {
-        hash.update(chunk as Buffer)
+        content.update(chunk as Buffer)
       }
-      return hash.digest('hex')
+      return content.digest('hex')
     }
     if (!kind.isDirectory()) {
       return UNKNOWN_HASH

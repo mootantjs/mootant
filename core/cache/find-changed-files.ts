@@ -1,13 +1,13 @@
 import { lstat, stat } from 'node:fs/promises'
 import path from 'node:path'
 
-import { runInChunks } from './run-in-chunks'
+import { runWithLimit } from './run-with-limit'
 
 /**
  * Most files checked at once, so a large project does not run out of file
  * descriptors.
  */
-const CHUNK_SIZE = 64
+const CHECK_LIMIT = 64
 
 /**
  * Finds the files modified at or after a moment, such as files edited while a
@@ -28,7 +28,7 @@ export async function findChangedFiles(
   since: number,
 ): Promise<Set<string>> {
   let changed = new Set<string>()
-  await runInChunks([...new Set(paths)], CHUNK_SIZE, async file => {
+  await runWithLimit([...new Set(paths)], CHECK_LIMIT, async file => {
     if ((await getModifiedTime(file)) >= since) {
       changed.add(file)
     }
