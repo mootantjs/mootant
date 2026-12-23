@@ -15,20 +15,7 @@ import expectedReport from '../fixtures/list/expected-mutants.json'
 import { slimListReport } from '../../cli/report/slim-list-report'
 import { parseFile } from '../../core/parser/parse-file'
 import { applyMutant } from '../helpers/apply-mutant'
-import { runMutation } from '../../cli/run-mutation'
 import { version } from '../../package.json'
-import { runList } from '../../cli/run-list'
-import { run } from '../../cli/index'
-
-vi.mock(import('../../cli/run-mutation'), async importOriginal => {
-  let actual = await importOriginal()
-  return { runMutation: vi.fn(actual.runMutation) }
-})
-
-vi.mock(import('../../cli/run-list'), async importOriginal => {
-  let actual = await importOriginal()
-  return { runList: vi.fn(actual.runList) }
-})
 
 /**
  * Spaces between the location and the mutator of a printed mutant.
@@ -75,13 +62,16 @@ describe('run', () => {
   let processExitSpy: MockInstance<typeof process.exit>
 
   /**
-   * Run the CLI as if it was started with the given arguments.
+   * Run the CLI as if it was started with the given arguments. After
+   * `vi.resetModules()` the import loads the entry again, with the mocks of the
+   * test.
    *
    * @param argv - Arguments after the executable name.
    * @returns Promise of the command.
    */
-  function runCli(...argv: string[]): Promise<void> {
+  async function runCli(...argv: string[]): Promise<void> {
     process.argv = ['node', 'mootant', ...argv]
+    let { run } = await import('../../cli/index')
     return run()
   }
 
@@ -109,8 +99,6 @@ describe('run', () => {
     /* Cspell:disable-next-line */
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
-    vi.mocked(runMutation).mockReset()
-    vi.mocked(runList).mockReset()
   })
 
   it.each([
@@ -146,38 +134,73 @@ describe('run', () => {
     expect(consoleInfoSpy).not.toHaveBeenCalled()
   })
 
-  it('delegates the list command with the parsed options', async () => {
-    vi.mocked(runList).mockResolvedValue()
+  describe('with the commands mocked', () => {
+    let runMutation = vi.fn(() => Promise.resolve())
+    let runList = vi.fn(() => Promise.resolve())
+    let loaded: string[]
 
-    await runCli('list', 'src', '--json', '--skipped')
-
-    expect(runList).toHaveBeenCalledExactlyOnceWith({
-      paths: ['src'],
-      verbose: false,
-      format: 'json',
-      skipped: true,
+    beforeEach(() => {
+      loaded = []
+      vi.doMock(import('../../cli/run-mutation'), () => {
+        loaded.push('run')
+        return { runMutation }
+      })
+      vi.doMock(import('../../cli/run-list'), () => {
+        loaded.push('list')
+        return { runList }
+      })
+      vi.resetModules()
     })
-    expect(consoleInfoSpy).not.toHaveBeenCalled()
-    expect(consoleErrorSpy).not.toHaveBeenCalled()
-    expect(processExitSpy).not.toHaveBeenCalled()
-  })
 
-  it('delegates the run command with the parsed options', async () => {
-    vi.mocked(runMutation).mockResolvedValue()
-
-    await runCli('run', 'src', '--mutant', 'k3m9x2p7q4w8', '--json')
-
-    expect(runMutation).toHaveBeenCalledExactlyOnceWith({
-      mutantIds: ['k3m9x2p7q4w8'],
-      verbose: false,
-      paths: ['src'],
-      format: 'json',
-      all: false,
+    afterEach(() => {
+      runMutation.mockClear()
+      runList.mockClear()
+      vi.doUnmock('../../cli/run-mutation')
+      vi.doUnmock('../../cli/run-list')
+      vi.resetModules()
     })
-    expect(runList).not.toHaveBeenCalled()
-    expect(consoleInfoSpy).not.toHaveBeenCalled()
-    expect(consoleErrorSpy).not.toHaveBeenCalled()
-    expect(processExitSpy).not.toHaveBeenCalled()
+
+    it('delegates the list command with the parsed options', async () => {
+      await runCli('list', 'src', '--json', '--skipped')
+
+      expect(runList).toHaveBeenCalledExactlyOnceWith({
+        paths: ['src'],
+        verbose: false,
+        format: 'json',
+        skipped: true,
+      })
+      expect(consoleInfoSpy).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+      expect(processExitSpy).not.toHaveBeenCalled()
+    })
+
+    it('delegates the run command with the parsed options', async () => {
+      await runCli('run', 'src', '--mutant', 'k3m9x2p7q4w8', '--json')
+
+      expect(runMutation).toHaveBeenCalledExactlyOnceWith({
+        mutantIds: ['k3m9x2p7q4w8'],
+        verbose: false,
+        paths: ['src'],
+        format: 'json',
+        all: false,
+      })
+      expect(runList).not.toHaveBeenCalled()
+      expect(consoleInfoSpy).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+      expect(processExitSpy).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      { given: 'the help text', argv: ['--help'], loads: [] },
+      { given: 'the version', argv: ['--version'], loads: [] },
+      { given: 'an invalid argument', argv: ['--bogus'], loads: [] },
+      { given: 'the list command', argv: ['list', 'src'], loads: ['list'] },
+      { given: 'the run command', loads: ['run'], argv: ['run'] },
+    ])('loads only the code that $given needs', async ({ loads, argv }) => {
+      await runCli(...argv)
+
+      expect(loaded).toStrictEqual(loads)
+    })
   })
 
   it('lists the fixture exactly as expected-mutants.json', async () => {
