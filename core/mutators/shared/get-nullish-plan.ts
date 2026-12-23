@@ -3,6 +3,7 @@ import type { LogicalExpression, Node } from 'oxc-parser'
 import type { MutatorContext } from '../../../types/mutator/mutator-context'
 import type { Replacement } from '../../../types/mutator/replacement'
 import type { CoreNote } from '../../../types/mutant/core-note'
+import type { NullishSwapMode } from './nullish-swap-modes'
 
 import { isTruthFlippingLiteral } from './is-truth-flipping-literal'
 import { unwrapParentheses } from '../../tree/unwrap-parentheses'
@@ -47,14 +48,14 @@ export interface NullishPlan {
  */
 export interface NullishOptions {
   /**
-   * When `??` and `||` are swapped.
-   */
-  nullishSwap: 'distinguishing' | 'always'
-
-  /**
    * Whether a default that is `null`, `undefined` or `void 0` is dropped.
    */
   nullishNormalization: boolean
+
+  /**
+   * When `??` and `||` are swapped.
+   */
+  nullishSwap: NullishSwapMode
 }
 
 /**

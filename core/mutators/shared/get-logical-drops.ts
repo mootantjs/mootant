@@ -2,6 +2,7 @@ import type { LogicalExpression, Node } from 'oxc-parser'
 
 import type { Replacement } from '../../../types/mutator/replacement'
 import type { CoreNote } from '../../../types/mutant/core-note'
+import type { NullishSwapMode } from './nullish-swap-modes'
 import type { RunContext } from './create-run-context'
 
 import { getCanonicalFalsyDefault } from './get-canonical-falsy-default'
@@ -64,7 +65,7 @@ export interface LogicalDrops {
 export function getLogicalDrops(
   node: LogicalExpression,
   context: RunContext,
-  nullishSwap: 'distinguishing' | 'always',
+  nullishSwap: NullishSwapMode,
 ): LogicalDrops {
   let { sourceCode, hints } = context
   let { operator, right, left } = node

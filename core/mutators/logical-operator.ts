@@ -1,6 +1,8 @@
+import type { CoreMutator } from '../../types/mutator/core-mutator'
 import type { Replacement } from '../../types/mutator/replacement'
-import type { Mutator } from '../../types/mutator/mutator'
+import type { NullishSwapMode } from './shared/nullish-swap-modes'
 
+import { NULLISH_SWAP_MODES } from './shared/nullish-swap-modes'
 import { createRunContext } from './shared/create-run-context'
 import { getGroupConstant } from './shared/get-group-constant'
 import { getLogicalDrops } from './shared/get-logical-drops'
@@ -11,23 +13,23 @@ import { getNullishPlan } from './shared/get-nullish-plan'
  */
 interface LogicalOperatorOptions {
   /**
+   * Whether a `null`, `undefined` or `void 0` default of `??` is dropped.
+   */
+  nullishNormalization: boolean
+
+  /**
    * When `??` and `||` are swapped: `distinguishing` only where a falsy value
    * that is not nullish gives a different result, `always` also for a number
    * with the default `0` and for an unknown left side.
    */
-  nullishSwap: 'distinguishing' | 'always'
-
-  /**
-   * Whether a `null`, `undefined` or `void 0` default of `??` is dropped.
-   */
-  nullishNormalization: boolean
+  nullishSwap: NullishSwapMode
 }
 
 /**
  * Drops one operand of `&&`, `||` or `??`, swaps `??` and `||` where falsy
  * values differ, or makes a whole condition constant.
  */
-export let logicalOperator: Mutator<LogicalOperatorOptions> = {
+export let logicalOperator: CoreMutator<LogicalOperatorOptions> = {
   create(context) {
     let { sourceCode, options } = context
     let runContext = createRunContext(context)
@@ -97,5 +99,6 @@ export let logicalOperator: Mutator<LogicalOperatorOptions> = {
       nullishNormalization: false,
     },
     url: 'https://mootant.org/mutators/logical-operator',
+    optionValues: { nullishSwap: NULLISH_SWAP_MODES },
   },
 }

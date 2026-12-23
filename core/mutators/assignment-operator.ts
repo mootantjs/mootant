@@ -2,14 +2,16 @@ import type { AssignmentExpression } from 'oxc-parser'
 
 import type { MutatorContext } from '../../types/mutator/mutator-context'
 import type { InferredType } from '../../types/hints/inferred-type'
+import type { CoreMutator } from '../../types/mutator/core-mutator'
 import type { Replacement } from '../../types/mutator/replacement'
+import type { NullishSwapMode } from './shared/nullish-swap-modes'
 import type { SourceCode } from '../../types/source/source-code'
 import type { LiteralValue } from './shared/get-literal-value'
 import type { CoreNote } from '../../types/mutant/core-note'
-import type { Mutator } from '../../types/mutator/mutator'
 
 import { getCanonicalFalsyDefault } from './shared/get-canonical-falsy-default'
 import { distinguishesNullishSwap } from './shared/distinguishes-nullish-swap'
+import { NULLISH_SWAP_MODES } from './shared/nullish-swap-modes'
 import { isAlwaysNullish } from './shared/is-always-nullish'
 import { getLiteralValue } from './shared/get-literal-value'
 import { isAlwaysTruthy } from './shared/is-always-truthy'
@@ -26,7 +28,7 @@ interface AssignmentOperatorOptions {
    * that is not nullish gives a different result, `always` also for a number
    * with the default `0` and for an unknown left side.
    */
-  nullishSwap: 'distinguishing' | 'always'
+  nullishSwap: NullishSwapMode
 }
 
 /**
@@ -89,7 +91,7 @@ let identities = new Map<string, Set<LiteralValue>>([
  * is on (TIMEOUT, catalog 2.2 b). Skipped mutants follow as skipped
  * replacements.
  */
-export let assignmentOperator: Mutator<AssignmentOperatorOptions> = {
+export let assignmentOperator: CoreMutator<AssignmentOperatorOptions> = {
   create(context) {
     let { settings, syntax } = context
     return {
@@ -119,6 +121,7 @@ export let assignmentOperator: Mutator<AssignmentOperatorOptions> = {
     description:
       'Swaps a compound assignment operator, or makes a logical assignment unconditional, never happen, or swapped between ?? and ||.',
     url: 'https://mootant.org/mutators/assignment-operator',
+    optionValues: { nullishSwap: NULLISH_SWAP_MODES },
     defaultOptions: { nullishSwap: 'distinguishing' },
   },
 }

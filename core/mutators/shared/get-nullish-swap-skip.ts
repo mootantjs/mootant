@@ -2,6 +2,7 @@ import type { LogicalExpression } from 'oxc-parser'
 
 import type { MutatorContext } from '../../../types/mutator/mutator-context'
 import type { CoreNote } from '../../../types/mutant/core-note'
+import type { NullishSwapMode } from './nullish-swap-modes'
 
 import { distinguishesNullishSwap } from './distinguishes-nullish-swap'
 
@@ -20,7 +21,7 @@ import { distinguishesNullishSwap } from './distinguishes-nullish-swap'
 export function getNullishSwapSkip(
   node: LogicalExpression,
   context: MutatorContext,
-  nullishSwap: 'distinguishing' | 'always',
+  nullishSwap: NullishSwapMode,
 ): CoreNote | null {
   let neverFalsy = context.syntax.getNeverFalsyFact(node.left)
   if (neverFalsy !== null) {

@@ -45,6 +45,11 @@ describe('getOptionsProblem', () => {
       '"nullishSwap" is not "distinguishing" or "always"',
     ],
     [
+      'logical-operator',
+      ['on', { nullishNormalization: 'yes' }],
+      '"nullishNormalization" is not true or false',
+    ],
+    [
       'string-literal',
       ['on', { caseTests: 'yes' }],
       '"caseTests" is not true or false',

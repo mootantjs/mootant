@@ -1,6 +1,7 @@
 import type { Node } from 'oxc-parser'
 
 import type { TypeHints } from '../../../types/hints/type-hints'
+import type { NullishSwapMode } from './nullish-swap-modes'
 
 import { hasDefinedFalsyValue } from './has-defined-falsy-value'
 import { isCanonicalFalsy } from './is-canonical-falsy'
@@ -39,7 +40,7 @@ interface NullishOperands {
 export function distinguishesNullishSwap(
   operands: NullishOperands,
   hints: TypeHints,
-  mode: 'distinguishing' | 'always',
+  mode: NullishSwapMode,
 ): boolean {
   let { right, left } = operands
   let leftType = hints.getType(left)
