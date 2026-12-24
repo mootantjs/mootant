@@ -93,7 +93,8 @@ interface TestProcessOptions<Entry> {
  * now, so the deadline and the start-up of a spare count from the moment it got
  * its unit. The out file is read every 50 ms; when the time passes the deadline
  * the options compute from the records so far, the watchdog stops the whole
- * process group (`stopProcessGroup`). Once the process exits, what is left of
+ * process group (`stopProcessGroup`), unless the process has exited, though
+ * this thread was too busy to see it. Once the process exits, what is left of
  * its group is stopped too, except on Windows (`stopGroupLeftovers`), and the
  * outcome tells whether anything was left or the watchdog stopped it
  * (`lingering`), on Windows always (`isGroupAlive`); the deadline no longer
@@ -167,8 +168,16 @@ export function runTestProcess<Entry>(
   let timer = setInterval(() => {
     read()
     if (!hung && exited === 0 && Date.now() > options.deadline(watch)) {
-      hung = true
-      stopProcessGroup(child.pid!)
+      /**
+       * After the events that wait while this thread is busy, as the exit of a
+       * process that ended in time may be one of them.
+       */
+      setImmediate(() => {
+        if (exited === 0) {
+          hung = true
+          stopProcessGroup(child.pid!)
+        }
+      })
     }
   }, POLL_INTERVAL)
   let finished = false

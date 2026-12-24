@@ -472,7 +472,7 @@ describe('runOnWorker', { timeout: 30_000 }, () => {
     expect(readSlot(pool).empty).toBe(true)
   })
 
-  it('still reads done when the tick that stops the worker comes with its done on the way', async () => {
+  it('keeps a worker past the deadline when its done is on the way', async () => {
     let pool = await createPool(
       `${BOOT}
       function answer(unit) {
@@ -509,10 +509,10 @@ describe('runOnWorker', { timeout: 30_000 }, () => {
       done: true,
       code: null,
     })
-    expect(readSlot(pool).empty).toBe(true)
+    expect(readSlot(pool).empty).toBe(false)
   })
 
-  it('reads a hang when the done of a stopped worker comes with no finish', async () => {
+  it('reads no hang past the deadline when the done on the way comes with no finish', async () => {
     let pool = await createPool(
       `${BOOT}
       function answer(unit) {
@@ -538,8 +538,40 @@ describe('runOnWorker', { timeout: 30_000 }, () => {
       out,
     })
 
-    expect(outcome).toMatchObject({ done: false, records: [], hung: true })
+    expect(outcome).toMatchObject({ done: false, records: [], hung: false })
     expect(readSlot(pool).empty).toBe(true)
+  })
+
+  it('does not call a worker hung that exited while main was busy', async () => {
+    let pool = await createPool(
+      `${BOOT}
+      function answer(unit) {
+        write(unit, { kind: 'start', time: 1 })
+        setTimeout(() => { process.exit(3) }, 200)
+      }`,
+    )
+
+    await expect(
+      run(pool, {
+        deadline: records => {
+          if (records.length === 0) {
+            return Infinity
+          }
+          /**
+           * Main sits in this tick until the worker is gone, so its exit waits
+           * to be handled when the deadline has passed.
+           */
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000)
+          return 0
+        },
+      }),
+    ).resolves.toMatchObject({
+      records: [{ kind: 'start', time: 1 }],
+      signal: null,
+      hung: false,
+      done: false,
+      code: 3,
+    })
   })
 
   it('does not call a worker hung once it exited, while what it left holds the output', async () => {

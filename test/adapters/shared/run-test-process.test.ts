@@ -110,6 +110,34 @@ describe('runTestProcess', () => {
     expect(Date.now() - started).toBeLessThan(5000)
   })
 
+  it('does not call a process hung that ended while main was busy', async () => {
+    let outcome = await run(
+      String.raw`import { appendFileSync } from 'node:fs'
+      appendFileSync(process.env.OUT, '{"kind":"close"}\n')
+      setTimeout(() => {}, 100)`,
+      {
+        deadline: watch => {
+          if (watch.records.length === 0) {
+            return Infinity
+          }
+          /**
+           * Main sits in this tick until the process is gone, so its exit waits
+           * to be handled when the deadline has passed.
+           */
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000)
+          return 0
+        },
+      },
+    )
+
+    expect(outcome).toMatchObject({
+      records: [{ kind: 'close' }],
+      signal: null,
+      hung: false,
+      code: 0,
+    })
+  })
+
   it('leaves a detached process that holds the output behind, and tells when the process exited', async () => {
     let started = Date.now()
     let outcome = await run(

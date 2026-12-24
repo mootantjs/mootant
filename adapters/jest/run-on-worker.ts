@@ -123,18 +123,28 @@ async function watchUnit(
    * A callback, so a closed channel cannot throw or emit; the exit tells.
    */
   child.send({ unit: input.unit, type: 'unit' }, () => {})
+  let stop: NodeJS.Immediate | undefined
   let timer = setInterval(() => {
     if (
       !watch.stopped &&
       worker.alive() &&
       Date.now() > input.deadline(reader.read(), sent)
     ) {
-      watch.stopped = true
-      stopProcessGroup(child.pid!)
+      /**
+       * After the events that wait while this thread is busy, as the end of the
+       * unit or the exit of the worker may be one of them.
+       */
+      stop = setImmediate(() => {
+        if (worker.alive()) {
+          watch.stopped = true
+          stopProcessGroup(child.pid!)
+        }
+      })
     }
   }, WATCH_INTERVAL)
   let end = await Promise.race([answered, worker.exited])
   clearInterval(timer)
+  clearImmediate(stop)
   let records = reader.read()
   let done = records.some(record => record.kind === 'finish')
   let outOfMemory = readOutOfMemory(worker)
