@@ -89,6 +89,41 @@ describe('buildRunReport', () => {
     expect(report.listed).toBe('all')
   })
 
+  it.each([
+    { status: 'Killed', index: 0 },
+    { status: 'Timeout', index: 1 },
+  ])(
+    'names the test of a $status mutant when the dry run had it, else null, also in JSON',
+    ({ status, index }) => {
+      /**
+       * Builds the report of a run whose verdict names a test.
+       *
+       * @param killedBy - Id of the test, or null.
+       * @returns Report of the run.
+       */
+      function buildWith(killedBy: string | null): RunReport {
+        let result = createRunResult()
+        result.results[index]!.killedBy = killedBy
+        return build(result)
+      }
+      let known = buildWith('cart-unit')
+      let renamed = buildWith('renamed')
+      let entry = known.mutants[index]!
+      let printed = JSON.stringify(renamed)
+
+      expect(entry).toMatchObject({
+        killedBy: { file: 'test/cart.test.ts', name: 'cart > unit', line: 4 },
+        status,
+      })
+      expect(renamed).toStrictEqual({
+        ...known,
+        mutants: known.mutants.with(index, { ...entry, killedBy: null }),
+      })
+      expect(JSON.parse(printed)).toStrictEqual(renamed)
+      expect(buildWith(null)).toStrictEqual(renamed)
+    },
+  )
+
   it('lists only the mutants to act on unless every mutant is asked for', () => {
     let report = build(createRunResult(), false)
 

@@ -21,7 +21,9 @@ export interface MutantResult {
   path: 'isolated' | 'batch' | null
 
   /**
-   * Id of the test that killed it or timed out, or null (load-time kills).
+   * Id of the test that killed it or timed out, or null (load-time kills). The
+   * dry run may have no test with this id: most test runners tell tests apart
+   * by name, which a mutant can change.
    */
   killedBy: string | null
 

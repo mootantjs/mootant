@@ -3,18 +3,20 @@ import { setTimeout } from 'node:timers/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
+import type { RunReportMutant, RunReport } from '../../types/report/run-report'
 import type { IsolatedFacts } from '../../types/adapter/isolated-result'
-import type { RunReportMutant } from '../../types/report/run-report'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 import type { MutantResult } from '../../types/run/mutant-result'
 import type { RunResult } from '../../types/run/run-result'
 import type { Mutant } from '../../types/mutant/mutant'
 
+import { formatRunReport } from '../../cli/report/format-run-report'
 import { buildRunReport } from '../../cli/report/build-run-report'
 import { compareCodeUnits } from '../../core/compare-code-units'
 import { copyContractFixture } from './copy-contract-fixture'
 import { interruptHungUnit } from './interrupt-hung-unit'
 import { listMutants } from '../../core/list-mutants'
+import { createTextStyle } from './create-text-style'
 import { runMutants } from '../../core/run-mutants'
 import { createBuiltIns } from './create-built-ins'
 import { shortenDryRuns } from './shorten-dry-runs'
@@ -129,6 +131,15 @@ interface ContractObservations {
   >
 
   /**
+   * Mutants of the printed full report of a run on a test file whose test names
+   * come in part from the sources, and `ContractSetup.keepsTestIds`.
+   */
+  'renamed-tests'(): Promise<{
+    mutants: RunReportMutant[]
+    keepsTestIds: boolean
+  }>
+
+  /**
    * Verdicts of runs on a test file whose last test removes a file, one that a
    * suite hook made and one that only a mutant makes, next to those by hand,
    * and whether the file is left; with a batch mode, of runs in fast mode too.
@@ -218,6 +229,12 @@ interface ContractSetup {
    * Creates the adapter of a run.
    */
   createAdapter(): TestAdapter
+
+  /**
+   * Whether a test keeps its id when a mutant changes its name. It does not
+   * when omitted, as most adapters make ids of names.
+   */
+  keepsTestIds?: boolean
 
   /**
    * Folder of the test runner in the contract fixture.
@@ -620,6 +637,26 @@ export function observeContract(
         shared: given.filter(({ file, list }) => list === known.get(file))
           .length,
       }
+    }),
+    'renamed-tests': once(async () => {
+      let { result } = await run(
+        await copy(['title'], { run: { timeout: { constant: 2000 } } }),
+        { paths: ['src/delay.js', 'src/price.js'] },
+        recordAdapter(setup.createAdapter()),
+      )
+      let printed = formatRunReport(
+        buildRunReport(result, { recheck: 'mootant run src', all: true }),
+        'json',
+        {
+          recheck: 'mootant run src',
+          command: 'mootant run src',
+          style: createTextStyle(),
+          verbose: true,
+          idLength: 4,
+        },
+      )
+      let { mutants } = JSON.parse(printed) as RunReport
+      return { keepsTestIds: setup.keepsTestIds ?? false, mutants }
     }),
     'clean-up': once(async () => {
       let modes = batch ? ['strict', 'fast'] : ['strict']

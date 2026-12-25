@@ -76,7 +76,9 @@ export function mergeRunResult(
         .map(result => ({
           ...result,
           killedBy:
-            result.killedBy === null ? null : renamed.ids.get(result.killedBy)!,
+            result.killedBy === null ?
+              null
+            : (renamed.ids.get(result.killedBy) ?? null),
           coveredBy: result.coveredBy.map(id => renamed.ids.get(id)!),
         })),
       ...run.results,

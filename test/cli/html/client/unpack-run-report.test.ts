@@ -114,6 +114,35 @@ describe('unpackRunReport', () => {
     )
   })
 
+  it('names no test but the test file for a kill by a test that the dry run did not have, as the run report does', () => {
+    let result = createRunResult()
+    result.results[0]!.killedBy = 'renamed'
+    let unpacked = unpackRunReport(
+      buildHtmlReport(result, {
+        command: 'mootant run src --html',
+        date: '2026-10-27T10:05:00.000Z',
+        recheck: 'mootant run src',
+        version: '1.2.3',
+        project: 'cart',
+        idLength: 4,
+      }),
+    )
+
+    expect(unpacked.mutants[0]).toMatchObject({
+      killedIn: 'test/cart.test.ts',
+      cause: 'assertion',
+      status: 'Killed',
+      killedBy: null,
+    })
+    expect(unpacked).toStrictEqual(
+      buildRunReport(result, {
+        recheck: 'mootant run src',
+        skipped: true,
+        all: true,
+      }),
+    )
+  })
+
   it('shows the lines of a focus that the replacement amounts to', () => {
     let result = createRunResult()
     let [file] = result.files

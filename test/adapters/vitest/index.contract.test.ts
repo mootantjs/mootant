@@ -14,6 +14,7 @@ describe('vitestAdapter', () => {
       vitestAdapter({ config: `vitest.${name}.config.js` }),
     createAdapter: () => vitestAdapter(),
     packages: { vitest: 'vitest' },
+    keepsTestIds: true,
     variant: 'vitest',
   })
 })

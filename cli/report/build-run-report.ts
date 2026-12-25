@@ -92,10 +92,12 @@ export function buildRunReport(
           verdict.status === 'Ignored' ?
             null
           : `${options.recheck} --mutant ${entry.id}`,
+        killedBy:
+          verdict.killedBy === null ?
+            null
+          : (tests.get(verdict.killedBy) ?? null),
         testFiles:
           decided ? null : countTestFiles(verdict.testFiles, coveredBy, result),
-        killedBy:
-          verdict.killedBy === null ? null : tests.get(verdict.killedBy)!,
         test: decided ? null : (coveredBy[0] ?? null),
         tests: decided ? null : coveredBy.length,
         isolatedBecause: verdict.isolatedBecause,

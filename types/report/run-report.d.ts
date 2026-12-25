@@ -52,7 +52,8 @@ export interface RunReportMutant extends Omit<ListReportMutant, 'status'> {
   coveredBy: RunReportTest[] | null
 
   /**
-   * Test that failed on the mutant, or null.
+   * Test that failed on the mutant, or null, also when the dry run had no such
+   * test, as when the mutant changes its name; `killedIn` names its test file.
    */
   killedBy: RunReportTest | null
 

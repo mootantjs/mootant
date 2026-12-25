@@ -280,6 +280,30 @@ describe('mergeRunResult', () => {
     ])
   })
 
+  it('names no test for a kept kill by a test that the session did not have, even when the run has a test with its id', () => {
+    let a = createFile('src/a.ts', ['a1'])
+    let b = createFile('src/b.ts', ['b1'])
+    let session = createResult(
+      [a, b],
+      [
+        createVerdict(a, 'a1'),
+        createVerdict(b, 'b1', { status: 'Killed', killedBy: 'v2' }),
+      ],
+      { tests: [createTest('v1', 'adds')] },
+    )
+    let run = createResult([a], [createVerdict(a, 'a1')], {
+      tests: [createTest('v1', 'adds'), createTest('v2', 'inserted')],
+    })
+
+    let merged = mergeRunResult(session, run, ['/repo/src/a.ts'])
+
+    expect(merged.results[1]).toStrictEqual({
+      ...session.results[1],
+      killedBy: null,
+    })
+    expect(merged.tests).toStrictEqual(run.tests)
+  })
+
   it('keeps the costs of the files that stay, by duration and then by path, and none the run replaced without measuring', () => {
     let a = createFile('src/a.ts', ['a1'])
     let b = createFile('src/b.ts', ['b1'])

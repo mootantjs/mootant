@@ -323,6 +323,50 @@ let scenarios = [
   }),
 
   /**
+   * `TryFacts.test`: a mutant can change the name of a test, and an adapter
+   * that makes ids of names then gives one that no test of the dry run has. The
+   * full report names no test for it, and leaves no field out.
+   */
+  defineScenario('renamed-tests', {
+    check: ({ keepsTestIds, mutants }) => {
+      let file = 'test/title.test.js'
+      let found = new Map(
+        mutants.map(entry => [
+          [entry.file, entry.mutator, entry.replacement].join(' | '),
+          entry,
+        ]),
+      )
+      expect(
+        mutants.filter(entry => !Object.hasOwn(entry, 'killedBy')),
+      ).toStrictEqual([])
+      expect(
+        found.get('src/price.js | comparison-operator | price < 0'),
+      ).toMatchObject({
+        killedBy: keepsTestIds ? { name: 'is true for zero', file } : null,
+        cause: 'assertion',
+        status: 'Killed',
+        killedIn: file,
+      })
+      expect(found.get('src/delay.js | condition | false')).toMatchObject({
+        killedBy: keepsTestIds ? { name: 'waits 10 ms', file } : null,
+        cause: 'time-limit',
+        status: 'Timeout',
+        killedIn: file,
+      })
+      expect(
+        found.get('src/price.js | comparison-operator | price <= 1'),
+      ).toMatchObject({
+        killedBy: { name: 'is false for one', file },
+        cause: 'assertion',
+        status: 'Killed',
+        killedIn: file,
+      })
+    },
+    title:
+      'names the test of a verdict in the full report when the dry run had it, else null, also when a mutant changes its name (BUG-988)',
+  }),
+
+  /**
    * `IsolatedFacts.loadError`: the message of the load failure.
    */
   defineScenario('load-error', {
