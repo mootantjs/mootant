@@ -7,7 +7,6 @@ import type {
 
 import type {
   ReturnValueKind,
-  AllowedKind,
   PromiseKind,
 } from './shared/get-return-value-kind'
 import type { MutatorContext } from '../../types/mutator/mutator-context'
@@ -80,8 +79,8 @@ let effectTypes = new Set<Node['type']>([
 /**
  * Values that the default of each promise kind resolves with, each as the text
  * and value of that default of `T`: `void 0` stands for `undefined`, since no
- * declaration can shadow it. The defaults of the `null` and `date` kinds are
- * the same without a promise (see `getAllowedDefaults`).
+ * declaration can shadow it. The defaults of every other kind are the same
+ * without a promise (see `getDefaults`).
  */
 let resolvedDefaults: Record<PromiseKind['promise'], ReturnDefault[]> = {
   boolean: [
@@ -100,18 +99,21 @@ let resolvedDefaults: Record<PromiseKind['promise'], ReturnDefault[]> = {
 /**
  * Replaces a returned value with an empty default ('', 0, false and true, [],
  * null, new Date(0) or undefined), as catalog 4.14 states: the kind comes from
- * the value's type or the return annotation; `undefined`, which the type check
- * would drop there, gives way to `null` where the annotation holds `null` but
- * not `undefined` and to the date of time 0 for a `Date`; a function that
- * returns `Promise<T>` without `async` gets `Promise.resolve` of an empty value
- * that `T` allows in place of any value but that promise; literals,
- * `undefined`, `void x`, `this`, functions, classes and logging calls are not
- * replaced; a default that is already the value or that makes the comparator of
- * an in-place `sort` a no-op (O12) is skipped. Every default but the boolean
- * constants of a boolean kind is solitary (2.6); those constants are skipped
- * when the owner of the result emits them (O19), when a returned comparison
- * always has them (EQ) or while a mutant moves the result toward them (R6).
- * Skipped mutants follow as skipped replacements.
+ * the value's type or the return annotation, which also gives it for a promise
+ * that an async function returns; a default that the type check would drop
+ * gives way to one that the annotation allows: `undefined` to `null` where the
+ * annotation holds `null` but not `undefined` and to the date of time 0 for a
+ * `Date`, `''` and `[]` to `undefined` or `null` beside string literals that
+ * are not empty or tuples with a required element; a function that returns
+ * `Promise<T>` without `async` gets `Promise.resolve` of an empty value that
+ * `T` allows in place of any value but that promise; literals, `undefined`,
+ * `void x`, `this`, functions, classes and logging calls are not replaced; a
+ * default that is already the value or that makes the comparator of an in-place
+ * `sort` a no-op (O12) is skipped. Every default but the boolean constants of a
+ * boolean kind is solitary (2.6); those constants are skipped when the owner of
+ * the result emits them (O19), when a returned comparison always has them (EQ)
+ * or while a mutant moves the result toward them (R6). Skipped mutants follow
+ * as skipped replacements.
  */
 export let returnValue: Mutator = {
   create(context) {
@@ -262,48 +264,6 @@ function getConstantSkip(
 }
 
 /**
- * Lists the defaults of a kind (catalog 4.14, emission by kind), without the
- * one the value already is: an empty array literal, an empty template or a
- * value of `getAllowedDefaults`. The `void` kind gets `undefined`; its caller
- * skips it for a value without an effect.
- *
- * @param kind - Kind of the returned value, not a promise kind.
- * @param value - Returned expression, through wrappers.
- * @param context - Mutator context of the file.
- * @returns The defaults in emission order.
- */
-function getDefaults(
-  kind: Exclude<ReturnValueKind, PromiseKind>,
-  value: Node,
-  context: MutatorContext,
-): ReturnDefault[] {
-  switch (kind) {
-    case 'boolean':
-      return [
-        { text: 'true', value: true },
-        { text: 'false', value: false },
-      ]
-    case 'nullish':
-      return []
-    case 'string':
-      return getLiteralValue(value) === '' ? [] : [{ text: "''", value: '' }]
-    case 'number':
-      return [{ text: '0', value: 0 }]
-    case 'bigint':
-      return [{ text: '0n', value: 0n }]
-    case 'array':
-      return value.type === 'ArrayExpression' && value.elements.length === 0 ?
-          []
-        : [{ text: '[]', value: [] }]
-    case 'null':
-    case 'date':
-      return getAllowedDefaults(kind, value, context)
-    default:
-      return [{ text: 'undefined', value: undefined }]
-  }
-}
-
-/**
  * Tells whether a returned expression, or the argument of a `Promise.resolve`
  * call, is the given default: `undefined` is the undeclared name or `void` of a
  * literal, `null` the `null` literal, `[]` an empty array literal, a date the
@@ -377,6 +337,42 @@ function isRead(
       return !syntax.isResultUnused(parent)
     default:
       return true
+  }
+}
+
+/**
+ * Lists the defaults of a kind (catalog 4.14, emission by kind), without the
+ * one that the value already is (see `isResolvedValue`) or, in an async
+ * function, that the returned promise is resolved with (see `resolvesWith`),
+ * which gives the caller the same result. The `void` kind gets `undefined`; its
+ * caller skips it for a value without an effect.
+ *
+ * @param kind - Kind of the returned value, not a promise kind.
+ * @param value - Returned expression, through wrappers.
+ * @param context - Mutator context of the file.
+ * @returns The defaults in emission order.
+ */
+function getDefaults(
+  kind: Exclude<ReturnValueKind, PromiseKind>,
+  value: Node,
+  context: MutatorContext,
+): ReturnDefault[] {
+  switch (kind) {
+    case 'function':
+    case 'unknown':
+    case 'object':
+    case 'void':
+      return [{ text: 'undefined', value: undefined }]
+    case 'nullish':
+      return []
+    default: {
+      let isAsync = context.syntax.getEnclosingFunction(value)?.async
+      return resolvedDefaults[kind].filter(
+        item =>
+          !isResolvedValue(value, item.value, context) &&
+          (!isAsync || !resolvesWith(value, item.value, context)),
+      )
+    }
   }
 }
 
@@ -616,30 +612,6 @@ function isOnlyAssigned(
   )
   return binding.references.every(
     reference => reference === returned || targets.has(reference),
-  )
-}
-
-/**
- * Lists the default that a type allows in place of `undefined` (catalog 4.14):
- * `null` or the date of time 0. There is none when the value already is that
- * default, or, in an async function, a promise resolved with it, which gives
- * the caller the same result.
- *
- * @param kind - Kind that the type allows.
- * @param value - Returned expression, through wrappers.
- * @param context - Mutator context of the file.
- * @returns The default, or none.
- */
-function getAllowedDefaults(
-  kind: AllowedKind,
-  value: Node,
-  context: MutatorContext,
-): ReturnDefault[] {
-  let isAsync = context.syntax.getEnclosingFunction(value)?.async
-  return resolvedDefaults[kind].filter(
-    item =>
-      !isResolvedValue(value, item.value, context) &&
-      (!isAsync || !resolvesWith(value, item.value, context)),
   )
 }
 

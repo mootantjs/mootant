@@ -10,6 +10,7 @@ import type { MutatorContext } from '../../../types/mutator/mutator-context'
 import type { TypeView } from './get-type-view'
 
 import { unwrapExpression } from '../../tree/unwrap-expression'
+import { getLiteralValue } from './get-literal-value'
 import { getTypeView } from './get-type-view'
 
 /**
@@ -19,9 +20,9 @@ import { getTypeView } from './get-type-view'
 export interface PromiseKind {
   /**
    * Kind of the value the default resolves with: the kind of `T` when it has a
-   * default of its own, a boolean, string, number, BigInt or array; the kind
-   * that `T` otherwise allows (see `AllowedKind`); and `void` for any other
-   * `T`, whose default resolves with `undefined`.
+   * default of its own that `T` allows, a boolean, string, number, BigInt or
+   * array; the kind that `T` otherwise allows (see `AllowedKind`); and `void`
+   * for any other `T`, whose default resolves with `undefined`.
    */
   promise:
     AllowedKind | 'boolean' | 'string' | 'number' | 'bigint' | 'array' | 'void'
@@ -43,7 +44,7 @@ export type ReturnValueKind =
  * type that holds `null` but not `undefined`, and `date`, the date of time 0,
  * for the built-in `Date`.
  */
-export type AllowedKind = 'null' | 'date'
+type AllowedKind = 'null' | 'date'
 
 /**
  * Kinds of `T` whose own default a promise default resolves with.
@@ -78,10 +79,12 @@ let voidAnnotations = new Set([
  * whose caller tests the truth of the result, a promise too; a promise kind for
  * a function that returns the global `Promise<T>` without `async`, whatever the
  * value (see `PromiseKind`); otherwise the type of the expression, and when it
- * is unknown, the type of the return annotation (`Promise<T>` unwrapped for
- * async functions, a type predicate is `boolean`). An object, a function or an
- * unknown type then gives way to the kind that the annotation allows, or to
- * `date` for a `new Date(…)` without an annotation (see `AllowedKind`).
+ * is unknown or a promise that an async function returns, the type of the
+ * return annotation (`Promise<T>` unwrapped for async functions, a type
+ * predicate is `boolean`). An object, a function, an unknown type, or a string
+ * or an array whose empty value the annotation rejects (see
+ * `rejectsEmptyValue`) then gives way to the kind that the annotation allows,
+ * or to `date` for a `new Date(…)` without an annotation (see `AllowedKind`).
  *
  * @param node - Node of the runtime tree that is, through wrappers, the
  *   argument of a `return` or the concise body of an arrow function.
@@ -127,8 +130,19 @@ export function getReturnValueKind(
   let value = unwrapExpression(node)
   let inferred = hints.getType(value)
   let { type } = getTypeView(inferred)
-  if (type === 'unknown' && declared) {
+  if (
+    declared &&
+    (type === 'unknown' ||
+      (enclosing.async && inferred.kinds?.includes('promise')))
+  ) {
     ;({ type } = getTypeView(hints.getAnnotationType(declared)))
+  }
+  if (
+    declared &&
+    (type === 'string' || type === 'array') &&
+    rejectsEmptyValue(declared)
+  ) {
+    type = 'unknown'
   }
   if (!openKinds.has(type)) {
     return type
@@ -171,7 +185,7 @@ function getPromiseKind(
     return { promise: 'void' }
   }
   let { type } = getTypeView(context.hints.getAnnotationType(result))
-  if (resolvedKinds.has(type)) {
+  if (resolvedKinds.has(type) && !rejectsEmptyValue(result)) {
     return { promise: type as PromiseKind['promise'] }
   }
   return { promise: getAllowedKind(result, context) ?? 'void' }
@@ -208,6 +222,29 @@ function getDeclaredType(
     ) ?
       'void'
     : declared
+}
+
+/**
+ * Tells whether a type is a tuple with a required element, one that is neither
+ * optional nor a rest element.
+ *
+ * @param type - Type node.
+ * @returns Whether an empty array does not fit the type.
+ */
+function isNonEmptyTuple(type: TSType): boolean {
+  let tuple =
+    type.type === 'TSTypeOperator' && type.operator === 'readonly' ?
+      type.typeAnnotation
+    : type
+  return (
+    tuple.type === 'TSTupleType' &&
+    tuple.elementTypes.some(
+      element =>
+        element.type !== 'TSRestType' &&
+        element.type !== 'TSOptionalType' &&
+        (element.type !== 'TSNamedTupleMember' || !element.optional),
+    )
+  )
 }
 
 /**
@@ -255,4 +292,52 @@ function isGlobalClass(
     context.syntax.isGlobalTypeName(type.typeName) &&
     context.syntax.isGlobalName(name)
   )
+}
+
+/**
+ * Tells whether a type that holds `null` or `undefined` rejects the empty
+ * string or array, the default of its other parts: they are all string literals
+ * that are not empty, as in `'asc' | 'desc' | null`, or all tuples with a
+ * required element, `readonly` ones too. Type names are not followed.
+ *
+ * @param declared - Type of the returned value, or `T` of a `Promise<T>`.
+ * @returns Whether only `null` or `undefined` can stand for an empty value.
+ */
+function rejectsEmptyValue(declared: TSType): boolean {
+  let parts = getUnionParts(declared)
+  let values = parts.filter(
+    part => part.type !== 'TSUndefinedKeyword' && part.type !== 'TSNullKeyword',
+  )
+  return (
+    values.length < parts.length &&
+    (values.every(isNonEmptyLiteral) || values.every(isNonEmptyTuple))
+  )
+}
+
+/**
+ * Lists the parts of a type: the members of a union, nested unions included, or
+ * the type itself, through parentheses.
+ *
+ * @param type - Type node.
+ * @returns Its parts in source order.
+ */
+function getUnionParts(type: TSType): TSType[] {
+  let current = type
+  while (current.type === 'TSParenthesizedType') {
+    current = current.typeAnnotation
+  }
+  return current.type === 'TSUnionType' ?
+      current.types.flatMap(getUnionParts)
+    : [current]
+}
+
+/**
+ * Tells whether a type is a string literal that is not empty.
+ *
+ * @param type - Type node.
+ * @returns Whether its only value is such a string.
+ */
+function isNonEmptyLiteral(type: TSType): boolean {
+  let value = type.type === 'TSLiteralType' ? getLiteralValue(type.literal) : ''
+  return typeof value === 'string' && value !== ''
 }

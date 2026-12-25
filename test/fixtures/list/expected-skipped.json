@@ -3884,7 +3884,7 @@
       "heuristic": true,
       "category": "equivalent",
       "mutator": "copy-removal",
-      "reason": "the original is a fresh value with no other readers",
+      "reason": "the original is a fresh value that nothing reads afterwards",
       "column": 10,
       "start": 718,
       "file": "test/fixtures/list/source/form.tsx",

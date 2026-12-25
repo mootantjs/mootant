@@ -42,6 +42,26 @@ describe('isBooleanResult', () => {
       expected: false,
       text: 'a',
     },
+    {
+      source:
+        'async function f(): Promise<boolean> { return Promise.resolve(a) }',
+      text: 'Promise.resolve(a)',
+      type: 'CallExpression',
+      expected: false,
+    },
+    {
+      source:
+        'async function f(): Promise<boolean> { return a ? true : Promise.resolve(b) }',
+      text: 'a ? true : Promise.resolve(b)',
+      type: 'ConditionalExpression',
+      expected: true,
+    },
+    {
+      source: 'rows.filter(() => Promise.resolve(a))',
+      text: 'Promise.resolve(a)',
+      type: 'CallExpression',
+      expected: true,
+    },
     { type: 'Identifier', source: 'x = a', expected: false, text: 'a' },
   ])('answers $source', ({ expected, source, type, text }) => {
     let { context, find } = createTestContext(source)

@@ -217,8 +217,8 @@ describe('returnValue', () => {
       expected: ['box -> null'],
     },
     {
-      code: 'async function f(name: Promise<string>): Promise<string | null> { return name }',
-      expected: ['name -> null'],
+      code: 'async function f(user: Promise<User>): Promise<User | null> { return user }',
+      expected: ['user -> null'],
     },
   ])(
     'writes null where the declared type allows it but not undefined in $code',
@@ -260,13 +260,160 @@ describe('returnValue', () => {
   })
 
   it.each([
+    {
+      expected: ['this.load() -> true', 'this.load() -> false'],
+      type: 'boolean',
+    },
+    { expected: ["this.load() -> ''"], type: 'string | null' },
+    { expected: ["this.load() -> ''"], type: 'string' },
+    { expected: ['this.load() -> 0'], type: 'number' },
+    { expected: ['this.load() -> 0n'], type: 'bigint' },
+    { expected: ['this.load() -> []'], type: 'string[]' },
+    { expected: ['this.load() -> null'], type: 'User | null' },
+    { expected: ['this.load() -> new Date(0)'], type: 'Date' },
+    { expected: ['this.load() -> undefined'], type: 'User' },
+    { expected: ['this.load() -> undefined'], type: 'void' },
+    { type: 'null', expected: [] },
+  ])(
+    'writes the default of $type for a promise that an async function returns',
+    ({ expected, type }) => {
+      let source = [
+        `class Store { async all(): Promise<${type}> { return this.load() }`,
+        'async load() {} }',
+      ]
+      expect(listMutantTexts('return-value', source)).toStrictEqual(expected)
+    },
+  )
+
+  it.each([
+    { value: "Promise.resolve('')", type: 'string | null', expected: [] },
+    { value: "Promise.resolve('')", type: 'string', expected: [] },
+    { value: 'Promise.resolve(0)', type: 'number', expected: [] },
+    { value: 'Promise.resolve(0n)', type: 'bigint', expected: [] },
+    { value: 'Promise.resolve([])', type: 'string[]', expected: [] },
+    {
+      expected: ['Promise.resolve(true) -> false'],
+      value: 'Promise.resolve(true)',
+      type: 'boolean',
+    },
+    {
+      expected: ['Promise.resolve(false) -> true'],
+      value: 'Promise.resolve(false)',
+      type: 'boolean',
+    },
+    {
+      expected: ["Promise.resolve(name) -> ''"],
+      value: 'Promise.resolve(name)',
+      type: 'string',
+    },
+    {
+      expected: ["Promise.resolve('asc') -> null"],
+      value: "Promise.resolve('asc')",
+      type: "'asc' | 'desc' | null",
+    },
+  ])(
+    'does not repeat the result of $value for $type',
+    ({ expected, value, type }) => {
+      expect(
+        listMutantTexts(
+          'return-value',
+          [`async function f(): Promise<${type}> { return ${value} }`],
+          { preset: 'strict' },
+        ),
+      ).toStrictEqual(expected)
+    },
+  )
+
+  it('leaves the other mutants next to a returned promise of a boolean', () => {
+    expect(
+      listMutantTexts('boolean-literal', [
+        'async function f(done: boolean, ready: Promise<boolean>): Promise<boolean> {',
+        '  if (done) { return true }',
+        '  return ready',
+        '}',
+      ]),
+    ).toStrictEqual(['true -> false'])
+    expect(
+      listMutantTexts('string-literal', [
+        'class Store {',
+        '  async hasUsers(): Promise<boolean> { return this.get("users") }',
+        '  async get(name: string) { return load(name) }',
+        '}',
+      ]),
+    ).toStrictEqual(['"users" -> ""'])
+  })
+
+  it.each([
+    { type: '[number, number] | null', value: 'null' },
+    { type: '[number, number] | undefined', value: 'undefined' },
+    { type: '[number, number] | null | undefined', value: 'undefined' },
+    { type: 'readonly [number, number] | null', value: 'null' },
+    { type: '[x: number, y?: number] | null', value: 'null' },
+    { type: '[...names: string[], last: string] | null', value: 'null' },
+    { type: 'null | ([number] | [number, number])', value: 'null' },
+    { type: "'asc' | 'desc' | null", value: 'null' },
+    { type: "'asc' | 'desc' | undefined", value: 'undefined' },
+    { type: "'asc' | 'desc' | null | undefined", value: 'undefined' },
+    { type: "('asc' | 'desc') | null", value: 'null' },
+  ])('writes $value where $type allows no empty value', ({ value, type }) => {
+    let resolved = value === 'null' ? 'null' : 'void 0'
+    expect(
+      listMutantTexts('return-value', [
+        `function f(): ${type} { return find() }`,
+        `function g(): Promise<${type}> { return find() }`,
+        `async function h(): Promise<${type}> { return find() }`,
+        `async function i(): Promise<${type}> { return Promise.resolve(a) }`,
+        `function j(a: ${type}): ${type} { return a! }`,
+      ]),
+    ).toStrictEqual([
+      `find() -> ${value}`,
+      `find() -> Promise.resolve(${resolved})`,
+      `find() -> ${value}`,
+      `Promise.resolve(a) -> ${value}`,
+      `a! -> ${value}`,
+    ])
+  })
+
+  it.each([
+    { type: "'' | 'asc' | null", value: "''" },
+    { type: "'asc' | 'desc'", value: "''" },
+    { type: 'string | null', value: "''" },
+    { type: "'asc' | string | null", value: "''" },
+    { type: 'Order | null', value: "''" },
+    { type: '[name?: string] | null', value: '[]' },
+    { type: '[string?] | null', value: '[]' },
+    { type: '[...string[]] | null', value: '[]' },
+    { type: '[number] | [] | null', value: '[]' },
+    { type: '[number] | number[] | null', value: '[]' },
+    { type: 'readonly number[] | null', value: '[]' },
+    { type: '[number, number]', value: '[]' },
+    { type: '1 | 2 | null', value: '0' },
+  ])('keeps $value for $type', ({ value, type }) => {
+    expect(
+      listMutantTexts('return-value', [
+        "type Order = 'asc' | 'desc'",
+        `function f(): ${type} { return find() }`,
+        `function g(): Promise<${type}> { return find() }`,
+        `async function h(): Promise<${type}> { return find() }`,
+      ]),
+    ).toStrictEqual([
+      `find() -> ${value}`,
+      `find() -> Promise.resolve(${value})`,
+      `find() -> ${value}`,
+    ])
+  })
+
+  it.each([
     'function f(): null { return find() }',
     'async function f(): Promise<null> { return find() }',
     'function f(): User | null { return null }',
     'function f(): User | null { return (null as User | null)! }',
     'async function f(): Promise<User | null> { return Promise.resolve(null) }',
     'let f = async (): Promise<User | null> => Promise.resolve(null)',
-  ])('does not replace null with itself in %s', code => {
+    'function f(): [number, number] | null { const none = null; return none }',
+    "async function f(): Promise<'asc' | 'desc' | null> { return Promise.resolve(null) }",
+    'function f(): Promise<[number] | undefined> { return Promise.resolve(undefined) }',
+  ])('does not replace null or undefined with itself in %s', code => {
     expect(listMutantTexts('return-value', [code])).toStrictEqual([])
   })
 
