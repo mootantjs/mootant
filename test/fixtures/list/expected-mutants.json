@@ -116,7 +116,7 @@
     },
     {
       "id": "return-value",
-      "description": "Replaces a returned value with an empty default ('', 0, false and true, [] or undefined), or a promise of one.",
+      "description": "Replaces a returned value with an empty default ('', 0, false and true, [], null, new Date(0) or undefined), or a promise of one.",
       "url": "https://mootant.org/mutators/return-value",
       "mutants": 11
     },

@@ -133,6 +133,60 @@ describe('getReturnValueKind', () => {
       name: 'a',
       nth: 0,
     },
+    {
+      source: 'function f(): User | null { return a }',
+      expected: 'null',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'async function f(): Promise<{ id: string } | null> { return a }',
+      expected: 'null',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'let a = { id: 1 }; let f = (): { id: number } | null => a',
+      expected: 'null',
+      name: 'a',
+      nth: 1,
+    },
+    {
+      source: 'function f(): User | null | undefined { return a }',
+      expected: 'unknown',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'function f(): string | null { return a }',
+      expected: 'string',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'function f(): null { return a }',
+      expected: 'nullish',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'function f(): Date { return a }',
+      expected: 'date',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'async function f(): Promise<Date> { return a }',
+      expected: 'date',
+      name: 'a',
+      nth: 0,
+    },
+    {
+      source: 'function f(): Date | undefined { return a }',
+      expected: 'object',
+      name: 'a',
+      nth: 0,
+    },
     { source: 'x = () => { a }', expected: null, name: 'a', nth: 0 },
     { source: 'x = a', expected: null, name: 'a', nth: 0 },
   ])('reads the kind in $source', ({ expected, source, name, nth }) => {
@@ -200,6 +254,18 @@ describe('getReturnValueKind', () => {
     },
     {
       source: 'function f(): Promise<null | undefined> { return a }',
+      expected: { promise: 'void' },
+    },
+    {
+      source: 'function f(): Promise<Date> { return a }',
+      expected: { promise: 'date' },
+    },
+    {
+      source: 'function f(): Promise<Date | null> { return a }',
+      expected: { promise: 'null' },
+    },
+    {
+      source: 'function f(): Promise<Date | undefined> { return a }',
       expected: { promise: 'void' },
     },
     {

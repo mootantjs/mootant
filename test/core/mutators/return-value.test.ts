@@ -172,6 +172,395 @@ describe('returnValue', () => {
 
   it.each([
     {
+      code: [
+        'interface User { id: string }',
+        'function f(): User | null { return find() }',
+      ].join('\n'),
+      expected: ['find() -> null'],
+    },
+    {
+      code: [
+        "import type { User } from './user'",
+        'function f(): User | null { return find() }',
+      ].join('\n'),
+      expected: ['find() -> null'],
+    },
+    {
+      code: [
+        "import type { User } from './user'",
+        'type Found = User | null',
+        'let f = (): Found => find()',
+      ].join('\n'),
+      expected: ['find() -> null'],
+    },
+    {
+      code: 'async function f(): Promise<User | null> { return find() }',
+      expected: ['find() -> null'],
+    },
+    {
+      code: 'let f = async (): Promise<User | null> => find()',
+      expected: ['find() -> null'],
+    },
+    {
+      code: 'class Store { get user(): User | null { return this.current } }',
+      expected: ['this.current -> null'],
+    },
+    {
+      code: 'function f(): (() => void) | null { return find() }',
+      expected: ['find() -> null'],
+    },
+    {
+      code: [
+        'declare let box: { id: string }',
+        'function f(): { id: string } | null { return box }',
+      ].join('\n'),
+      expected: ['box -> null'],
+    },
+    {
+      code: 'async function f(name: Promise<string>): Promise<string | null> { return name }',
+      expected: ['name -> null'],
+    },
+  ])(
+    'writes null where the declared type allows it but not undefined in $code',
+    ({ expected, code }) => {
+      expect(listMutantTexts('return-value', [code])).toStrictEqual(expected)
+    },
+  )
+
+  it.each([
+    'function f() { return find() }',
+    'function f(): User { return find() }',
+    'function f(): User | undefined { return find() }',
+    'function f(): User | null | undefined { return find() }',
+    'async function f(): Promise<User | undefined> { return find() }',
+    'async function f(): Promise<User | null | undefined> { return find() }',
+  ])('keeps undefined in %s', code => {
+    expect(listMutantTexts('return-value', [code])).toStrictEqual([
+      'find() -> undefined',
+    ])
+  })
+
+  it.each([
+    { expected: ['find() -> true', 'find() -> false'], type: 'boolean' },
+    { expected: ["find() -> ''"], type: 'string' },
+    { expected: ['find() -> 0'], type: 'number' },
+    { expected: ['find() -> 0n'], type: 'bigint' },
+    { expected: ['find() -> []'], type: 'string[]' },
+  ])('keeps the default of $type for $type | null', ({ expected, type }) => {
+    expect(
+      listMutantTexts('return-value', [
+        `function f(): ${type} | null { return find() }`,
+      ]),
+    ).toStrictEqual(expected)
+    expect(
+      listMutantTexts('return-value', [
+        `async function f(): Promise<${type} | null> { return find() }`,
+      ]),
+    ).toStrictEqual(expected)
+  })
+
+  it.each([
+    'function f(): null { return find() }',
+    'async function f(): Promise<null> { return find() }',
+    'function f(): User | null { return null }',
+    'function f(): User | null { return (null as User | null)! }',
+    'async function f(): Promise<User | null> { return Promise.resolve(null) }',
+    'let f = async (): Promise<User | null> => Promise.resolve(null)',
+  ])('does not replace null with itself in %s', code => {
+    expect(listMutantTexts('return-value', [code])).toStrictEqual([])
+  })
+
+  it.each([
+    {
+      code: 'function f(): Promise<User | null> | null { return Promise.resolve(null) }',
+      expected: ['Promise.resolve(null) -> null'],
+    },
+    {
+      code: 'async function f(): Promise<User | null> { return Promise.resolve(find()) }',
+      expected: ['Promise.resolve(find()) -> null'],
+    },
+  ])(
+    'writes null in place of another promise in $code',
+    ({ expected, code }) => {
+      expect(listMutantTexts('return-value', [code])).toStrictEqual(expected)
+    },
+  )
+
+  it.each([
+    {
+      code: 'function f(): Date { return due() }',
+      expected: ['due() -> new Date(0)'],
+    },
+    {
+      code: 'let f = (start: Date): Date => start',
+      expected: ['start -> new Date(0)'],
+    },
+    {
+      code: 'async function f(): Promise<Date> { return due() }',
+      expected: ['due() -> new Date(0)'],
+    },
+    {
+      code: 'function f(): Promise<Date> { return due() }',
+      expected: ['due() -> Promise.resolve(new Date(0))'],
+    },
+    {
+      code: 'let f = (time: number) => new Date(time)',
+      expected: ['new Date(time) -> new Date(0)'],
+    },
+    {
+      code: 'async function f(time: number) { return new Date(time) as Date }',
+      expected: ['new Date(time) as Date -> new Date(0)'],
+    },
+    {
+      expected: ['new Date() -> new Date(0)'],
+      code: 'let f = () => new Date()',
+    },
+    {
+      code: 'let f = (parts: [number]) => new Date(...parts)',
+      expected: ['new Date(...parts) -> new Date(0)'],
+    },
+    {
+      code: 'function f(): Date { return new Day(time) }',
+      expected: ['new Day(time) -> new Date(0)'],
+    },
+    {
+      code: 'function f(): Date | null { return due() }',
+      expected: ['due() -> null'],
+    },
+    {
+      code: 'function f(): Date | undefined { return due() }',
+      expected: ['due() -> undefined'],
+    },
+    {
+      code: 'function f(): Date | null | undefined { return due() }',
+      expected: ['due() -> undefined'],
+    },
+    {
+      code: 'function f(): Promise<Date | null> { return due() }',
+      expected: ['due() -> Promise.resolve(null)'],
+    },
+    {
+      code: 'function f(): Promise<Date | undefined> { return due() }',
+      expected: ['due() -> Promise.resolve(void 0)'],
+    },
+  ])(
+    'writes a value that a date type allows in $code',
+    ({ expected, code }) => {
+      expect(listMutantTexts('return-value', [code])).toStrictEqual(expected)
+    },
+  )
+
+  it('writes a date for a returned new Date in JavaScript', () => {
+    expect(
+      listMutantTexts(
+        'return-value',
+        ['function f(time) { return new Date(time) }'],
+        { file: 'example.js' },
+      ),
+    ).toStrictEqual(['new Date(time) -> new Date(0)'])
+  })
+
+  it.each([
+    'function f(): Date { return new Date(0) }',
+    'function f(): Date { return new Date(0) as Date }',
+    'let f = () => (new Date(0 as number))',
+    'function f(): Promise<Date> { return Promise.resolve(new Date(0)) }',
+    'async function f(): Promise<Date> { return Promise.resolve(new Date(0)) }',
+  ])('does not replace the date of time 0 with itself in %s', code => {
+    expect(
+      listMutantTexts('return-value', [code], { preset: 'strict' }),
+    ).toStrictEqual([])
+  })
+
+  it.each([
+    {
+      code: 'let f = (month: number) => new Date(0, month)',
+      expected: ['new Date(0, month) -> new Date(0)'],
+    },
+    {
+      code: 'function f(): Date { return new Day(0) }',
+      expected: ['new Day(0) -> new Date(0)'],
+    },
+    {
+      expected: ["new Date('0') -> new Date(0)"],
+      code: "let f = () => new Date('0')",
+    },
+  ])(
+    'replaces a date that is not the one of time 0 in $code',
+    ({ expected, code }) => {
+      expect(
+        listMutantTexts('return-value', [code], { preset: 'strict' }),
+      ).toStrictEqual(expected)
+    },
+  )
+
+  it.each([
+    {
+      code: 'function f(): Map<string, Date> { return due() }',
+      expected: ['due() -> undefined'],
+      title: 'a map',
+    },
+    {
+      code: 'let f = (days: string[]) => new Set(days)',
+      expected: ['new Set(days) -> undefined'],
+      title: 'a new set',
+    },
+    {
+      code: 'let f = (time: number) => new Day(time)',
+      expected: ['new Day(time) -> undefined'],
+      title: 'an object of another class',
+    },
+    {
+      code: 'function f(time: number): unknown { return new Date(time) }',
+      title: 'a date with another declared type',
+      expected: ['new Date(time) -> undefined'],
+    },
+    {
+      code: 'type Due = Date\nfunction f(): Due { return due() }',
+      expected: ['due() -> undefined'],
+      title: 'an alias of Date',
+    },
+    {
+      code: 'function f(time: number) { let due = new Date(time); return due }',
+      title: 'a local that holds a date',
+      expected: ['due -> undefined'],
+    },
+  ])('keeps undefined for $title', ({ expected, code }) => {
+    expect(listMutantTexts('return-value', [code])).toStrictEqual(expected)
+  })
+
+  it.each([
+    {
+      code: ['type Date = string', 'function f(): Date { return due() }'].join(
+        '\n',
+      ),
+      title: 'a type of the file',
+      expected: ["''"],
+    },
+    {
+      code: [
+        'interface Date { day: number }',
+        'function f(): Date { return due() }',
+      ].join('\n'),
+      title: 'an interface of the file',
+      expected: ['undefined'],
+    },
+    {
+      code: ['class Date {}', 'function f(): Date { return due() }'].join('\n'),
+      title: 'a class of the file',
+      expected: ['undefined'],
+    },
+    {
+      code: 'function f<Date>(): Date { return due() }',
+      title: 'a type parameter',
+      expected: ['undefined'],
+    },
+    {
+      code: [
+        "import { Date } from './api'",
+        'function f(): Date { return due() }',
+      ].join('\n'),
+      expected: ['undefined'],
+      title: 'an import',
+    },
+    {
+      code: [
+        "import type { Date } from './api'",
+        'function f(): Date { return due() }',
+      ].join('\n'),
+      title: 'a type-only import',
+      expected: ['undefined'],
+    },
+    {
+      code: [
+        'let Date = globalThis.Date',
+        'function f(): Date { return due() }',
+      ].join('\n'),
+      title: 'a value of the file',
+      expected: ['undefined'],
+    },
+    {
+      code: [
+        'let Date = globalThis.Date',
+        'let f = (time: number) => new Date(time)',
+      ].join('\n'),
+      title: 'a constructor of the file',
+      expected: ['undefined'],
+    },
+    {
+      code: [
+        'namespace N { export let x = 1 }',
+        'function f(): Date { return due() }',
+        'let g = (time: number) => new Date(time)',
+      ].join('\n'),
+      expected: ['undefined', 'undefined'],
+      title: 'an opaque program',
+    },
+    {
+      code: 'function f(): globalThis.Date { return due() }',
+      title: 'a qualified name',
+      expected: ['undefined'],
+    },
+    {
+      code: [
+        '<script lang="ts">',
+        'const Date = globalThis.Date',
+        'export default {}',
+        '</script>',
+        '<script setup lang="ts">',
+        'function f(): Date { return due() }',
+        'let g = (time: number) => new Date(time)',
+        'function h(): User | null { return find() }',
+        '</script>',
+      ].join('\n'),
+      title: 'another script block of a component',
+      expected: ['undefined', 'undefined', 'null'],
+      file: 'Shadow.vue',
+    },
+  ])(
+    'writes no date when $title may stand for Date',
+    ({ file = 'example.ts', expected, code }) => {
+      expect(
+        generateMutants(code, { file })
+          .filter(mutant => mutant.mutator === 'return-value')
+          .map(mutant => mutant.replacement),
+      ).toStrictEqual(expected)
+    },
+  )
+
+  it.each<{ setup: MutatorSetup; mutators: string[]; skipped: string[] }>([
+    {
+      skipped: ['user ?? null -> null (subsumed solitary)'],
+      mutators: ['logical-operator'],
+      setup: {},
+    },
+    {
+      skipped: ['user ?? null -> null (duplicate duplicate)'],
+      setup: { settings: { coarseMutants: true } },
+      mutators: ['logical-operator'],
+    },
+    {
+      setup: { preset: 'strict' },
+      mutators: ['return-value'],
+      skipped: [],
+    },
+  ])(
+    'writes the null of a returned ?? null once with $setup',
+    ({ mutators, skipped, setup }) => {
+      let source =
+        'function f(user?: User): User | null { return user ?? null }'
+
+      expect(
+        generateMutants(source, setup)
+          .filter(mutant => mutant.replacement === 'null')
+          .map(mutant => mutant.mutator),
+      ).toStrictEqual(mutators)
+      expect(listSkipped('return-value', source, setup)).toStrictEqual(skipped)
+    },
+  )
+
+  it.each([
+    {
       expected: ['row.name -> true', 'row.name -> false'],
       code: 'rows.filter((row) => { return row.name })',
     },
@@ -1232,6 +1621,18 @@ describe('returnValue', () => {
       ['console.log(x) -> undefined (noise logging-call)'],
     ],
     ['items.sort((a: number, b: number) => a - b)', ['a - b -> 0 (owned O12)']],
+    [
+      'items.sort((a: Item, b: Item): Item | null => pick(a, b))',
+      ['pick(a, b) -> null (owned O12)'],
+    ],
+    [
+      'items.sort((a: Item, b: Item): Date => pick(a, b))',
+      ['pick(a, b) -> new Date(0) (owned O12)'],
+    ],
+    [
+      'function f(start: Date, days: number): Date { return new Date(start.getTime() + days) }',
+      ['new Date(start.getTime() + days) -> new Date(0) (subsumed solitary)'],
+    ],
     [
       'items.sort(() => x > y)',
       ['x > y -> true (subsumed R6)', 'x > y -> false (owned O12)'],

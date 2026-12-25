@@ -1,6 +1,8 @@
 import type {
   Function as FunctionNode,
   ArrowFunctionExpression,
+  TSTypeReference,
+  TSType,
   Node,
 } from 'oxc-parser'
 
@@ -17,20 +19,31 @@ import { getTypeView } from './get-type-view'
 export interface PromiseKind {
   /**
    * Kind of the value the default resolves with: the kind of `T` when it has a
-   * default of its own, a boolean, string, number, BigInt or array; `null` when
-   * `T` otherwise holds `null` but not `undefined`; and `void` for any other
+   * default of its own, a boolean, string, number, BigInt or array; the kind
+   * that `T` otherwise allows (see `AllowedKind`); and `void` for any other
    * `T`, whose default resolves with `undefined`.
    */
   promise:
-    'boolean' | 'string' | 'number' | 'bigint' | 'array' | 'null' | 'void'
+    AllowedKind | 'boolean' | 'string' | 'number' | 'bigint' | 'array' | 'void'
 }
 
 /**
  * Kind of the default that return-value writes in place of a returned value: a
- * type of the catalog's view, `void` for a function whose result is not used,
- * or a promise for a function that returns a `Promise<T>` without `async`.
+ * type of the catalog's view, a kind that stands for `undefined` where a type
+ * allows it (see `AllowedKind`), `void` for a function whose result is not
+ * used, or a promise for a function that returns a `Promise<T>` without
+ * `async`.
  */
-export type ReturnValueKind = TypeView['type'] | PromiseKind | 'void'
+export type ReturnValueKind =
+  TypeView['type'] | PromiseKind | AllowedKind | 'void'
+
+/**
+ * Kind of the default of a type that has no empty value of its own and rejects
+ * `undefined`, so the type check would drop that default: `null` for a declared
+ * type that holds `null` but not `undefined`, and `date`, the date of time 0,
+ * for the built-in `Date`.
+ */
+export type AllowedKind = 'null' | 'date'
 
 /**
  * Kinds of `T` whose own default a promise default resolves with.
@@ -42,6 +55,12 @@ let resolvedKinds = new Set<string>([
   'bigint',
   'array',
 ])
+
+/**
+ * Kinds without an empty value of their own, whose default is `undefined`
+ * unless the type allows a better one (see `AllowedKind`).
+ */
+let openKinds = new Set<TypeView['type']>(['function', 'unknown', 'object'])
 
 /**
  * Annotations of a function whose result is not used.
@@ -60,7 +79,9 @@ let voidAnnotations = new Set([
  * a function that returns the global `Promise<T>` without `async`, whatever the
  * value (see `PromiseKind`); otherwise the type of the expression, and when it
  * is unknown, the type of the return annotation (`Promise<T>` unwrapped for
- * async functions, a type predicate is `boolean`).
+ * async functions, a type predicate is `boolean`). An object, a function or an
+ * unknown type then gives way to the kind that the annotation allows, or to
+ * `date` for a `new Date(…)` without an annotation (see `AllowedKind`).
  *
  * @param node - Node of the runtime tree that is, through wrappers, the
  *   argument of a `return` or the concise body of an arrow function.
@@ -92,8 +113,8 @@ export function getReturnValueKind(
   ) {
     return null
   }
-  let annotated = getAnnotatedKind(enclosing, context)
-  if (annotated === 'void') {
+  let declared = getDeclaredType(enclosing)
+  if (declared === 'void') {
     return 'void'
   }
   if (syntax.isBooleanContext(node)) {
@@ -103,16 +124,31 @@ export function getReturnValueKind(
   if (promise) {
     return promise
   }
-  let { type } = getTypeView(hints.getType(unwrapExpression(node)))
-  return type === 'unknown' && annotated !== null ? annotated : type
+  let value = unwrapExpression(node)
+  let inferred = hints.getType(value)
+  let { type } = getTypeView(inferred)
+  if (type === 'unknown' && declared) {
+    ;({ type } = getTypeView(hints.getAnnotationType(declared)))
+  }
+  if (!openKinds.has(type)) {
+    return type
+  }
+  if (declared) {
+    return getAllowedKind(declared, context) ?? type
+  }
+  return (
+      value.type === 'NewExpression' &&
+        inferred.className === 'Date' &&
+        syntax.isGlobalName('Date')
+    ) ?
+      'date'
+    : type
 }
 
 /**
  * Reads the promise kind of a function that returns a `Promise<T>` without
  * `async` (catalog 4.14). The annotation must name the global `Promise` (see
- * `isGlobalTypeName`), and the program must bind no value of that name (see
- * `isGlobalName`), so a default written as `Promise.resolve(…)` creates the
- * promise that the annotation names.
+ * `isGlobalClass`).
  *
  * @param node - Function or arrow function.
  * @param context - Mutator context of the file.
@@ -124,12 +160,9 @@ function getPromiseKind(
 ): PromiseKind | null {
   let annotation = node.returnType?.typeAnnotation
   if (
+    !annotation ||
     node.async ||
-    annotation?.type !== 'TSTypeReference' ||
-    annotation.typeName.type !== 'Identifier' ||
-    annotation.typeName.name !== 'Promise' ||
-    !context.syntax.isGlobalTypeName(annotation.typeName) ||
-    !context.syntax.isGlobalName('Promise')
+    !isGlobalClass(annotation, 'Promise', context)
   ) {
     return null
   }
@@ -137,50 +170,89 @@ function getPromiseKind(
   if (!result || voidAnnotations.has(result.type)) {
     return { promise: 'void' }
   }
-  let inferred = context.hints.getAnnotationType(result)
-  let { type } = getTypeView(inferred)
+  let { type } = getTypeView(context.hints.getAnnotationType(result))
   if (resolvedKinds.has(type)) {
     return { promise: type as PromiseKind['promise'] }
   }
-  let kinds = new Set(inferred.kinds ?? inferred.knownKinds)
-  return {
-    promise: kinds.has('null') && !kinds.has('undefined') ? 'null' : 'void',
-  }
+  return { promise: getAllowedKind(result, context) ?? 'void' }
 }
 
 /**
- * Reads the kind that a function's return annotation gives.
+ * Finds the type that a function declares for the values it returns: its return
+ * annotation, or `T` of an async function's `Promise<T>`.
  *
  * @param node - Function or arrow function.
- * @param context - Mutator context of the file.
- * @returns The kind, `void` for a result that is not used, or null without an
+ * @returns The type, `void` for a result that is not used, or null without an
  *   annotation.
  */
-function getAnnotatedKind(
+function getDeclaredType(
   node: ArrowFunctionExpression | FunctionNode,
-  context: MutatorContext,
-): ReturnValueKind | null {
+): 'void' | TSType | null {
   let annotation = node.returnType?.typeAnnotation
   if (!annotation) {
     return null
   }
-  if (annotation.type === 'TSTypePredicate') {
-    return annotation.asserts ? 'void' : 'boolean'
-  }
+  let declared: undefined | TSType = annotation
   if (
     node.async &&
     annotation.type === 'TSTypeReference' &&
     annotation.typeName.type === 'Identifier' &&
     annotation.typeName.name === 'Promise'
   ) {
-    let [result] = annotation.typeArguments?.params ?? []
-    if (!result || voidAnnotations.has(result.type)) {
-      return 'void'
-    }
-    return getTypeView(context.hints.getAnnotationType(result)).type
+    declared = annotation.typeArguments?.params[0]
   }
-  if (voidAnnotations.has(annotation.type)) {
-    return 'void'
+  return (
+      !declared ||
+        voidAnnotations.has(declared.type) ||
+        (declared.type === 'TSTypePredicate' && declared.asserts)
+    ) ?
+      'void'
+    : declared
+}
+
+/**
+ * Finds the kind of the default that a declared type without an empty value of
+ * its own allows in place of `undefined` (see `AllowedKind`). When a part of
+ * the type is unknown, such as an imported name in a union with `null`, its
+ * known parts decide.
+ *
+ * @param declared - Type of the returned value, or `T` of a `Promise<T>`.
+ * @param context - Mutator context of the file.
+ * @returns The kind, or null when the default stays `undefined`.
+ */
+function getAllowedKind(
+  declared: TSType,
+  context: MutatorContext,
+): AllowedKind | null {
+  let { knownKinds, kinds } = context.hints.getAnnotationType(declared)
+  let held = new Set(kinds ?? knownKinds)
+  if (held.has('null') && !held.has('undefined')) {
+    return 'null'
   }
-  return getTypeView(context.hints.getAnnotationType(annotation)).type
+  return isGlobalClass(declared, 'Date', context) ? 'date' : null
+}
+
+/**
+ * Tells whether a type names a built-in class that a default may create: the
+ * name must refer to the global type (see `isGlobalTypeName`), and the program
+ * must bind no value of that name (see `isGlobalName`), so a default written as
+ * `Promise.resolve(…)` or `new Date(0)` creates what the annotation names.
+ *
+ * @param type - Declared type.
+ * @param name - Class that the type must refer to.
+ * @param context - Mutator context of the file.
+ * @returns Whether the type is a reference to the class.
+ */
+function isGlobalClass(
+  type: TSType,
+  name: 'Promise' | 'Date',
+  context: MutatorContext,
+): type is TSTypeReference {
+  return (
+    type.type === 'TSTypeReference' &&
+    type.typeName.type === 'Identifier' &&
+    type.typeName.name === name &&
+    context.syntax.isGlobalTypeName(type.typeName) &&
+    context.syntax.isGlobalName(name)
+  )
 }
