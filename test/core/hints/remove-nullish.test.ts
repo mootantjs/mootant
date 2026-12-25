@@ -11,6 +11,10 @@ describe('removeNullish', () => {
     [{ kinds: ['null', 'undefined'] }, { kinds: null }],
     [{ kinds: null }, { kinds: null }],
     [{ knownKinds: ['null', 'string'], kinds: null }, { kinds: null }],
+    [
+      { kinds: ['null', 'object'], className: 'Date' },
+      { className: 'Date', kinds: ['object'] },
+    ],
   ])('removes null and undefined from %j', (type, expected) => {
     expect(removeNullish(type)).toStrictEqual(expected)
   })

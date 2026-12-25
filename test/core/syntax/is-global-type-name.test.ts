@@ -36,6 +36,7 @@ describe('isGlobalTypeName', () => {
     'type Promise<T> = T[]; function f(): Promise<void> {}',
     'interface Promise<T> { value: T } function f(): Promise<void> {}',
     'class Promise<T> {} function f(): Promise<void> {}',
+    'let g = class Promise { f(): Promise<void> {} }',
     'function g<Promise>() {} function f(): Promise<void> {}',
     "import { Promise } from 'bluebird'; function f(): Promise<void> {}",
     "import type { Promise } from 'bluebird'; function f(): Promise<void> {}",

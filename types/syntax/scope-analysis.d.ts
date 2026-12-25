@@ -23,25 +23,28 @@ export interface ScopeAnalysis {
 
   /**
    * What the import that a type name refers to reads, type-only imports
-   * included. The names are those of type references, of the `extends` clauses
-   * of interfaces and of the `implements` clauses of classes; of a dotted name,
-   * its root, such as `dayjs` in `dayjs.Dayjs`. A name is missing when no
-   * import declares it, or when something else in scope does or may do so. For
-   * a type name this is a type alias, interface, class, enum, type parameter,
-   * `import x = …` alias or a member of the enum around it; for a root, a
-   * namespace, an enum or such an alias. In the body of a global or module
+   * included, or null when this is not known. The names are those of type
+   * references, of the `extends` clauses of interfaces and of the `implements`
+   * clauses of classes; of a dotted name, its root, such as `dayjs` in
+   * `dayjs.Dayjs`. A name is missing when no import declares it, or when a
+   * nearer declaration does: for a type name, a type alias, interface, class,
+   * enum or type parameter; for a root, a namespace or an enum. What a name
+   * reads is not known for the alias of an `import x = …`, for a source phase
+   * import, and when a body between the name and the import may declare the
+   * name itself: that of an enum with such a member, of a global or module
    * declaration, which other files may extend, and of a namespace with another
-   * body in the program this is any name that no scope on the way declares.
+   * body in the program.
    */
-  typeImports: ReadonlyMap<Node, ImportedName>
+  typeImports: ReadonlyMap<Node, ImportedName | null>
 
   /**
    * Same-file type alias, interface, class or enum that every resolved type
    * name refers to, looked up through the scopes around the name; the first
-   * declaration of a name in a scope wins. The names are those of type
-   * references, of the `extends` clauses of interfaces and of the `implements`
-   * clauses of classes. Names declared elsewhere and roots of dotted names are
-   * missing.
+   * declaration of a name in a scope wins, and a class expression declares its
+   * name only inside itself. The names are those of type references, of the
+   * `extends` clauses of interfaces and of the `implements` clauses of classes.
+   * Names declared elsewhere, those that a nearer import declares and roots of
+   * dotted names are missing.
    */
   typeReferences: ReadonlyMap<Node, Node>
 

@@ -228,8 +228,8 @@ function inferUnaryType(
  * @param operator - One of `&&`, `||` and `??`.
  * @param left - Type of the left operand.
  * @param right - Type of the right operand.
- * @returns The kinds of the left side that the operator can give, plus the
- *   kinds of the right side; unknown when either side is unknown.
+ * @returns The union of what the operator can give from the left side and of
+ *   the right side; unknown when either side is unknown.
  */
 function inferLogicalType(
   operator: '&&' | '||' | '??',
@@ -244,7 +244,7 @@ function inferLogicalType(
       falsyCapableKinds.has(kind)
     : kind !== 'null' && kind !== 'undefined',
   )
-  return createInferredType([...kept, ...right.kinds])
+  return unionInferredTypes([{ ...left, kinds: kept }, right])
 }
 
 /**

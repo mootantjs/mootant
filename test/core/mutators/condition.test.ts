@@ -726,6 +726,30 @@ describe('condition', () => {
     expect(listSkipped('condition', source)).toStrictEqual(expected)
   })
 
+  it.each([
+    ['Date', 'Date'],
+    ['Error', 'Error'],
+    ['Map', 'Map<string, number>'],
+    ['Record', 'Record<string, number>'],
+    ['Readonly', 'Readonly<string[]>'],
+  ])(
+    'keeps both constants of a value whose type %s is imported',
+    (name, type) => {
+      let source = [
+        `import type { ${name} } from './api'`,
+        `function f(value: ${type}) { if (value) run() }`,
+      ].join('\n')
+
+      expect(mutate(source, { preset: 'strict' })).toStrictEqual([
+        'value -> true',
+        'value -> false',
+      ])
+      expect(
+        listSkipped('condition', source, { preset: 'strict' }),
+      ).toStrictEqual([])
+    },
+  )
+
   it.each<{ expected: string[]; skipped: string[]; source: string }>([
     {
       source: 'setTimeout(run, options ? options.delay : 0)',

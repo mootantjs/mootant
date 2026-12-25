@@ -10,6 +10,7 @@ import type {
 
 import type { TypeInference } from '../../types/hints/type-inference'
 import type { InferredType } from '../../types/hints/inferred-type'
+import type { ValueClass } from '../../types/hints/value-class'
 import type { ValueKind } from '../../types/hints/value-kind'
 
 import { findTypeParameterOwner } from './find-type-parameter-owner'
@@ -19,6 +20,7 @@ import { createInferredType } from './create-inferred-type'
 import { NON_NULLISH_KINDS } from './non-nullish-kinds'
 import { inferBindingType } from './infer-binding-type'
 import { removeNullish } from './remove-nullish'
+import { isValueClass } from './is-value-class'
 import { OBJECT_KINDS } from './object-kinds'
 
 /**
@@ -83,8 +85,9 @@ let pendingTypes = new Set<Node>()
 /**
  * Infers the kinds of a TypeScript type node. Type names resolve to type
  * parameters in scope, same-file declarations in scope and standard names; a
- * name declared elsewhere is unknown, because it may stand for any type, `null`
- * and `undefined` included.
+ * name that is imported, also one spelled as a standard name, or declared
+ * elsewhere is unknown, because it may stand for any type, `null` and
+ * `undefined` included.
  *
  * @param type - Type node, or the TSTypeAnnotation wrapper around one.
  * @param inference - Recursion context of the provider.
@@ -161,7 +164,8 @@ export function inferAnnotationType(
 
 /**
  * Infers a type name: a type parameter in scope, a same-file declaration in
- * scope, a standard name, or a name declared elsewhere, which is unknown.
+ * scope, a standard name that no import in scope declares, or a name declared
+ * elsewhere, which is unknown.
  *
  * @param type - Type reference whose name is resolved.
  * @param inference - Recursion context of the provider.
@@ -178,9 +182,13 @@ function inferReferenceType(
     if (owner) {
       return inferTypeParameter(owner, name, inference)
     }
-    let declaration = inference.scopes.typeReferences.get(typeName)
+    let { typeReferences, typeImports } = inference.scopes
+    let declaration = typeReferences.get(typeName)
     if (declaration) {
       return inferDeclaredType(declaration, inference)
+    }
+    if (typeImports.has(typeName)) {
+      return createInferredType(null)
     }
     if (name === 'NonNullable' || name === 'Readonly') {
       let argument = typeArguments?.params[0]
@@ -192,7 +200,7 @@ function inferReferenceType(
     }
     let kinds = standardTypes.get(name)
     if (kinds) {
-      return createInferredType(kinds)
+      return createInferredType(kinds, isValueClass(name) ? name : undefined)
     }
   }
   return createInferredType(null)
@@ -202,7 +210,8 @@ function inferReferenceType(
  * Infers an intersection: a primitive member decides it, as in `string & {
  * brand: 'id' }`. Otherwise every member must be object-like: a function member
  * makes it a function and an array member an array, as in `(() => void) & { id:
- * string }`; it is a plain object when the other members are plain objects.
+ * string }`; it is a plain object when the other members are plain objects,
+ * with the only class among its members, as in `Date & { brand: 'day' }`.
  * Members that allow any object or any non-nullish value add nothing.
  *
  * @param type - Intersection whose members are read.
@@ -217,9 +226,13 @@ function inferIntersectionType(
   if (primitive) {
     return inferAnnotationType(primitive, inference)
   }
+  let classes = new Set<ValueClass>()
   let decided = new Set<ValueKind>()
   for (let member of type.types) {
-    let { kinds } = inferAnnotationType(member, inference)
+    let { className, kinds } = inferAnnotationType(member, inference)
+    if (className) {
+      classes.add(className)
+    }
     if (kinds?.length === 1 && OBJECT_KINDS.includes(kinds[0]!)) {
       decided.add(kinds[0]!)
     } else if (!kinds || !allowsAnyObject(kinds)) {
@@ -230,7 +243,11 @@ function inferIntersectionType(
   if (decided.size === 1) {
     return createInferredType([...decided])
   }
-  return createInferredType(isObject && decided.size === 0 ? ['object'] : null)
+  let [className] = classes
+  return createInferredType(
+    isObject && decided.size === 0 ? ['object'] : null,
+    classes.size === 1 ? className : undefined,
+  )
 }
 
 /**
@@ -329,6 +346,32 @@ function inferEnumType(declaration: TSEnumDeclaration): InferredType {
 }
 
 /**
+ * Infers the kinds of a type that an interface extends.
+ *
+ * @param expression - Name in the extends clause.
+ * @param inference - Recursion context of the provider.
+ * @returns Kinds of a same-file declaration or of a standard name that no
+ *   import in scope declares, or null.
+ */
+function getHeritageKinds(
+  expression: Node,
+  inference: TypeInference,
+): readonly ValueKind[] | null {
+  if (expression.type !== 'Identifier') {
+    return null
+  }
+  let { typeReferences, typeImports } = inference.scopes
+  let declaration = typeReferences.get(expression)
+  if (declaration) {
+    return inferDeclaredType(declaration, inference).kinds
+  }
+  if (typeImports.has(expression)) {
+    return null
+  }
+  return standardTypes.get(expression.name) ?? null
+}
+
+/**
  * Infers the type of a type parameter from its constraint. The parameters of a
  * type alias are unknown: the alias is resolved without its arguments.
  *
@@ -404,27 +447,6 @@ function inferMembersType(
   return createInferredType(
     !isExtended && members.length === 0 ? NON_NULLISH_KINDS : ['object'],
   )
-}
-
-/**
- * Infers the kinds of a type that an interface extends.
- *
- * @param expression - Name in the extends clause.
- * @param inference - Recursion context of the provider.
- * @returns Kinds of a standard name or a same-file declaration, or null.
- */
-function getHeritageKinds(
-  expression: Node,
-  inference: TypeInference,
-): readonly ValueKind[] | null {
-  if (expression.type !== 'Identifier') {
-    return null
-  }
-  let declaration = inference.scopes.typeReferences.get(expression)
-  if (declaration) {
-    return inferDeclaredType(declaration, inference).kinds
-  }
-  return standardTypes.get(expression.name) ?? null
 }
 
 /**

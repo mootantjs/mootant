@@ -1335,6 +1335,21 @@ describe('analyzeScopes', () => {
     ])
   })
 
+  it('resolves the name of a class expression inside the class only', () => {
+    let { scopes, names } = analyze(
+      'type K = 1; let a = class K implements K { m(k: K) {} }; let b: K',
+    )
+    let [alias, own, base, inner, outer] = names('K')
+    let classNode = scopes.bindings.get(own!)!.declaration
+
+    expect(classNode.type).toBe('ClassExpression')
+    expect([...scopes.typeReferences]).toStrictEqual([
+      [base, classNode],
+      [inner, classNode],
+      [outer, expect.objectContaining({ id: alias })],
+    ])
+  })
+
   it('resolves the names of extends and implements clauses, but no root of a dotted name', () => {
     let source = [
       'interface A {}',
@@ -1364,8 +1379,25 @@ describe('analyzeScopes', () => {
 
     expect([...scopes.typeImports]).toStrictEqual([
       [names('Dayjs')[2], { source: 'dayjs', kind: 'named', name: 'Dayjs' }],
+      [names('Dayjs').at(-1), null],
     ])
     expect([...scopes.unresolvedTypes]).toStrictEqual([names('Unknown')[0]])
+  })
+
+  it('hides an outer type behind the alias of a nested import only where it is in scope', () => {
+    let source = [
+      'type Day = string',
+      'namespace N {',
+      '  import Day = Api.Day',
+      '  let a: Day',
+      '}',
+      'let b: Day',
+    ].join('\n')
+    let { scopes, names } = analyze(source)
+    let [, , , inner, outer] = names('Day')
+
+    expect([...scopes.typeImports]).toStrictEqual([[inner, null]])
+    expect([...scopes.typeReferences.keys()]).toStrictEqual([outer])
   })
 
   it('hides imports behind the type parameters of a component, but no root of a dotted name', () => {

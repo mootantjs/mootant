@@ -60,9 +60,9 @@ interface Analysis {
 
   /**
    * What the import that a type name refers to reads, by the identifier of the
-   * name.
+   * name, or null when this is not known.
    */
-  typeImports: Map<Node, ImportedName>
+  typeImports: Map<Node, ImportedName | null>
 
   /**
    * Bodies of ambient namespace, module and global declarations, which run no
@@ -149,7 +149,8 @@ interface Scope {
 
   /**
    * Type aliases, interfaces, classes and enums declared in the scope; the
-   * first declaration of a name wins.
+   * first declaration of a name wins. A named class expression is declared in
+   * the scope that it opens.
    */
   types: Map<string, Node>
 
@@ -496,11 +497,14 @@ export function analyzeScopes(
   }
   for (let typeName of analysis.typeNames) {
     let { identifier, isRoot, scope } = typeName
-    let declaration = isRoot ? undefined : resolveType(scope, identifier.name)
+    recordTypeImport(typeName, analysis)
+    let declaration =
+      isRoot || analysis.typeImports.has(identifier) ?
+        undefined
+      : resolveType(scope, identifier.name)
     if (declaration) {
       analysis.typeReferences.set(identifier, declaration)
     }
-    recordTypeImport(typeName, analysis)
   }
   for (let { identifier, write } of analysis.writes) {
     let binding = analysis.bindings.get(identifier)
@@ -926,8 +930,9 @@ function declareNames(
  * the program declares the name, walking outward as TypeScript does. A type
  * parameter in scope hides the import, and so does a scope on the way that
  * declares the name for a type, or for a namespace when the name is the root of
- * a dotted one, or whose body may get such a declaration from elsewhere (see
- * `mayGiveTypeName`). A value of the same name hides nothing.
+ * a dotted one. What the name reads is not known when a body on the way may get
+ * such a declaration from elsewhere (see `mayGiveTypeName`). A value of the
+ * same name hides nothing.
  *
  * @param typeName - Type name to look up.
  * @param analysis - Collections of the walk.
@@ -937,25 +942,24 @@ function recordTypeImport(typeName: PendingTypeName, analysis: Analysis): void {
   if (isParameter) {
     return
   }
+  let isSure = true
   let current: Scope | null = scope
   while (current) {
-    let imported = analysis.imports.get(current)?.get(identifier.name)
-    let owner = analysis.memberOwners.get(current.node)
     if (declaresTypeName(current, typeName, analysis)) {
       return
     }
-    if (imported) {
-      analysis.typeImports.set(identifier, imported)
-    }
-    if (
-      imported !== undefined ||
-      (owner && mayGiveTypeName(owner, typeName, analysis))
-    ) {
+    let imported = analysis.imports.get(current)?.get(identifier.name)
+    if (imported !== undefined) {
+      analysis.typeImports.set(identifier, isSure ? imported : null)
       return
     }
+    let owner = analysis.memberOwners.get(current.node)
+    isSure &&= !owner || !mayGiveTypeName(owner, typeName, analysis)
     current = current.parent
   }
-  analysis.unresolvedTypes.add(identifier)
+  if (isSure) {
+    analysis.unresolvedTypes.add(identifier)
+  }
 }
 
 /**
@@ -1208,6 +1212,36 @@ function exportsValue(
 }
 
 /**
+ * Opens the scope in which a named function or class expression sees its own
+ * name, which for a class also names a type.
+ *
+ * @param node - Function or class expression being entered.
+ * @param outer - Scope the expression sits in.
+ * @param analysis - Collections of the walk.
+ * @returns The scope with the name, or `outer` for an anonymous expression.
+ */
+function enterNamedScope(
+  node: FunctionNode | Class,
+  outer: Scope,
+  analysis: Analysis,
+): Scope {
+  if (!node.id) {
+    return outer
+  }
+  let isClass = node.type === 'ClassExpression'
+  let scope = createScope(node, outer, false)
+  declareNames(
+    node.id,
+    { kind: isClass ? 'class' : 'function', declaration: node, scope },
+    analysis,
+  )
+  if (isClass) {
+    addTypeDeclaration(node.id.name, node, scope)
+  }
+  return scope
+}
+
+/**
  * Creates the scope of a type signature and declares its parameters there:
  * TypeScript makes them visible in the parameter list and the return type, so a
  * `typeof` query in either refers to them.
@@ -1326,36 +1360,6 @@ function getChildContext(slot: NodeSlot, analysis: Analysis): NodeContext {
 }
 
 /**
- * Opens the scope in which a named function or class expression sees its own
- * name.
- *
- * @param node - Function or class expression being entered.
- * @param outer - Scope the expression sits in.
- * @param analysis - Collections of the walk.
- * @returns The scope with the name, or `outer` for an anonymous expression.
- */
-function enterNamedScope(
-  node: FunctionNode | Class,
-  outer: Scope,
-  analysis: Analysis,
-): Scope {
-  if (!node.id) {
-    return outer
-  }
-  let scope = createScope(node, outer, false)
-  declareNames(
-    node.id,
-    {
-      kind: node.type === 'ClassExpression' ? 'class' : 'function',
-      declaration: node,
-      scope,
-    },
-    analysis,
-  )
-  return scope
-}
-
-/**
  * Only component tags read a value (see `isIntrinsicTag`). A dotted tag reads
  * its root even if it starts with a lowercase letter, as in `<ui.Panel />`,
  * unless the root is `this`, as in `<this.Panel />`, which names no binding.
@@ -1373,31 +1377,6 @@ function isTagReference(identifier: JSXIdentifier, slot: NodeSlot): boolean {
     (parent.type === 'JSXOpeningElement' ||
       parent.type === 'JSXClosingElement') &&
     !isIntrinsicTag(identifier)
-  )
-}
-
-/**
- * Tells whether a scope declares a type name: a type alias, interface, class or
- * enum, the name of a class expression inside it, or, for the root of a dotted
- * name, a namespace or an enum that no namespace exports.
- *
- * @param scope - Scope to look in.
- * @param typeName - Type name to look up.
- * @param analysis - Collections of the walk.
- * @returns Whether the name refers to a declaration of the scope.
- */
-function declaresTypeName(
-  scope: Scope,
-  typeName: PendingTypeName,
-  analysis: Analysis,
-): boolean {
-  let { name } = typeName.identifier
-  if (typeName.isRoot) {
-    return analysis.localSymbols.get(scope)?.has(name) === true
-  }
-  return (
-    scope.types.has(name) ||
-    (scope.node.type === 'ClassExpression' && scope.declarations.has(name))
   )
 }
 
@@ -1534,6 +1513,27 @@ function isTypeParameter(identifier: Identifier, analysis: Analysis): boolean {
   return [...owners].some(
     ({ start, end }) => start <= identifier.start && identifier.end <= end,
   )
+}
+
+/**
+ * Tells whether a scope declares a type name: a type alias, interface, class or
+ * enum, or, for the root of a dotted name, a namespace or an enum that no
+ * namespace exports.
+ *
+ * @param scope - Scope to look in.
+ * @param typeName - Type name to look up.
+ * @param analysis - Collections of the walk.
+ * @returns Whether the name refers to a declaration of the scope.
+ */
+function declaresTypeName(
+  scope: Scope,
+  typeName: PendingTypeName,
+  analysis: Analysis,
+): boolean {
+  let { name } = typeName.identifier
+  return typeName.isRoot ?
+      analysis.localSymbols.get(scope)?.has(name) === true
+    : scope.types.has(name)
 }
 
 /**

@@ -16,6 +16,7 @@ import { inferMemberType } from './infer-member-type'
 import { inferThisType } from './infer-this-type'
 import { inferCallType } from './infer-call-type'
 import { removeNullish } from './remove-nullish'
+import { isValueClass } from './is-value-class'
 
 /**
  * Kinds of global names that are not declared in the file.
@@ -129,7 +130,7 @@ export function inferExpressionType(
     case 'ThisExpression':
       return inferThisType(node, inference)
     case 'NewExpression':
-      return inferConstructedType(node.callee)
+      return inferConstructedType(node.callee, inference)
     case 'MetaProperty':
       return createInferredType(node.meta.name === 'import' ? ['object'] : null)
     case 'Identifier':
@@ -167,6 +168,32 @@ function inferLiteralType(
     default:
       return createInferredType(['null'])
   }
+}
+
+/**
+ * Infers the value of a `new` expression from its callee.
+ *
+ * @param callee - Constructor expression.
+ * @param inference - Recursion context of the provider.
+ * @returns `array`, `promise` or `function` for those global constructors,
+ *   otherwise `object`, with its class for a `Date`, `Map` or `Set` that the
+ *   file does not declare or import as a value.
+ */
+function inferConstructedType(
+  callee: Node,
+  inference: TypeInference,
+): InferredType {
+  let constructor = unwrapExpression(callee)
+  if (constructor.type !== 'Identifier') {
+    return createInferredType(['object'])
+  }
+  let { name } = constructor
+  return createInferredType(
+    [constructedKinds.get(name) ?? 'object'],
+    isValueClass(name) && !inference.scopes.bindings.has(constructor) ?
+      name
+    : undefined,
+  )
 }
 
 /**
@@ -209,20 +236,4 @@ function inferIdentifierType(
   }
   let kind = globalNames.get(node.name)
   return createInferredType(kind ? [kind] : null)
-}
-
-/**
- * Infers the value of a `new` expression from its callee.
- *
- * @param callee - Constructor expression.
- * @returns `array`, `promise` or `function` for those global constructors,
- *   otherwise `object`.
- */
-function inferConstructedType(callee: Node): InferredType {
-  let constructor = unwrapExpression(callee)
-  let kind =
-    constructor.type === 'Identifier' ?
-      constructedKinds.get(constructor.name)
-    : undefined
-  return createInferredType([kind ?? 'object'])
 }

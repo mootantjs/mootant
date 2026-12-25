@@ -236,14 +236,14 @@ describe('getReturnValueKind', () => {
         "import { Promise } from 'bluebird'",
         'function f(): Promise<string> { return a }',
       ].join('\n'),
-      expected: 'object',
+      expected: 'unknown',
     },
     {
       source: [
         "import type { Promise } from 'bluebird'",
         'function f(): Promise<string> { return a }',
       ].join('\n'),
-      expected: 'object',
+      expected: 'unknown',
     },
     {
       source: [

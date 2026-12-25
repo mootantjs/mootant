@@ -214,6 +214,7 @@ function inferDestructuredType(
       if (fallback && isDefinedDefault(fallback, inference)) {
         return createInferredType(
           inferred.kinds?.filter(kind => kind !== 'undefined') ?? null,
+          inferred.className,
         )
       }
       return member.optional ?
@@ -228,9 +229,10 @@ function inferDestructuredType(
  * Infers the type of a variable from its loop head, annotation or initializer.
  * A `let` or `var` keeps its initializer's kinds in TypeScript, where later
  * writes must conform. In JavaScript, where nothing stops a write of another
- * type, it adds `null`, `undefined` and the kinds of every write. In TypeScript
- * an asserted initializer gives the asserted type, which later writes must
- * conform to.
+ * type, it adds `null`, `undefined` and the kinds of every write, and keeps the
+ * class of the initializer only when every write has it. In TypeScript an
+ * asserted initializer gives the asserted type, which later writes must conform
+ * to.
  *
  * @param binding - Binding declared by a variable declarator.
  * @param inference - Recursion context of the provider.
@@ -267,7 +269,7 @@ function inferVariableType(
   }
   if (inference.language === 'javascript') {
     return unionInferredTypes([
-      createInferredType([...kinds, 'null', 'undefined']),
+      createInferredType([...kinds, 'null', 'undefined'], type.className),
       ...binding.writes.map(write => inferWriteType(write, kinds, inference)),
     ])
   }
@@ -428,11 +430,11 @@ function inferDefaultedType(
   if (inference.language === 'javascript') {
     return createInferredType(null)
   }
-  let { kinds } = inference.infer(right)
-  if (kinds === null) {
-    return createInferredType(null)
-  }
-  return createInferredType(kinds.filter(kind => kind !== 'undefined'))
+  let { className, kinds } = inference.infer(right)
+  return createInferredType(
+    kinds?.filter(kind => kind !== 'undefined') ?? null,
+    className,
+  )
 }
 
 /**

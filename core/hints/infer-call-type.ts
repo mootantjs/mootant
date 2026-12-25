@@ -225,6 +225,7 @@ function inferFirstArgument(
       }
       return [primitiveKinds.has(kind) ? 'object' : kind]
     }),
+    type.className,
   )
 }
 

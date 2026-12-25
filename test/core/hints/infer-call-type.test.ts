@@ -2,8 +2,23 @@ import type { CallExpression } from 'oxc-parser'
 
 import { describe, expect, it } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferCallType } from '../../../core/hints/infer-call-type'
+
+/**
+ * Infers a call of a snippet.
+ *
+ * @param source - Text of the snippet.
+ * @param text - Text of the call expression.
+ * @returns The inferred type.
+ */
+function inferType(source: string, text: string): InferredType {
+  let { inference, find } = createInferenceSnippet(source)
+  let node = find(text, 'CallExpression') as CallExpression
+  return inferCallType(node, inference)
+}
 
 /**
  * Infers the kinds of a call of a snippet.
@@ -13,9 +28,7 @@ import { inferCallType } from '../../../core/hints/infer-call-type'
  * @returns The inferred kinds, or null when unknown.
  */
 function inferKinds(source: string, text: string): readonly string[] | null {
-  let { inference, find } = createInferenceSnippet(source)
-  let node = find(text, 'CallExpression') as CallExpression
-  return inferCallType(node, inference).kinds
+  return inferType(source, text).kinds
 }
 
 describe('inferCallType', () => {
@@ -269,5 +282,40 @@ describe('inferCallType', () => {
     ['class A { m(): number; m(x); m(x?) {} n() { this.m() } }', null],
   ])('infers the method call of this in %s', (source, expected) => {
     expect(inferKinds(source, 'this.m()')).toStrictEqual(expected)
+  })
+
+  it.each<[string, string, InferredType]>([
+    [
+      'Object.assign(new Date(), { zone })',
+      'Object.assign(new Date(), { zone })',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'Object.freeze(new Set())',
+      'Object.freeze(new Set())',
+      { kinds: ['object'], className: 'Set' },
+    ],
+    [
+      "Object.assign(c ? new Date() : 'a', x)",
+      "Object.assign(c ? new Date() : 'a', x)",
+      { kinds: ['object'] },
+    ],
+    [
+      'function f(): Date | null {} f()',
+      'f()',
+      { kinds: ['null', 'object'], className: 'Date' },
+    ],
+    [
+      'function f(x: number): Date; function f(x: string): Date; function f(x) {} f(1)',
+      'f(1)',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'function f(x: number): Date; function f(x: string): Map<string, Date>; function f(x) {} f(1)',
+      'f(1)',
+      { kinds: ['object'] },
+    ],
+  ])('infers the class that the call in %s gives', (source, text, expected) => {
+    expect(inferType(source, text)).toStrictEqual(expected)
   })
 })

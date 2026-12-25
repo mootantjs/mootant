@@ -2,6 +2,9 @@ import type { Node } from 'oxc-parser'
 
 import { describe, expect, it } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+import type { ValueClass } from '../../../types/hints/value-class'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferAnnotationType } from '../../../core/hints/infer-annotation-type'
 import { findBinding } from '../../helpers/find-binding'
@@ -22,17 +25,16 @@ const NON_NULLISH = [
 ]
 
 /**
- * Infers the kinds of the annotation of the first binding named `x` in a
- * snippet.
+ * Infers the annotation of the first binding named `x` in a snippet.
  *
  * @param source - Text of the snippet; it annotates `x`.
- * @returns The inferred kinds, or null when unknown.
+ * @returns The inferred type.
  */
-function inferKinds(source: string): readonly string[] | null {
+function inferType(source: string): InferredType {
   let { inference } = createInferenceSnippet(source)
   let { identifier } = findBinding(inference.scopes, 'x')
   let wrapper = Reflect.get(identifier, 'typeAnnotation') as Node
-  return inferAnnotationType(wrapper, inference).kinds
+  return inferAnnotationType(wrapper, inference)
 }
 
 /**
@@ -50,6 +52,17 @@ function inferNodeKinds(
 ): readonly string[] | null {
   let { inference, find } = createInferenceSnippet(source)
   return inferAnnotationType(find(text, type), inference).kinds
+}
+
+/**
+ * Infers the kinds of the annotation of the first binding named `x` in a
+ * snippet.
+ *
+ * @param source - Text of the snippet; it annotates `x`.
+ * @returns The inferred kinds, or null when unknown.
+ */
+function inferKinds(source: string): readonly string[] | null {
+  return inferType(source).kinds
 }
 
 describe('inferAnnotationType', () => {
@@ -202,6 +215,18 @@ describe('inferAnnotationType', () => {
     ['interface B extends Array<number> { id: string } let x: B', ['array']],
     ['interface B extends ReadonlyArray<number> {} let x: B', ['array']],
     [
+      "import type { Array } from './list'; interface B extends Array<number> {} let x: B",
+      ['object'],
+    ],
+    [
+      "import type { Function } from './api'; interface B extends Function {} let x: B",
+      ['object'],
+    ],
+    [
+      'namespace N { import Array = Api.List; interface B extends Array {} let x: B }',
+      ['object'],
+    ],
+    [
       'interface A extends B { id: string } interface B extends A {} let x: A',
       ['object'],
     ],
@@ -292,5 +317,123 @@ describe('inferAnnotationType', () => {
     { source: 'let a = 1', type: 'Identifier', expected: null, text: 'a' },
   ])('infers $source at $text', ({ expected, source, text, type }) => {
     expect(inferNodeKinds(source, text, type)).toStrictEqual(expected)
+  })
+
+  it.each<[string, ValueClass]>([
+    ['Date', 'Date'],
+    ['Map<string, number>', 'Map'],
+    ['Set<string>', 'Set'],
+    ['Readonly<Date>', 'Date'],
+    ['Readonly<Map<string, number>>', 'Map'],
+    ['Readonly<Set<string>>', 'Set'],
+    ['NonNullable<Date | null>', 'Date'],
+    ['Map<string, number> | Map<number, string>', 'Map'],
+    ["Date & { brand: 'day' }", 'Date'],
+    ["{ brand: 'day' } & Date", 'Date'],
+    ['Date & object', 'Date'],
+  ])('finds the class of the annotation %s', (type, className) => {
+    expect(inferType(`let x: ${type}`)).toStrictEqual({
+      kinds: ['object'],
+      className,
+    })
+  })
+
+  it.each<[string, InferredType]>([
+    ['Date | null', { kinds: ['null', 'object'], className: 'Date' }],
+    [
+      'null | Set<string> | undefined',
+      { kinds: ['null', 'object', 'undefined'], className: 'Set' },
+    ],
+  ])('finds the class of the nullable annotation %s', (type, expected) => {
+    expect(inferType(`let x: ${type}`)).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['Date | Map<string, Date>', { kinds: ['object'] }],
+    ['Date | string', { kinds: ['object', 'string'] }],
+    ['Date | { time: number }', { kinds: ['object'] }],
+    ['Date | User', { knownKinds: ['object'], kinds: null }],
+    ['Date[]', { kinds: ['array'] }],
+    ['Date & Map<string, Date>', { kinds: ['object'] }],
+    ['Map<string, Date> & Date', { kinds: ['object'] }],
+    ['Date & string[]', { kinds: ['array'] }],
+    ['Date & User', { kinds: null }],
+    ['Partial<Date>', { kinds: ['object'] }],
+    ['ReadonlyMap<string, number>', { kinds: ['object'] }],
+    ['ReadonlySet<string>', { kinds: ['object'] }],
+    ['Readonly<ReadonlySet<string>>', { kinds: ['object'] }],
+    ['WeakMap<object, number>', { kinds: ['object'] }],
+    ['Error', { kinds: ['object'] }],
+    ['null', { kinds: ['null'] }],
+  ])('finds no class of the annotation %s', (type, expected) => {
+    expect(inferType(`let x: ${type}`)).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['type Day = Date; let x: Day', { className: 'Date', kinds: ['object'] }],
+    [
+      'function f<T extends Date>(x: T) {}',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'let day: Date; let x: typeof day',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    ['type Date = string; let x: Date', { kinds: ['string'] }],
+    ['class Date {} let x: Date', { kinds: ['object'] }],
+    ['let day = class Date { f(x: Date) {} }', { kinds: ['object'] }],
+    [
+      'let day = class Date {}; let x: Date',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'type User = string; let a = class User { f(x: User) {} }',
+      { kinds: ['object'] },
+    ],
+    [
+      'let list = class Array { f() { interface B extends Array {} let x: B } }',
+      { kinds: ['object'] },
+    ],
+    ['interface Date { day: number } let x: Date', { kinds: ['object'] }],
+    [
+      'interface Day extends Date { zone: string } let x: Day',
+      { kinds: ['object'] },
+    ],
+    ['function f<Date>(x: Date) {}', { kinds: null }],
+  ])('resolves the class of x in %s', (source, expected) => {
+    expect(inferType(source)).toStrictEqual(expected)
+  })
+
+  it.each([
+    "import type { Date } from './api'; let x: Date",
+    "import { type Date } from './api'; let x: Date",
+    "import { Date } from './api'; let x: Date",
+    "import { IsoDate as Date } from './api'; let x: Date",
+    "import type Date from './api'; let x: Date",
+    "import Date = require('./api'); let x: Date",
+    "import { Map } from 'immutable'; let x: Map<string, number>",
+    "import type { Record } from 'immutable'; let x: Record<string, number>",
+    "import type { Error } from './api'; let x: Error",
+    "import type { Object } from './api'; let x: Object",
+    "import type { Readonly } from './api'; let x: Readonly<Date>",
+    "import type { NonNullable } from './api'; let x: NonNullable<Date>",
+    'namespace N { import Date = Api.Date; let x: Date }',
+    'namespace N { export import Date = Api.Date; let x: Date }',
+    'type Map = string; namespace N { import Map = Api.Map; let x: Map }',
+    "import type { Date } from './api'; namespace N { f() } namespace N { let x: Date }",
+  ])('leaves the imported type of x unknown in %s', source => {
+    expect(inferType(source)).toStrictEqual({ kinds: null })
+  })
+
+  it.each([
+    "import type { Day } from './api'; let x: Date",
+    "import type { Date as IsoDate } from './api'; let x: Date",
+    'namespace N { import Date = Api.Date } let x: Date',
+    'namespace N { f() } namespace N { let x: Date }',
+  ])('finds the class of x in %s, where no import declares it', source => {
+    expect(inferType(source)).toStrictEqual({
+      className: 'Date',
+      kinds: ['object'],
+    })
   })
 })

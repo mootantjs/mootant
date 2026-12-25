@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferExpressionType } from '../../../core/hints/infer-expression-type'
+
+/**
+ * Infers an expression of a snippet.
+ *
+ * @param source - Text of the snippet.
+ * @param text - Text of the expression.
+ * @param file - Name of the file, which selects the language.
+ * @returns The inferred type.
+ */
+function inferType(source: string, text: string, file?: string): InferredType {
+  let { inference, find } = createInferenceSnippet(source, file)
+  return inferExpressionType(find(text), inference)
+}
 
 /**
  * Infers the kinds of an expression of a snippet.
@@ -16,8 +31,7 @@ function inferKinds(
   text: string,
   file?: string,
 ): readonly string[] | null {
-  let { inference, find } = createInferenceSnippet(source, file)
-  return inferExpressionType(find(text), inference).kinds
+  return inferType(source, text, file).kinds
 }
 
 describe('inferExpressionType', () => {
@@ -110,5 +124,48 @@ describe('inferExpressionType', () => {
     ['<></>', '<></>'],
   ])('infers the JSX %s as an object', (source, text) => {
     expect(inferKinds(source, text, 'example.tsx')).toStrictEqual(['object'])
+  })
+
+  it.each<[string, string, InferredType]>([
+    ['new Date()', 'new Date()', { className: 'Date', kinds: ['object'] }],
+    ['new Map()', 'new Map()', { kinds: ['object'], className: 'Map' }],
+    ['new Set(y)', 'new Set(y)', { kinds: ['object'], className: 'Set' }],
+    ['new (Date)()', 'new (Date)()', { className: 'Date', kinds: ['object'] }],
+    [
+      "import type { Day } from './day'; new Date()",
+      'new Date()',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'c ? new Date() : null',
+      'c ? new Date() : null',
+      { kinds: ['null', 'object'], className: 'Date' },
+    ],
+    [
+      'declare let x: Date | null; x!',
+      'x!',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    ['y as Date', 'y as Date', { className: 'Date', kinds: ['object'] }],
+    [
+      'y satisfies Date',
+      'y satisfies Date',
+      { className: 'Date', kinds: ['object'] },
+    ],
+  ])('finds the class of %s at %s', (source, text, expected) => {
+    expect(inferType(source, text)).toStrictEqual(expected)
+  })
+
+  it.each([
+    ['class Date {} new Date()', 'new Date()'],
+    ["import { Date } from './date'; new Date()", 'new Date()'],
+    ['namespace N { import Date = Api.Date; new Date() }', 'new Date()'],
+    ['function f(Map) { new Map() }', 'new Map()'],
+    ['new api.Date()', 'new api.Date()'],
+    ['new WeakSet()', 'new WeakSet()'],
+    ['new Error()', 'new Error()'],
+    ['c ? new Map() : new Set()', 'c ? new Map() : new Set()'],
+  ])('finds no class of %s at %s', (source, text) => {
+    expect(inferType(source, text)).toStrictEqual({ kinds: ['object'] })
   })
 })

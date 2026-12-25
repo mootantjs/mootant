@@ -20,4 +20,18 @@ describe('createInferredType', () => {
   ])('normalizes %j to %j', (kinds, expected) => {
     expect(createInferredType(kinds)).toStrictEqual({ kinds: expected })
   })
+
+  it('names the class of a known type', () => {
+    expect(createInferredType(['object', 'null'], 'Date')).toStrictEqual({
+      kinds: ['null', 'object'],
+      className: 'Date',
+    })
+  })
+
+  it.each<[readonly ValueKind[] | null]>([[null], [[]]])(
+    'gives no class to the unknown type of %j',
+    kinds => {
+      expect(createInferredType(kinds, 'Date')).toStrictEqual({ kinds: null })
+    },
+  )
 })

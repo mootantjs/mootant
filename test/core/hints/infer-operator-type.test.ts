@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferOperatorType } from '../../../core/hints/infer-operator-type'
+
+/**
+ * Infers an operator expression of a snippet.
+ *
+ * @param source - Text of the snippet.
+ * @param text - Text of the operator expression.
+ * @returns The inferred type.
+ */
+function inferType(source: string, text: string): InferredType {
+  let { inference, find } = createInferenceSnippet(source)
+  let node = find(text) as Parameters<typeof inferOperatorType>[0]
+  return inferOperatorType(node, inference)
+}
 
 /**
  * Infers the kinds of an operator expression of a snippet.
@@ -11,9 +26,7 @@ import { inferOperatorType } from '../../../core/hints/infer-operator-type'
  * @returns The inferred kinds, or null when unknown.
  */
 function inferKinds(source: string, text: string): readonly string[] | null {
-  let { inference, find } = createInferenceSnippet(source)
-  let node = find(text) as Parameters<typeof inferOperatorType>[0]
-  return inferOperatorType(node, inference).kinds
+  return inferType(source, text).kinds
 }
 
 describe('inferOperatorType', () => {
@@ -140,5 +153,35 @@ describe('inferOperatorType', () => {
     ['y ||= 1', 'y ||= 1', null],
   ])('infers the assignment in %s', (source, text, expected) => {
     expect(inferKinds(source, text)).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['d ?? new Date()', { className: 'Date', kinds: ['object'] }],
+    ['d || new Date()', { className: 'Date', kinds: ['object'] }],
+    ['null ?? new Date()', { className: 'Date', kinds: ['object'] }],
+    ['d || null', { kinds: ['null', 'object'], className: 'Date' }],
+    ['d && new Set()', { kinds: ['null', 'object'], className: 'Set' }],
+    ['new Map() && new Date()', { className: 'Date', kinds: ['object'] }],
+    ['d ??= new Date()', { kinds: ['null', 'object'], className: 'Date' }],
+    ['d = new Date()', { className: 'Date', kinds: ['object'] }],
+  ])('finds the class of %s', (text, expected) => {
+    expect(
+      inferType(`declare let d: Date | null; ${text}`, text),
+    ).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['d ?? new Map()', { kinds: ['object'] }],
+    ['d ?? {}', { kinds: ['object'] }],
+    ["d ?? ''", { kinds: ['object', 'string'] }],
+    ["'' && new Date()", { kinds: ['object', 'string'] }],
+    ['d && null', { kinds: ['null'] }],
+    ['d ?? y', { kinds: null }],
+    ['y ?? new Date()', { kinds: null }],
+    ['d ??= new Map()', { kinds: ['null', 'object'] }],
+  ])('finds no class of %s', (text, expected) => {
+    expect(
+      inferType(`declare let d: Date | null; ${text}`, text),
+    ).toStrictEqual(expected)
   })
 })

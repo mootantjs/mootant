@@ -2,6 +2,8 @@ import type { MemberExpression } from 'oxc-parser'
 
 import { describe, expect, it, vi } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferMemberType } from '../../../core/hints/infer-member-type'
 import { walkTree } from '../../../core/tree/walk-tree'
@@ -12,6 +14,19 @@ vi.mock(import('../../../core/tree/walk-tree'), async importOriginal => {
 })
 
 /**
+ * Infers a member expression of a snippet.
+ *
+ * @param source - Text of the snippet.
+ * @param text - Text of the member expression; its first occurrence is used.
+ * @returns The inferred type.
+ */
+function inferType(source: string, text: string): InferredType {
+  let { inference, find } = createInferenceSnippet(source)
+  let node = find(text, 'MemberExpression') as MemberExpression
+  return inferMemberType(node, inference)
+}
+
+/**
  * Infers the kinds of a member expression of a snippet.
  *
  * @param source - Text of the snippet.
@@ -19,9 +34,7 @@ vi.mock(import('../../../core/tree/walk-tree'), async importOriginal => {
  * @returns The inferred kinds, or null when unknown.
  */
 function inferKinds(source: string, text: string): readonly string[] | null {
-  let { inference, find } = createInferenceSnippet(source)
-  let node = find(text, 'MemberExpression') as MemberExpression
-  return inferMemberType(node, inference).kinds
+  return inferType(source, text).kinds
 }
 
 /**
@@ -121,6 +134,27 @@ describe('inferMemberType', () => {
     ],
   ])('infers this.n in %s', (source, expected) => {
     expect(inferKinds(source, 'this.n')).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['n: Date', { className: 'Date', kinds: ['object'] }],
+    ['n?: Date', { kinds: ['object', 'undefined'], className: 'Date' }],
+    ['n = new Date()', { className: 'Date', kinds: ['object'] }],
+    [
+      'n = new Date(); m() { this.n = new Date(0) }',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'n = new Date(); m() { this.n = null }',
+      { kinds: ['null', 'object'], className: 'Date' },
+    ],
+    [
+      'constructor(private n: Date) {}',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    ['n = new Date(); m() { this.n = new Map() }', { kinds: ['object'] }],
+  ])('infers the class of a field declared as %s', (members, expected) => {
+    expect(inferType(readField(members), 'this.n')).toStrictEqual(expected)
   })
 
   it('walks each class once for the reads of all its fields', () => {

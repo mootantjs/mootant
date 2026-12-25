@@ -1,3 +1,4 @@
+import type { ValueClass } from './value-class'
 import type { ValueKind } from './value-kind'
 
 /**
@@ -17,4 +18,15 @@ export interface InferredType {
    * when `kinds` is known or no part is.
    */
   knownKinds?: readonly ValueKind[]
+
+  /**
+   * Global class of every value but `null` and `undefined`, such as `Date` for
+   * `Date | null`, by the constructor or the TypeScript type of the value. This
+   * is a hint, not a proof that `instanceof` holds: TypeScript compares types
+   * by their structure, so another class that implements `Map` fits that
+   * annotation too. Omitted when no single class is known, as for `Date |
+   * string` or an unknown type, and for `ReadonlyMap` and `ReadonlySet`, whose
+   * values must not be written to.
+   */
+  className?: ValueClass
 }

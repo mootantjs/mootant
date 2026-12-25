@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
+import type { InferredType } from '../../../types/hints/inferred-type'
+
 import { createInferenceSnippet } from '../../helpers/create-inference-snippet'
 import { inferBindingType } from '../../../core/hints/infer-binding-type'
 import { findBinding } from '../../helpers/find-binding'
+
+/**
+ * Infers the first binding named `x` of a snippet.
+ *
+ * @param source - Text of the snippet.
+ * @param file - Name of the file, which selects the language.
+ * @returns The inferred type.
+ */
+function inferType(source: string, file = 'example.ts'): InferredType {
+  let { inference } = createInferenceSnippet(source, file)
+  return inferBindingType(findBinding(inference.scopes, 'x'), inference)
+}
 
 /**
  * Infers the kinds of the first binding named `x` of a snippet.
@@ -11,12 +25,8 @@ import { findBinding } from '../../helpers/find-binding'
  * @param file - Name of the file, which selects the language.
  * @returns The inferred kinds, or null when unknown.
  */
-function inferKinds(
-  source: string,
-  file = 'example.ts',
-): readonly string[] | null {
-  let { inference } = createInferenceSnippet(source, file)
-  return inferBindingType(findBinding(inference.scopes, 'x'), inference).kinds
+function inferKinds(source: string, file?: string): readonly string[] | null {
+  return inferType(source, file).kinds
 }
 
 describe('inferBindingType', () => {
@@ -300,5 +310,94 @@ describe('inferBindingType', () => {
     ['let x = 1; for (x of o);', null],
   ])('infers the JavaScript variable in %s', (source, expected) => {
     expect(inferKinds(source, 'example.js')).toStrictEqual(expected)
+  })
+
+  it.each<[string, InferredType]>([
+    ['function f(x: Date) {}', { className: 'Date', kinds: ['object'] }],
+    ['function f(x: Set<string>) {}', { kinds: ['object'], className: 'Set' }],
+    [
+      'function f(x?: Date) {}',
+      { kinds: ['object', 'undefined'], className: 'Date' },
+    ],
+    ['function f(x = new Date()) {}', { className: 'Date', kinds: ['object'] }],
+    [
+      'function f(x = c ? new Date() : undefined) {}',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'function f(x: Date | null = new Date()) {}',
+      { kinds: ['null', 'object'], className: 'Date' },
+    ],
+    [
+      'function f({ x }: { x: Date }) {}',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'function f({ x }: { x?: Date }) {}',
+      { kinds: ['object', 'undefined'], className: 'Date' },
+    ],
+    [
+      'function f({ x = new Date() }: { x?: Date }) {}',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    [
+      'class A { constructor(private x: Date) {} }',
+      { className: 'Date', kinds: ['object'] },
+    ],
+    ['function f(x = c ? new Date() : 1) {}', { kinds: ['number', 'object'] }],
+    [
+      'function f({ x = 1 }: { x?: Date | number }) {}',
+      { kinds: ['number', 'object'] },
+    ],
+  ])('finds the class of the parameter in %s', (source, expected) => {
+    expect(inferType(source)).toStrictEqual(expected)
+  })
+
+  it.each([
+    'const x = new Date()',
+    'let x = new Date(); x = startOfDay(x)',
+    'let x: Date = load(); x = startOfDay(x)',
+    'let x = load() as Date; x = startOfDay(x)',
+  ])('finds the class of x in %s, whose writes are not read', source => {
+    expect(inferType(source)).toStrictEqual({
+      className: 'Date',
+      kinds: ['object'],
+    })
+  })
+
+  it.each([
+    'let x = new Date()',
+    'let x = new Date(); x = new Date(0)',
+    'let x = new Date(); x ??= new Date(0)',
+    'let x = new Date(); x = null',
+    'let x = c ? new Date() : null; x = c ? undefined : new Date(0)',
+  ])('finds the class of the JavaScript variable in %s', source => {
+    expect(inferType(source, 'example.js')).toStrictEqual({
+      kinds: ['null', 'object', 'undefined'],
+      className: 'Date',
+    })
+  })
+
+  it.each<[string, InferredType]>([
+    [
+      'let x = new Date(); x = new Map()',
+      { kinds: ['null', 'object', 'undefined'] },
+    ],
+    [
+      'let x = new Date(); x = new Date(0); x = {}',
+      { kinds: ['null', 'object', 'undefined'] },
+    ],
+    ['let x = {}; x = new Date()', { kinds: ['null', 'object', 'undefined'] }],
+    [
+      'let x = new Date(); x -= 1',
+      { kinds: ['null', 'number', 'object', 'undefined'] },
+    ],
+    [
+      'let x = new Date(); x = startOfDay(x)',
+      { knownKinds: ['null', 'object', 'undefined'], kinds: null },
+    ],
+    ['function f(x = new Date()) {}', { kinds: null }],
+  ])('finds no class of the JavaScript name in %s', (source, expected) => {
+    expect(inferType(source, 'example.js')).toStrictEqual(expected)
   })
 })

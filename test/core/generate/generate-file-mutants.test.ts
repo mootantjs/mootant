@@ -385,6 +385,20 @@ const IMPORTS: Mutator = {
 }
 
 /**
+ * Writes the class and the kinds of the argument of every call, as the type
+ * hints tell them, in a string literal, so the text stays one expression.
+ */
+const TYPES: Mutator = {
+  create: ({ hints }) => ({
+    CallExpression(node) {
+      let { className, kinds } = hints.getType(node.arguments[0]!)
+      return [{ text: JSON.stringify(`${className}: ${String(kinds)}`), node }]
+    },
+  }),
+  meta: { description: 'Types.' },
+}
+
+/**
  * Writes, for every `??`, the name it initializes when that name is only read
  * for its truth and why its left side is never falsy, as the syntax helpers
  * tell it, in a string literal, so the text stays one expression.
@@ -4428,6 +4442,38 @@ describe('generateFileMutants', () => {
       ])
     },
   )
+
+  it.each([
+    {
+      source: [
+        '<script setup lang="ts">',
+        'const start = new Date()',
+        'read(start)',
+        'function format(day: Date) { return read(day) }',
+        '</script>',
+      ].join('\n'),
+      title: 'a Vue component',
+      file: 'src/Day.vue',
+    },
+    {
+      source: [
+        'namespace N { export let zone = 1 }',
+        'const start = new Date()',
+        'read(start)',
+        'function format(day: Date) { return read(day) }',
+      ].join('\n'),
+      title: 'a file with a namespace',
+      file: 'src/day.ts',
+    },
+  ])('finds the class of the dates of $title', ({ source, file }) => {
+    let result = generateWithCompilers(source, file, [
+      activate('types', 0, TYPES),
+    ])
+
+    expect(
+      result.mutants.map(mutant => JSON.parse(mutant.replacement) as string),
+    ).toStrictEqual(['Date: object', 'Date: object'])
+  })
 
   it.each([
     {
