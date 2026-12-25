@@ -45,9 +45,10 @@ interface AnalyzedSnippet {
  * the test.
  *
  * @param source - Text of the snippet.
+ * @param typeParameters - Type parameters of the component around the snippet.
  * @returns The analysis and lookups.
  */
-function analyze(source: string): AnalyzedSnippet {
+function analyze(source: string, typeParameters?: string[]): AnalyzedSnippet {
   let { program, text } = createTestFile(source).parsed
   let nodes: Node[] = []
   walkTree(program, node => {
@@ -71,7 +72,7 @@ function analyze(source: string): AnalyzedSnippet {
         node => node.type === 'Identifier' && node.name === name,
       )
     },
-    scopes: analyzeScopes(program),
+    scopes: analyzeScopes(program, typeParameters),
     text,
   }
 }
@@ -1331,6 +1332,87 @@ describe('analyzeScopes', () => {
       ['A', 'type A = string'],
       ['C', 'class C {}'],
       ['E', 'enum E {}'],
+    ])
+  })
+
+  it('resolves the names of extends and implements clauses, but no root of a dotted name', () => {
+    let source = [
+      'interface A {}',
+      'enum N { a }',
+      'interface I extends A, N.B {}',
+      'class C implements A, N.B {}',
+    ].join('\n')
+    let { scopes, names } = analyze(source)
+    let [declared, ...references] = names('A')
+
+    expect([...scopes.typeReferences.keys()]).toStrictEqual(references)
+    expect(scopes.typeReferences.get(references[0]!)).toMatchObject({
+      type: 'TSInterfaceDeclaration',
+      id: declared,
+    })
+  })
+
+  it('tells the type names that an import declares from those that nothing declares', () => {
+    let source = [
+      "import type { Dayjs } from 'dayjs'",
+      'type Own = 1',
+      'let a: Dayjs, b: Own, c: Unknown',
+      'function f<Dayjs>(d: Dayjs) {}',
+      'declare global { interface Day { a: Dayjs; b: Unknown } }',
+    ].join('\n')
+    let { scopes, names } = analyze(source)
+
+    expect([...scopes.typeImports]).toStrictEqual([
+      [names('Dayjs')[2], { source: 'dayjs', kind: 'named', name: 'Dayjs' }],
+    ])
+    expect([...scopes.unresolvedTypes]).toStrictEqual([names('Unknown')[0]])
+  })
+
+  it('hides imports behind the type parameters of a component, but no root of a dotted name', () => {
+    let source = [
+      "import type { Dayjs } from 'dayjs'",
+      "import dayjs from 'dayjs'",
+      'let a: Dayjs, b: dayjs.Dayjs, c: T, d: Unknown',
+      'function f<Dayjs>() {}',
+      'let e: Dayjs',
+    ].join('\n')
+    let { scopes, names } = analyze(source, ['Dayjs', 'dayjs', 'T'])
+
+    expect([...scopes.typeImports]).toStrictEqual([
+      [names('dayjs')[1], { source: 'dayjs', name: 'default', kind: 'named' }],
+    ])
+    expect([...scopes.unresolvedTypes]).toStrictEqual([names('Unknown')[0]])
+    expect([...scopes.topLevelTypes.keys()]).toStrictEqual(['Dayjs', 'dayjs'])
+    expect([...scopes.typeParameters.keys()]).toStrictEqual(['Dayjs'])
+  })
+
+  it('lists the type names of the top level, null for those that are no import', () => {
+    let source = [
+      "import type { Dayjs as Day } from 'dayjs'",
+      "import * as api from './api'",
+      "import legacy = require('legacy')",
+      "import source wasm from './a.wasm'",
+      'type A = 1',
+      'interface I {}',
+      'class C {}',
+      'enum E {}',
+      'namespace N {}',
+      'declare namespace D {}',
+      'const value = 1',
+      'function f<T>() { type Inner = 1 }',
+    ].join('\n')
+
+    expect([...analyze(source).scopes.topLevelTypes]).toStrictEqual([
+      ['Day', { source: 'dayjs', kind: 'named', name: 'Dayjs' }],
+      ['api', { kind: 'namespace', source: './api', name: null }],
+      ['legacy', null],
+      ['wasm', null],
+      ['A', null],
+      ['I', null],
+      ['C', null],
+      ['E', null],
+      ['N', null],
+      ['D', null],
     ])
   })
 

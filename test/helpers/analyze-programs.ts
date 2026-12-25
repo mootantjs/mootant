@@ -60,8 +60,8 @@ export function analyzePrograms(
     }
     let { program } = outcome.parsed
     return {
+      scopes: analyzeScopes(program, block.typeParameters),
       shared: getSharedScopes(file, program, null),
-      scopes: analyzeScopes(program),
       expressions: null,
       program,
     }

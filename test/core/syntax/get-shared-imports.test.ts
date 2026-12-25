@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { SharedImports } from '../../../types/syntax/shared-imports'
 import type { ImportedName } from '../../../types/syntax/imported-name'
 
 import { getSharedImports } from '../../../core/syntax/get-shared-imports'
@@ -11,12 +12,14 @@ import { analyzePrograms } from '../../helpers/analyze-programs'
  *
  * @param file - Path of the file, whose extension tells the framework.
  * @param lines - Lines of the file.
+ * @param kind - Whether to list the values or the types; values when omitted.
  * @returns The shared names of every script block in block order, as entries,
  *   or null for a block that gets no entry.
  */
 function listSharedImports(
   file: string,
   lines: string[],
+  kind: keyof SharedImports = 'values',
 ): ([string, ImportedName | null][] | null)[] {
   let scripts = analyzePrograms(file, lines.join('\n')).filter(
     analyzed => analyzed.expressions === null,
@@ -24,7 +27,7 @@ function listSharedImports(
   let shared = getSharedImports(file, scripts)
   return scripts.map(({ program }) => {
     let names = shared.get(program)
-    return names ? [...names] : null
+    return names ? [...names[kind]] : null
   })
 }
 
@@ -98,6 +101,62 @@ describe('getSharedImports', () => {
         ['hoisted', null],
         ['legacy', null],
       ],
+    ])
+  })
+
+  it('shares the top-level types of the script blocks, type-only imports included and other types as null', () => {
+    expect(
+      listSharedImports(
+        'App.vue',
+        [
+          '<script lang="ts">',
+          "import type { Dayjs } from 'dayjs'",
+          "import { type Emits, ref } from 'vue'",
+          'export interface Props {}',
+          'namespace N {}',
+          'const count = ref(0)',
+          '</script>',
+          '<script setup lang="ts">',
+          "import type * as api from './api'",
+          '</script>',
+        ],
+        'types',
+      ),
+    ).toStrictEqual([
+      [['api', { kind: 'namespace', source: './api', name: null }]],
+      [
+        ['Dayjs', { source: 'dayjs', kind: 'named', name: 'Dayjs' }],
+        ['Emits', { source: 'vue', kind: 'named', name: 'Emits' }],
+        ['ref', { source: 'vue', kind: 'named', name: 'ref' }],
+        ['Props', null],
+        ['N', null],
+      ],
+    ])
+  })
+
+  it('shares a type that two other blocks declare only when both import the same export', () => {
+    expect(
+      listSharedImports(
+        'App.vue',
+        [
+          '<script lang="ts">',
+          "import type { A, B, C } from 'm'",
+          '</script>',
+          '<script setup lang="ts">',
+          "import { type A } from 'm'",
+          "import type { B } from './b'",
+          'type C = 1',
+          '</script>',
+          '<script lang="ts">',
+          'let a: A, b: B, c: C',
+          '</script>',
+        ],
+        'types',
+      )[2],
+    ).toStrictEqual([
+      ['A', { kind: 'named', source: 'm', name: 'A' }],
+      ['B', null],
+      ['C', null],
     ])
   })
 

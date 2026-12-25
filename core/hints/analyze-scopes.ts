@@ -4,6 +4,7 @@ import type {
   ExportNamedDeclaration,
   TSModuleDeclaration,
   TSGlobalDeclaration,
+  TSConditionalType,
   TSEnumDeclaration,
   ModuleExportName,
   ExportSpecifier,
@@ -16,9 +17,11 @@ import type {
 } from 'oxc-parser'
 
 import type { ScopeAnalysis } from '../../types/syntax/scope-analysis'
+import type { ImportedName } from '../../types/syntax/imported-name'
 import type { NodeSlot } from '../../types/syntax/node-slot'
 import type { Binding } from '../../types/syntax/binding'
 
+import { readImportSpecifier } from '../syntax/read-import-specifier'
 import { unwrapExpression } from '../tree/unwrap-expression'
 import { isIntrinsicTag } from '../syntax/is-intrinsic-tag'
 import { isNamePosition } from '../tree/is-name-position'
@@ -29,6 +32,13 @@ import { walkTree } from '../tree/walk-tree'
  */
 interface Analysis {
   /**
+   * What the import declarations of a scope import, by local name, type-only
+   * ones included, or null for a source phase import and the alias of an
+   * `import x = …`.
+   */
+  imports: Map<Scope, Map<string, ImportedName | null>>
+
+  /**
    * Namespaces and enums that no namespace exports, by the scope they sit in
    * and then by name.
    */
@@ -38,6 +48,21 @@ interface Analysis {
    * Namespace, module, global and enum declarations by the body they own.
    */
   memberOwners: Map<undefined | Node, MemberOwner>
+
+  /**
+   * Nodes in which a type parameter, the key of a mapped type or an `infer`
+   * name is visible, by its name: the owner of the type parameter, the mapped
+   * type, or the `infer` type and the branch of its conditional type that sees
+   * the name. Those that the walk has left are dropped (see
+   * `getVisibleOwners`).
+   */
+  visibleTypeParameters: Map<string, Set<Node>>
+
+  /**
+   * What the import that a type name refers to reads, by the identifier of the
+   * name.
+   */
+  typeImports: Map<Node, ImportedName>
 
   /**
    * Bodies of ambient namespace, module and global declarations, which run no
@@ -74,6 +99,11 @@ interface Analysis {
    * Type names to resolve after the walk.
    */
   typeNames: PendingTypeName[]
+
+  /**
+   * Type names that nothing in the program declares.
+   */
+  unresolvedTypes: Set<Node>
 
   /**
    * Writes of identifiers, resolved after the walk.
@@ -146,6 +176,12 @@ interface Scope {
  */
 interface MemberSymbol {
   /**
+   * Names of the members of the enum declarations of the symbol, read on first
+   * use after the walk.
+   */
+  enumMembers: Set<string | null> | null
+
+  /**
    * Namespaces and enums that the symbol exports, by name: those declared with
    * `export` in its bodies, every one in an ambient body, and the next name of
    * a dotted declaration.
@@ -163,6 +199,34 @@ interface MemberSymbol {
    * after the walk.
    */
   exports: Set<string> | null
+}
+
+/**
+ * Name of a type found during the walk: of a type reference, or in the
+ * `extends` clause of an interface or the `implements` clause of a class.
+ */
+interface PendingTypeName {
+  /**
+   * Identifier to resolve.
+   */
+  identifier: Identifier
+
+  /**
+   * Whether the name refers to a type parameter, which the root of a dotted
+   * name never does.
+   */
+  isParameter: boolean
+
+  /**
+   * Whether the identifier is the root of a dotted name, such as `dayjs` in
+   * `dayjs.Dayjs`, which names a namespace or an enum rather than a type.
+   */
+  isRoot: boolean
+
+  /**
+   * Scope the name sits in.
+   */
+  scope: Scope
 }
 
 /**
@@ -205,6 +269,27 @@ interface MemberOwner {
 }
 
 /**
+ * What the children of a node see.
+ */
+interface NodeContext {
+  /**
+   * Nearest conditional type whose `extends` type holds the node, or null for
+   * none.
+   */
+  conditional: TSConditionalType | null
+
+  /**
+   * Whether identifiers below are types or names, never references.
+   */
+  holdsNoValues: boolean
+
+  /**
+   * Scope the children live in.
+   */
+  scope: Scope
+}
+
+/**
  * Type signature, whose parameters TypeScript makes visible in its parameter
  * list and return type.
  */
@@ -242,21 +327,6 @@ interface BindingSource {
 }
 
 /**
- * What the children of a node see.
- */
-interface NodeContext {
-  /**
-   * Whether identifiers below are types or names, never references.
-   */
-  holdsNoValues: boolean
-
-  /**
-   * Scope the children live in.
-   */
-  scope: Scope
-}
-
-/**
  * Identifier that an assignment, an update or a loop head writes.
  */
 interface PendingWrite {
@@ -269,21 +339,6 @@ interface PendingWrite {
    * Whole write expression, or the `left` of a loop head.
    */
   write: Node
-}
-
-/**
- * Name of a type reference found during the walk.
- */
-interface PendingTypeName {
-  /**
-   * Identifier to resolve.
-   */
-  identifier: Identifier
-
-  /**
-   * Scope the type reference sits in.
-   */
-  scope: Scope
 }
 
 /**
@@ -356,25 +411,38 @@ let noValueTypes = new Set<string>([
  * hoisted, and `let`, `const` and `class` bind in their whole block.
  *
  * @param program - Root of the file.
+ * @param typeParameters - Names of the type parameters that a component
+ *   declares for the program in an attribute of its script tag; none when
+ *   omitted.
  * @returns Bindings with their references and writes, the names that no
  *   declaration binds, the names that TypeScript may resolve to a namespace or
  *   enum member or to an ambient namespace, which the analysis does not follow,
- *   the same-file declarations of type names, the owners of type parameters and
- *   whether a direct `eval` call, a `with` statement or a namespace that is not
- *   ambient makes the program opaque.
+ *   the same-file declarations and the imports of type names, the type names of
+ *   the top level, the owners of type parameters and whether a direct `eval`
+ *   call, a `with` statement or a namespace that is not ambient makes the
+ *   program opaque.
  */
-export function analyzeScopes(program: Program): ScopeAnalysis {
+export function analyzeScopes(
+  program: Program,
+  typeParameters: readonly string[] = [],
+): ScopeAnalysis {
   let analysis: Analysis = {
+    visibleTypeParameters: new Map(
+      typeParameters.map(name => [name, new Set<Node>([program])]),
+    ),
+    unresolvedTypes: new Set(),
     typeReferences: new Map(),
     functionBodies: new Set(),
     typeParameters: new Map(),
     ambientBodies: new Set(),
     memberOwners: new Map(),
     localSymbols: new Map(),
+    typeImports: new Map(),
     unresolved: new Set(),
     ambiguous: new Set(),
     contexts: new Map(),
     bindings: new Map(),
+    imports: new Map(),
     opaque: false,
     typeNames: [],
     writes: [],
@@ -383,10 +451,15 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
   let programContext: NodeContext = {
     scope: createScope(program, null, true),
     holdsNoValues: false,
+    conditional: null,
   }
   walkTree(program, (node, slot) => {
     let outer = slot.parent ? getChildContext(slot, analysis) : programContext
     analysis.contexts.set(node, {
+      conditional:
+        slot.key === 'extendsType' ?
+          (slot.parent as TSConditionalType)
+        : outer.conditional,
       holdsNoValues: outer.holdsNoValues || holdsNoValues(node, slot),
       scope: enterScope(node, outer.scope, analysis),
     })
@@ -421,11 +494,13 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
       analysis.unresolved.add(identifier)
     }
   }
-  for (let { identifier, scope } of analysis.typeNames) {
-    let declaration = resolveType(scope, identifier.name)
+  for (let typeName of analysis.typeNames) {
+    let { identifier, isRoot, scope } = typeName
+    let declaration = isRoot ? undefined : resolveType(scope, identifier.name)
     if (declaration) {
       analysis.typeReferences.set(identifier, declaration)
     }
+    recordTypeImport(typeName, analysis)
   }
   for (let { identifier, write } of analysis.writes) {
     let binding = analysis.bindings.get(identifier)
@@ -435,8 +510,11 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
   }
 
   return {
+    topLevelTypes: listTypeNames(programContext.scope, analysis),
+    unresolvedTypes: analysis.unresolvedTypes,
     typeReferences: analysis.typeReferences,
     typeParameters: analysis.typeParameters,
+    typeImports: analysis.typeImports,
     unresolved: analysis.unresolved,
     ambiguous: analysis.ambiguous,
     bindings: analysis.bindings,
@@ -447,7 +525,8 @@ export function analyzeScopes(program: Program): ScopeAnalysis {
 /**
  * Declares the names of declarations that open no scope of their own:
  * variables, imports, enums and namespaces without `declare`, by the first name
- * of a dotted one.
+ * of a dotted one. Records what every import reads, type-only ones included,
+ * which declare no value.
  *
  * @param node - Node being entered.
  * @param scope - Scope the node sits in.
@@ -460,6 +539,7 @@ function recordDeclarations(
 ): void {
   switch (node.type) {
     case 'TSImportEqualsDeclaration':
+      getScopeNames(analysis.imports, scope).set(node.id.name, null)
       if (node.importKind === 'value') {
         declareNames(
           node.id,
@@ -490,18 +570,21 @@ function recordDeclarations(
       }
       break
     case 'ImportDeclaration':
-      if (node.importKind !== 'type') {
-        for (let specifier of node.specifiers) {
-          if (
-            specifier.type !== 'ImportSpecifier' ||
-            specifier.importKind !== 'type'
-          ) {
-            declareNames(
-              specifier.local,
-              { declaration: specifier, kind: 'import', scope },
-              analysis,
-            )
-          }
+      for (let specifier of node.specifiers) {
+        getScopeNames(analysis.imports, scope).set(
+          specifier.local.name,
+          readImportSpecifier(node, specifier),
+        )
+        if (
+          node.importKind !== 'type' &&
+          (specifier.type !== 'ImportSpecifier' ||
+            specifier.importKind !== 'type')
+        ) {
+          declareNames(
+            specifier.local,
+            { declaration: specifier, kind: 'import', scope },
+            analysis,
+          )
         }
       }
       break
@@ -512,6 +595,79 @@ function recordDeclarations(
         analysis,
       )
       break
+    default:
+      break
+  }
+}
+
+/**
+ * Records same-file type declarations in the scope they sit in, the names of
+ * types and the owners of type parameters. The name of an `infer` type is
+ * visible in its own constraint and in the branch that the conditional type
+ * around it takes on a match, the nearest one whose `extends` type holds the
+ * `infer`.
+ *
+ * @param node - Node being entered.
+ * @param slot - Raw slot of the node; its parent gives the scope the node sits
+ *   in.
+ * @param analysis - Collections of the walk.
+ */
+function recordTypes(node: Node, slot: NodeSlot, analysis: Analysis): void {
+  switch (node.type) {
+    case 'TSTypeParameterDeclaration':
+      for (let parameter of node.params) {
+        let { name } = parameter.name
+        let owners = analysis.typeParameters.get(name) ?? []
+        owners.push(slot.parent!)
+        analysis.typeParameters.set(name, owners)
+        getVisibleOwners(name, node, analysis).add(slot.parent!)
+      }
+      break
+    case 'TSTypeAliasDeclaration':
+    case 'TSInterfaceDeclaration':
+    case 'TSEnumDeclaration':
+      addTypeDeclaration(
+        node.id.name,
+        node,
+        getChildContext(slot, analysis).scope,
+      )
+      break
+    case 'TSInterfaceHeritage':
+    case 'TSClassImplements':
+      addTypeName(
+        node.expression,
+        getChildContext(slot, analysis).scope,
+        analysis,
+      )
+      break
+    case 'ClassDeclaration':
+      if (node.id) {
+        addTypeDeclaration(
+          node.id.name,
+          node,
+          getChildContext(slot, analysis).scope,
+        )
+      }
+      break
+    case 'TSTypeReference':
+      addTypeName(
+        node.typeName,
+        getChildContext(slot, analysis).scope,
+        analysis,
+      )
+      break
+    case 'TSMappedType':
+      getVisibleOwners(node.key.name, node, analysis).add(node)
+      break
+    case 'TSInferType': {
+      let { conditional } = analysis.contexts.get(node)!
+      let { name } = node.typeParameter.name
+      let owners = getVisibleOwners(name, node, analysis).add(node)
+      if (conditional) {
+        owners.add(conditional.trueType)
+      }
+      break
+    }
     default:
       break
   }
@@ -583,63 +739,6 @@ function enterScope(node: Node, outer: Scope, analysis: Analysis): Scope {
 }
 
 /**
- * Records same-file type declarations in the scope they sit in, the names of
- * type references and the owners of type parameters.
- *
- * @param node - Node being entered.
- * @param slot - Raw slot of the node; its parent gives the scope the node sits
- *   in.
- * @param analysis - Collections of the walk.
- */
-function recordTypes(node: Node, slot: NodeSlot, analysis: Analysis): void {
-  switch (node.type) {
-    case 'TSTypeParameterDeclaration':
-      for (let parameter of node.params) {
-        let owners = analysis.typeParameters.get(parameter.name.name) ?? []
-        owners.push(slot.parent!)
-        analysis.typeParameters.set(parameter.name.name, owners)
-      }
-      break
-    case 'TSTypeAliasDeclaration':
-    case 'TSInterfaceDeclaration':
-    case 'TSEnumDeclaration':
-      addTypeDeclaration(
-        node.id.name,
-        node,
-        getChildContext(slot, analysis).scope,
-      )
-      break
-    case 'TSInterfaceHeritage':
-      if (node.expression.type === 'Identifier') {
-        analysis.typeNames.push({
-          scope: getChildContext(slot, analysis).scope,
-          identifier: node.expression,
-        })
-      }
-      break
-    case 'ClassDeclaration':
-      if (node.id) {
-        addTypeDeclaration(
-          node.id.name,
-          node,
-          getChildContext(slot, analysis).scope,
-        )
-      }
-      break
-    case 'TSTypeReference':
-      if (node.typeName.type === 'Identifier') {
-        analysis.typeNames.push({
-          scope: getChildContext(slot, analysis).scope,
-          identifier: node.typeName,
-        })
-      }
-      break
-    default:
-      break
-  }
-}
-
-/**
  * Records a namespace, module, global or enum declaration as the owner of its
  * body, and adds it to the namespace or enum of its name, as TypeScript merges
  * them: among the members of the namespace around it when the declaration is
@@ -677,12 +776,15 @@ function recordMemberSymbol(
     slot.parent!.type === 'ExportNamedDeclaration' ||
     impliesExports(scope.node, analysis)
   let first =
-    outer && exported ? outer.members : getLocalSymbols(scope, analysis)
+    outer && exported ?
+      outer.members
+    : getScopeNames(analysis.localSymbols, scope)
   let symbols: MemberSymbol[] = []
   for (let name of readDeclaredNames(node.id)) {
     let members = symbols[0]?.members ?? first
     let symbol = members.get(name) ?? {
       members: new Map<string, MemberSymbol>(),
+      enumMembers: null,
       declarations: [],
       exports: null,
     }
@@ -820,6 +922,43 @@ function declareNames(
 }
 
 /**
+ * Records what the import that a type name refers to reads, or that nothing in
+ * the program declares the name, walking outward as TypeScript does. A type
+ * parameter in scope hides the import, and so does a scope on the way that
+ * declares the name for a type, or for a namespace when the name is the root of
+ * a dotted one, or whose body may get such a declaration from elsewhere (see
+ * `mayGiveTypeName`). A value of the same name hides nothing.
+ *
+ * @param typeName - Type name to look up.
+ * @param analysis - Collections of the walk.
+ */
+function recordTypeImport(typeName: PendingTypeName, analysis: Analysis): void {
+  let { isParameter, identifier, scope } = typeName
+  if (isParameter) {
+    return
+  }
+  let current: Scope | null = scope
+  while (current) {
+    let imported = analysis.imports.get(current)?.get(identifier.name)
+    let owner = analysis.memberOwners.get(current.node)
+    if (declaresTypeName(current, typeName, analysis)) {
+      return
+    }
+    if (imported) {
+      analysis.typeImports.set(identifier, imported)
+    }
+    if (
+      imported !== undefined ||
+      (owner && mayGiveTypeName(owner, typeName, analysis))
+    ) {
+      return
+    }
+    current = current.parent
+  }
+  analysis.unresolvedTypes.add(identifier)
+}
+
+/**
  * Opens the scope of a function and declares its name and parameters. A named
  * function expression gets an extra scope for its own name. The body opens its
  * own scope below, so parameter expressions never see the body's declarations.
@@ -854,6 +993,43 @@ function enterFunction(
   }
   analysis.functionBodies.add(node.body)
   return scope
+}
+
+/**
+ * Tells whether a namespace, module, global or enum declaration may give a type
+ * name that its body neither declares nor imports something to refer to.
+ *
+ * @param owner - Declaration that owns the body, with the namespaces or the
+ *   enum whose members the body sees.
+ * @param typeName - Type name used in the body.
+ * @param analysis - Collections of the walk.
+ * @returns True for a member of the enum; for a namespace or an enum that the
+ *   namespace, or one that its dotted name holds, exports when the name is the
+ *   root of a dotted one; for any name when one of these namespaces has another
+ *   body in the program, whose exports are not read; and for any name in a
+ *   global or module declaration, which other files may extend.
+ */
+function mayGiveTypeName(
+  owner: MemberOwner,
+  typeName: PendingTypeName,
+  analysis: Analysis,
+): boolean {
+  let { declaration, symbols } = owner
+  let { identifier, isRoot } = typeName
+  if (declaration.type === 'TSEnumDeclaration') {
+    return !isRoot && givesMember(owner, identifier.name, analysis)
+  }
+  return (
+    declaration.global ||
+    declaration.id.type === 'Literal' ||
+    symbols.some(
+      symbol =>
+        (isRoot && symbol.members.has(identifier.name)) ||
+        symbol.declarations.some(
+          other => other !== declaration && other.type !== 'TSEnumDeclaration',
+        ),
+    )
+  )
 }
 
 /**
@@ -921,38 +1097,6 @@ function recordOpacity(node: Node, scope: Scope, analysis: Analysis): void {
 }
 
 /**
- * Tells whether a namespace, module, global or enum declaration may give a name
- * that its body does not declare a member to refer to.
- *
- * @param owner - Declaration that owns the body, with the namespaces or the
- *   enum whose members the body sees.
- * @param name - Name used in the body.
- * @param analysis - Collections of the walk.
- * @returns True for a member of any declaration of the enum, for a value that a
- *   declaration of the namespace, or of a namespace its dotted name holds,
- *   exports, and for any name in a global or module declaration.
- */
-function givesMember(
-  owner: MemberOwner,
-  name: string,
-  analysis: Analysis,
-): boolean {
-  let { declaration, symbols } = owner
-  if (declaration.type === 'TSEnumDeclaration') {
-    return symbols[0]!.declarations.some(
-      other =>
-        other.type === 'TSEnumDeclaration' &&
-        other.body.members.some(member => readMemberName(member) === name),
-    )
-  }
-  return (
-    declaration.global ||
-    declaration.id.type === 'Literal' ||
-    symbols.some(symbol => readExports(symbol, analysis).has(name))
-  )
-}
-
-/**
  * Queues an identifier for resolution unless it declares a name or is a name
  * that never refers to a value.
  *
@@ -1004,6 +1148,31 @@ function recordWrites(node: Node, analysis: Analysis): void {
       break
     default:
       break
+  }
+}
+
+/**
+ * Queues the name of a type for resolution, or the root of a dotted name, which
+ * oxc parses as a qualified name in a type reference and as a member expression
+ * in a heritage clause.
+ *
+ * @param name - Name of a type reference or of a heritage clause.
+ * @param scope - Scope the name sits in.
+ * @param analysis - Collections of the walk.
+ */
+function addTypeName(name: Node, scope: Scope, analysis: Analysis): void {
+  let root = name
+  while (root.type === 'TSQualifiedName' || root.type === 'MemberExpression') {
+    root = root.type === 'TSQualifiedName' ? root.left : root.object
+  }
+  if (root.type === 'Identifier') {
+    let isRoot = root !== name
+    analysis.typeNames.push({
+      isParameter: !isRoot && isTypeParameter(root, analysis),
+      identifier: root,
+      isRoot,
+      scope,
+    })
   }
 }
 
@@ -1109,6 +1278,34 @@ function mayNameMember(
 }
 
 /**
+ * Tells whether a namespace, module, global or enum declaration may give a name
+ * that its body does not declare a member to refer to.
+ *
+ * @param owner - Declaration that owns the body, with the namespaces or the
+ *   enum whose members the body sees.
+ * @param name - Name used in the body.
+ * @param analysis - Collections of the walk.
+ * @returns True for a member of any declaration of the enum, for a value that a
+ *   declaration of the namespace, or of a namespace its dotted name holds,
+ *   exports, and for any name in a global or module declaration.
+ */
+function givesMember(
+  owner: MemberOwner,
+  name: string,
+  analysis: Analysis,
+): boolean {
+  let { declaration, symbols } = owner
+  if (declaration.type === 'TSEnumDeclaration') {
+    return readEnumMembers(symbols[0]!).has(name)
+  }
+  return (
+    declaration.global ||
+    declaration.id.type === 'Literal' ||
+    symbols.some(symbol => readExports(symbol, analysis).has(name))
+  )
+}
+
+/**
  * Finds what a child sees of its parent's context. The discriminant of a
  * `switch` is evaluated before the case block exists, so it lives in the scope
  * around the statement, not in the scope of its cases. The type parameters of a
@@ -1180,6 +1377,91 @@ function isTagReference(identifier: JSXIdentifier, slot: NodeSlot): boolean {
 }
 
 /**
+ * Tells whether a scope declares a type name: a type alias, interface, class or
+ * enum, the name of a class expression inside it, or, for the root of a dotted
+ * name, a namespace or an enum that no namespace exports.
+ *
+ * @param scope - Scope to look in.
+ * @param typeName - Type name to look up.
+ * @param analysis - Collections of the walk.
+ * @returns Whether the name refers to a declaration of the scope.
+ */
+function declaresTypeName(
+  scope: Scope,
+  typeName: PendingTypeName,
+  analysis: Analysis,
+): boolean {
+  let { name } = typeName.identifier
+  if (typeName.isRoot) {
+    return analysis.localSymbols.get(scope)?.has(name) === true
+  }
+  return (
+    scope.types.has(name) ||
+    (scope.node.type === 'ClassExpression' && scope.declarations.has(name))
+  )
+}
+
+/**
+ * Lists the type names of the top level of the program: those it imports,
+ * type-only imports included, and those of its types and namespaces, which win
+ * over an import of the same name.
+ *
+ * @param scope - Scope of the program.
+ * @param analysis - Collections of the walk.
+ * @returns What every name imports, or null for a name declared otherwise.
+ */
+function listTypeNames(
+  scope: Scope,
+  analysis: Analysis,
+): Map<string, ImportedName | null> {
+  let names = new Map(analysis.imports.get(scope))
+  let symbols = analysis.localSymbols.get(scope)?.keys() ?? []
+  for (let name of [...scope.types.keys(), ...symbols]) {
+    names.set(name, null)
+  }
+  return names
+}
+
+/**
+ * Finds the nodes in which a type parameter of a name is visible, to add one
+ * more. Those that end before the node being entered are dropped, so the search
+ * for a type name stays short: a file may have thousands of functions with a
+ * type parameter `T`.
+ *
+ * @param name - Name of the type parameter.
+ * @param node - Node being entered, which declares the type parameter.
+ * @param analysis - Collections of the walk.
+ * @returns The nodes that the walk has not left yet, as `analysis` holds them.
+ */
+function getVisibleOwners(
+  name: string,
+  node: Node,
+  analysis: Analysis,
+): Set<Node> {
+  let owners = [...(analysis.visibleTypeParameters.get(name) ?? [])]
+  let visible = new Set(owners.filter(owner => owner.end > node.start))
+  analysis.visibleTypeParameters.set(name, visible)
+  return visible
+}
+
+/**
+ * Reads the names of the members of an enum from all its declarations, once.
+ *
+ * @param symbol - Enum, merged from its declarations.
+ * @returns Names of the members (see `readMemberName`).
+ */
+function readEnumMembers(symbol: MemberSymbol): Set<string | null> {
+  symbol.enumMembers ??= new Set(
+    symbol.declarations.flatMap(declaration =>
+      declaration.type === 'TSEnumDeclaration' ?
+        declaration.body.members.map(readMemberName)
+      : [],
+    ),
+  )
+  return symbol.enumMembers
+}
+
+/**
  * Tells whether the identifiers under a node are types or names only: type
  * keys, type-only declarations, module metadata and namespace names.
  *
@@ -1238,6 +1520,23 @@ function resolveName(scope: Scope, name: string): undefined | Binding {
 }
 
 /**
+ * Tells whether a type name refers to a type parameter: one that a function,
+ * class, interface, type alias, signature or component around it declares, the
+ * key of a mapped type or an `infer` name. The walk enters the declaration of a
+ * type parameter before the names that see it.
+ *
+ * @param identifier - Type name being entered, not the root of a dotted one.
+ * @param analysis - Collections of the walk.
+ * @returns Whether a type parameter of that name is visible at the name.
+ */
+function isTypeParameter(identifier: Identifier, analysis: Analysis): boolean {
+  let owners = analysis.visibleTypeParameters.get(identifier.name) ?? []
+  return [...owners].some(
+    ({ start, end }) => start <= identifier.start && identifier.end <= end,
+  )
+}
+
+/**
  * Reads the name of an enum member, given by an identifier, a string or, in
  * brackets, a template without substitutions.
  *
@@ -1255,24 +1554,6 @@ function readMemberName(member: TSEnumMember): string | null {
     default:
       return id.quasis[0]!.value.cooked
   }
-}
-
-/**
- * Finds the namespaces and enums that no namespace exports in a scope, creating
- * the map on first use.
- *
- * @param scope - Scope the declarations sit in.
- * @param analysis - Collections of the walk.
- * @returns The namespaces and enums of the scope by name.
- */
-function getLocalSymbols(
-  scope: Scope,
-  analysis: Analysis,
-): Map<string, MemberSymbol> {
-  let symbols =
-    analysis.localSymbols.get(scope) ?? new Map<string, MemberSymbol>()
-  analysis.localSymbols.set(scope, symbols)
-  return symbols
 }
 
 /**
@@ -1296,6 +1577,23 @@ function createScope(
     parent,
     node,
   }
+}
+
+/**
+ * Finds what a collection holds for the names of a scope, creating the map on
+ * first use.
+ *
+ * @param collection - Names of every scope.
+ * @param scope - Scope the names are declared in.
+ * @returns What the collection holds for the scope, by name.
+ */
+function getScopeNames<Value>(
+  collection: Map<Scope, Map<string, Value>>,
+  scope: Scope,
+): Map<string, Value> {
+  let names = collection.get(scope) ?? new Map<string, Value>()
+  collection.set(scope, names)
+  return names
 }
 
 /**

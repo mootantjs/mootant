@@ -4,6 +4,12 @@
  */
 export interface ScriptBlock {
   /**
+   * Names of the type parameters that the tag declares for the component, in
+   * the `generic` attribute of Vue or the `generics` attribute of Svelte.
+   */
+  typeParameters: readonly string[]
+
+  /**
    * Language the script is parsed as.
    */
   lang: 'tsx' | 'jsx' | 'ts' | 'js'

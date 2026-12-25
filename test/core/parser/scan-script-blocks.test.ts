@@ -336,6 +336,21 @@ describe('scanScriptBlocks', () => {
     expect(scan(lines, 'astro')).toStrictEqual(blocks)
   })
 
+  it.each([
+    ['vue', '<script setup lang="ts" generic="T extends Item, U">', ['T', 'U']],
+    ['svelte', '<script lang="ts" generics=\'T extends "a" | "b"\'>', ['T']],
+    ['vue', '<script setup lang="ts" generics="T">', []],
+    ['svelte', '<script lang="ts" generic="T">', []],
+    ['vue', '<script setup lang="ts" generic>', []],
+  ] satisfies [ComponentFramework, string, string[]][])(
+    'reads the type parameters of a %s component from %s',
+    (framework, tag, expected) => {
+      let [block] = scanScriptBlocks(`${tag}run()</script>`, framework)
+
+      expect(block!.typeParameters).toStrictEqual(expected)
+    },
+  )
+
   it('reports offsets of the file with CRLF line endings', () => {
     let source = [
       '---',
@@ -347,8 +362,20 @@ describe('scanScriptBlocks', () => {
     ].join('\r\n')
 
     expect(scanScriptBlocks(source, 'astro')).toStrictEqual([
-      { frontmatter: true, lang: 'ts', start: 5, end: 16 },
-      { frontmatter: false, lang: 'ts', start: 29, end: 42 },
+      {
+        typeParameters: [],
+        frontmatter: true,
+        lang: 'ts',
+        start: 5,
+        end: 16,
+      },
+      {
+        typeParameters: [],
+        frontmatter: false,
+        lang: 'ts',
+        start: 29,
+        end: 42,
+      },
     ])
     expect(source.slice(5, 16)).toBe('let a = 1\r\n')
     expect(source.slice(29, 42)).toBe('\r\nlet b = 2\r\n')

@@ -28,14 +28,18 @@ export interface Binding {
    * Identifiers that refer to the name, in source order: reads and write
    * targets, including JSX component names and roots of JSX member names. Both
    * the opening and closing tags count. The identifier that declares the name
-   * is not one of the references.
+   * is not one of the references. Some may lie outside the runtime tree of the
+   * file, such as the name in `export { name }` or in an argument of a
+   * decorator: check a reference with `SyntaxHelpers.isRuntimeNode` before
+   * `SourceCode.getParent`, `getAncestors` or `getSlot`, which throw for it.
    */
   references: Node[]
 
   /**
    * Node that declares the name: a variable declarator, function, class, import
    * specifier, catch clause, enum or namespace; the root parameter node for a
-   * parameter.
+   * parameter. An import, an enum, an overload signature and a declaration with
+   * `declare` lie outside the runtime tree of the file (see `references`).
    */
   declaration: Node
 

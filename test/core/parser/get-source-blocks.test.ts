@@ -25,7 +25,13 @@ describe('getSourceBlocks', () => {
     let source = '#!/usr/bin/env node\nlet a = 1'
 
     expect(getSourceBlocks(file, source)).toStrictEqual([
-      { length: source.length, topLevelReturn: false, text: source, options },
+      {
+        length: source.length,
+        topLevelReturn: false,
+        typeParameters: [],
+        text: source,
+        options,
+      },
     ])
   })
 
@@ -35,7 +41,7 @@ describe('getSourceBlocks', () => {
       '  <p>{{ a + 1 }}</p>',
       '</template>',
       '<script>export default {}</script>',
-      '<script setup lang="ts">',
+      '<script setup lang="ts" generic="T">',
       'let a = 1',
       '</script>',
     ].join('\n')
@@ -47,12 +53,13 @@ describe('getSourceBlocks', () => {
           ' '.repeat(20),
           ' '.repeat(11),
           `${' '.repeat(8)}export default {}${' '.repeat(9)}`,
-          ' '.repeat(24),
+          ' '.repeat(36),
           ' '.repeat(9),
           ' '.repeat(9),
         ].join('\n'),
         options: { sourceType: 'module', lang: 'js' },
         topLevelReturn: false,
+        typeParameters: [],
         length: 69,
       },
       {
@@ -61,13 +68,14 @@ describe('getSourceBlocks', () => {
           ' '.repeat(20),
           ' '.repeat(11),
           ' '.repeat(34),
-          ' '.repeat(24),
+          ' '.repeat(36),
           'let a = 1',
           ' '.repeat(9),
         ].join('\n'),
         options: { sourceType: 'module', lang: 'ts' },
+        typeParameters: ['T'],
         topLevelReturn: false,
-        length: 114,
+        length: 126,
       },
     ])
   })

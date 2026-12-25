@@ -6,6 +6,12 @@ import type { ParseSettings } from './parse-settings'
  */
 export interface SourceBlock extends ParseSettings {
   /**
+   * Names of the type parameters that the tag of a script block declares (see
+   * `ScriptBlock.typeParameters`); none for a JavaScript or TypeScript file.
+   */
+  typeParameters: readonly string[]
+
+  /**
    * Text to parse; it has the length and the line terminators of the file, so
    * offsets and positions are those of the file.
    */

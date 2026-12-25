@@ -1,5 +1,6 @@
 import type { Node } from 'oxc-parser'
 
+import type { ImportedName } from './imported-name'
 import type { Binding } from './binding'
 
 /**
@@ -7,16 +8,40 @@ import type { Binding } from './binding'
  */
 export interface ScopeAnalysis {
   /**
+   * What every type name of the top level of the program imports, type-only
+   * imports included, or null for the name of a type alias, interface, class,
+   * enum, namespace or `import x = …` alias.
+   */
+  topLevelTypes: ReadonlyMap<string, ImportedName | null>
+
+  /**
    * Nodes that declare type parameters, by parameter name, in source order:
-   * functions, methods, classes, interfaces and type aliases.
+   * functions, methods, classes, interfaces and type aliases. Those that a
+   * component declares in an attribute of its script tag have no node.
    */
   typeParameters: ReadonlyMap<string, readonly Node[]>
 
   /**
-   * Same-file type alias, interface, class or enum that the name of every
-   * resolved type reference refers to, looked up through the scopes around the
-   * reference; the first declaration of a name in a scope wins. Names declared
-   * elsewhere are missing.
+   * What the import that a type name refers to reads, type-only imports
+   * included. The names are those of type references, of the `extends` clauses
+   * of interfaces and of the `implements` clauses of classes; of a dotted name,
+   * its root, such as `dayjs` in `dayjs.Dayjs`. A name is missing when no
+   * import declares it, or when something else in scope does or may do so. For
+   * a type name this is a type alias, interface, class, enum, type parameter,
+   * `import x = …` alias or a member of the enum around it; for a root, a
+   * namespace, an enum or such an alias. In the body of a global or module
+   * declaration, which other files may extend, and of a namespace with another
+   * body in the program this is any name that no scope on the way declares.
+   */
+  typeImports: ReadonlyMap<Node, ImportedName>
+
+  /**
+   * Same-file type alias, interface, class or enum that every resolved type
+   * name refers to, looked up through the scopes around the name; the first
+   * declaration of a name in a scope wins. The names are those of type
+   * references, of the `extends` clauses of interfaces and of the `implements`
+   * clauses of classes. Names declared elsewhere and roots of dotted names are
+   * missing.
    */
   typeReferences: ReadonlyMap<Node, Node>
 
@@ -27,6 +52,13 @@ export interface ScopeAnalysis {
    * (see `SourceCode.getBinding`). Globals and undeclared names are missing.
    */
   bindings: ReadonlyMap<Node, Binding>
+
+  /**
+   * Type names, as in `typeImports`, that nothing in the program declares:
+   * global types, undeclared names and, in a component, names that another
+   * program of the file declares.
+   */
+  unresolvedTypes: ReadonlySet<Node>
 
   /**
    * Identifiers resolved by name, references (JSX component tags and roots of

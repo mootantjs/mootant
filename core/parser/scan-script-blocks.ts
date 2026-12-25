@@ -1,6 +1,8 @@
 import type { ComponentFramework } from '../../types/source/component-framework'
 import type { ScriptBlock } from '../../types/source/script-block'
 
+import { readTypeParameters } from './read-type-parameters'
+
 /**
  * Opening or closing tag read from the markup.
  */
@@ -319,6 +321,52 @@ function readAttribute(
 }
 
 /**
+ * Handles an opening tag: closes the innermost open element when the tag
+ * implies its closing tag, records a script block, skips the raw content of a
+ * script, a style or a Vue custom block, and tracks the open elements.
+ *
+ * @param scan - Scan in progress.
+ * @param tag - Opening tag just read.
+ * @returns Offset past the tag, or past the closing tag of raw content.
+ */
+function scanElement(scan: MarkupScan, tag: Tag): number {
+  let { framework, source, open } = scan
+  if (impliedClosings.get(open.at(-1)!)?.has(tag.name)) {
+    open.pop()
+  }
+  if (tag.selfClosing) {
+    return tag.end
+  }
+  if (tag.name === 'script') {
+    let end = findClosingTag(source, 'script', tag.end)
+    let lang = getScriptLanguage(tag.attributes, framework)
+    if (lang !== null && (framework === 'astro' || open.length === 0)) {
+      let generics = tag.attributes.get(
+        framework === 'vue' ? 'generic' : 'generics',
+      )
+      scan.blocks.push({
+        typeParameters: generics ? readTypeParameters(generics) : [],
+        frontmatter: false,
+        start: tag.end,
+        lang,
+        end,
+      })
+    }
+    return skipPast(source, '>', end)
+  }
+  if (
+    tag.name === 'style' ||
+    (framework === 'vue' && open.length === 0 && tag.name !== 'template')
+  ) {
+    return skipPast(source, '>', findClosingTag(source, tag.name, tag.end))
+  }
+  if (!voidElements.has(tag.name)) {
+    open.push(tag.name)
+  }
+  return tag.end
+}
+
+/**
  * Skips a JavaScript expression in braces, with nested braces, strings,
  * template literals, regular expressions and comments. A `/` right after the
  * opening brace closes a Svelte block, as in `{/if}`, so it is not read as a
@@ -397,43 +445,6 @@ function scanMarkupAt(scan: MarkupScan, offset: number): number {
     return skipExpression(source, offset)
   }
   return offset + 1
-}
-
-/**
- * Handles an opening tag: closes the innermost open element when the tag
- * implies its closing tag, records a script block, skips the raw content of a
- * script, a style or a Vue custom block, and tracks the open elements.
- *
- * @param scan - Scan in progress.
- * @param tag - Opening tag just read.
- * @returns Offset past the tag, or past the closing tag of raw content.
- */
-function scanElement(scan: MarkupScan, tag: Tag): number {
-  let { framework, source, open } = scan
-  if (impliedClosings.get(open.at(-1)!)?.has(tag.name)) {
-    open.pop()
-  }
-  if (tag.selfClosing) {
-    return tag.end
-  }
-  if (tag.name === 'script') {
-    let end = findClosingTag(source, 'script', tag.end)
-    let lang = getScriptLanguage(tag.attributes, framework)
-    if (lang !== null && (framework === 'astro' || open.length === 0)) {
-      scan.blocks.push({ frontmatter: false, start: tag.end, lang, end })
-    }
-    return skipPast(source, '>', end)
-  }
-  if (
-    tag.name === 'style' ||
-    (framework === 'vue' && open.length === 0 && tag.name !== 'template')
-  ) {
-    return skipPast(source, '>', findClosingTag(source, tag.name, tag.end))
-  }
-  if (!voidElements.has(tag.name)) {
-    open.push(tag.name)
-  }
-  return tag.end
 }
 
 /**
@@ -554,7 +565,13 @@ function scanFrontmatter(scan: MarkupScan): number {
     return 0
   }
   let end = start + closing.index
-  scan.blocks.push({ frontmatter: true, lang: 'ts', start, end })
+  scan.blocks.push({
+    typeParameters: [],
+    frontmatter: true,
+    lang: 'ts',
+    start,
+    end,
+  })
   return end + closing[0].length
 }
 

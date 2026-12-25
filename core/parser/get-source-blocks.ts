@@ -24,12 +24,14 @@ export function getSourceBlocks(file: string, source: string): SourceBlock[] {
         options: getParserOptions(file)!,
         length: source.length,
         topLevelReturn: false,
+        typeParameters: [],
         text: source,
       },
     ]
   }
   return scanScriptBlocks(source, framework).map(block => ({
     options: { sourceType: 'module', lang: block.lang },
+    typeParameters: block.typeParameters,
     text: blankOutside(source, [block]),
     topLevelReturn: block.frontmatter,
     length: block.end,

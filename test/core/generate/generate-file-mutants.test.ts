@@ -1,3 +1,5 @@
+import type { TSTypeReference } from 'oxc-parser'
+
 import { describe, expect, it } from 'vitest'
 import * as svelte from 'svelte/compiler'
 import * as vue from '@vue/compiler-dom'
@@ -10,6 +12,7 @@ import type {
 import type { RegisteredSkipRule } from '../../../types/mutant/registered-skip-rule'
 import type { ExpressionCheck } from '../../helpers/check-expression-mutants'
 import type { ActiveMutator } from '../../../types/mutator/active-mutator'
+import type { ImportedName } from '../../../types/syntax/imported-name'
 import type { FormulaDomains } from '../../helpers/get-formula-inputs'
 import type { FileMutants } from '../../../types/mutant/file-mutants'
 import type { WeakMutants } from '../../helpers/find-weak-mutants'
@@ -362,24 +365,20 @@ const BOUND: Mutator = {
 }
 
 /**
- * Writes what the callee of every call imports, as the source code tells it:
- * the kind, the module and the exported name, in a string literal, so the text
- * stays one expression.
+ * Writes what the callee of every call and the type of every `as` expression
+ * import, as the source code tells it: the kind, the module and the exported
+ * name, in a string literal, so the text stays one expression.
  */
 const IMPORTS: Mutator = {
-  create: context => ({
-    CallExpression(node) {
-      let imported = context.sourceCode.getImport(node.callee)
+  create: ({ sourceCode }) => ({
+    TSAsExpression(node) {
+      let { typeName } = node.typeAnnotation as TSTypeReference
       return [
-        {
-          text: JSON.stringify(
-            imported ?
-              `${imported.kind} ${imported.source} ${imported.name}`
-            : 'none',
-          ),
-          node,
-        },
+        { text: describeImport(sourceCode.getTypeImport(typeName)), node },
       ]
+    },
+    CallExpression(node) {
+      return [{ text: describeImport(sourceCode.getImport(node.callee)), node }]
     },
   }),
   meta: { description: 'Imports.' },
@@ -545,6 +544,19 @@ function generateComponent(
     knownMutatorIds,
     file,
   })
+}
+
+/**
+ * Describes what a name imports in a string literal.
+ *
+ * @param imported - Answer of the source code.
+ * @returns Text of the literal: the kind, the module and the exported name, or
+ *   `none`.
+ */
+function describeImport(imported: ImportedName | null): string {
+  return JSON.stringify(
+    imported ? `${imported.kind} ${imported.source} ${imported.name}` : 'none',
+  )
 }
 
 /**
@@ -4318,8 +4330,94 @@ describe('generateFileMutants', () => {
       file: 'src/Page.astro',
       expected: '"none"',
     },
+    {
+      source: [
+        '<script lang="ts">',
+        "import type { Dayjs } from 'dayjs'",
+        '</script>',
+        '<script setup lang="ts">',
+        'const day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type-only import of the other script block of a Vue component',
+      expected: '"named dayjs Dayjs"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script module lang="ts">',
+        "import type { Dayjs } from 'dayjs'",
+        '</script>',
+        '<script lang="ts">',
+        'let day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type-only import of the module script of a Svelte component',
+      expected: '"named dayjs Dayjs"',
+      file: 'src/Card.svelte',
+    },
+    {
+      source: [
+        '<script lang="ts">',
+        "import type { Dayjs } from 'dayjs'",
+        '</script>',
+        '<script setup lang="ts">',
+        'type Dayjs = 1',
+        'const day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type that shadows an import of the other script block',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '<script lang="ts">',
+        "import type { Dayjs } from 'dayjs'",
+        '</script>',
+        '<script setup lang="ts" generic="Dayjs extends string">',
+        'const day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type parameter of a Vue component',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '<script lang="ts" generics="Dayjs">',
+        "import type { Dayjs } from 'dayjs'",
+        'let day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type parameter of a Svelte component',
+      file: 'src/Card.svelte',
+      expected: '"none"',
+    },
+    {
+      source: [
+        '<script setup lang="ts" generic="T extends Dayjs">',
+        "import type { Dayjs } from 'dayjs'",
+        'const day = a as Dayjs',
+        '</script>',
+      ].join('\n'),
+      title: 'a type in the constraint of a type parameter of a Vue component',
+      expected: '"named dayjs Dayjs"',
+      file: 'src/App.vue',
+    },
+    {
+      source: [
+        '<script setup lang="ts">',
+        "import type { Dayjs } from 'dayjs'",
+        '</script>',
+        '<template>{{ a as Dayjs }}</template>',
+      ].join('\n'),
+      title: 'a type in the template of a Vue component',
+      file: 'src/App.vue',
+      expected: '"none"',
+    },
   ])(
-    'tells the source code what the callee of $title imports',
+    'tells the source code what the name of $title imports',
     ({ expected, source, file }) => {
       let result = generateWithCompilers(source, file, [
         activate('imports', 0, IMPORTS),

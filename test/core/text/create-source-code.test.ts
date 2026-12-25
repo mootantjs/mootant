@@ -93,10 +93,13 @@ describe('createSourceCode', () => {
   it('looks the names that the program does not declare up among the shared imports', () => {
     let file = createTestFile('watch(); let ref = 1; ref')
     let sourceCode = createSourceCode(file.parsed, file.tree, {
-      sharedImports: new Map([
-        ['watch', { source: 'vue', kind: 'named', name: 'watch' } as const],
-        ['ref', { source: 'vue', kind: 'named', name: 'ref' } as const],
-      ]),
+      sharedImports: {
+        values: new Map([
+          ['watch', { source: 'vue', kind: 'named', name: 'watch' }],
+          ['ref', { source: 'vue', kind: 'named', name: 'ref' }],
+        ]),
+        types: new Map(),
+      },
       scopes: file.scopes,
     })
 
@@ -104,6 +107,40 @@ describe('createSourceCode', () => {
       sourceCode.getImport(file.find('Identifier', 'watch')),
     ).toStrictEqual({ source: 'vue', kind: 'named', name: 'watch' })
     expect(sourceCode.getImport(file.find('Identifier', 'ref', 1))).toBeNull()
+  })
+
+  it('reads the import of a type name, type-only ones included, which gives no value', () => {
+    let file = createTestFile(
+      "import type { Dayjs } from 'dayjs'\nlet day: Dayjs",
+    )
+    let { typeName } = file.find('TSTypeReference')
+
+    expect(file.sourceCode.getTypeImport(typeName)).toStrictEqual({
+      source: 'dayjs',
+      kind: 'named',
+      name: 'Dayjs',
+    })
+    expect(file.sourceCode.getImport(typeName)).toBeNull()
+  })
+
+  it('looks the type names that the program does not declare up among the shared types', () => {
+    let file = createTestFile('let day: Dayjs, date: Date')
+    let sourceCode = createSourceCode(file.parsed, file.tree, {
+      sharedImports: {
+        types: new Map([
+          ['Dayjs', { source: 'dayjs', kind: 'named', name: 'Dayjs' }],
+        ]),
+        values: new Map([
+          ['Date', { source: 'dates', kind: 'named', name: 'Date' }],
+        ]),
+      },
+      scopes: file.scopes,
+    })
+
+    expect(
+      sourceCode.getTypeImport(file.find('Identifier', 'Dayjs')),
+    ).toStrictEqual({ source: 'dayjs', kind: 'named', name: 'Dayjs' })
+    expect(sourceCode.getTypeImport(file.find('Identifier', 'Date'))).toBeNull()
   })
 
   it('finds tokens and operators', () => {

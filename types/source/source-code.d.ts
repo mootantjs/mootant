@@ -59,24 +59,44 @@ export interface SourceCode {
    * import, for a type-only import, `import x = …` and `import source x`, for
    * globals and undeclared names, and for nodes that are not identifiers. In a
    * type, only the bare name of a `typeof` query is resolved: `React` in
-   * `typeof React`, not in `typeof React.useEffect`. Null as well where
-   * TypeScript may resolve the name to a member of a namespace or enum around
-   * it, or to an ambient namespace (see `ScopeAnalysis.ambiguous`): in the body
-   * of a namespace, for a value that the namespace exports, from this or
-   * another of its declarations, and for a name that its dotted name declares,
-   * such as `B` in the body of `namespace A.B`; in the body of an enum, for the
-   * name of a member of any of its declarations; for any name in the body of a
-   * global or module declaration; and for the name of a `declare namespace`.
-   * Only the declarations of the identifier's own program count: a member that
-   * a module augmentation (`declare module './a'`), even in this file, a script
-   * in another file or, in a Vue component, a namespace of the same name in the
-   * other script block adds may hide the import where this method returns it.
-   * So may a declaration in the body of a function for a `typeof` query in its
-   * return type, type parameters or parameter types. JSX tag names follow the
-   * same rules as in `getBinding`. Names in the template of a component are not
-   * resolved, even those a script block imports.
+   * `typeof React`, not in `typeof React.useEffect`; for the name of a type see
+   * `getTypeImport`. Null as well where TypeScript may resolve the name to a
+   * member of a namespace or enum around it, or to an ambient namespace (see
+   * `ScopeAnalysis.ambiguous`): in the body of a namespace, for a value that
+   * the namespace exports, from this or another of its declarations, and for a
+   * name that its dotted name declares, such as `B` in the body of `namespace
+   * A.B`; in the body of an enum, for the name of a member of any of its
+   * declarations; for any name in the body of a global or module declaration;
+   * and for the name of a `declare namespace`. Only the declarations of the
+   * identifier's own program count: a member that a module augmentation
+   * (`declare module './a'`), even in this file, a script in another file or,
+   * in a Vue component, a namespace of the same name in the other script block
+   * adds may hide the import where this method returns it. So may a declaration
+   * in the body of a function for a `typeof` query in its return type, type
+   * parameters or parameter types. JSX tag names follow the same rules as in
+   * `getBinding`. Names in the template of a component are not resolved, even
+   * those a script block imports.
    */
   getImport(identifier: Node): ImportedName | null
+
+  /**
+   * What the import that the name of a type refers to reads, type-only imports
+   * included, in the form `getImport` gives. Pass the identifier of a type
+   * reference, or of a name in the `extends` clause of an interface or the
+   * `implements` clause of a class; for a dotted name, its root, such as
+   * `dayjs` in `dayjs.Dayjs`. A script block of a component sees the imports of
+   * the other script blocks, as in `getImport`. Null for a name that something
+   * else in scope declares as a type: a type alias, interface, class, enum or
+   * type parameter, those that a component declares in the `generic` attribute
+   * of Vue or the `generics` attribute of Svelte included; for the root of a
+   * dotted name, a namespace or an enum. A value of the same name, such as a
+   * parameter, hides no import. Null as well for `import x = …` and `import
+   * source x`, for globals and undeclared names, for any other node and in the
+   * template of a component. The body of a global or module declaration, or of
+   * a namespace that the file declares more than once, may see types of another
+   * declaration, so there an import from outside the body gives null too.
+   */
+  getTypeImport(name: Node): ImportedName | null
 
   /**
    * Declaration that an identifier refers to or declares, in the same program:
@@ -108,17 +128,26 @@ export interface SourceCode {
   /**
    * Nearest ancestor that is not a ParenthesizedExpression, or null for the
    * Program.
+   *
+   * @throws Error - When the node is not part of the runtime tree of the file
+   *   (see `SyntaxHelpers.isRuntimeNode`).
    */
   getParent(node: Node): Node | null
 
   /**
    * Ancestors from the Program down to the parent, without
    * ParenthesizedExpression nodes, in the order ESLint uses.
+   *
+   * @throws Error - When the node is not part of the runtime tree of the file
+   *   (see `SyntaxHelpers.isRuntimeNode`).
    */
   getAncestors(node: Node): Node[]
 
   /**
    * Property of the parent that holds the node, looking through parentheses.
+   *
+   * @throws Error - When the node is not part of the runtime tree of the file
+   *   (see `SyntaxHelpers.isRuntimeNode`).
    */
   getSlot(node: Node): NodeSlot
 

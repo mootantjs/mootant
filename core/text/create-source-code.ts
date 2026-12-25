@@ -1,11 +1,12 @@
 import type { Node } from 'oxc-parser'
 
+import type { SharedImports } from '../../types/syntax/shared-imports'
 import type { ScopeAnalysis } from '../../types/syntax/scope-analysis'
-import type { ImportedName } from '../../types/syntax/imported-name'
 import type { SourceCode } from '../../types/source/source-code'
 import type { ParsedFile } from '../../types/source/parsed-file'
 import type { TreeIndex } from '../../types/syntax/tree-index'
 
+import { readTypeImport } from '../syntax/read-type-import'
 import { getSourcePosition } from './get-source-position'
 import { removeListElement } from './remove-list-element'
 import { getOperatorRange } from './get-operator-range'
@@ -20,11 +21,10 @@ import { editText } from './edit-text'
  */
 interface ProgramNames {
   /**
-   * What every name that the other script blocks of a component declare at
-   * their top level imports, or null for a name they declare otherwise (see
-   * `getSharedImports`); empty when omitted.
+   * What the names that the other script blocks of a component declare at their
+   * top level import (see `getSharedImports`); none when omitted.
    */
-  sharedImports?: ReadonlyMap<string, ImportedName | null>
+  sharedImports?: SharedImports
 
   /**
    * Scope analysis of the program.
@@ -49,7 +49,7 @@ export function createSourceCode(
   tree: TreeIndex,
   names: ProgramNames,
 ): SourceCode {
-  let { sharedImports = new Map(), scopes } = names
+  let { sharedImports, scopes } = names
   let { sourceType, lineStarts, language, comments, program, text } = parsed
   return {
     getAncestors(node: Node): Node[] {
@@ -61,10 +61,12 @@ export function createSourceCode(
       }
       return ancestors.toReversed()
     },
+    getImport: identifier =>
+      readImport(scopes, identifier, sharedImports?.values),
     replaceOperator: (node, operator) =>
       replaceOperator(parsed, node, operator),
     removeListElement: (node, index) => removeListElement(parsed, node, index),
-    getImport: identifier => readImport(scopes, identifier, sharedImports),
+    getTypeImport: name => readTypeImport(scopes, name, sharedImports?.types),
     findTokenStart: (start, end) => findTokenStart(parsed, start, end),
     getBinding: identifier => scopes.bindings.get(identifier) ?? null,
     getPosition: offset => getSourcePosition(lineStarts, offset),
