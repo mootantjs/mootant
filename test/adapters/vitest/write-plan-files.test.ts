@@ -7,7 +7,7 @@ import { getFileHash } from '../../../adapters/vitest/worker/get-file-hash'
 import { writePlanFiles } from '../../../adapters/vitest/write-plan-files'
 
 describe('writePlanFiles', () => {
-  it('writes one plan per test file and project with the plan indexes', async () => {
+  it('writes one plan per test file and project with the plan indexes and whether its units run every test', async () => {
     let directory = await mkdtemp(path.join(tmpdir(), 'mootant-plans-'))
     await mkdir(path.join(directory, 'plan'))
     let limits = { hitLimit: 1, timeout: 1 }
@@ -21,17 +21,18 @@ describe('writePlanFiles', () => {
     let b = getFileHash('/b.test.ts', '')
     let ab = getFileHash('/a.test.ts', 'b')
 
-    await expect(writePlanFiles(directory, units)).resolves.toStrictEqual([
-      `${a}-0`,
-      `${b}-0`,
-      `${a}-1`,
-      `${ab}-0`,
-    ])
-    expect(
-      JSON.parse(
-        await readFile(path.join(directory, 'plan', `${a}.json`), 'utf8'),
+    await expect(
+      writePlanFiles(directory, units, new Set([ab])),
+    ).resolves.toStrictEqual([`${a}-0`, `${b}-0`, `${a}-1`, `${ab}-0`])
+    let plans = await Promise.all(
+      [a, ab].map(hash =>
+        readFile(path.join(directory, 'plan', `${hash}.json`), 'utf8'),
       ),
-    ).toStrictEqual({ units: [units[0], units[2]], indexes: [0, 2] })
+    )
+    expect(plans.map(text => JSON.parse(text) as unknown)).toStrictEqual([
+      { units: [units[0], units[2]], indexes: [0, 2], whole: false },
+      { units: [units[3]], indexes: [3], whole: true },
+    ])
 
     await rm(directory, { recursive: true })
   })

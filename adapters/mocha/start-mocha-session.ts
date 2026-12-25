@@ -13,6 +13,7 @@ import { stopProcessGroup } from '../shared/stop-process-group'
 import { getMochaCacheInputs } from './get-mocha-cache-inputs'
 import { readNodeOptions } from '../shared/read-node-options'
 import { readNodeRuntime } from '../shared/read-node-runtime'
+import { findScriptShell } from '../shared/find-script-shell'
 import { listMochaTestFiles } from './list-mocha-test-files'
 import { listFlagValues } from '../shared/list-flag-values'
 import { loadsBabelRegister } from './loads-babel-register'
@@ -20,7 +21,6 @@ import { getSpareLimit } from '../shared/get-spare-limit'
 import { checkMochaSupport } from './check-mocha-support'
 import { checkLoaderHooks } from './check-loader-hooks'
 import { findMochaCommand } from './find-mocha-command'
-import { findScriptShell } from './find-script-shell'
 import { LOADER_FLAGS } from '../shared/loader-flags'
 import { includesTsx } from '../shared/includes-tsx'
 import { getPreloadPath } from './get-preload-path'
@@ -176,6 +176,7 @@ export async function startMochaSession(
       teardownErrors: new Map(),
       instrumented: new Map(),
       modules: new Map(),
+      whole: new Map(),
       plan: null,
       count: 0,
     },

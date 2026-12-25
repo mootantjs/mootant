@@ -26,6 +26,8 @@ import { createMochaTracker } from './create-mocha-tracker'
  * @param options.ending - Records no reporter event writes, which read the
  *   runner's state.
  * @param options.write - Writer of records.
+ * @param options.writes - Tells whether the code changed files so far
+ *   (`InputTracking.writes`).
  * @param options.now - Milliseconds from the process's clock, never moved by
  *   fake timers.
  * @returns The class, which Mocha makes with its runner and options.
@@ -36,6 +38,7 @@ export function createMochaReporter(options: {
   runtime: MutantRuntime
   ending: MochaEnding
   mocha: MochaClass
+  writes(): boolean
   now(): number
 }): MochaReporter {
   let { mocha, ...tracked } = options

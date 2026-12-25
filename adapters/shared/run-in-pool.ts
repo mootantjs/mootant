@@ -1,22 +1,4 @@
-/**
- * Job of a pool with its place in the order.
- */
-interface PoolJob<Result> {
-  /**
-   * Runs the job.
-   */
-  run(): Promise<Result>
-
-  /**
-   * Position of the job in the order given.
-   */
-  index: number
-
-  /**
-   * Key no other job may run with at the same time.
-   */
-  key: string
-}
+import { findNextJobs } from './find-next-jobs'
 
 /**
  * Runs jobs with at most `limit` at once, never two with the same key at once,
@@ -24,6 +6,9 @@ interface PoolJob<Result> {
  * waiting jobs whose keys are free start, in the order given, so other keys
  * keep the pool busy while one key waits. After a job fails no other job
  * starts.
+ *
+ * Each job is looked at once: those before `next` that still wait have a busy
+ * key, and the end of a job starts the next one with its key.
  *
  * @param jobs - Jobs in order, each with its key.
  * @param limit - Most jobs at once, at least 1.
@@ -35,21 +20,24 @@ export function runInPool<Result>(
   limit: number,
 ): Promise<Result[]> {
   let results: Result[] = Array.from({ length: jobs.length })
-  let waiting: PoolJob<Result>[] = jobs.map((job, index) => ({ ...job, index }))
+  let following = findNextJobs(jobs)
   let busy = new Set<string>()
   let errors: Error[] = []
   let running = 0
+  let next = 0
   return new Promise((resolve, reject) => {
     /**
-     * Starts the waiting jobs that may start, or settles once none runs.
+     * Starts the jobs from `next` on that may start, or settles once none runs.
      */
     function start(): void {
-      for (let job of waiting) {
-        if (running < limit && errors.length === 0 && !busy.has(job.key)) {
-          waiting = waiting.filter(entry => entry !== job)
-          busy.add(job.key)
+      while (running < limit && next < jobs.length && errors.length === 0) {
+        let index = next
+        let { key } = jobs[index]!
+        next += 1
+        if (!busy.has(key)) {
+          busy.add(key)
           running += 1
-          void run(job)
+          void run(index)
         }
       }
       if (running > 0) {
@@ -64,14 +52,20 @@ export function runInPool<Result>(
     /**
      * Runs one job, then starts what may start next.
      *
-     * @param job - Job to run.
+     * @param index - Position of the job.
      * @returns Resolves when the job ended.
      */
-    async function run(job: PoolJob<Result>): Promise<void> {
+    async function run(index: number): Promise<void> {
+      let job = jobs[index]!
       try {
-        results[job.index] = await job.run()
+        results[index] = await job.run()
       } catch (error) {
         errors.push(error as Error)
+      }
+      let after = following[index]!
+      if (after < next && errors.length === 0) {
+        void run(after)
+        return
       }
       busy.delete(job.key)
       running -= 1

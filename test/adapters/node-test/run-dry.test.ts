@@ -40,9 +40,10 @@ async function createHandle(): Promise<NodeTestHandle> {
       root: '/p',
     },
     state: {
+      dependencies: new Map(),
       expected: new Map(),
       modules: new Map(),
-      todo: new Map(),
+      whole: new Map(),
       plan: null,
       count: 0,
     },
@@ -110,6 +111,35 @@ describe('runDry', () => {
   afterEach(async () => {
     vi.mocked(runTestFile).mockReset()
     await rm(directory, { recursive: true, force: true })
+  })
+
+  it('notes the test files whose units run every test: those that changed files or reported a todo test', async () => {
+    let handle = await createHandle()
+    handle.files = ['/p/a.test.js', '/p/b.test.js', '/p/c.test.js']
+    handle.state.whole.set('/p/c.test.js', true)
+    mockRuns({
+      '/p/b.test.js': [
+        [
+          createStart('sync'),
+          { failed: false, kind: 'todo' },
+          createNodeTestEnd(),
+        ],
+      ],
+      '/p/a.test.js': [
+        [createStart('sync'), createNodeTestEnd({ writes: true })],
+      ],
+      '/p/c.test.js': [[createStart('sync'), createNodeTestEnd()]],
+    })
+
+    await runDry(handle, createRequest())
+
+    expect(handle.state.whole).toStrictEqual(
+      new Map([
+        ['/p/c.test.js', false],
+        ['/p/a.test.js', true],
+        ['/p/b.test.js', true],
+      ]),
+    )
   })
 
   it('runs every test file first and reports those that load related files', async () => {

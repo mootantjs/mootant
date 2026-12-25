@@ -7,15 +7,16 @@ import type { MochaClass } from '../types/mocha-class'
 import type { MochaUnit } from '../types/mocha-unit'
 
 import { createRecordWriter } from '../../shared/preload/create-record-writer'
+import { watchRuntime } from '../../shared/preload/watch-runtime'
 import { createMochaReporter } from './create-mocha-reporter'
 import { startUnit } from '../../shared/preload/start-unit'
+import { trackResolves } from '../../shared/track-resolves'
 import { captureClock } from '../../shared/capture-clock'
 import { readUnit } from '../../shared/preload/read-unit'
 import { createMochaEnding } from './create-mocha-ending'
 import { trackInputs } from '../../shared/track-inputs'
 import { inspectOptions } from './inspect-options'
 import { skipCliReads } from './skip-cli-reads'
-import { watchRuntime } from './watch-runtime'
 import { patchMocha } from './patch-mocha'
 
 /**
@@ -50,19 +51,19 @@ let { now } = Date
  * outside tries, and the watcher of its evaluations (`watchRuntime`). It
  * requires the project's Mocha by the real path the unit names and wraps the
  * methods that load test files and run global fixtures (`patchMocha`) before it
- * starts recording what the code reads (`trackInputs`), since Mocha's `debug`
- * lists every environment variable as it loads, and it leaves out the reads
- * Mocha's command line makes of the variables that differ from one terminal or
- * shell to another as it starts (`skipCliReads`). Then it puts mootant's
- * reporter class, made from that Mocha's base of reporters
- * (`createMochaReporter`), on a global symbol, where the reporter module that
- * Mocha is told to load reads it. Last come the listeners of uncaught errors,
- * which change nothing Mocha or Node does, and of the exit, which write records
- * of their own (`createMochaEnding`); after the end record, what the code reads
- * for the first time, and in a dry run what it evaluates, is written as it
- * comes. Each record of a kind of Mocha's own, and each `late` one, has the
- * time of its write. In any other process or thread that loads it, such as one
- * the test code forked, it does nothing more.
+ * starts recording what the code reads (`trackInputs`) and only looks for
+ * (`trackResolves`), since Mocha's `debug` lists every environment variable as
+ * it loads, and it leaves out the reads Mocha's command line makes of the
+ * variables that differ from one terminal or shell to another as it starts
+ * (`skipCliReads`). Then it puts mootant's reporter class, made from that
+ * Mocha's base of reporters (`createMochaReporter`), on a global symbol, where
+ * the reporter module that Mocha is told to load reads it. Last come the
+ * listeners of uncaught errors, which change nothing Mocha or Node does, and of
+ * the exit, which write records of their own (`createMochaEnding`); after the
+ * end record, what the code reads for the first time, and in a dry run what it
+ * evaluates, is written as it comes. Each record of a kind of Mocha's own, and
+ * each `late` one, has the time of its write. In any other process or thread
+ * that loads it, such as one the test code forked, it does nothing more.
  */
 let clock = captureClock()
 let unit = readUnit(process, isMainThread) as
@@ -96,6 +97,7 @@ if (unit !== null) {
     { directory: unit.directory, root: unit.root },
     { ignored: MOCHA_VARIABLES },
   )
+  trackResolves(inputs)
   skipCliReads({
     prototype: Module.prototype,
     skipped: inputs.skipped,
@@ -104,6 +106,7 @@ if (unit !== null) {
   let ending = createMochaEnding({ runtime, covers, inputs, write })
   Reflect.set(globalThis, Symbol.for('mootant.mocha'), {
     Reporter: createMochaReporter({
+      writes: inputs.writes,
       now: clock.now,
       runtime,
       ending,

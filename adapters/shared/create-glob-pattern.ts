@@ -4,11 +4,18 @@
 const NEGATION = /^!/u
 
 /**
+ * A pattern that no path matches, as none can hold this character.
+ */
+const NOTHING = /\0/u
+
+/**
  * Turns a glob into a regular expression that matches relative paths with `/`
  * separators: `**` as a whole segment matches any number of directories, `*`
  * any characters but `/`, `?` one such character, `{a,b}` either text and
- * `[...]` a character class (`[!...]` negated); other characters, and brackets
- * and braces that are not closed, match themselves.
+ * `[...]` a character class (`[!...]` negated), in which a `]` right at the
+ * start stands for itself; other characters, and brackets and braces that are
+ * not closed, match themselves. A glob with a range that runs backwards, such
+ * as `[z-a]`, matches nothing.
  *
  * @param glob - Glob, such as `test/**\/*.test.{js,ts}`.
  * @returns Regular expression of the whole path.
@@ -46,9 +53,13 @@ export function createGlobPattern(glob: string): RegExp {
       source += character.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
     } else {
       let body = glob.slice(index + 1, closing).replace(NEGATION, '^')
-      source += `[${body.replaceAll('\\', '\\\\')}]`
+      source += `[${body.replaceAll(/[\\\]]/gu, String.raw`\$&`)}]`
       index = closing
     }
   }
-  return new RegExp(`^${source}$`, 'u')
+  try {
+    return new RegExp(`^${source}$`, 'u')
+  } catch {
+    return NOTHING
+  }
 }

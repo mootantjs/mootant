@@ -38,7 +38,14 @@ function collect(
  * @returns The record.
  */
 function createEnd(required: string[]): UnitEndRecord {
-  return { environment: [], modified: [], kind: 'end', files: [], required }
+  return {
+    environment: [],
+    writes: false,
+    modified: [],
+    kind: 'end',
+    files: [],
+    required,
+  }
 }
 
 /**

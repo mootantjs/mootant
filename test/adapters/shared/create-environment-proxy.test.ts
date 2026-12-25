@@ -130,6 +130,43 @@ describe('createEnvironmentProxy', () => {
     expect(names).toStrictEqual(['*', 'B', '*', '*', '*', '*'])
   })
 
+  it("takes the names that are not enumerable, as Bun's process.env has some, as no part of a copy, but reports a read of one outside a listing", async () => {
+    let names: string[] = []
+    let target = Object.defineProperty({ C: '3', B: '2' }, 'A', {
+      configurable: true,
+      enumerable: false,
+      writable: true,
+      value: '1',
+    })
+    let proxy = createEnvironmentProxy(target, createState(names))
+
+    expect({ ...proxy }).toStrictEqual({ C: '3', B: '2' })
+    expect(JSON.stringify(proxy)).toBe('{"C":"3","B":"2"}')
+    expect(Object.entries(proxy)).toHaveLength(2)
+
+    await nextRun()
+
+    expect(names).toStrictEqual(['*', '*', '*'])
+
+    expect(Object.getOwnPropertyDescriptor(proxy, 'A')?.value).toBe('1')
+    expect(Object.keys(proxy)).toStrictEqual(['C', 'B'])
+    expect(Reflect.get(proxy, 'A')).toBe('1')
+    expect(names).toStrictEqual(['*', '*', '*', 'A', '*', 'A'])
+  })
+
+  it('lists the names without a call of Object.keys that a test replaced', () => {
+    let names: string[] = []
+    let proxy = createEnvironmentProxy({ A: '1' }, createState(names))
+    let listNames = vi.spyOn(Object, 'keys')
+
+    let listed = Object.keys(proxy)
+    let { calls } = listNames.mock
+    listNames.mockRestore()
+
+    expect(listed).toStrictEqual(['A'])
+    expect(calls).toHaveLength(1)
+  })
+
   it('takes a for...in copy that checks each name with Object.hasOwn as part of the listing', () => {
     let names: string[] = []
     let proxy = createEnvironmentProxy(

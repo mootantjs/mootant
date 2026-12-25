@@ -44,9 +44,9 @@ Options:
                        such as types, decorators and enums, is not listed
   --threshold <score>  run: lowest mutation score from 0 to 100 that passes;
                        below it the exit code is 1
-  --concurrency <n>    run: most test files at once (default: Vitest's or
-                       Jest's maxWorkers, CPU cores - 1 for Mocha and
-                       node:test)
+  --concurrency <n>    run: most test files at once (default: maxWorkers of
+                       Vitest or Jest, --parallel of Bun, or CPU cores
+                       - 1)
   --fast               run: try many mutants in one test run; faster, but a
                        kill may be false (state left by earlier tries)
   --parallel-units     run: run a test file for several mutants at once;

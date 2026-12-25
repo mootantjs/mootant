@@ -5,24 +5,17 @@ import { removeShellWords } from '../shared/remove-shell-words'
 import { readTestChains } from '../shared/read-test-scripts'
 import { createWarning } from '../shared/create-warning'
 import { parseCommand } from '../shared/parse-command'
+import { expandWords } from '../shared/expand-words'
 import { ASSIGNMENT } from '../shared/assignment'
 import { readMochaCall } from './read-mocha-call'
-import { expandGlob } from './expand-glob'
 import { KEPT } from '../shared/kept'
 
 /**
  * A `$(` or a backtick that starts a command substitution, unless `KEPT` comes
  * before it, or a `<(` or `>(` that starts a word, a process substitution under
- * bash; quotes leave no mark on `<` and `>`.
+ * bash.
  */
 const SUBSTITUTION = /(?<!\0)(?:\$\(|`|^[<>]\()/u
-
-/**
- * A shell that leaves globs to Mocha, which globs `**` at any depth: Yarn's
- * shell and Bun Shell, which expand a glob at any depth, and cmd.exe, which
- * hands it over as written.
- */
-const GLOBBING_SHELL = /^(?:bun|yarn)$|(?:^|[/\\])cmd(?:\.exe)?$/iu
 
 /**
  * Finds the command a project runs Mocha with: the given command, else the
@@ -37,9 +30,8 @@ const GLOBBING_SHELL = /^(?:bun|yarn)$|(?:^|[/\\])cmd(?:\.exe)?$/iu
  * tools nyc, c8 and istanbul left out with their own words and a warning.
  * Mocha's words lose redirects with their targets and, with a warning, words
  * that are only a variable (`removeShellWords`). Their globs read as the shell
- * that runs the scripts hands them over, those of the command option too:
- * Yarn's shell, Bun Shell and cmd.exe leave them to Mocha, and any other shell
- * expands them against the root as `/bin/sh` does (`expandGlob`).
+ * that runs the scripts hands them over (`expandWords`), those of the command
+ * option too; Mocha globs `**` at any depth.
  *
  * @param root - Project root, with the `package.json` of the scripts.
  * @param command - Test command the options give, or undefined to read the
@@ -153,8 +145,8 @@ function readChain(chain: readonly (readonly string[])[]): {
 
 /**
  * Gives a Mocha call its arguments as the shell hands them to Mocha: globs
- * expanded (`expandGlob`) unless the shell leaves them to Mocha, then redirects
- * and words that are only a variable left out (`removeShellWords`).
+ * expanded (`expandWords`) unless the shell leaves them to Mocha, then
+ * redirects and words that are only a variable left out (`removeShellWords`).
  *
  * @param call - Mocha call with Mocha's words still marked.
  * @param root - Directory the command runs in.
@@ -166,11 +158,7 @@ async function expandArguments(
   root: string,
   shell: string,
 ): Promise<MochaCommand> {
-  let words =
-    GLOBBING_SHELL.test(shell) ?
-      call.args
-    : (await Promise.all(call.args.map(word => expandGlob(word, root)))).flat()
-  let removed = removeShellWords(words)
+  let removed = removeShellWords(await expandWords(call.args, root, shell))
   return {
     ...call,
     diagnostics: [...call.diagnostics, ...removed.diagnostics],

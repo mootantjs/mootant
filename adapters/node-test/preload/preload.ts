@@ -10,6 +10,7 @@ import type { TryTracker } from '../types/try-tracker'
 
 import { countLate } from '../../shared/preload/count-late'
 import { startUnit } from '../../shared/preload/start-unit'
+import { trackResolves } from '../../shared/track-resolves'
 import { captureClock } from '../../shared/capture-clock'
 import { readUnit } from '../../shared/preload/read-unit'
 import { trackInputs } from '../../shared/track-inputs'
@@ -45,11 +46,12 @@ let tracker!: TryTracker
  * installs the mutant runtime, takes the records of mootant's reporter, passing
  * its todo tests to the tracker, installs the module hooks that switch modules
  * and notes the start. Right after, it starts recording what the code reads
- * (`trackInputs`), makes the tracker, which sets the runtime up, and registers
- * a root `beforeEach` hook that tracks tries and listeners for uncaught errors
- * and the exit. The end record of the exit takes what the code read so far; the
- * project's own exit listeners run after this one, so each variable or file
- * they read for the first time is written as a `late` record as it is read
+ * (`trackInputs`) and what it only looks for (`trackResolves`), makes the
+ * tracker, which sets the runtime up, and registers a root `beforeEach` hook
+ * that tracks tries and listeners for uncaught errors and the exit. The end
+ * record of the exit takes what the code read so far; the project's own exit
+ * listeners run after this one, so each variable or file they read for the
+ * first time is written as a `late` record as it is read
  * (`InputTracking.follow`), and in a dry run so is the count of site
  * evaluations since the end record each time it reaches a power of two
  * (`countLate`). In any other process or thread that loads it, such as one the
@@ -74,8 +76,10 @@ if (unit !== null) {
     { directory: unit.directory, root: unit.root },
     { ignored: NODE_TEST_VARIABLES },
   )
+  trackResolves(inputs)
   tracker = createTryTracker({
     unit: unit as NodeTestUnit,
+    writes: inputs.writes,
     now: clock.now,
     runtime,
     started,

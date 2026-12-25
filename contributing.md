@@ -103,6 +103,7 @@ existing mutators miss.
 ```
 mootant/
 ├── adapters/          # Test runner adapters
+│   ├── bun/           # Bun: session, test processes, preload
 │   ├── jest/          # Jest: session, host runner, worker pool, workers
 │   ├── mocha/         # Mocha: session, test processes, preload
 │   ├── node-test/     # Node Test: session, test processes, preload

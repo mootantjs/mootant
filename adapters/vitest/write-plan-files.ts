@@ -14,16 +14,22 @@ import { getFileHash } from './worker/get-file-hash'
  *
  * @param directory - Work directory of the session.
  * @param units - Units of the run in plan order.
+ * @param whole - Keys of the test files whose units run every test.
  * @returns Name of each unit's claim and out file, `<hash>-<n>`, in plan order.
  */
 export async function writePlanFiles(
   directory: string,
   units: readonly (IsolatedUnit | BatchUnit)[],
+  whole: ReadonlySet<string>,
 ): Promise<string[]> {
   let plans = new Map<string, VitestPlanFile>()
   let names = units.map((unit, index) => {
     let hash = getFileHash(unit.file, unit.project)
-    let plan = plans.get(hash) ?? { indexes: [], units: [] }
+    let plan = plans.get(hash) ?? {
+      whole: whole.has(hash),
+      indexes: [],
+      units: [],
+    }
     plans.set(hash, plan)
     plan.units.push(unit)
     plan.indexes.push(index)

@@ -57,6 +57,7 @@ export async function createMochaHandle(input: {
       teardownErrors: new Map(),
       instrumented: new Map(),
       modules: new Map(),
+      whole: new Map(),
       plan: null,
       count: 0,
     },

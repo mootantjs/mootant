@@ -2,23 +2,28 @@ import type {
   IsolatedResult,
   IsolatedFacts,
 } from '../../types/adapter/isolated-result'
-import type {
-  IsolatedPlan,
-  IsolatedUnit,
-} from '../../types/adapter/isolated-plan'
+import type { IsolatedPlan } from '../../types/adapter/isolated-plan'
 import type { VitestHandle } from './types/vitest-session-state'
-import type { VitestOutRecord } from './types/vitest-worker'
+import type { UnitRecords } from './types/unit-outcome'
 
+import { listTellingTries } from '../shared/list-telling-tries'
 import { buildIsolatedFacts } from './build-isolated-facts'
 import { readUnitInputs } from './read-unit-inputs'
+import { runInPool } from '../shared/run-in-pool'
 import { runPlan } from './run-plan'
+
+/**
+ * Most units whose records are in memory at once after a run.
+ */
+const READ_LIMIT = 16
 
 /**
  * Executes isolated units in one Vitest run, each on its whole test file and
  * the worker's teardown. A unit no worker claimed has no facts; a claimed unit
- * gets its facts from what its worker left (`buildIsolatedFacts`), as the unit
- * ends too, for the context's `onUnitEnd`. A unit that ended reports what it
- * read (`readUnitInputs`).
+ * gets its facts from what its worker left (`buildIsolatedFacts`), with the
+ * tries that can change its verdict (`listTellingTries`), as the unit ends too,
+ * for the context's `onUnitEnd`. A unit that ended reports what it read
+ * (`readUnitInputs`).
  *
  * @param handle - Live Vitest instance of the session.
  * @param plan - Units to run.
@@ -29,32 +34,44 @@ export async function runIsolated(
   plan: IsolatedPlan,
 ): Promise<IsolatedResult> {
   /**
-   * End record of a unit.
+   * Builds the facts of a claimed unit, but what it read.
+   *
+   * @param unit - Index of the unit in the plan.
+   * @param ended - Records of the unit and how its worker ended.
+   * @returns Facts of the unit.
    */
-  type VitestEndRecord = Extract<VitestOutRecord, { kind: 'end' }>
+  function describeUnit(unit: number, ended: UnitRecords): IsolatedFacts {
+    let facts = buildIsolatedFacts(handle, unit, ended)
+    facts.tests = listTellingTries(facts)
+    return facts
+  }
   let outcome = await runPlan(handle, {
-    describe: (unit, ended) => buildIsolatedFacts(handle, unit, ended),
+    describe: describeUnit,
     units: plan.units,
     mode: 'isolated',
   })
-  let units: IsolatedFacts[] = []
-  let ended: [IsolatedFacts, IsolatedUnit, VitestEndRecord][] = []
-  for (let [unit, found] of outcome.units.entries()) {
-    if (!found.claimed) {
-      continue
-    }
-    let facts = buildIsolatedFacts(handle, unit, found)
-    units.push(facts)
-    let end = found.records.find(record => record.kind === 'end')
-    if (end !== undefined) {
-      ended.push([facts, plan.units[unit]!, end])
-    }
-  }
   let tsconfigs = new Map<string, string[]>()
-  await Promise.all(
-    ended.map(async ([facts, unit, end]) => {
-      facts.inputs = await readUnitInputs(handle, { ...unit, tsconfigs }, end)
-    }),
+  let units = await runInPool(
+    outcome.units.map(({ readRecords, claimed, hung, pid }, unit) => ({
+      run: async (): Promise<IsolatedFacts[]> => {
+        if (!claimed) {
+          return []
+        }
+        let records = readRecords()
+        let facts = describeUnit(unit, { records, hung, pid })
+        let end = records.find(record => record.kind === 'end')
+        if (end !== undefined) {
+          facts.inputs = await readUnitInputs(
+            handle,
+            { ...plan.units[unit]!, tsconfigs },
+            end,
+          )
+        }
+        return [facts]
+      },
+      key: String(unit),
+    })),
+    READ_LIMIT,
   )
-  return { units }
+  return { units: units.flat() }
 }

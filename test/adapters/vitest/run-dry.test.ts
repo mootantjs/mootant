@@ -9,6 +9,7 @@ import type {
 } from '../../../adapters/vitest/types/vitest-worker'
 import type { VitestHandle } from '../../../adapters/vitest/types/vitest-session-state'
 import type { SwitchedFile } from '../../../types/adapter/switched-file'
+import type { TryFacts } from '../../../types/adapter/try-facts'
 
 import { createVitestSessionState } from '../../helpers/create-vitest-session-state'
 import { getFileHash } from '../../../adapters/vitest/worker/get-file-hash'
@@ -68,6 +69,7 @@ function createEnd(fields: Partial<VitestOutLine> = {}): VitestOutLine {
     environment: [],
     covers: ['s1'],
     reached: false,
+    writes: false,
     modified: [],
     duration: 5,
     kind: 'end',
@@ -82,13 +84,18 @@ function createEnd(fields: Partial<VitestOutLine> = {}): VitestOutLine {
  * Builds the line of a test with its tries.
  *
  * @param id - Id of the test, also its name.
- * @param count - How many tries the test ran.
+ * @param options - How many tries the test ran, once when omitted, and what
+ *   each try differs in from one that passed.
+ * @param options.count - Number of tries.
  * @returns Out line of kind `test` on line 1, as a worker writes it.
  */
-function createTestRecord(id: string, count = 1): VitestOutLine {
+function createTestRecord(
+  id: string,
+  { count = 1, ...facts }: { count?: number } & Partial<TryFacts> = {},
+): VitestOutLine {
   return {
     tries: Array.from({ length: count }, () => ({
-      ...createTryFacts({ test: id }),
+      ...createTryFacts({ test: id, ...facts }),
       strays: [],
     })),
     kind: 'test',
@@ -200,9 +207,10 @@ describe('runDry', () => {
     let a = getFileHash('/test/a.test.ts', '')
     let ab = getFileHash('/test/a.test.ts', 'b')
     let b = getFileHash('/test/b.test.ts', '')
+    handle.state.whole.add(b)
     outputs = {
       [`${a}-2`]: [
-        createTestRecord('a1', 2),
+        createTestRecord('a1', { count: 2 }),
         {
           stray: encodeStray('ignored', 'Unhandled Rejection', 0),
           kind: 'late',
@@ -213,6 +221,7 @@ describe('runDry', () => {
           dependencies: ['/src/a.ts?v=1'],
           modified: ['/test/a.json'],
           environment: ['MODE'],
+          writes: true,
           duration: 4,
         }),
       ],
@@ -248,6 +257,7 @@ describe('runDry', () => {
       directory,
     })
     expect(handle.state.environment).toStrictEqual({ '': { MODE: 'h' } })
+    expect(handle.state.whole).toStrictEqual(new Set([a]))
     expect(
       ran[0]!.map(
         specification =>
@@ -474,6 +484,101 @@ describe('runDry', () => {
       ':/test/g.test.ts',
     ])
     expect(result.tests.map(test => test.id)).toStrictEqual(['d1', 'g1'])
+  })
+
+  it('keeps the modules with globbed files that each test file loaded, whose files are in its list, for the units of the run', async () => {
+    let pages = '/src/pages.ts'
+    handle.state.globs.set('/src/names.ts', true)
+    handle.state.globs.set(pages, false)
+    handle.state.computedImports = [
+      createSpecification('/test/d.test.ts'),
+      createSpecification('/test/e.test.ts'),
+      createSpecification('/test/f.test.ts'),
+    ] as never
+    outputs = {
+      [`${getFileHash('/test/f.test.ts', '')}-3`]: [
+        createTestRecord('f1'),
+        createEnd({ dependencies: [pages, '/src/names.ts', '/src/a.ts'] }),
+      ],
+      [`${getFileHash('/test/d.test.ts', '')}-1`]: [
+        createTestRecord('d1'),
+        createEnd({ dependencies: [pages, '/src/a.ts'] }),
+      ],
+      [`${getFileHash('/test/e.test.ts', '')}-2`]: [
+        createTestRecord('e1'),
+        createEnd({ dependencies: ['/src/a.ts'] }),
+      ],
+    }
+
+    let result = await runDry(handle, {
+      related: ['/src/a.ts'],
+      timeouts: TIMEOUTS,
+      instrumented: true,
+      repeat: false,
+      files: null,
+    })
+    let names = ['/test/d.test.ts', '/test/e.test.ts', '/test/f.test.ts']
+
+    expect(
+      names.map(name => handle.state.linked.get(getFileHash(name, ''))),
+    ).toStrictEqual([new Set([pages]), new Set(), new Set([pages])])
+    expect(
+      result.files
+        .filter(({ file }) => names.includes(file))
+        .map(({ dependencies }) => dependencies !== null),
+    ).toStrictEqual([true, true, false])
+  })
+
+  it('tells by the list of a test file that may miss globbed files what it loaded and why it failed, and gives the list only of one that failed', async () => {
+    let globs = '/src/names.ts'
+    handle.state.globs.set(globs, true)
+    handle.state.computedImports = [
+      createSpecification('/test/d.test.ts'),
+      createSpecification('/test/e.test.ts'),
+      createSpecification('/test/f.test.ts'),
+      createSpecification('/test/g.test.ts'),
+    ] as never
+    outputs = {
+      [`${getFileHash('/test/f.test.ts', '')}-3`]: [
+        createTestRecord('f1', { failed: true }),
+        createEnd({ dependencies: [globs, '/src/a.ts'] }),
+      ],
+      [`${getFileHash('/test/d.test.ts', '')}-1`]: [
+        createTestRecord('d1'),
+        createEnd({ dependencies: [globs, '/src/a.ts'] }),
+      ],
+      [`${getFileHash('/test/e.test.ts', '')}-2`]: [
+        createTestRecord('e1'),
+        createEnd({ dependencies: [globs] }),
+      ],
+      [`${getFileHash('/test/g.test.ts', '')}-4`]: [
+        createEnd({ dependencies: [globs], loadError: 'boom' }),
+      ],
+    }
+
+    let result = await runDry(handle, {
+      related: ['/src/a.ts'],
+      timeouts: TIMEOUTS,
+      instrumented: true,
+      repeat: false,
+      files: null,
+    })
+
+    expect(result.tests.map(test => test.id)).toStrictEqual(['d1', 'f1'])
+    expect(
+      result.files.map(({ dependencies, file }) => [
+        file,
+        dependencies?.includes(globs) ?? null,
+      ]),
+    ).toStrictEqual([
+      ['/test/a.test.ts', null],
+      ['/test/a.test.ts', null],
+      ['/test/b.test.ts', null],
+      ['/test/c.test.ts', null],
+      ['/test/d.test.ts', null],
+      ['/test/f.test.ts', true],
+      ['/test/g.test.ts', true],
+    ])
   })
 
   it('runs a test file with computed imports again when the request names it', async () => {

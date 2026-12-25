@@ -36,10 +36,26 @@ vi.mock(import('../../../../adapters/shared/enable-compile-cache'), () => ({
 
 vi.mock(import('../../../../adapters/shared/track-inputs'), () => ({
   trackInputs: vi.fn(() => ({
-    follow: () => ({ environment: ['A'], modified: [], files: [] }),
-    stop: () => ({ environment: ['A'], modified: [], files: [] }),
+    follow: () => ({
+      environment: ['A'],
+      writes: false,
+      modified: [],
+      files: [],
+    }),
+    stop: () => ({
+      environment: ['A'],
+      writes: false,
+      modified: [],
+      files: [],
+    }),
     skipped: new Set<string>(),
     files: new Set<string>(),
+    temporary: () => false,
+    writes: () => false,
+    owns: () => false,
+    change: () => {},
+    write: () => {},
+    read: () => {},
     real: {},
   })),
 }))
@@ -152,6 +168,7 @@ describe('preload', () => {
       plan,
       out,
     })
+
     expect(vi.mocked(trackInputs)).toHaveBeenCalledWith(
       { directory: path.join(directory, 'work'), root: directory },
       { ignored: ['NODE_TEST_CONTEXT', 'FORCE_COLOR', 'BABEL_CACHE_PATH'] },
@@ -254,11 +271,22 @@ describe('preload', () => {
     vi.mocked(trackInputs).mockImplementationOnce(() => ({
       follow: next => {
         receive = next
-        return { environment: ['A'], modified: [], files: [] }
+        return { environment: ['A'], writes: false, modified: [], files: [] }
       },
-      stop: () => ({ environment: ['A'], modified: [], files: [] }),
+      stop: () => ({
+        environment: ['A'],
+        writes: false,
+        modified: [],
+        files: [],
+      }),
       skipped: new Set<string>(),
       files: new Set<string>(),
+      temporary: () => false,
+      writes: () => false,
+      owns: () => false,
+      change: () => {},
+      write: () => {},
+      read: () => {},
       real: {},
     }))
     await import('../../../../adapters/node-test/preload/preload')

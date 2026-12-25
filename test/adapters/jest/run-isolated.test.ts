@@ -135,6 +135,7 @@ function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
     state: {
       timeouts: { file: 60_000, test: 60_000 },
       lateTransforms: new Set(),
+      dependencies: new Map(),
       transforms: new Set(),
       plan: '/w/plan.json',
       noFacts: new Set(),
@@ -440,6 +441,34 @@ describe('runIsolated', () => {
     ])
   })
 
+  it('gives the facts only the tries that can change the verdict', async () => {
+    let outcome = createKill()
+    let [start, load, reached, attempt, finish] = outcome.records
+    let failed = attempt as Extract<JestTimedRecord, { kind: 'try' }>
+    let passed = { ...failed, failed: false, message: null, realm: null }
+    attempts.set('m1', [
+      {
+        ...outcome,
+        records: [
+          start!,
+          load!,
+          { ...passed, name: 'before', reached: false, duration: 1 },
+          reached!,
+          { ...passed, name: 'reaches', duration: 2 },
+          { ...passed, name: 'passes', duration: 3 },
+          { ...failed, name: 'fails', duration: 4 },
+          { ...failed, name: 'fails too', duration: 5 },
+          finish!,
+        ],
+      },
+    ])
+    let result = await runIsolated(createHandle(), { units: [createUnit()] })
+
+    expect(
+      result.units.map(({ tests }) => tests.map(({ duration }) => duration)),
+    ).toStrictEqual([[2, 4]])
+  })
+
   it('gives the facts what the unit depended on and the variables its code read', async () => {
     attempts.set('m1', [
       createWithReach(record =>
@@ -520,6 +549,32 @@ describe('runIsolated', () => {
       expect(handle.state.lateTransforms).toStrictEqual(
         new Set(['/p/lib/.babelrc']),
       )
+    })
+
+    it('make one new list for all units that read what the dry run did', async () => {
+      let handle = createHandle()
+      let known = [
+        '/p/__snapshots__/a.test.js.snap',
+        '/p/a.test.js',
+        '/p/package.json',
+        '/package.json',
+      ]
+      handle.state.dependencies.set(file, known)
+      attempts.set('m2', [createTransformed(['/p/lib/.babelrc'])])
+      let result = await runIsolated(handle, {
+        units: [createUnit(), createUnit({ mutant: 'm2' })],
+      })
+      let [first, second] = result.units.map(unit => unit.inputs!.dependencies)
+
+      expect(first).toStrictEqual([
+        '/p/__snapshots__/a.test.js.snap',
+        '/p/a.test.js',
+        '/p/lib/.babelrc',
+        '/p/package.json',
+        '/package.json',
+      ])
+      expect(second).toBe(first)
+      expect(known).toHaveLength(4)
     })
 
     it('reach the units of later plans, where the disk cache of Jest may spare the transformer', async () => {

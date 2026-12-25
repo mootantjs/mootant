@@ -251,6 +251,42 @@ let scenarios = [
   }),
 
   /**
+   * `RunInputs.dependencies`: units that read no more than their test file did
+   * in the dry run give its list, as the facts of every unit stay in memory
+   * until the run ends.
+   */
+  defineScenario('read-lists', {
+    check: ({ copies, shared }) => {
+      expect(copies).toStrictEqual([])
+      expect(shared).toBeGreaterThan(0)
+    },
+    title: 'shares the list of what a test file read among its units',
+  }),
+
+  /**
+   * `AdapterSession.runIsolated` and `AdapterSession.runBatch`: a unit that
+   * leaves tests out leaves nothing on the disk for the next one that they
+   * would have removed.
+   */
+  defineScenario('clean-up', {
+    check: observation => {
+      for (let { left, rows } of observation) {
+        expect(rows.map(row => row.verdict)).toStrictEqual(
+          rows.map(row => row.reference),
+        )
+        expect(rows.map(row => row.reference).toSorted()).toStrictEqual([
+          'killed',
+          'survived',
+          'survived',
+        ])
+        expect(left).toBe(false)
+      }
+    },
+    title:
+      'leaves no file for the next unit that a test removes after a killed one',
+  }),
+
+  /**
    * `TestAdapter.getSessionSettings`: a run replays the dry run of an earlier
    * one only when the adapter would start with the same options, whatever
    * object holds them.
@@ -269,6 +305,21 @@ let scenarios = [
     },
     title:
       'reuses the dry run of an earlier run only with the same options (BUG-946)',
+  }),
+
+  /**
+   * `RunInputs.dependencies`: a file that was missing when a call could have
+   * read it is one, though that call made it, so a later run sees that the file
+   * is there.
+   */
+  defineScenario('missing-file', {
+    check: ({ missing, there, fresh }) => {
+      expect(missing).toMatchObject({ 'price < 0': 'Survived' })
+      expect(fresh).toMatchObject({ 'price < 0': 'Killed' })
+      expect(there).toStrictEqual(fresh)
+    },
+    title:
+      'runs a mutant again once a file is there that only the mutant opens, as one to append to',
   }),
 
   /**

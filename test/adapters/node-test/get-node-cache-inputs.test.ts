@@ -29,6 +29,7 @@ describe('getNodeCacheInputs', () => {
       set: { NODE_ENV: 'test' },
       version: 'v26.0.0',
       env: environment,
+      shellFiles: [],
       tsx: false,
       execArgv,
       root,
@@ -86,11 +87,13 @@ describe('getNodeCacheInputs', () => {
       set: { NODE_ENV: 'test' },
       setup: ['/p/setup.js'],
       version: 'v24.11.0',
+      shellFiles: [],
       root: '/p',
       tsx: false,
     }
     let empty = {
       version: 'v26.14.0',
+      shellFiles: [],
       execArgv: [],
       root: '/p',
       tsx: false,
@@ -130,6 +133,27 @@ describe('getNodeCacheInputs', () => {
     )
   })
 
+  it('lists the files that name the shell of the scripts, above the root too, since that shell decides how globs read', () => {
+    expect(
+      getNodeCacheInputs({
+        shellFiles: ['/p/.npmrc', '/pnpm-workspace.yaml'],
+        setup: ['/p/setup.js'],
+        version: 'v26.14.0',
+        execArgv: [],
+        root: '/p',
+        tsx: false,
+        env: {},
+        set: {},
+      }).files,
+    ).toStrictEqual([
+      '/p/node.config.json',
+      '/p/package.json',
+      '/p/.npmrc',
+      '/pnpm-workspace.yaml',
+      '/p/setup.js',
+    ])
+  })
+
   it('keeps NODE_ICU_DATA, NODE_PATH and NODE_PRESERVE_SYMLINKS among the variables, as Node reads them before any module', () => {
     let environment = {
       NODE_PRESERVE_SYMLINKS: '1',
@@ -140,6 +164,7 @@ describe('getNodeCacheInputs', () => {
     let settings = getNodeCacheInputs({
       version: 'v26.14.0',
       env: environment,
+      shellFiles: [],
       execArgv: [],
       root: '/p',
       tsx: false,

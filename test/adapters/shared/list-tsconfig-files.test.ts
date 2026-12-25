@@ -180,6 +180,49 @@ describe('listTsconfigFiles', () => {
     ])
   })
 
+  it('lists the jsconfig.json of each directory without a tsconfig.json when asked, with what the closest file extends', async () => {
+    await write({
+      'js/both/jsconfig.json': '{ "extends": "../other.json" }',
+      'js/both/tsconfig.json': '{ "extends": "../base.json" }',
+      'js/lib/jsconfig.json': '{ "extends": "../base.json" }',
+      'js/jsconfig.json': '{}',
+      'js/other.json': '{}',
+      'js/base.json': '{}',
+    })
+    let cache = new Map<string, string[]>()
+    let found = ['js/lib/deep', 'js/both', 'js/none'].map(name =>
+      listTsconfigFiles(path.join(root, name), cache, { jsconfig: true }).map(
+        file => path.relative(path.join(root, 'js'), file),
+      ),
+    )
+
+    expect(found).toStrictEqual([
+      [
+        path.join('lib', 'deep', 'tsconfig.json'),
+        path.join('lib', 'deep', 'jsconfig.json'),
+        path.join('lib', 'tsconfig.json'),
+        path.join('lib', 'jsconfig.json'),
+        'base.json',
+      ],
+      [path.join('both', 'tsconfig.json'), 'base.json'],
+      [
+        path.join('none', 'tsconfig.json'),
+        path.join('none', 'jsconfig.json'),
+        'tsconfig.json',
+        'jsconfig.json',
+      ],
+    ])
+    expect(
+      listTsconfigFiles(path.join(root, 'js/lib'), new Map()),
+    ).toStrictEqual([
+      path.join(root, 'js/lib/tsconfig.json'),
+      path.join(root, 'js/tsconfig.json'),
+      path.join(root, 'tsconfig.json'),
+      path.join(root, 'a.json'),
+      path.join(root, 'b.json'),
+    ])
+  })
+
   it('walks up to the file system root without a tsconfig file', () => {
     let files = listTsconfigFiles(path.parse(root).root, new Map())
 

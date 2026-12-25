@@ -13,6 +13,7 @@ export function createMochaEnd(
   return {
     environment: [],
     reached: false,
+    writes: false,
     modified: [],
     required: [],
     via: 'done',

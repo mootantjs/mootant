@@ -14,7 +14,7 @@ export interface TryTracker {
     code: number,
     inputs: Pick<
       NodeTestEnd,
-      'environment' | 'required' | 'modified' | 'files'
+      'environment' | 'required' | 'modified' | 'writes' | 'files'
     >,
   ): void
 

@@ -34,7 +34,8 @@ export interface ProcessUnit {
 
   /**
    * Whether the unit stops starting tests once a test failed after the mutant
-   * was reached. False in a dry run.
+   * was reached, as long as its code changed no files (`InputTracking.writes`).
+   * False in a dry run.
    */
   bail: boolean
 

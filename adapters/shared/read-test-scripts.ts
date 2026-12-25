@@ -1,3 +1,5 @@
+/* Cspell:words getcompletes */
+
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -19,6 +21,59 @@ const TEST_NAME = /^test(?:$|[-:_])/u
 const MANAGERS = new Set(['pnpm', 'yarn', 'npm', 'bun'])
 
 /**
+ * Commands of Bun itself that win over a script of the same name, which only
+ * `bun run` starts. Its `compile`, `check`, `lint` and `fmt` give way to one.
+ */
+const BUN_COMMANDS = new Set([
+  'getcompletes',
+  'patch-commit',
+  'completions',
+  'uninstall',
+  'outdated',
+  'discord',
+  'upgrade',
+  'install',
+  'publish',
+  'unlink',
+  'create',
+  'update',
+  'remove',
+  'dedupe',
+  'deploy',
+  'config',
+  'logout',
+  'whoami',
+  'build',
+  'patch',
+  'audit',
+  'prune',
+  'cloud',
+  'login',
+  'init',
+  'link',
+  'repl',
+  'test',
+  'help',
+  'exec',
+  'info',
+  'auth',
+  'list',
+  'bun',
+  'add',
+  'use',
+  'why',
+  'ci',
+  'pm',
+  'up',
+  'rm',
+  'x',
+  'i',
+  'c',
+  'a',
+  'r',
+])
+
+/**
  * Tools that run several scripts given by names or `*` patterns.
  */
 const RUNNERS = new Set(['npm-run-all', 'run-s', 'run-p'])
@@ -28,6 +83,24 @@ const RUNNERS = new Set(['npm-run-all', 'run-s', 'run-p'])
  * `cross-env`.
  */
 const VARIABLE_WORD = /^(?:\w+=|cross-env$)/u
+
+/**
+ * A flag of Bun before the name of a script that runs the script of other
+ * packages or of another folder, or gives it the variables of a file.
+ */
+const AWAY_FLAG = /^(?:--(?:cwd|env-file|filter|workspaces)(?:=|$)|-F)/u
+
+/**
+ * A flag that has `bun run` take every word after it for the name of a script,
+ * a pattern of names, or else a command line, which a pattern of files becomes
+ * as the shell puts their names in its place.
+ */
+const SEVERAL_FLAG = /^--(?:parallel|sequential)$/u
+
+/**
+ * A flag before the name of a script that takes the next word as its value.
+ */
+const SHELL_FLAG = '--shell'
 
 /**
  * Whitespace between two words of a command.
@@ -44,77 +117,95 @@ const QUOTED_WORD = /^(?<quote>["'])(?<text>.*)\k<quote>$/u
  * then the other scripts named like `test:unit`, each with its chain: the words
  * of its simple commands (`parseCommand`), in order, where a command that runs
  * other scripts of the package, as `readTestScripts` finds them, gives way to
- * the chains of those scripts. Each variable that command sets for the package
- * manager or runner, as `NAME=value` or after `cross-env`, comes before the
- * chain of each of those scripts as an `export` of its own, in order: the
- * script inherits the variables, as the shell's child does, so a `$NAME` inside
- * it sees them, and one `export` each keeps the shell's left-to-right reading
- * of the `NAME=value` words before a command. The words after `cross-env` are
- * read the same way, which the shell and cross-env do not: a `$NAME` there
- * takes a value set before it in the command, where the shell expands it first,
- * and a quoted one stays as written, where cross-env expands it. Like any
- * `export` in the chain of a script, they also reach the commands after that
- * chain, where the shell keeps them to the script's own child shell. So a
- * script that only sets variables, with `export` or alone, adds nothing, its
- * command's variables included. A script already being read along the way adds
- * nothing either, so scripts that run each other end. Words carry `KEPT` before
- * each character the shell keeps as written that it would expand otherwise; the
- * commands are never run.
+ * the chains of those scripts, and then to those of the command lines that `bun
+ * run --parallel` takes beside them. Each variable that command sets for the
+ * package manager or runner, as `NAME=value` or after `cross-env`, comes before
+ * each of those chains as an `export` of its own, in order: the script inherits
+ * the variables, as the shell's child does, so a `$NAME` inside it sees them,
+ * and one `export` each keeps the shell's left-to-right reading of the
+ * `NAME=value` words before a command. The words after `cross-env` are read the
+ * same way, which the shell and cross-env do not: a `$NAME` there takes a value
+ * set before it in the command, where the shell expands it first, and a quoted
+ * one stays as written, where cross-env expands it. Like any `export` in the
+ * chain of a script, they also reach the commands after that chain, where the
+ * shell keeps them to the script's own child shell. The chain of a script with
+ * a `cd` ends with one to the root, as the commands after the script go on
+ * there. So a script that only sets variables, with `export` or alone, adds
+ * nothing, its command's variables included. A script already being read along
+ * the way adds nothing either, so scripts that run each other end. Words carry
+ * `KEPT` before each character the shell keeps as written that it would read
+ * otherwise; the commands are never run.
  *
  * @param root - Directory of the project's `package.json`.
  * @returns Name and chain of each test script, with the first script that a
- *   command of the chain passes arguments to, or null; an empty list when the
- *   file is missing, broken or has no scripts.
+ *   command of the chain passes arguments to, or null (`passed`), and with the
+ *   first command whose scripts the chain does not tell rightly, or null
+ *   (`misread`): every script it names is being read already, so it can only
+ *   mean those of other packages, as `bun run --filter='*' test` in the script
+ *   `test`, or a flag of Bun leads elsewhere; an empty list when the file is
+ *   missing, broken or has no scripts.
  */
-export async function readTestChains(
-  root: string,
-): Promise<{ passed: string | null; chain: string[][]; name: string }[]> {
+export async function readTestChains(root: string): Promise<
+  {
+    misread: string | null
+    passed: string | null
+    chain: string[][]
+    name: string
+  }[]
+> {
   let scripts = await readScripts(root)
   let names = Object.keys(scripts)
   /**
-   * Reads the chain of a script.
+   * Reads the chain of a command line.
    *
-   * @param name - Name of the script.
+   * @param line - Command of a script, or a line that a command of it runs.
    * @param reading - Names of the scripts whose chains are being read, its own
    *   included.
-   * @returns Words of its simple commands, those of the scripts a command runs
-   *   in its place, but for scripts that only set variables, and the first
-   *   script a command passes arguments to, or null.
+   * @returns Words of its simple commands, those of the scripts and lines a
+   *   command runs in its place, but for those that only set variables, the
+   *   first script a command passes arguments to, or null, and the first
+   *   command that is misread, or null.
    */
   function readChain(
-    name: string,
+    line: string,
     reading: readonly string[],
-  ): { passed: string | null; chain: string[][] } {
+  ): { misread: string | null; passed: string | null; chain: string[][] } {
+    let misread: string | null = null
     let passed: string | null = null
-    let chain = parseCommand(scripts[name]!, KEPT).flatMap(words => {
-      let found = findReferences(
-        words.map(word => word.replaceAll(KEPT, '')),
-        names,
-      )
-      if (found.names.length === 0) {
+    let chain = parseCommand(line, KEPT).flatMap(words => {
+      let found = findReferences(words, names)
+      if (found.names.length + found.lines.length === 0) {
         return [words]
+      }
+      let fresh = found.names.filter(reference => !reading.includes(reference))
+      if (found.away || fresh.length + found.lines.length === 0) {
+        misread ??= words.join(' ').replaceAll(KEPT, '')
       }
       let exports = words
         .slice(0, found.start)
         .filter(word => word !== 'cross-env')
         .map(word => ['export', word])
-      return found.names
-        .filter(reference => !reading.includes(reference))
-        .flatMap(reference => {
-          let read = readChain(reference, [...reading, reference])
-          passed ??= found.passes ? reference : read.passed
-          let runs = read.chain.some(
-            command =>
-              command[0] !== 'export' &&
-              command.some(word => !ASSIGNMENT.test(word)),
-          )
-          return runs ? [...exports, ...read.chain] : []
-        })
+      return [
+        ...fresh.map(name => readChain(scripts[name]!, [...reading, name])),
+        ...found.lines.map(inner => readChain(inner, reading)),
+      ].flatMap(read => {
+        passed ??= found.passes ? fresh[0]! : read.passed
+        misread ??= read.misread
+        let runs = read.chain.some(
+          command =>
+            command[0] !== 'export' &&
+            command.some(word => !ASSIGNMENT.test(word)),
+        )
+        let moves = read.chain.some(([first]) => first === 'cd')
+        return runs ?
+            [...exports, ...read.chain, ...(moves ? [['cd', root]] : [])]
+          : []
+      })
     })
-    return { passed, chain }
+    return { misread, passed, chain }
   }
   return listTestNames(names).map(name => ({
-    ...readChain(name, [name]),
+    ...readChain(scripts[name]!, [name]),
     name,
   }))
 }
@@ -154,11 +245,14 @@ export async function readTestScripts(root: string): Promise<string[]> {
 /**
  * Finds the scripts one simple command runs, and what it hands them.
  *
- * @param words - Words of the command, without quotes.
+ * @param marked - Words of the command, without quotes, with what they keep
+ *   marked or not.
  * @param names - Names of every script of the package.
- * @returns Names of the scripts it runs, in the order of the command; the place
- *   of its binary, after the words that set variables for it; and whether it
- *   passes the scripts arguments: for pnpm, yarn and bun any word after the
+ * @returns Names of the scripts it runs, in the order of the command; the
+ *   command lines it runs beside them (`lines`); the place of its binary, after
+ *   the words that set variables for it (`start`); whether a flag of Bun makes
+ *   it run them elsewhere or otherwise (`away`); and whether it passes the
+ *   scripts arguments (`passes`): for pnpm, yarn and bun any word after the
  *   script's name, for npm a word after `--` or one after the name that does
  *   not start with `-`, since npm 7 and later keep such flags to themselves,
  *   and for `npm-run-all`, `run-s` and `run-p` a word after `--`; redirects and
@@ -166,29 +260,57 @@ export async function readTestScripts(root: string): Promise<string[]> {
  *   (`removeRedirects`).
  */
 function findReferences(
-  words: readonly string[],
+  marked: readonly string[],
   names: readonly string[],
-): { names: string[]; passes: boolean; start: number } {
+): {
+  passes: boolean
+  names: string[]
+  lines: string[]
+  start: number
+  away: boolean
+} {
+  let words = marked.map(word => word.replaceAll(KEPT, ''))
   let [start = 0, ...rest] = words.flatMap((word, index) =>
     VARIABLE_WORD.test(word) ? [] : [index],
   )
   let tool = words[start]!
-  let targets = rest.filter(index => !words[index]!.startsWith('-'))
+  let targets = rest.filter(
+    index => !words[index]!.startsWith('-') && words[index - 1] !== SHELL_FLAG,
+  )
+  if (tool === 'bun' && BUN_COMMANDS.has(words[targets[0]!]!)) {
+    return { passes: false, away: false, names: [], lines: [], start }
+  }
   let patterns: (RegExp | null)[] = []
+  let lines: string[] = []
   let passes = false
+  let away = false
   if (MANAGERS.has(tool)) {
     let target =
       targets[['run-script', 'run'].includes(words[targets[0]!]!) ? 1 : 0]
     if (target !== undefined) {
       let script = words[target]!
-      patterns.push(toPattern(script === 't' ? 'test' : script))
-      let after = removeRedirects(words.slice(target + 1))
+      let flags = tool === 'bun' ? words.slice(start, target) : []
+      away = flags.some(word => AWAY_FLAG.test(word))
+      let after = removeRedirects(marked.slice(target + 1))
       let end = after.indexOf('--')
-      passes =
-        tool === 'npm' ?
-          (end !== -1 && end < after.length - 1) ||
-          after.some(word => !word.startsWith('-'))
-        : after.length > 0
+      if (!away && flags.some(word => SEVERAL_FLAG.test(word))) {
+        for (let word of [script, ...after]) {
+          let name = word.replaceAll(KEPT, '')
+          let source = name.split('*').map(escape).join('.*')
+          let pattern = new RegExp(`^${source}$`, 'u')
+          patterns.push(pattern)
+          if (names.every(own => !pattern.test(own))) {
+            lines.push(name)
+          }
+        }
+      } else {
+        patterns.push(toPattern(script === 't' ? 'test' : script))
+        passes =
+          tool === 'npm' ?
+            (end !== -1 && end < after.length - 1) ||
+            after.some(word => !word.startsWith('-'))
+          : after.length > 0
+      }
     }
   } else if (RUNNERS.has(tool)) {
     for (let target of targets) {
@@ -196,14 +318,16 @@ function findReferences(
       patterns.push(new RegExp(`^${source}$`, 'u'))
     }
     let end = words.indexOf('--')
-    passes = end !== -1 && removeRedirects(words.slice(end + 1)).length > 0
+    passes = end !== -1 && removeRedirects(marked.slice(end + 1)).length > 0
   }
   return {
     names: patterns.flatMap(pattern =>
       names.filter(name => pattern?.test(name)),
     ),
     passes,
+    lines,
     start,
+    away,
   }
 }
 

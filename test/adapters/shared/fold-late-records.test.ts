@@ -34,6 +34,7 @@ interface End extends UnitEndRecord {
 function createEnd(fields: Partial<End> = {}): End {
   return {
     environment: [],
+    writes: false,
     modified: [],
     required: [],
     kind: 'end',

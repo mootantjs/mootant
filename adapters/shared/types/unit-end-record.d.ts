@@ -20,10 +20,20 @@ export interface UnitEndRecord {
   required: string[]
 
   /**
-   * Files and directories the code read through `node:fs` that count as inputs
+   * Files and directories the code read that count as inputs
    * (`createInputFilter`), a missing one included, sorted.
    */
   files: string[]
+
+  /**
+   * Whether the code changed files or directories that would count as inputs,
+   * tried to, or opened one in a way that lets it change it later, but for
+   * those in a directory that `mkdtemp` made, or loaded `node:sqlite`, whose
+   * databases go past `node:fs`. The next run of the test file finds what is
+   * left of them, so its units run every test, as one after a failure may put
+   * back what the code before it changed.
+   */
+  writes: boolean
 
   /**
    * Tag of the record a test process writes as it exits.

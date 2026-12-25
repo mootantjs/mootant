@@ -13,6 +13,7 @@ import { placeTestPreload } from '../shared/place-test-preload'
 import { stopProcessGroup } from '../shared/stop-process-group'
 import { readNodeOptions } from '../shared/read-node-options'
 import { readNodeRuntime } from '../shared/read-node-runtime'
+import { findScriptShell } from '../shared/find-script-shell'
 import { getNodeCacheInputs } from './get-node-cache-inputs'
 import { getDefaultPatterns } from './get-default-patterns'
 import { listFlagValues } from '../shared/list-flag-values'
@@ -41,33 +42,35 @@ import { runDry } from './run-dry'
 const TEST_CONTEXT = 'mootant'
 
 /**
- * Starts a node:test session: finds the test command (`findTestCommand`) and
- * the Node binary, checks its version, filters the command's flags
- * (`filterExecArgv`), adds the TypeScript flags better-node-test would add
- * (type stripping on Node 22, where it turns it on from 22.6, else tsx), lists
- * the test files and the setup files that `NODE_OPTIONS` and the flags load by
- * path (`listSetupFiles`), and checks that the processes can load and mootant
- * can switch their TypeScript (`checkTypeScript`; dry runs check the switched
- * files), with the loaders of `NODE_OPTIONS` and of the flags; a legacy
- * `--loader` gets a warning. Every test process runs `node`, mootant's preload
- * placed before the modules the project loads first, or with a legacy loader a
- * module that requires it in the main thread only, as the first `--require` of
- * the command line, after the modules `NODE_OPTIONS` requires
- * (`placeTestPreload`), the filtered flags and the extra flags of the options,
- * mootant's reporter and the spec reporter, then one test file, in the project
- * root, with the variables of mootant's process, the command and the options,
- * `NODE_OPTIONS` of the env files of the flags when none of them sets it, as
- * Node takes it from there (`readEnvironmentFileOptions`), and mootant's own
- * `NODE_TEST_CONTEXT`. A test process gets its unit through file descriptor 3,
- * except on Windows, where it gets it in a variable. Isolated runs start spare
- * test processes (`createSpareProcesses`), up to the cores the running units
- * leave free (`getSpareLimit`), unless `MOOTANT_PREFORK=0`
- * (`readPreforkSwitch`), Windows, a legacy loader, whose code runs before
- * mootant's preload, or flags that load code from a file first or watch the
- * process (`allowsSpares`) rule them out. Closing the session stops the test
- * processes that still run, spares too, and so does an interrupt of the run
- * (`AdapterContext.signal`), after which no test process starts. The warnings
- * of the session start with those of the test command.
+ * Starts a node:test session: finds the shell that runs the project's scripts
+ * (`findScriptShell`), the test command, whose globs that shell decides
+ * (`findTestCommand`), and the Node binary, checks its version, filters the
+ * command's flags (`filterExecArgv`), adds the TypeScript flags
+ * better-node-test would add (type stripping on Node 22, where it turns it on
+ * from 22.6, else tsx), lists the test files and the setup files that
+ * `NODE_OPTIONS` and the flags load by path (`listSetupFiles`), and checks that
+ * the processes can load and mootant can switch their TypeScript
+ * (`checkTypeScript`; dry runs check the switched files), with the loaders of
+ * `NODE_OPTIONS` and of the flags; a legacy `--loader` gets a warning. Every
+ * test process runs `node`, mootant's preload placed before the modules the
+ * project loads first, or with a legacy loader a module that requires it in the
+ * main thread only, as the first `--require` of the command line, after the
+ * modules `NODE_OPTIONS` requires (`placeTestPreload`), the filtered flags and
+ * the extra flags of the options, mootant's reporter and the spec reporter,
+ * then one test file, in the project root, with the variables of mootant's
+ * process, the command and the options, `NODE_OPTIONS` of the env files of the
+ * flags when none of them sets it, as Node takes it from there
+ * (`readEnvironmentFileOptions`), and mootant's own `NODE_TEST_CONTEXT`. A test
+ * process gets its unit through file descriptor 3, except on Windows, where it
+ * gets it in a variable. Isolated runs start spare test processes
+ * (`createSpareProcesses`), up to the cores the running units leave free
+ * (`getSpareLimit`), unless `MOOTANT_PREFORK=0` (`readPreforkSwitch`), Windows,
+ * a legacy loader, whose code runs before mootant's preload, or flags that load
+ * code from a file first or watch the process (`allowsSpares`) rule them out.
+ * Closing the session stops the test processes that still run, spares too, and
+ * so does an interrupt of the run (`AdapterContext.signal`), after which no
+ * test process starts. The warnings of the session start with those of the test
+ * command.
  *
  * @param context - Switched files, work directory, concurrency and root.
  * @param options - Options of the adapter.
@@ -83,7 +86,8 @@ export async function startNodeTestSession(
   let { root } = context
   let prefork = readPreforkSwitch()
   let node = options.node ?? process.execPath
-  let command = await findTestCommand(root, options.command)
+  let shell = await findScriptShell(root)
+  let command = await findTestCommand(root, options.command, shell.name)
   let runtime = await readNodeRuntime(node, context.workDirectory)
   if (!checkNodeSupport(runtime.version)) {
     throw new Error(
@@ -162,6 +166,7 @@ export async function startNodeTestSession(
   let inputs = getNodeCacheInputs({
     set: { ...command.env, ...options.env },
     version: runtime.version,
+    shellFiles: shell.files,
     env: environment,
     execArgv,
     setup,
@@ -204,9 +209,10 @@ export async function startNodeTestSession(
       'stdout',
     ],
     state: {
+      dependencies: new Map(),
       expected: new Map(),
       modules: new Map(),
-      todo: new Map(),
+      whole: new Map(),
       plan: null,
       count: 0,
     },

@@ -49,10 +49,26 @@ vi.mock(import('../../../../adapters/shared/enable-compile-cache'), () => ({
 
 vi.mock(import('../../../../adapters/shared/track-inputs'), () => ({
   trackInputs: vi.fn(() => ({
-    follow: () => ({ environment: ['A'], modified: [], files: [] }),
-    stop: () => ({ environment: ['A'], modified: [], files: [] }),
+    follow: () => ({
+      environment: ['A'],
+      writes: false,
+      modified: [],
+      files: [],
+    }),
+    stop: () => ({
+      environment: ['A'],
+      writes: false,
+      modified: [],
+      files: [],
+    }),
     skipped: new Set<string>(),
     files: new Set<string>(),
+    temporary: () => false,
+    writes: () => false,
+    owns: () => false,
+    change: () => {},
+    write: () => {},
+    read: () => {},
     real: {},
   })),
 }))
@@ -373,6 +389,7 @@ describe('preload', () => {
         covers: ['a', 'm'],
         environment: ['A'],
         reached: true,
+        writes: false,
         modified: [],
         kind: 'end',
         via: 'exit',
@@ -469,6 +486,7 @@ describe('preload', () => {
       suite: { suites: [], tests: [] },
       state: 'running' as const,
       abort: vi.fn(),
+      _abort: false,
       _opts: {},
       total: 1,
     })

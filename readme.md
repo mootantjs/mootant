@@ -81,6 +81,7 @@ You need passing tests with one of these runners:
 - **Jest** 29.7 or 30.
 - **Mocha** 10, 11 or 12.
 - **Node Test**, the test runner built into Node.js.
+- **Bun** 1.5 or later, including Vue and Svelte components.
 
 See [compatibility](https://mootant.org/guide/compatibility) for supported
 Node.js versions and other limits.

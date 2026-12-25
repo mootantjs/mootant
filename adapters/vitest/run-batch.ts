@@ -34,10 +34,10 @@ export async function runBatch(
     late: [],
   }
   let ends: [number, Extract<VitestOutRecord, { kind: 'end' }>][] = []
-  for (let [unit, { records, hung }] of outcome.units.entries()) {
+  for (let [unit, { readRecords, hung }] of outcome.units.entries()) {
     let ended = false
     let abandoned = false
-    for (let record of records) {
+    for (let record of readRecords()) {
       if (record.kind === 'test') {
         result.tries.push(...record.tries.map(facts => ({ ...facts, unit })))
       } else if (record.kind === 'late') {

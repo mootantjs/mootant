@@ -17,6 +17,7 @@ import {
 } from 'vitest'
 import { readFile, readdir, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { setTimeout as wait } from 'node:timers/promises'
 import { TestRunner, inject } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -183,7 +184,9 @@ async function simulateTest(
   task.result = { state: 'run' }
   let around = getHooks(file)?.aroundEach ?? []
   let outcome = { failedRepeat: false }
-  let retries = Array.from({ length: (task.retry as number) + 1 }, () => 0)
+  let { retry = 0 } = task
+  let count = typeof retry === 'number' ? retry : (retry.count ?? 0)
+  let retries = Array.from({ length: count + 1 }, () => 0)
   let repeats = Array.from({ length: (task.repeats ?? 0) + 1 }, () => around)
   let skipped = await repeats.reduce(async (previous, fileHooks) => {
     if (await previous) {
@@ -419,6 +422,29 @@ async function tearDownWorker(
 }
 
 /**
+ * Writes the plan of the fake test file.
+ *
+ * @param units - Units of the file.
+ * @param options - What else the plan tells.
+ * @param options.project - Name of the project of the file; the one without a
+ *   name when omitted.
+ * @param options.whole - Whether the units run every test; false when omitted.
+ */
+function writePlan(
+  units: (IsolatedUnit | BatchUnit)[],
+  { whole = false, project = '' }: { project?: string; whole?: boolean } = {},
+): void {
+  writeFileSync(
+    path.join(directory, 'plan', `${getFileHash(FILE, project)}.json`),
+    JSON.stringify({
+      indexes: units.map((_unit, index) => index + 5),
+      units,
+      whole,
+    }),
+  )
+}
+
+/**
  * Gets the suite hooks of a fake file, as `TestRunner.getSuiteHooks` does: a
  * file that failed to collect has none.
  *
@@ -540,19 +566,6 @@ function summarize(records: VitestOutRecord[]): unknown[] {
 }
 
 /**
- * Writes the plan of the fake test file.
- *
- * @param units - Units of the file.
- * @param project - Name of the project of the file.
- */
-function writePlan(units: (IsolatedUnit | BatchUnit)[], project = ''): void {
-  writeFileSync(
-    path.join(directory, 'plan', `${getFileHash(FILE, project)}.json`),
-    JSON.stringify({ indexes: units.map((_unit, index) => index + 5), units }),
-  )
-}
-
-/**
  * Creates a fake suite.
  *
  * @param tasks - Fake tests of the suite.
@@ -588,6 +601,20 @@ async function runFile(
   runner.onCleanupWorkerContext!(() => {})
   await collectAndRun(runner, file, load)
   await tearDownWorker()
+}
+
+/**
+ * Writes the plan of the fake test file with one batch unit.
+ *
+ * @param tests - Planned tests of the unit in file order.
+ * @param plan - What else the plan tells, as `writePlan` takes it.
+ */
+function writeBatchPlan(
+  tests: BatchTest[],
+  plan: Parameters<typeof writePlan>[1] = {},
+): void {
+  let { project = '' } = plan
+  writePlan([{ limits: BATCH_LIMITS, file: FILE, project, tests }], plan)
 }
 
 /**
@@ -633,16 +660,6 @@ function readBeat(): VitestHeartbeat {
   return JSON.parse(
     readFileSync(path.join(directory, 'beat', `${process.pid}.json`), 'utf8'),
   ) as VitestHeartbeat
-}
-
-/**
- * Writes the plan of the fake test file with one batch unit.
- *
- * @param tests - Planned tests of the unit in file order.
- * @param project - Name of the project of the file.
- */
-function writeBatchPlan(tests: BatchTest[], project = ''): void {
-  writePlan([{ limits: BATCH_LIMITS, file: FILE, project, tests }], project)
 }
 
 /**
@@ -970,6 +987,182 @@ describe('Runner', () => {
     expect(hasBeat()).toBe(false)
   })
 
+  it.each([
+    { budget: 60_000 + 2 * 10_000 + 1000, limit: 60_000 },
+    { budget: 600_000 + 1000, limit: 0 },
+    { budget: 5 + 2 * 10_000 + 1000, limit: 5 },
+  ])(
+    'runs the tests after the last planned one too in a batch run of a test file that runs whole, with the time that Vitest gives one of $limit ms and its hooks',
+    async ({ budget, limit }) => {
+      setOptions('batch')
+      writeBatchPlan(
+        [{ mutants: ['m1'], timeout: 9000, hitLimit: 10, id: 'a' }],
+        {
+          whole: true,
+        },
+      )
+      let budgets: number[] = []
+      let tests = [
+        createTest('a'),
+        Object.assign(
+          createTest('b', () => {
+            budgets.push(Math.round(readBeat().budget))
+          }),
+          { timeout: limit },
+        ),
+        createTest('c'),
+      ]
+      let file = createFile(tests)
+      getHooks(file)!['afterEach']!.push(
+        () => {},
+        () => {},
+      )
+      await runFile(createRunner().runner, file)
+
+      expect(tests.map(test => test.mode)).toStrictEqual(['run', 'run', 'run'])
+      expect(budgets).toStrictEqual([budget])
+      expect(summarize((await readRecords())[`${hash}-0`]!)).toStrictEqual([
+        [
+          ['a', null, false, false],
+          ['a', 'm1', false, false],
+          ['a', null, false, false],
+        ],
+        [['b', null, false, false]],
+        [['c', null, false, false]],
+        'end',
+      ])
+    },
+  )
+
+  it('gives a test after the last planned one what is left for the plan when its own time is less', async () => {
+    setOptions('batch')
+    writeBatchPlan(
+      [{ mutants: ['m1'], timeout: 9000, hitLimit: 10, id: 'a' }],
+      {
+        whole: true,
+      },
+    )
+    let budget = 0
+    let file = createFile([
+      createTest('a'),
+      createTest('b', () => {
+        ;({ budget } = readBeat())
+      }),
+    ])
+    await runFile(createRunner().runner, file)
+
+    expect(budget).toBeGreaterThan(1000 + 1000)
+    expect(budget).toBeLessThanOrEqual(BATCH_LIMITS.total + 1000)
+  })
+
+  it('gives every attempt of a test after the last planned one its own time, and the next test no more for a test without a limit', async () => {
+    setOptions('batch')
+    writeBatchPlan([{ mutants: ['m1'], hitLimit: 10, timeout: 10, id: 'a' }], {
+      whole: true,
+    })
+    let beats: { sequence: number; budget: number }[] = []
+    /**
+     * Keeps the last beat.
+     */
+    function keepBeat(): void {
+      let { sequence, budget } = readBeat()
+      beats.push({ sequence, budget })
+    }
+    let file = createFile([
+      createTest('a'),
+      Object.assign(createTest('b', keepBeat), {
+        timeout: 60_000,
+        repeats: 1,
+        retry: 0,
+      }),
+      Object.assign(createTest('c', keepBeat), { timeout: 0 }),
+      Object.assign(createTest('d', keepBeat), {
+        retry: { delay: 5000 },
+        timeout: 60_000,
+      }),
+      Object.assign(createTest('e', keepBeat), {
+        timeout: 60_000,
+        retry: {},
+      }),
+    ])
+    await runFile(createRunner().runner, file)
+
+    expect(beats.map(({ budget }) => budget)).toStrictEqual([
+      60_000 + 1000,
+      60_000 + 1000,
+      600_000 + 1000,
+      65_000 + 1000,
+      60_000 + 1000,
+    ])
+    let sequences = new Set(beats.map(({ sequence }) => sequence))
+
+    expect(sequences.size).toBe(5)
+  })
+
+  it('keeps the time that the plan has left for what comes behind the tests after the last planned one', async () => {
+    setOptions('batch')
+    writeBatchPlan([{ mutants: ['m1'], hitLimit: 10, timeout: 10, id: 'a' }], {
+      whole: true,
+    })
+    let left: number[] = []
+    let file = createFile([
+      createTest('a'),
+      Object.assign(
+        createTest('b', async () => {
+          left.push(readBeat().budget)
+          await wait(400)
+        }),
+        { timeout: 1 },
+      ),
+      Object.assign(
+        createTest('c', () => {
+          left.push(readBeat().budget)
+        }),
+        { timeout: 1 },
+      ),
+    ])
+    await runFile(createRunner().runner, file)
+
+    expect(left[0]! - left[1]!).toBeLessThan(300)
+  })
+
+  it.each([
+    {
+      plan: () => {
+        writeBatchPlan([
+          { mutants: ['m'], timeout: 9000, hitLimit: 10, id: 'a' },
+        ])
+      },
+      mode: 'batch' as const,
+    },
+    {
+      plan: () => {
+        writePlan([ISOLATED_UNIT])
+      },
+      mode: 'isolated' as const,
+    },
+  ])(
+    'runs every test of a unit of the $mode run whose code changed a file, as a later one may put it back',
+    async ({ mode, plan }) => {
+      let folder = await mkdtemp(path.join(tmpdir(), 'mootant-changes-'))
+      projects.push(folder)
+      setOptions(mode)
+      plan()
+      let tests = [
+        createTest('a', runtime => {
+          if (runtime.hit('m')) {
+            writeFileSync(path.join(folder, 'a.lock'), '')
+            throw new Error('killed')
+          }
+        }),
+        createTest('b'),
+      ]
+      await runFile(createRunner().runner, createFile(tests))
+
+      expect(tests.map(test => test.mode)).toStrictEqual(['run', 'run'])
+    },
+  )
+
   it('reads a try after its aroundEach teardown, with its mutant active', async () => {
     setOptions('batch')
     writeBatchPlan([
@@ -1088,7 +1281,7 @@ describe('Runner', () => {
         options.parallel = true
       }
       let unit = mode === 'isolated' ? { ...ISOLATED_UNIT, project } : batch
-      writePlan([unit, unit], project)
+      writePlan([unit, unit], { project })
       await createRunner({ name: project }).runner.onBeforeCollect([FILE])
       started.push(project)
     }
@@ -1159,10 +1352,9 @@ describe('Runner', () => {
   it('claims the unit planned for the project of the file and takes the defines of that project', async () => {
     setOptions('batch')
     options.defines = { '': { 'mootantApp.version': true }, unit: {} }
-    writeBatchPlan(
-      [{ mutants: ['m1'], hitLimit: 10, timeout: 20, id: 'a' }],
-      'unit',
-    )
+    writeBatchPlan([{ mutants: ['m1'], hitLimit: 10, timeout: 20, id: 'a' }], {
+      project: 'unit',
+    })
     let { runner } = createRunner({ name: 'unit' })
     await runFile(runner, createFile([createTest('a')]))
     let records = await readRecords()
@@ -1335,6 +1527,126 @@ describe('Runner', () => {
       (await readdir(path.join(directory, 'done'))).toSorted(),
     ).toStrictEqual([`${hash}-0`, `${hash}-1`])
   })
+
+  it('runs the tests after a killed one too in an isolated run of a test file that runs whole', async () => {
+    setOptions('isolated')
+    writePlan([ISOLATED_UNIT], { whole: true })
+    let tests = [
+      createTest('a', runtime => {
+        if (runtime.hit('m')) {
+          throw new Error('killed')
+        }
+      }),
+      createSuite([createTest('b')]),
+    ]
+    await runFile(createRunner().runner, createFile(tests))
+
+    expect(tests.map(task => task.mode)).toStrictEqual(['run', 'run'])
+    expect((await readRecords())[`${hash}-0`]).toMatchObject([
+      { tries: [{ failed: true }], kind: 'test' },
+      { tries: [{ failed: false }], kind: 'test' },
+      { reached: true, kind: 'end' },
+    ])
+  })
+
+  it.each([new Error('killed'), new Error('Test timed out in 50ms.')])(
+    'runs the later suites and tests of an isolated unit once a hook that ran after %s changed a file',
+    async error => {
+      let folder = await mkdtemp(path.join(tmpdir(), 'mootant-hooks-'))
+      projects.push(folder)
+      setOptions('isolated')
+      writePlan([ISOLATED_UNIT])
+      let { runner } = createRunner()
+      let onAfterRunTask = runner.onAfterRunTask.bind(runner)
+      vi.spyOn(runner, 'onAfterRunTask').mockImplementation(task => {
+        onAfterRunTask(task)
+        if (task.name === 'b') {
+          writeFileSync(path.join(folder, 'late.txt'), '')
+        }
+      })
+      let tests = [
+        createTest('a'),
+        createTest('b', runtime => {
+          if (runtime.hit('m')) {
+            throw error
+          }
+        }),
+        createSuite([createTest('c')]),
+        createTest('d'),
+      ]
+      await runFile(runner, createFile(tests))
+
+      expect(tests.map(task => task.mode)).toStrictEqual([
+        'run',
+        'run',
+        'run',
+        'run',
+      ])
+    },
+  )
+
+  it.each([
+    { modes: ['run', 'run'], whole: true },
+    { modes: ['run', 'skip'], whole: false },
+  ])(
+    "runs the tests after one that ran out of Vitest's own time limit in an isolated run only of a test file that runs whole: $whole",
+    async ({ modes, whole }) => {
+      setOptions('isolated')
+      writePlan([ISOLATED_UNIT], { whole })
+      let tests = [
+        createTest('a', runtime => {
+          if (runtime.hit('m')) {
+            throw new Error('Test timed out in 50ms.')
+          }
+        }),
+        createTest('b'),
+      ]
+      await runFile(createRunner().runner, createFile(tests))
+
+      let records = (await readRecords())[`${hash}-0`]!
+
+      expect(tests.map(test => test.mode)).toStrictEqual(modes)
+      expect(records[0]).toMatchObject({ tries: [{ timedOut: true }] })
+    },
+  )
+
+  it.each([
+    { title: 'a test', when: 'test' },
+    { title: 'the code around the tests', when: 'load' },
+    { title: 'no code', when: null },
+  ])(
+    'tells whether the code changed files in a dry run: $title did',
+    async ({ when }) => {
+      setOptions('dry')
+      let folder = await mkdtemp(path.join(tmpdir(), 'mootant-changes-'))
+      projects.push(folder)
+      /**
+       * Changes a file outside the project.
+       */
+      function change(): void {
+        writeFileSync(path.join(folder, 'a.lock'), '')
+      }
+      let tests = [
+        createTest('a', () => {
+          if (when === 'test') {
+            change()
+          }
+        }),
+      ]
+      await runFile(createRunner().runner, createFile(tests), () => {
+        if (when === 'load') {
+          change()
+        }
+      })
+
+      let records = await readRecords()
+
+      expect(records[`${hash}-${process.pid}`]!.at(-1)).toMatchObject({
+        writes: when !== null,
+        kind: 'end',
+      })
+    },
+  )
 
   it('ends a unit after the cleanup of the worker-scoped fixtures', async () => {
     setOptions('isolated')

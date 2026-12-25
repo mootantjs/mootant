@@ -2,7 +2,7 @@
  * One line of the out file of a test process that the shared part of the
  * preload writes: the start of the unit, the modules the process loaded, and
  * the switched files it served or found mismatched. Each adapter's records
- * include these.
+ * include these, but Bun's have a start of their own.
  */
 export type UnitRecord =
   | {

@@ -16,8 +16,9 @@ const LEADING_DOT_SEGMENTS = /^(?:\.\/)+/u
 
 /**
  * Lists the test files of a command, as Node finds them with `--test`: a file
- * as it is, wherever it is; a directory with the default globs inside it; a
- * glob against every file of the project outside `node_modules` and outside
+ * as it is, wherever it is, also when its name reads as a glob, as the shell
+ * gives such names too; a directory with the default globs inside it; a glob
+ * against every file of the project outside `node_modules` and outside
  * directories and files whose names start with a dot. Without files or globs
  * the default globs apply. Missing paths match nothing.
  *
@@ -37,14 +38,14 @@ export async function listNodeTestFiles(
       let relative = toPosix(
         path.isAbsolute(pattern) ? path.relative(root, pattern) : pattern,
       ).replace(LEADING_DOT_SEGMENTS, '')
-      if (GLOB.test(relative)) {
-        return { globs: [createGlobPattern(relative)], file: null }
-      }
       let absolute = path.resolve(root, relative)
       let info: Awaited<ReturnType<typeof stat>> | null = null
       try {
         info = await stat(absolute)
       } catch {}
+      if (GLOB.test(relative) && info?.isFile() !== true) {
+        return { globs: [createGlobPattern(relative)], file: null }
+      }
       if (info?.isDirectory()) {
         let prefix = toPosix(path.relative(root, absolute))
         return {

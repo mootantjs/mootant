@@ -18,6 +18,7 @@ import type { RunResult } from '../../../types/run/run-result'
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { createDryRunRequest } from '../../helpers/create-dry-run-request'
 import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
+import { writeLookingTests } from '../../helpers/write-looking-tests'
 import { createJestScope } from '../../helpers/create-jest-scope'
 import { getCachePath } from '../../../core/cache/get-cache-path'
 import { createBuiltIns } from '../../helpers/create-built-ins'
@@ -1024,6 +1025,30 @@ module.exports = class extends TestEnvironment {
       cached: [],
     })
   })
+
+  it.each(getJestMajors())(
+    'runs the mutants again once a file that a test only looks for with require.resolve goes or comes, on Jest %i',
+    async major => {
+      let root = await createProject('cache', major)
+      let { paths, swap } = await writeLookingTests(root, null)
+      let { result: first } = await runCached(root, { paths })
+      let { result: unchanged } = await runCached(root, { paths })
+      await swap()
+      let { result: second } = await runCached(root, { paths })
+
+      expect(
+        [first, unchanged, second].map(result => [
+          ...new Set(
+            result.results.map(entry => `${entry.status} ${entry.cached}`),
+          ),
+        ]),
+      ).toStrictEqual([
+        ['Killed false', 'Survived false'],
+        ['Killed true', 'Survived true'],
+        ['Killed false'],
+      ])
+    },
+  )
 
   it('runs the mutants of a file again when what it reads through a URL of the test environment changes', async () => {
     let root = await createCacheProject()

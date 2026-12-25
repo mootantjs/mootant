@@ -8,7 +8,9 @@ export interface RunInputs {
   /**
    * Absolute paths of the files the run depended on, in the form of
    * `DryFile.dependencies`, such as a module only a mutant loads or a file the
-   * test code read.
+   * test code read. Those of the dry run count anyway, so a run that depended
+   * on no other files may give the very list of the dry run, which saves the
+   * memory of its own.
    */
   dependencies: string[]
 

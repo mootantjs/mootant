@@ -200,6 +200,24 @@ describe('runDry', () => {
     expect(onUnitEnd.mock.calls).toStrictEqual([[], []])
   })
 
+  it('notes the test files that changed files, whose units run every test', async () => {
+    let handle = await createHandle()
+    handle.state.whole.set('/p/b.test.js', true)
+    mockRuns({
+      '/p/a.test.js': [[createMochaStart(), createMochaEnd({ writes: true })]],
+      '/p/b.test.js': [[createMochaStart(), createMochaEnd()]],
+    })
+
+    await runDry(handle, createRequest())
+
+    expect(handle.state.whole).toStrictEqual(
+      new Map([
+        ['/p/b.test.js', false],
+        ['/p/a.test.js', true],
+      ]),
+    )
+  })
+
   it('reports the files that failed outside their tests before they loaded a related file, as they may have loaded one later', async () => {
     let handle = await createHandle()
     mockRuns({

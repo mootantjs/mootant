@@ -45,6 +45,14 @@ describe('createGlobPattern', () => {
     )
   })
 
+  it('takes a ] at the start of a class as one of its characters, and matches nothing with a range that runs backwards', () => {
+    expect(match('[]a].js', ['].js', 'a.js', 'b.js'])).toStrictEqual([
+      '].js',
+      'a.js',
+    ])
+    expect(match('[z-a].js', ['a.js', 'z.js'])).toStrictEqual([])
+  })
+
   it('matches unclosed brackets, braces and other characters as text', () => {
     expect(match('a[.js', ['a[.js'])).toStrictEqual(['a[.js'])
     expect(match('a{b,c.js', ['a{b,c.js'])).toStrictEqual(['a{b,c.js'])

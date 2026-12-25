@@ -29,6 +29,31 @@ describe('getTestId', () => {
     ).not.toBe(id)
   })
 
+  it.each([
+    ['/project/', '/project/test/a.test.js', 'test/a.test.js'],
+    ['/', '/test/a.test.js', 'test/a.test.js'],
+    ['/project', '/project-b/a.test.js', '../project-b/a.test.js'],
+    ['/project', '/other/a.test.js', '../other/a.test.js'],
+    ['/project', '/project/b/../a.test.js', 'a.test.js'],
+    ['/project', '/project//a.test.js', 'a.test.js'],
+  ])('takes the path from %s to %s for %s', (root, file, relative) => {
+    expect(getTestId(root, file, { occurrence: 0, name: 'a' })).toBe(
+      createDigest([relative, 'a', 0]).slice(0, 16),
+    )
+  })
+
+  it('takes the path anew for a test file under another root', () => {
+    let ids = ['/a/b', '/a', '/a/b'].map(root =>
+      getTestId(root, '/a/b/t.test.js', { occurrence: 0, name: 'x' }),
+    )
+
+    expect(ids).toStrictEqual(
+      ['t.test.js', 'b/t.test.js', 't.test.js'].map(relative =>
+        createDigest([relative, 'x', 0]).slice(0, 16),
+      ),
+    )
+  })
+
   it('gives the same id with no project and with an empty one', () => {
     let root = path.resolve('/project')
     let file = path.join(root, 'test', 'a.test.js')

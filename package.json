@@ -15,7 +15,8 @@
     "vitest",
     "jest",
     "mocha",
-    "node-test"
+    "node-test",
+    "bun"
   ],
   "homepage": "https://mootant.org",
   "repository": "mootantjs/mootant",
@@ -26,6 +27,10 @@
     ".": {
       "types": "./dist/core/index.d.ts",
       "default": "./dist/core/index.js"
+    },
+    "./bun": {
+      "types": "./dist/adapters/bun/index.d.ts",
+      "default": "./dist/adapters/bun/index.js"
     },
     "./jest": {
       "types": "./dist/adapters/jest/index.d.ts",
@@ -110,6 +115,7 @@
     "@vue/compiler-dom": "^3.5.47",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
+    "bun": "1.5.0",
     "changelogen": "^0.6.2",
     "changelogithub": "^15.0.5",
     "clean-publish": "^7.1.0",

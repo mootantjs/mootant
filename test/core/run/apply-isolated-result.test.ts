@@ -860,6 +860,79 @@ describe('applyIsolatedResult', () => {
     )
   })
 
+  it.each<{
+    change(facts: IsolatedFacts): IsolatedFacts
+    survived: boolean
+    evidence: string
+    kept: string[]
+    what: string
+  }>([
+    {
+      change: facts => facts,
+      what: 'nothing failed',
+      evidence: 'none',
+      survived: true,
+      kept: ['a2'],
+    },
+    {
+      change: facts => failTest(facts, 'a3', 'boom'),
+      what: 'a test failed after the reach',
+      evidence: 'confirming',
+      kept: ['a2', 'a3'],
+      survived: false,
+    },
+    {
+      change: facts => stopTest(facts, 'a3', { failed: false }),
+      what: 'a test ran out of time after the reach',
+      evidence: 'confirming',
+      kept: ['a2', 'a3'],
+      survived: false,
+    },
+    {
+      change: facts => failTest(failTest(facts, 'a1', 'offline'), 'a4', 'boom'),
+      what: 'a test failed both before and after the reach',
+      kept: ['a1', 'a2', 'a4'],
+      evidence: 'confirming',
+      survived: false,
+    },
+    {
+      change: facts => failTest(failTest(facts, 'a3', 'boom'), 'a4', 'bang'),
+      what: 'two tests failed after the reach',
+      evidence: 'confirming',
+      kept: ['a2', 'a3'],
+      survived: false,
+    },
+  ])(
+    'reads a unit in which $what the same without the tries that an adapter may leave out',
+    async ({ evidence, survived, change, kept }) => {
+      let world: FakeWorld = {
+        tests: [
+          { file: '/t/a.test.ts', id: 'a1' },
+          { file: '/t/a.test.ts', covers: ['m1'], id: 'a2' },
+          { file: '/t/a.test.ts', covers: ['m1'], id: 'a3' },
+          { file: '/t/a.test.ts', covers: ['m1'], id: 'a4' },
+        ],
+      }
+      let whole = await apply(world, ['m1'], { change })
+      let short = await apply(world, ['m1'], {
+        change: facts => {
+          let { tests, ...rest } = change(facts)
+          return {
+            ...rest,
+            tests: tests.filter(({ test }) => kept.includes(test)),
+          }
+        },
+      })
+
+      expect(whole.state.mutants.get('m1')).toMatchObject({
+        evidence: new Map([['/t/a.test.ts', evidence]]),
+        survived,
+      })
+      expect(short.state.mutants).toStrictEqual(whole.state.mutants)
+      expect(short.next).toStrictEqual(whole.next)
+    },
+  )
+
   it('takes a unit that shows nothing that stopped it as complete, even when a test of the dry run is missing from it', async () => {
     let { state, next } = await apply(
       { tests: [{ file: '/t/a.test.ts', covers: ['m1'], id: 'a1' }] },

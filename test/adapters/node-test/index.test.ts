@@ -38,6 +38,7 @@ import { readPreforkSwitch } from '../../../adapters/shared/read-prefork-switch'
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { createWorkDirectory } from '../../../core/run/create-work-directory'
 import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
+import { writeLookingTests } from '../../helpers/write-looking-tests'
 import { nodeTestAdapter } from '../../../adapters/node-test/index'
 import { listOptionKeys } from '../../helpers/list-option-keys'
 import { createBuiltIns } from '../../helpers/create-built-ins'
@@ -1724,6 +1725,38 @@ describe('nodeTestAdapter', () => {
           ['age >= 17', 'Survived', false],
         ])
       } finally {
+        await rm(root, { recursive: true, force: true })
+      }
+    }, 120_000)
+
+    it('runs the mutants again once a file that a test only looks for with require.resolve goes or comes', async () => {
+      let root = await realpath(
+        await mkdtemp(path.join(tmpdir(), 'mootant-look-')),
+      )
+      try {
+        await cp(path.join(fixtures, 'late'), root, { recursive: true })
+        await rm(path.join(root, 'test/value.test.js'))
+        await rm(path.join(root, 'src/value.js'))
+        let { swap } = await writeLookingTests(root, 'node:test')
+        let first = await runCached(root, true)
+        await rm(getDrySnapshotPath(root), { force: true })
+        let unchanged = await runCached(root, true)
+        await swap()
+        let second = await runCached(root, true)
+
+        expect(
+          [first, unchanged, second].map(result => [
+            ...new Set(
+              result.results.map(entry => `${entry.status} ${entry.cached}`),
+            ),
+          ]),
+        ).toStrictEqual([
+          ['Survived false'],
+          ['Survived true'],
+          ['Killed false'],
+        ])
+      } finally {
+        vi.unstubAllEnvs()
         await rm(root, { recursive: true, force: true })
       }
     }, 120_000)

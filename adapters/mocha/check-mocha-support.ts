@@ -38,7 +38,7 @@ export function checkMochaSupport(options: MochaOptions): Diagnostic[] {
   if (options['bail']) {
     diagnostics.push(
       createWarning(
-        'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit still stops at its first failure after the mutant is reached.',
+        'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit may still stop at its first failure after the mutant is reached.',
       ),
     )
   }

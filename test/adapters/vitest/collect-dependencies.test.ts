@@ -161,10 +161,11 @@ describe('collectDependencies', () => {
         ],
         project: createProject([first.environment, other.environment]),
         tsconfigs: new Map(),
+        globs: new Set(),
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         source('a'),
         source('b'),
         source('broken'),
@@ -183,7 +184,8 @@ describe('collectDependencies', () => {
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
     expect(first.transformed.toSorted()).toStrictEqual(
       [lazy.url, broken.url, deep.url].toSorted(),
     )
@@ -208,18 +210,20 @@ describe('collectDependencies', () => {
         collectDependencies({
           project: createProject([environment]),
           tsconfigs: new Map(),
+          globs: new Set(),
           reported: [file],
           file,
         }),
-      ).resolves.toStrictEqual(
-        [
+      ).resolves.toStrictEqual({
+        files: [
           file,
           watched.file!,
           path.join(root, 'base.json'),
           path.join(root, 'test/tsconfig.json'),
           path.join(root, 'tsconfig.json'),
         ].toSorted(),
-      )
+        globs: [],
+      })
       expect(transformed).toStrictEqual([watched.url])
     },
   )
@@ -242,17 +246,19 @@ describe('collectDependencies', () => {
         project: createProject([environment]),
         reported: [file, virtual.id!],
         tsconfigs: new Map(),
+        globs: new Set(),
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         watched.file!,
         path.join(root, 'base.json'),
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
     expect(transformed).toStrictEqual([])
   })
 
@@ -274,11 +280,12 @@ describe('collectDependencies', () => {
       collectDependencies({
         project: createProject([environment]),
         tsconfigs: new Map(),
+        globs: new Set(),
         reported: [file],
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         page.file!,
         library.file!,
@@ -290,7 +297,8 @@ describe('collectDependencies', () => {
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
     expect(transformed).toStrictEqual([])
   })
 
@@ -311,18 +319,20 @@ describe('collectDependencies', () => {
       collectDependencies({
         project: createProject([environment]),
         tsconfigs: new Map(),
+        globs: new Set(),
         reported: [file],
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         path.join(root, 'base.json'),
         path.join(root, 'web/test/tsconfig.json'),
         path.join(root, 'web/tsconfig.app.json'),
         path.join(root, 'web/tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
   })
 
   it('adds the package.json files of each file under node_modules, and looks up tsconfig files there only for TypeScript files', async () => {
@@ -337,10 +347,11 @@ describe('collectDependencies', () => {
         reported: [file, script, source, loose],
         project: createProject([environment]),
         tsconfigs: new Map(),
+        globs: new Set(),
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         script,
         source,
@@ -358,7 +369,8 @@ describe('collectDependencies', () => {
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
   })
 
   it('adds the manifest of the package of a file that a nested package.json gives its format and imports', async () => {
@@ -373,10 +385,11 @@ describe('collectDependencies', () => {
         reported: [file, path.join(esm, 'm.js')],
         project: createProject([environment]),
         tsconfigs: new Map(),
+        globs: new Set(),
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         path.join(esm, 'm.js'),
         path.join(esm, 'package.json'),
@@ -385,7 +398,8 @@ describe('collectDependencies', () => {
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
   })
 
   it('visits each module once through cycles of virtual modules', async () => {
@@ -410,10 +424,11 @@ describe('collectDependencies', () => {
         project: createProject([environment]),
         reported: [file, virtual.id!],
         tsconfigs: new Map(),
+        globs: new Set(),
         file,
       }),
-    ).resolves.toStrictEqual(
-      [
+    ).resolves.toStrictEqual({
+      files: [
         file,
         source.file!,
         shared.file!,
@@ -422,10 +437,79 @@ describe('collectDependencies', () => {
         path.join(root, 'test/tsconfig.json'),
         path.join(root, 'tsconfig.json'),
       ].toSorted(),
-    )
+      globs: [],
+    })
     expect(transformed.toSorted()).toStrictEqual(
       [lazy.url, shared.url, virtual.url].toSorted(),
     )
+  })
+
+  it('names the modules with a call of import.meta.glob that the test file reaches, virtual and installed ones too', async () => {
+    let file = path.join(root, 'test/a.test.ts')
+    let test = createNode(file)
+    let source = createNode(path.join(root, 'src/a.ts'))
+    let names = createNode('\0virtual:names')
+    let unresolved = {
+      ...createNode(null),
+      file: path.join(root, 'src/missing.ts'),
+    }
+    test.importedModules.add(source)
+    source.importedModules.add(names)
+    source.importedModules.add(unresolved)
+    let { environment } = createEnvironment({ [test.id!]: test })
+    let input = {
+      project: createProject([environment]),
+      reported: [test.id!],
+      tsconfigs: new Map(),
+      file,
+    }
+
+    let installed = path.join(root, 'node_modules/pkg/index.js')
+    let page = createNode(path.join(root, 'src/page.ts'))
+    let helper = createNode(path.join(root, 'node_modules/pkg/helper.js'))
+    let pages = createNode(installed)
+    pages.importedModules.add(page)
+    pages.importedModules.add(helper)
+    helper.importedModules.add(createNode(path.join(root, 'src/far.ts')))
+    let inlined = createEnvironment({ [installed]: pages, [test.id!]: test })
+
+    await expect(
+      collectDependencies({ ...input, globs: new Set([names.id!, test.id!]) }),
+    ).resolves.toMatchObject({
+      files: expect.arrayContaining([file, source.file]) as string[],
+      globs: [test.id, names.id],
+    })
+    await expect(
+      collectDependencies({
+        ...input,
+        reported: [test.id!, installed],
+        globs: new Set([installed]),
+      }),
+    ).resolves.toMatchObject({ globs: [installed] })
+
+    let project = createProject([inlined.environment])
+    let taken = await collectDependencies({
+      ...input,
+      reported: [test.id!, installed],
+      globs: new Set([installed]),
+      project,
+    })
+    let left = await collectDependencies({
+      ...input,
+      reported: [test.id!, installed],
+      globs: new Set(),
+      project,
+    })
+
+    expect(taken).toMatchObject({
+      files: expect.arrayContaining([page.file, helper.file]) as string[],
+      globs: [installed],
+    })
+    expect(taken!.files).not.toContain(path.join(root, 'src/far.ts'))
+    expect(left!.files).not.toContain(page.file)
+    await expect(
+      collectDependencies({ ...input, globs: new Set(['/p/other.ts']) }),
+    ).resolves.toMatchObject({ globs: [] })
   })
 
   it('gives null without a report', async () => {
@@ -435,6 +519,7 @@ describe('collectDependencies', () => {
         file: '/p/test/a.test.ts',
         tsconfigs: new Map(),
         reported: undefined,
+        globs: new Set(),
       }),
     ).resolves.toBeNull()
     await expect(
@@ -442,6 +527,7 @@ describe('collectDependencies', () => {
         project: createProject([]),
         file: '/p/test/a.test.ts',
         tsconfigs: new Map(),
+        globs: new Set(),
         reported: null,
       }),
     ).resolves.toBeNull()

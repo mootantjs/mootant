@@ -42,35 +42,38 @@ const GLOBAL_SETTINGS = [
 
 /**
  * Lists what every verdict of a Jest session depends on beyond what each test
- * file read. Files: the root `package.json`; the paths the resolved
- * configuration names (`listJestConfigPaths`); the configuration file of the
- * command and those of the transformers (`listJestConfigFiles`); what the
- * transformers, the test environments, the test runners and the projects' own
- * resolvers read in the dry runs of this session and earlier ones, which a warm
- * worker reads only once, so that a test file whose unit ran after it would
- * miss it, with the missing files among it only when they are named as
- * configuration files (`isTransformInput`); and the modules the host loaded, as
- * the configuration file imports them and global setup ran, but mootant's own
- * files and those under `node_modules`, such as Jest's own, which an install
- * that changes them shows in the files that tell what was installed. Settings,
- * with the root in their strings replaced so that a moved project keeps them:
- * per project its configuration without what changes no verdict, and the
- * console its tests print to; what of the global configuration picks the tests
- * of a file and how they run; the versions of Jest, of the `@jest/transform`
- * that strips types and of Node, whose own stripping and targets change the
- * code; whether every unit gets a new worker; and the variables that change
- * verdicts whether tests read them or not (`TZ`, `NODE_ENV`, `LANG`, `LC_*`,
- * `NODE_ICU_DATA`, `NODE_PATH`, `NODE_PRESERVE_SYMLINKS`) with `BABEL_ENV`,
- * which transformers read outside the tests, `NODE_OPTIONS`, the Node flags and
- * the variables the command and the options set. Environment: the hashes of the
- * variables of the host after global setup, which every worker of every project
- * starts from.
+ * file read. Files: the root `package.json`; those that name the shell of the
+ * scripts (`findScriptShell`), which decides how the globs of the command read,
+ * missing ones too; the paths the resolved configuration names
+ * (`listJestConfigPaths`); the configuration file of the command and those of
+ * the transformers (`listJestConfigFiles`); what the transformers, the test
+ * environments, the test runners and the projects' own resolvers read in the
+ * dry runs of this session and earlier ones, which a warm worker reads only
+ * once, so that a test file whose unit ran after it would miss it, with the
+ * missing files among it only when they are named as configuration files
+ * (`isTransformInput`); and the modules the host loaded, as the configuration
+ * file imports them and global setup ran, but mootant's own files and those
+ * under `node_modules`, such as Jest's own, which an install that changes them
+ * shows in the files that tell what was installed. Settings, with the root in
+ * their strings replaced so that a moved project keeps them: per project its
+ * configuration without what changes no verdict, and the console its tests
+ * print to; what of the global configuration picks the tests of a file and how
+ * they run; the versions of Jest, of the `@jest/transform` that strips types
+ * and of Node, whose own stripping and targets change the code; whether every
+ * unit gets a new worker; and the variables that change verdicts whether tests
+ * read them or not (`TZ`, `NODE_ENV`, `LANG`, `LC_*`, `NODE_ICU_DATA`,
+ * `NODE_PATH`, `NODE_PRESERVE_SYMLINKS`) with `BABEL_ENV`, which transformers
+ * read outside the tests, `NODE_OPTIONS`, the Node flags and the variables the
+ * command and the options set. Environment: the hashes of the variables of the
+ * host after global setup, which every worker of every project starts from.
  *
  * @param input - What the session started with and what its dry runs read.
  * @param input.transforms - Files the transformers, the test environments, the
  *   test runners and the projects' own resolvers read in the dry runs of this
  *   session and earlier ones.
  * @param input.consoles - Console of the tests of each project, by name.
+ * @param input.shellFiles - Files that name the shell of the scripts, missing
+ *   ones included.
  * @param input.globalConfig - Global configuration.
  * @param input.options - Options of the adapter.
  * @param input.packages - Jest packages of the project.
@@ -87,6 +90,7 @@ export function getJestCacheInputs(input: {
   projects: readonly JestProject[]
   transforms: ReadonlySet<string>
   globalConfig: JestGlobalConfig
+  shellFiles: readonly string[]
   options: JestAdapterOptions
   args: readonly string[]
   packages: JestPackages
@@ -99,6 +103,7 @@ export function getJestCacheInputs(input: {
   let hashes = hashEnvironment(ready.env)
   let files = new Set([
     path.join(root, 'package.json'),
+    ...input.shellFiles,
     ...listJestConfigPaths({ globalConfig, projects }),
     ...listJestConfigFiles({
       directories: projects.map(({ config }) => config.rootDir),

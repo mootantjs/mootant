@@ -26,6 +26,12 @@ export interface MochaState {
   modules: Map<string, Set<string>>
 
   /**
+   * Whether the units of a test file run every test, by test file: when its
+   * code changed files in its last dry run (`UnitEndRecord.writes`).
+   */
+  whole: Map<string, boolean>
+
+  /**
    * Absolute path of the switch plan of the last instrumented dry run, or null
    * before one.
    */

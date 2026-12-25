@@ -258,6 +258,27 @@ describe('runIsolated', () => {
     expect(readUnits()[0]!.plan).toBe('/earlier/plan.json')
   })
 
+  it('runs every test of a unit whose test file changed files in its dry run', async () => {
+    let handle = await createHandle()
+    handle.state.whole = new Map([
+      ['/p/b.test.js', false],
+      ['/p/a.test.js', true],
+    ])
+    mockRuns({ m1: [PASSED], m2: [PASSED] })
+
+    await runIsolated(handle, {
+      units: createUnits([
+        ['m1', '/p/a.test.js'],
+        ['m2', '/p/b.test.js'],
+      ]),
+    })
+
+    expect(readUnits().map(({ bail, file }) => [file, bail])).toStrictEqual([
+      ['/p/a.test.js', false],
+      ['/p/b.test.js', true],
+    ])
+  })
+
   it('reports the facts of a unit whose @babel/register compiled in a worker thread without what it read', async () => {
     let handle = await createHandle()
     mockRuns({

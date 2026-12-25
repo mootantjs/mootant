@@ -118,6 +118,7 @@ function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
       timeouts: { file: 1000, test: 100 },
       plan: '/w/plans/1/plan.json',
       lateTransforms: new Set(),
+      dependencies: new Map(),
       transforms: new Set(),
       noFacts: new Set(),
       outside: new Set(),

@@ -24,11 +24,24 @@ export interface WorkerChannel {
   begin(unit: JestUnit): number
 
   /**
+   * Tells whether the current unit wrote a file itself; false before the first
+   * unit.
+   */
+  owns(file: string): boolean
+
+  /**
    * Enters the store of the test environment's calls
    * (`WorkerCalls.environment`) for what the current unit runs from here on;
    * the last setup file calls it.
    */
   enterEnvironment(): void
+
+  /**
+   * Takes in the absolute path of a file or directory that the current unit
+   * reads in another way than through `node:fs`; does nothing before the first
+   * unit.
+   */
+  read(file: string): void
 
   /**
    * Current unit, or null before the first.

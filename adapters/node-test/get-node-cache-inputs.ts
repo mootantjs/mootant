@@ -10,7 +10,9 @@ import { NODE_FILE_FLAGS } from '../shared/node-file-flags'
 /**
  * Lists what every verdict of a node:test session depends on beyond the
  * dependencies of each test file: `package.json` of the root, which holds the
- * test command, `node.config.json`, the files of `--env-file`,
+ * test command, the files that name the shell of the scripts
+ * (`findScriptShell`), which decides how the globs of that command read,
+ * missing ones too, `node.config.json`, the files of `--env-file`,
  * `--env-file-if-exists`, `--experimental-config-file` and `--config-file`, the
  * setup files that `NODE_OPTIONS` and the flags load, and, when tsx compiles
  * modules, the `tsconfig.json` files of the root; the filtered flags, the
@@ -23,6 +25,8 @@ import { NODE_FILE_FLAGS } from '../shared/node-file-flags'
  *
  * @param input - What the test processes run with.
  * @param input.root - Project root.
+ * @param input.shellFiles - Files that name the shell of the scripts, missing
+ *   ones included.
  * @param input.version - Version of Node, such as `v22.12.0`.
  * @param input.execArgv - Flags of the test processes, without the preload.
  * @param input.env - Environment variables of the test processes.
@@ -33,6 +37,7 @@ import { NODE_FILE_FLAGS } from '../shared/node-file-flags'
  * @returns Files, settings and environment hashes for the cache key.
  */
 export function getNodeCacheInputs(input: {
+  shellFiles: readonly string[]
   set: Record<string, string>
   setup: readonly string[]
   env: NodeJS.ProcessEnv
@@ -45,6 +50,7 @@ export function getNodeCacheInputs(input: {
   let files = new Set([
     path.join(root, 'node.config.json'),
     path.join(root, 'package.json'),
+    ...input.shellFiles,
     ...input.setup,
   ])
   for (let target of listFlagValues(execArgv, NODE_FILE_FLAGS)) {

@@ -1,8 +1,10 @@
+import { setImmediate } from 'node:timers/promises'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { VitestHeartbeat } from '../../../adapters/vitest/types/vitest-worker'
 
 import { readUnitInputs } from '../../../adapters/vitest/read-unit-inputs'
+import { createUnitOutcome } from '../../helpers/create-unit-outcome'
 import { runIsolated } from '../../../adapters/vitest/run-isolated'
 import { createTryFacts } from '../../helpers/create-try-facts'
 import { runPlan } from '../../../adapters/vitest/run-plan'
@@ -29,6 +31,30 @@ vi.mock(import('../../../adapters/vitest/read-unit-inputs'), () => ({
   ),
 }))
 
+/**
+ * End record of a unit that told nothing.
+ */
+const END = {
+  kind: 'end' as const,
+  concurrent: false,
+  abandoned: false,
+  dependencies: [],
+  filtered: false,
+  hookError: null,
+  loadError: null,
+  loadDuration: 1,
+  environment: [],
+  reached: false,
+  writes: false,
+  modified: [],
+  duration: 1,
+  strays: [],
+  covers: [],
+  booted: 0,
+  hits: 0,
+  unit: 0,
+}
+
 describe('runIsolated', () => {
   it('turns unit records into unit facts', async () => {
     let tries = [
@@ -41,62 +67,38 @@ describe('runIsolated', () => {
     ]
     vi.mocked(runPlan).mockResolvedValue({
       units: [
-        {
-          records: [
+        createUnitOutcome(
+          [
             ...records,
             {
+              ...END,
               dependencies: ['/p/a.test.ts'],
               hookError: 'afterAll boom',
               environment: ['MODE'],
               loadError: 'boom',
               strays: ['stray'],
-              concurrent: false,
-              abandoned: false,
-              filtered: false,
-              loadDuration: 1,
               reached: true,
               booted: 1150,
-              modified: [],
               duration: 9,
-              kind: 'end',
-              covers: [],
               hits: 7,
-              unit: 0,
             },
           ],
-          claimed: true,
-          hung: null,
-          pid: 100,
-        },
-        { claimed: false, records: [], hung: null, pid: null },
-        { hung: {} as VitestHeartbeat, claimed: true, pid: 102, records },
-        { claimed: true, records: [], hung: null, pid: 103 },
-        {
-          records: [
-            {
-              hookError: 'Hook timed out in 519ms.',
-              concurrent: false,
-              abandoned: false,
-              dependencies: [],
-              filtered: false,
-              loadError: null,
-              loadDuration: 1,
-              environment: [],
-              reached: true,
-              duration: 600,
-              booted: 2500,
-              modified: [],
-              kind: 'end',
-              strays: [],
-              covers: [],
-              hits: 1,
-              unit: 4,
-            },
-          ],
-          claimed: true,
-          hung: null,
-          pid: 104,
-        },
+          { pid: 100 },
+        ),
+        createUnitOutcome([], { claimed: false, pid: null }),
+        createUnitOutcome(records, { hung: {} as VitestHeartbeat }),
+        createUnitOutcome([]),
+        createUnitOutcome([
+          {
+            ...END,
+            hookError: 'Hook timed out in 519ms.',
+            reached: true,
+            duration: 600,
+            booted: 2500,
+            hits: 1,
+            unit: 4,
+          },
+        ]),
       ],
       error: null,
     })
@@ -122,11 +124,11 @@ describe('runIsolated', () => {
         },
         {
           incomplete: 'hang',
+          tests: [tries[0]],
           timedOut: false,
           hookError: null,
           loadError: null,
           reached: true,
-          tests: tries,
           duration: 6,
           strays: [],
           hits: 4,
@@ -168,15 +170,47 @@ describe('runIsolated', () => {
 
     expect(describeUnit!(2, { hung: null, pid: 102, records })).toStrictEqual({
       incomplete: 'crash',
+      tests: [tries[0]],
       timedOut: false,
       hookError: null,
       loadError: null,
       reached: true,
-      tests: tries,
       duration: 6,
       strays: [],
       hits: 4,
       unit: 2,
     })
+  })
+
+  it('reads the records of a few units at a time', async () => {
+    let read = 0
+    let ended = 0
+    let most = 0
+    vi.mocked(readUnitInputs).mockImplementation(async () => {
+      await setImmediate()
+      ended += 1
+      return null
+    })
+    vi.mocked(runPlan).mockResolvedValue({
+      units: Array.from({ length: 100 }, () =>
+        createUnitOutcome([], {
+          readRecords: () => {
+            read += 1
+            most = Math.max(most, read - ended)
+            return [END]
+          },
+        }),
+      ),
+      error: null,
+    })
+
+    let handle = { state: { spawns: new Map() } } as never
+    let { units } = await runIsolated(handle, { units: [] })
+
+    expect(units.map(facts => facts.unit)).toStrictEqual(
+      Array.from({ length: 100 }, (_, unit) => unit),
+    )
+    expect([read, ended]).toStrictEqual([100, 100])
+    expect(most).toBeLessThanOrEqual(16)
   })
 })

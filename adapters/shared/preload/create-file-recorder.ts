@@ -9,7 +9,7 @@ import type { UnitRecord } from '../types/unit-record'
  * @returns Function that takes an absolute path.
  */
 export function createFileRecorder(
-  write: (record: UnitRecord) => void,
+  write: (record: Extract<UnitRecord, { file: string }>) => void,
   kind: 'served' | 'load',
 ): (file: string) => void {
   let seen = new Set<string>()

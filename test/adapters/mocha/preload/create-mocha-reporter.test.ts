@@ -149,6 +149,7 @@ function create(
     },
     mocha: { reporters: { Base } } as never,
     runtime: createTestRuntime(),
+    writes: () => false,
     now: () => 0,
     ending,
   })
@@ -167,6 +168,7 @@ function createRunner(): EventEmitter & MochaRunner {
     suite: { suites: [], tests: [] },
     state: 'running' as const,
     abort: vi.fn(),
+    _abort: false,
     _opts: {},
     total: 1,
   })

@@ -1,5 +1,5 @@
+import { writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -38,25 +38,67 @@ describe('findTestCommand', () => {
       'test:lint': 'oxlint',
     })
 
-    await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
-      env: { NODE_ENV: 'test' },
-      diagnostics: [],
-      tool: 'bnt',
-      flags: [],
-      files: [],
-    })
+    await expect(findTestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        env: { NODE_ENV: 'test' },
+        diagnostics: [],
+        tool: 'bnt',
+        flags: [],
+        files: [],
+      },
+    )
   })
+
+  it.each<[string, string[], string[][]]>([
+    [
+      'sh',
+      ['setup/b.js', 'test/a.js', 'test/b.js', 'test/*.js'],
+      [['--test'], ['--require', 'setup/a.js']],
+    ],
+    [
+      'yarn',
+      ['setup/b.js', 'test/a.js', 'test/b.js', 'test/*.js'],
+      [['--test'], ['--require', 'setup/a.js']],
+    ],
+    [
+      'cmd.exe',
+      ['test/*.js', 'test/*.js'],
+      [['--test'], ['--require', 'setup/*.js']],
+    ],
+  ])(
+    'gives node:test the words that the shell %s makes of the globs, whether a flag takes them or not, in the scripts and in the given command',
+    async (shell, files, flags) => {
+      let command = "node --test --require setup/*.js test/*.js 'test/*.js'"
+      await createProject({ test: command })
+      await mkdir(path.join(root, 'setup'))
+      await mkdir(path.join(root, 'test'))
+      await Promise.all(
+        ['setup/b.js', 'setup/a.js', 'test/b.js', 'test/a.js'].map(file =>
+          writeFile(path.join(root, file), ''),
+        ),
+      )
+
+      await expect(
+        findTestCommand(root, undefined, shell),
+      ).resolves.toMatchObject({ files, flags })
+      await expect(
+        findTestCommand(root, command, shell),
+      ).resolves.toMatchObject({ files, flags })
+    },
+  )
 
   it('falls back to plain node --test, without a warning when there is no test script', async () => {
     await createProject({ build: 'oxlint && node build.js' })
 
-    await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
-      flags: [['--test']],
-      diagnostics: [],
-      tool: 'node',
-      files: [],
-      env: {},
-    })
+    await expect(findTestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        flags: [['--test']],
+        diagnostics: [],
+        tool: 'node',
+        files: [],
+        env: {},
+      },
+    )
   })
 
   it.each<[string, Record<string, string>]>([
@@ -69,7 +111,9 @@ describe('findTestCommand', () => {
     async (test, scripts) => {
       await createProject({ ...scripts, test })
 
-      await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
+      await expect(
+        findTestCommand(root, undefined, 'sh'),
+      ).resolves.toStrictEqual({
         diagnostics: [
           {
             message:
@@ -92,13 +136,15 @@ describe('findTestCommand', () => {
   it('reads the words after 2>&1 as words of the same command', async () => {
     await createProject({ test: 'node --test 2>&1 a.js' })
 
-    await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
-      files: ['2>&1', 'a.js'],
-      flags: [['--test']],
-      diagnostics: [],
-      tool: 'node',
-      env: {},
-    })
+    await expect(findTestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        files: ['2>&1', 'a.js'],
+        flags: [['--test']],
+        diagnostics: [],
+        tool: 'node',
+        env: {},
+      },
+    )
   })
 
   it.each<[string, Record<string, string>]>([
@@ -112,7 +158,9 @@ describe('findTestCommand', () => {
       vi.stubEnv('B', 'x')
       await createProject({ test })
 
-      await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
+      await expect(
+        findTestCommand(root, undefined, 'sh'),
+      ).resolves.toStrictEqual({
         flags: [['--test']],
         env: environment,
         diagnostics: [],
@@ -125,23 +173,25 @@ describe('findTestCommand', () => {
   it('warns about a variable whose value it cannot expand', async () => {
     await createProject({ test: 'A=$(pwd) node --test' })
 
-    await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
-      diagnostics: [
-        {
-          message:
-            'mootant cannot expand the value of A in the test command, so it keeps it as written; give A in the env option of the adapter.',
-          code: 'config-overridden',
-          severity: 'warning',
-          column: null,
-          line: null,
-          file: null,
-        },
-      ],
-      env: { A: '$(pwd)' },
-      flags: [['--test']],
-      tool: 'node',
-      files: [],
-    })
+    await expect(findTestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        diagnostics: [
+          {
+            message:
+              'mootant cannot expand the value of A in the test command, so it keeps it as written; give A in the env option of the adapter.',
+            code: 'config-overridden',
+            severity: 'warning',
+            column: null,
+            line: null,
+            file: null,
+          },
+        ],
+        env: { A: '$(pwd)' },
+        flags: [['--test']],
+        tool: 'node',
+        files: [],
+      },
+    )
   })
 
   it('reads a $ and the glob characters that quotes keep as written', async () => {
@@ -149,22 +199,24 @@ describe('findTestCommand', () => {
       test: "node --test --test-name-pattern='$NAME' 'test/*.test.js'",
     })
 
-    await expect(findTestCommand(root, undefined)).resolves.toStrictEqual({
-      flags: [['--test'], ['--test-name-pattern=$NAME']],
-      files: ['test/*.test.js'],
-      diagnostics: [],
-      tool: 'node',
-      env: {},
-    })
+    await expect(findTestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        flags: [['--test'], ['--test-name-pattern=$NAME']],
+        files: ['test/*.test.js'],
+        diagnostics: [],
+        tool: 'node',
+        env: {},
+      },
+    )
   })
 
   it('reads the given command instead of the scripts', async () => {
     await createProject({ test: 'bnt' })
 
     await expect(
-      findTestCommand(root, 'echo start && node --test a.js'),
+      findTestCommand(root, 'echo start && node --test a.js', 'sh'),
     ).resolves.toMatchObject({ files: ['a.js'], tool: 'node' })
-    await expect(findTestCommand(root, 'vitest run')).rejects.toThrow(
+    await expect(findTestCommand(root, 'vitest run', 'sh')).rejects.toThrow(
       'The command "vitest run" does not run node:test; give one such as "node --test", "tsx --test", "bnt" or "borp".',
     )
   })

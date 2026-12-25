@@ -5,8 +5,10 @@ import type { TryLimits } from './try-limits'
  * loading, in a fresh module graph: every test of the file runs, since a test
  * that does not reach the mutant may still see the state an earlier test left,
  * until a test fails after the mutant was reached. That failure decides the
- * unit whatever runs next, so the adapter may skip the tests left; suite hooks
- * that started, fixture cleanup and teardown still run.
+ * unit whatever runs next, so the adapter may skip the tests left, but not
+ * where the code changed files, in the dry run of the test file or in the unit
+ * so far, as one of those left may remove what the next unit of the file would
+ * meet; suite hooks that started, fixture cleanup and teardown still run.
  */
 export interface IsolatedUnit {
   /**

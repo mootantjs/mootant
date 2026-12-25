@@ -23,6 +23,7 @@ export interface Diagnostic {
     | 'unrepeatable-test'
     | 'self-runtime-file'
     | 'typecheck-skipped'
+    | 'unswitched-child'
     | 'template-skipped'
     | 'instrument-error'
     | 'unsupported-file'

@@ -7,6 +7,7 @@ import type { CircusEvent } from '../types/circus-event'
 import type { CircusState } from '../types/circus-state'
 import type { JestRecord } from '../types/jest-record'
 
+import { trackRuntimeResolves } from './track-runtime-resolves'
 import { createCircusTracker } from './create-circus-tracker'
 import { listRuntimeFiles } from './list-runtime-files'
 import { readErrorFacts } from './read-error-facts'
@@ -127,10 +128,12 @@ type TestRunnerParameters = [
  * runs out of the store of the test environment's calls
  * (`WorkerCalls.environment`), which the last setup file may have entered for
  * `environment.setup()` and the load of the real test framework, and what
- * follows it, `environment.teardown()` among it, is back in it. Once the
- * framework returned, before Jest tears its runtime down, the channel takes the
- * files that runtime loaded for the vm since its last reset of the modules
- * (`listRuntimeFiles`), as it took those before each reset (`keepResetLoads`).
+ * follows it, `environment.teardown()` among it, is back in it. What the
+ * modules of the vm only look for goes to the channel (`trackRuntimeResolves`).
+ * Once the framework returned, before Jest tears its runtime down, the channel
+ * takes the files that runtime loaded for the vm since its last reset of the
+ * modules (`listRuntimeFiles`), as it took those before each reset
+ * (`keepResetLoads`).
  *
  * @param input - What the wrapper works with.
  * @returns The function Jest calls as `(globalConfig, config, environment,
@@ -142,10 +145,11 @@ export function createTestRunner(
 ): (...parameters: TestRunnerParameters) => Promise<unknown> {
   let { requireOrImportModule, projects, channel, onStale, calls, dead } = input
   return async (...parameters) => {
-    let [, config, environment] = parameters
-    let real = (await requireOrImportModule(
-      projects.get(config.id)!.config.testRunner,
-    )) as (...runnerParameters: TestRunnerParameters) => unknown
+    let [, { id }, environment, runtime] = parameters
+    let { config } = projects.get(id)!
+    let real = (await requireOrImportModule(config.testRunner)) as (
+      ...runnerParameters: TestRunnerParameters
+    ) => unknown
     let { token } = channel
     let unit = channel.unit!
     let side = channel.vm!
@@ -262,10 +266,14 @@ export function createTestRunner(
     }
 
     environment.handleTestEvent = handleTestEvent
+    trackRuntimeResolves(runtime as object, config, {
+      owns: channel.owns,
+      read: channel.read,
+    })
     try {
       return await calls.environment.exit(() => real(...parameters))
     } finally {
-      let loaded = listRuntimeFiles(parameters[3])
+      let loaded = listRuntimeFiles(runtime)
       for (let file of loaded) {
         channel.loads.add(file)
       }

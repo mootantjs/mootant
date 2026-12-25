@@ -88,6 +88,12 @@ export type VitestOutRecord =
       strays: string[]
 
       /**
+       * Whether the code changed files, as `UnitEndRecord.writes` of the other
+       * adapters tells. Its test file then runs every test in each unit.
+       */
+      writes: boolean
+
+      /**
        * Epoch milliseconds at which the worker began the unit, before it waited
        * for the unit before it.
        */
@@ -307,6 +313,11 @@ export interface VitestPlanFile {
    * Index of each unit in the run's plan.
    */
   indexes: number[]
+
+  /**
+   * Whether the units run every test (`VitestSessionState.whole`).
+   */
+  whole: boolean
 }
 
 /**

@@ -197,19 +197,29 @@ describe('findMochaCommand', () => {
   it.each<[Record<string, string>, string]>([
     [{ test: 'tsc && mocha' }, 'tsc'],
     [{ test: 'mocha; echo done' }, 'echo'],
+    [{ test: 'mocha && bun test' }, 'bun'],
     [{ test: 'npm run build && mocha', build: 'vite build' }, 'vite'],
+    [
+      {
+        test: "bun run --parallel 'test:*'",
+        'test:lint': 'eslint .',
+        'test:unit': 'mocha',
+      },
+      'eslint',
+    ],
     [{ test: 'npm run missing && mocha' }, 'npm'],
     [{ test: 'cd test && mocha' }, 'cd'],
     [{ test: 'mocha | tee out.txt' }, 'tee'],
     [{ test: 'NODE_ENV=x ./node_modules/.bin/eslint . && mocha' }, 'eslint'],
     [{ test: 'nyc mocha && nyc report' }, 'nyc'],
     [{ test: 'node build.js && mocha' }, 'node'],
+    [{ test: 'bun run --parallel mocha ./build.js' }, 'build.js'],
+    [{ test: 'bun run --sequential ./scripts/*.js mocha' }, '*.js'],
     [{ test: 'mocha $(cat files.txt)' }, '$(cat'],
     [{ test: 'mocha "$(cat files.txt)"' }, '$(cat files.txt)'],
     [{ test: 'mocha `ls test`' }, '`ls'],
     [{ test: 'mocha <(cat test/a.js)' }, '<(cat'],
     [{ test: 'mocha spec > >(tee out.txt)' }, '>(tee'],
-    [{ test: "mocha --grep '<(a)'" }, '<(a)'],
     [{ test: 'env && mocha' }, 'env'],
     [{ test: 'export MODE=lax; MODE=strict; mocha' }, 'MODE='],
     [{ test: 'LOCAL=2; D=$LOCAL mocha' }, 'LOCAL='],
@@ -421,15 +431,15 @@ describe('findMochaCommand', () => {
     })
   })
 
-  it('keeps a command substitution the shell keeps as written, and a <( inside a word', async () => {
+  it('keeps a substitution or a redirect the shell keeps as written, and a <( inside a word', async () => {
     await expect(
       findMochaCommand(
         root,
-        String.raw`mocha '$(cat a)' \`b\` --grep='a<(b'`,
+        String.raw`mocha '$(cat a)' \`b\` --grep='a<(b' '<(c)' '<App/>' >d`,
         'sh',
       ),
     ).resolves.toMatchObject({
-      args: ['$(cat a)', '`b`', '--grep=a<(b'],
+      args: ['$(cat a)', '`b`', '--grep=a<(b', '<(c)', '<App/>'],
       diagnostics: [],
     })
   })
@@ -661,7 +671,7 @@ describe('findMochaCommand', () => {
     ['/bin/bash', ['test/sub/b.js', 'test/*.js']],
     ['pwsh', ['test/sub/b.js', 'test/*.js']],
   ])(
-    "reads the globs of Mocha's words under the shell %s as it hands them over: Yarn's shell, Bun Shell and cmd.exe leave them to Mocha, and any other shell expands them as /bin/sh does, in the scripts and in the command option",
+    "reads the globs of Mocha's words under the shell %s as it hands them over: Yarn's shell and Bun Shell, whose ** goes as deep as Mocha's, and cmd.exe leave this one to Mocha, and any other shell expands it as /bin/sh does, in the scripts and in the command option",
     async (shell, expected) => {
       await mkdir(path.join(root, 'test/sub/deep'), { recursive: true })
       await Promise.all(

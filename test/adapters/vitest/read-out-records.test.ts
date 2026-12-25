@@ -23,6 +23,7 @@ const END = {
   loadError: null,
   hookError: null,
   reached: false,
+  writes: false,
   modified: [],
   duration: 2,
   covers: [],

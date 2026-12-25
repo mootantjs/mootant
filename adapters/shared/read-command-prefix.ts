@@ -16,12 +16,13 @@ const ASSIGNMENT = /^(?<name>[A-Z_a-z]\w*)=(?<value>.*)$/su
  * passed over, and the package that npx's `-p` or `--package` names.
  *
  * @param words - Words of the simple command.
- * @returns The variables the command sets, the words after the binary and the
- *   base name of the binary without `.cmd` or `.exe`, or null when the words
- *   run a script of the package or hold no binary.
+ * @returns The variables the command sets, the words after the binary, the
+ *   binary as written and its base name without `.cmd` or `.exe`, or null when
+ *   the words run a script of the package or hold no binary.
  */
 export function readCommandPrefix(words: readonly string[]): {
   environment: Record<string, string>
+  binary: string
   rest: string[]
   name: string
 } | null {
@@ -62,6 +63,7 @@ export function readCommandPrefix(words: readonly string[]): {
       .at(-1)!
       .replace(/\.(?:cmd|exe)$/iu, ''),
     environment,
+    binary,
     rest,
   }
 }

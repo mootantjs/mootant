@@ -103,6 +103,8 @@ describe('createWorkerChannel', () => {
     expect(channel.vm).toBeNull()
     expect(channel.loads).toStrictEqual(new Set())
     expect(channel.enterEnvironment()).toBeUndefined()
+    expect(channel.read('/p/data.json')).toBeUndefined()
+    expect(channel.owns('/p/data.json')).toBe(false)
 
     channel.end()
 

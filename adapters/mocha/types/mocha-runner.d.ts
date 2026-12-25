@@ -33,6 +33,12 @@ export interface MochaRunner extends Pick<EventEmitter, 'on'> {
   abort(): unknown
 
   /**
+   * Whether the run stops before its next test (`abort`), which Mocha asks
+   * after the hooks of a test and of a suite.
+   */
+  _abort: boolean
+
+  /**
    * Tests Mocha counted for the run as it made the runner, or after `--grep`.
    */
   total: number

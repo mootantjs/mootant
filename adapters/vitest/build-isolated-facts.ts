@@ -1,6 +1,6 @@
 import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { VitestHandle } from './types/vitest-session-state'
-import type { UnitOutcome } from './types/unit-outcome'
+import type { UnitRecords } from './types/unit-outcome'
 
 import { isTimeoutMessage } from './worker/is-timeout-message'
 
@@ -23,7 +23,7 @@ import { isTimeoutMessage } from './worker/is-timeout-message'
 export function buildIsolatedFacts(
   handle: VitestHandle,
   unit: number,
-  outcome: Omit<UnitOutcome, 'claimed'>,
+  outcome: UnitRecords,
 ): IsolatedFacts {
   let { records, hung, pid } = outcome
   let tests = records.flatMap(record =>

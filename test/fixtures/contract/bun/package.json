@@ -1,0 +1,8 @@
+{
+  "name": "contract-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test --timeout=1000 test"
+  }
+}

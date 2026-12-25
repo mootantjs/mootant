@@ -3,11 +3,15 @@ import type { TryLimits } from './try-limits'
 /**
  * Work of one worker on one test file. Every test of the file up to the last
  * planned one runs in file order: unplanned ones once without a mutant, as in
- * the dry run; tests after the last planned one do not run.
+ * the dry run. Tests after the last planned one run in the same way where the
+ * code changed files, in the dry run of the test file or in the unit so far, as
+ * one of them may remove what the next unit of the file would meet, and are
+ * left out else.
  */
 export interface BatchUnit {
   /**
-   * Bounds of loading the file and of the whole unit (watchdog budget).
+   * Bounds of loading the file and of the unit up to the end of its last
+   * planned test (watchdog budget).
    */
   limits: { load: TryLimits; total: number }
 

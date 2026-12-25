@@ -1,0 +1,11 @@
+{
+  "name": "smoke-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "bun": "1.5.0"
+  }
+}

@@ -597,6 +597,37 @@ describe('startNodeTestSession', () => {
     )
   })
 
+  it.each<{ files: Record<string, string>; manager: string; tests: string[] }>([
+    { tests: ['test/sub/b.test.js'], manager: 'npm', files: {} },
+    {
+      files: { 'yarn.lock': '__metadata:\n  version: 8\n' },
+      tests: ['test/a.test.js', 'test/sub/b.test.js'],
+      manager: 'Yarn 2 and later',
+    },
+  ])(
+    'reads the unquoted test/**/*.js of the test script as the shell of $manager hands it to node:test, whose files the cache then depends on: one level under sh, at any depth where Node globs it',
+    async ({ files, tests }) => {
+      let context = await createProject(
+        { scripts: { test: 'node --test test/**/*.js' } },
+        ['test/a.test.js', 'test/sub/b.test.js'],
+      )
+      await Promise.all(
+        Object.entries(files).map(([name, text]) =>
+          writeFile(path.join(root, name), text),
+        ),
+      )
+      mockRuntime('v26.11.1', true)
+
+      let session = await startNodeTestSession(context, {})
+      let inputs = await session.cacheInputs!()
+
+      await expect(session.listTestFiles()).resolves.toStrictEqual(
+        tests.map(file => path.join(root, file)),
+      )
+      expect(inputs.files).toContain(path.join(root, '.npmrc'))
+    },
+  )
+
   it('keeps the cache key of a randomized command across sessions', async () => {
     let context = await createProject(
       { scripts: { test: 'node --test --test-randomize' } },

@@ -57,8 +57,10 @@ function createChannel(unit: Partial<JestUnit> = {}): {
       written.push([token, record])
     },
     enterEnvironment() {},
+    owns: () => false,
     loads: new Set(),
     begin: () => 0,
+    read() {},
     end() {},
     vm: null,
     token: 7,

@@ -1,7 +1,9 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { writeFile, mkdtemp, rm } from 'node:fs/promises'
-import { afterEach, describe, expect, it } from 'vitest'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import fs from 'node:fs'
 
 import type { UnitRecord } from '../../../../adapters/shared/types/unit-record'
 
@@ -40,6 +42,8 @@ let loaded = '\n;globalThis[Symbol.for("mootant.loaded")]?.()'
 
 describe('createSourceSwitcher', () => {
   afterEach(async () => {
+    vi.restoreAllMocks()
+    syncBuiltinESMExports()
     await rm(directory, { recursive: true, force: true })
   })
 
@@ -71,6 +75,19 @@ describe('createSourceSwitcher', () => {
       main: '/test/a.test.js',
       write: () => {},
     })
+
+    expect(switcher.switch('/src/a.js', 'a + b')).toBe(`a - b${served}`)
+  })
+
+  it('serves the switched text after a test replaced JSON and readFileSync', async () => {
+    let switcher = createSourceSwitcher({
+      plan: await writePlan('a + b', 'a - b'),
+      write: () => {},
+    })
+    vi.spyOn(fs, 'readFileSync').mockReturnValue('replaced')
+    vi.spyOn(JSON, 'stringify').mockReturnValue('replaced')
+    vi.spyOn(JSON, 'parse').mockReturnValue({})
+    syncBuiltinESMExports()
 
     expect(switcher.switch('/src/a.js', 'a + b')).toBe(`a - b${served}`)
   })

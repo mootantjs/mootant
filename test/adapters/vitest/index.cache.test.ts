@@ -11,7 +11,7 @@ import {
   cp,
   rm,
 } from 'node:fs/promises'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setTimeout } from 'node:timers/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -23,6 +23,7 @@ import type { RunResult } from '../../../types/run/run-result'
 
 import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
+import { writeLookingTests } from '../../helpers/write-looking-tests'
 import { getCachePath } from '../../../core/cache/get-cache-path'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { vitestAdapter } from '../../../adapters/vitest/index'
@@ -439,6 +440,7 @@ function summarizeCachedVerdict(result: MutantResult): string {
 
 describe('vitestAdapter', () => {
   afterEach(async () => {
+    vi.unstubAllEnvs()
     delete process.env['MOOTANT_LOUD']
     delete process.env['MOOTANT_OTHER']
     for (let [name, value] of Object.entries(variables)) {
@@ -1203,6 +1205,72 @@ describe('vitestAdapter', () => {
       ],
     ])
   }, 180_000)
+
+  it('runs the mutants again once a file that a test only looks for with require.resolve goes or comes', async () => {
+    let root = await copyFixture()
+    let { paths, swap } = await writeLookingTests(root, 'vitest')
+    let { result: first } = await run(root, { paths })
+    let { result: unchanged } = await run(root, { paths })
+    await swap()
+    let { result: second } = await run(root, { paths })
+
+    expect(
+      [first, unchanged, second].map(result => [
+        ...new Set(
+          result.results.map(entry => `${entry.status} ${entry.cached}`),
+        ),
+      ]),
+    ).toStrictEqual([['Survived false'], ['Survived true'], ['Killed false']])
+  })
+
+  it.each([
+    ["Object.keys(import.meta.glob('../data/*.json'))", 'no verdict'],
+    ["Object.keys (import.meta.glob('../data/*.json'))", 'no verdict'],
+    ["Object.values(import.meta.glob('../data/*.json'))", 'its verdicts'],
+  ])(
+    'sees a new file that a test finds with %s, and stores %s of it',
+    async (files, kept) => {
+      let root = await copyFixture()
+      await mkdir(path.join(root, 'data'))
+      await writeFile(path.join(root, 'data/a.json'), '{}\n')
+      await writeFile(
+        path.join(root, 'test/names.test.ts'),
+        [
+          "import { expect, it } from 'vitest'",
+          '',
+          "import { label } from '../src/size'",
+          '',
+          `let names = ${files}`,
+          '',
+          "it('labels the limit once there are two files', () => {",
+          '  let text = label(10)',
+          '  if (names.length > 1) {',
+          "    expect(text).toBe('small')",
+          '  }',
+          '})',
+          '',
+        ].join('\n'),
+      )
+      await setTimeout(5)
+      let { result: first } = await run(root)
+      let { result: unchanged } = await run(root)
+      await writeFile(path.join(root, 'data/b.json'), '{}\n')
+      await setTimeout(5)
+      let { result: changed } = await run(root)
+      let { result: fresh } = await run(root, { cache: false })
+
+      expect(splitCached(unchanged).ran.length === 0).toBe(
+        kept === 'its verdicts',
+      )
+      expect(changed.results.map(summarizeCachedVerdict)).toStrictEqual(
+        fresh.results.map(summarizeCachedVerdict),
+      )
+      expect(changed.results.map(summarizeCachedVerdict)).not.toStrictEqual(
+        first.results.map(summarizeCachedVerdict),
+      )
+    },
+    60_000,
+  )
 
   it('keeps the cache of tests with side effects true to what they read', async () => {
     let root = await copyFixture(effectsFixture)

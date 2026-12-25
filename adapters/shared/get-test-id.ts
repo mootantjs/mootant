@@ -3,6 +3,12 @@ import path from 'node:path'
 import { createDigest } from '../../core/cache/create-digest'
 
 /**
+ * Path relative to the root of the test file whose test got the last id: a unit
+ * gives the ids of all its tests in a row, which may be thousands.
+ */
+let last = { relative: '', root: '', file: '' }
+
+/**
  * Gives the id of a test: a hash of the test file's path relative to the
  * project root, the full name of the test, how many tests of the file had that
  * name before it and the project, if any, so tests with the same name differ
@@ -21,8 +27,11 @@ export function getTestId(
   file: string,
   test: { occurrence: number; project?: string; name: string },
 ): string {
-  let relative = path.relative(root, file).split(path.sep).join('/')
-  let input = [relative, test.name, test.occurrence]
+  if (last.file !== file || last.root !== root) {
+    let relative = path.relative(root, file).split(path.sep).join('/')
+    last = { relative, root, file }
+  }
+  let input = [last.relative, test.name, test.occurrence]
   if (test.project !== undefined && test.project !== '') {
     input.push(test.project)
   }

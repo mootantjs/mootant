@@ -5,7 +5,9 @@ import { getBuiltInAdapters } from '../../cli/get-built-in-adapters'
 import { detectVitest } from '../../adapters/vitest/detect-vitest'
 import { scoreMocha } from '../../adapters/mocha/score-mocha'
 import { scoreJest } from '../../adapters/jest/score-jest'
+import { scoreBun } from '../../adapters/bun/score-bun'
 
+vi.mock(import('../../adapters/bun/score-bun'))
 vi.mock(import('../../adapters/vitest/detect-vitest'))
 vi.mock(import('../../adapters/jest/score-jest'))
 vi.mock(import('../../adapters/mocha/score-mocha'))
@@ -60,13 +62,32 @@ describe('getBuiltInAdapters', () => {
 
     expect(adapter).toMatchObject({ name: 'vitest', batch: true })
   })
-  it('lists Vitest, Jest, Mocha, then node:test, the order of a tie', () => {
+
+  it('lists Bun, Vitest, Jest, Mocha, then node:test, the order of a tie', () => {
     expect(Object.keys(getBuiltInAdapters())).toStrictEqual([
+      'bun',
       'vitest',
       'jest',
       'mocha',
       'node-test',
     ])
+  })
+
+  it('detects Bun with its score', async () => {
+    vi.mocked(scoreBun).mockResolvedValue(2)
+
+    await expect(getBuiltInAdapters()['bun']!.detect('/repo')).resolves.toBe(2)
+    expect(scoreBun).toHaveBeenCalledExactlyOnceWith('/repo')
+  })
+
+  it('loads the Bun adapter with default options', async () => {
+    let adapter = await getBuiltInAdapters()['bun']!.load()
+
+    expect(adapter).toMatchObject({
+      parallelUnits: true,
+      batch: false,
+      name: 'bun',
+    })
   })
 
   it('detects Jest with its score', async () => {

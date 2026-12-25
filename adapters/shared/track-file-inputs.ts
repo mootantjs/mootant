@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs'
 import path from 'node:path'
 
 import type { FileInputTracking } from './types/file-input-tracking'
+import type { FileAccessReceiver } from './track-file-reads'
 
 import { trackFileReads } from './track-file-reads'
 
@@ -27,42 +28,87 @@ let getRealPath = realpathSync
 
 /**
  * Starts recording the files and directories code reads through `node:fs`, and
- * which of them it changed itself: the path it wrote or the directory that path
- * is in. A read counts unless the code wrote that path earlier, since then it
- * reads its own output and not an input, as with a directory `mkdtemp` made or
- * a copy `cp` wrote; anything else in a directory the code made counts, as it
- * may come from what no read names, such as a child process or a link. A path
- * written is taken as given and by the real path of its directory, so a read or
- * a module that names it by that path, as `require` does, is the same.
+ * which of them it changed itself: the path it changed or the directory that
+ * path is in. A read counts unless the code wrote that path as a whole earlier,
+ * since then it reads its own output and not an input, as with a directory
+ * `mkdtemp` made or a copy `cp` wrote; after a write that failed, or that kept
+ * what was there or would have, it still counts. Anything else in a directory
+ * the code made counts, as it may come from what no read names, such as a child
+ * process or a link. A path is taken as given and by the real path of its
+ * directory, so a read or a module that names it by that path, as `require`
+ * does, is the same.
  *
  * @param accept - Tells whether a path counts when it is read.
  * @param added - Receives each path that counts as it is first read, if given.
- * @returns The files read so far, whether a path is one the code wrote, the
- *   function that returns what was read, and the one that stops recording and
- *   returns it.
+ * @param changed - Receives each path that the code is about to change, or
+ *   opens in a way that lets it, by the real path of its directory, but for
+ *   those that `mkdtemp` made and what lies in them, which no other run of the
+ *   code finds; if given.
+ * @returns The files read so far, whether a path is one the code wrote or lies
+ *   in a directory that `mkdtemp` made, the functions that take in a path which
+ *   it reads or changes in another way than through `node:fs`, the function
+ *   that returns what was read, and the one that stops recording and returns
+ *   it.
  */
 export function trackFileInputs(
   accept: (file: string) => boolean,
   added?: (file: string) => void,
+  changed?: (file: string) => void,
 ): FileInputTracking {
   let written = new Set<string>()
   let touched = new Set<string>()
+  let created = new Set<string>()
   let files = new Set<string>()
-  trackFileReads({
-    write: file => {
-      for (let form of [file, getCanonicalPath(file)]) {
-        written.add(form)
-        touched.add(form)
-        touched.add(getDirectory(form))
-      }
-    },
+
+  /**
+   * Notes a path that the code changes.
+   *
+   * @param file - Absolute path.
+   * @returns The path by the real path of its directory.
+   */
+  function touch(file: string): string {
+    let canonical = getCanonicalPath(file)
+    for (let form of [file, canonical]) {
+      touched.add(form).add(getDirectory(form))
+    }
+    return canonical
+  }
+
+  /**
+   * Notes a path that the code wrote as a whole.
+   *
+   * @param file - Absolute path.
+   * @returns The path by the real path of its directory.
+   */
+  function own(file: string): string {
+    let canonical = touch(file)
+    written.add(file).add(canonical)
+    return canonical
+  }
+
+  let receiver: FileAccessReceiver = {
     read: file => {
       if (accept(file) && !written.has(file) && !files.has(file)) {
         files.add(file)
         added?.(file)
       }
     },
-  })
+    change: file => {
+      let canonical = touch(file)
+      if (!isInside(canonical, created)) {
+        changed?.(canonical)
+      }
+    },
+    temporary: file =>
+      created.size > 0 && isInside(getCanonicalPath(file), created),
+    create: directory => {
+      created.add(own(directory))
+    },
+    write: file => {
+      own(file)
+    },
+  }
+  trackFileReads(receiver)
   let tracking: FileInputTracking = {
     list: () => ({
       modified: [...files].filter(file => touched.has(file)).toSorted(),
@@ -73,22 +119,48 @@ export function trackFileInputs(
       return tracking.list()
     },
     owns: file => written.has(file),
+    ...receiver,
     files,
   }
   return tracking
 }
 
 /**
- * Finds the path a file has through the real path of its directory, which a
- * write may name before the file exists.
+ * Finds the path a file has through the real path of the nearest directory
+ * above it that exists, since a write may name the file before it or its
+ * directory does.
  *
  * @param file - Absolute path.
- * @returns The path, or the given one when its directory is missing.
+ * @returns The path, or the given one when no directory above it exists.
  */
 function getCanonicalPath(file: string): string {
-  try {
-    return joinPaths(getRealPath(getDirectory(file)), getName(file))
-  } catch {
-    return file
+  let directory = getDirectory(file)
+  let rest = getName(file)
+  for (;;) {
+    try {
+      return joinPaths(getRealPath(directory), rest)
+    } catch {}
+    if (directory === getDirectory(directory)) {
+      return file
+    }
+    rest = joinPaths(getName(directory), rest)
+    directory = getDirectory(directory)
   }
+}
+
+/**
+ * Tells whether a path is one of some directories or lies in one.
+ *
+ * @param file - Absolute path.
+ * @param directories - Absolute paths of the directories.
+ * @returns Whether it does.
+ */
+function isInside(file: string, directories: ReadonlySet<string>): boolean {
+  let current = file
+  let above = getDirectory(current)
+  while (above !== current && !directories.has(current)) {
+    current = above
+    above = getDirectory(current)
+  }
+  return directories.has(current)
 }

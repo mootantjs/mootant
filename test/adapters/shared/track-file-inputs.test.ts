@@ -1,4 +1,5 @@
 import {
+  appendFileSync,
   writeFileSync,
   readFileSync,
   realpathSync,
@@ -7,6 +8,8 @@ import {
   symlinkSync,
   existsSync,
   mkdirSync,
+  closeSync,
+  openSync,
   cpSync,
 } from 'node:fs'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
@@ -69,6 +72,24 @@ describe('trackFileInputs', () => {
     })
   })
 
+  it('takes in what the code reads and changes in another way than through node:fs', () => {
+    let tracking = trackFileInputs(accept)
+    tracking.read(file('a.json'))
+    tracking.write(file('a.json'))
+    tracking.write(file('own.json'))
+    tracking.read(file('own.json'))
+    tracking.change(file('b.json'))
+    tracking.read(file('b.json'))
+    tracking.read(path.join(tmpdir(), 'mootant-outside-the-filter.json'))
+
+    expect(tracking.owns(file('own.json'))).toBe(true)
+    expect(tracking.owns(file('b.json'))).toBe(false)
+    expect(tracking.stop()).toStrictEqual({
+      modified: [file('a.json'), file('b.json')],
+      files: [file('a.json'), file('b.json')],
+    })
+  })
+
   it('leaves out a path the code wrote before it read it', () => {
     let tracking = trackFileInputs(accept)
     writeFileSync(file('own.json'), '{}')
@@ -76,6 +97,87 @@ describe('trackFileInputs', () => {
 
     expect(tracking.stop()).toStrictEqual({ modified: [], files: [] })
   })
+
+  it.each<[string, (name: string) => void]>([
+    [
+      'a write that failed',
+      name => {
+        expect(() => {
+          writeFileSync(name, '{}', { flag: 'wx' })
+        }).toThrow('EEXIST')
+      },
+    ],
+    [
+      'an append',
+      name => {
+        appendFileSync(name, '')
+      },
+    ],
+    [
+      'a descriptor',
+      name => {
+        closeSync(openSync(name, 'r+'))
+      },
+    ],
+  ])('keeps a file that %s left with what was in it', (_what, use) => {
+    writeFileSync(file('settings.json'), '{}')
+    let tracking = trackFileInputs(accept)
+    use(file('settings.json'))
+    readFileSync(file('settings.json'))
+
+    expect(tracking.owns(file('settings.json'))).toBe(false)
+    expect(tracking.stop()).toStrictEqual({
+      modified: [file('settings.json')],
+      files: [file('settings.json')],
+    })
+  })
+
+  it.each<[string, (place: string) => void]>([
+    [
+      'an append',
+      place => {
+        appendFileSync(place, 'x')
+        readFileSync(place)
+      },
+    ],
+    [
+      'a descriptor for a+',
+      place => {
+        let descriptor = openSync(place, 'a+')
+        readFileSync(descriptor)
+        closeSync(descriptor)
+      },
+    ],
+    [
+      'a new directory',
+      place => {
+        mkdirSync(place, { recursive: true })
+        readdirSync(place)
+      },
+    ],
+    [
+      'a copy of a directory',
+      place => {
+        cpSync(import.meta.dirname, place, { recursive: true })
+        readdirSync(place)
+      },
+    ],
+  ])(
+    'counts a missing path that %s would keep if it were there, but none in a directory mkdtemp made',
+    (_what, use) => {
+      let tracking = trackFileInputs(accept)
+      let temporary = mkdtempSync(file('temp-'))
+      use(path.join(temporary, 'made'))
+      let own = [...tracking.files]
+      use(file('made'))
+
+      expect(own).toStrictEqual([])
+      expect(tracking.stop()).toStrictEqual({
+        modified: [file('made')],
+        files: [file('made')],
+      })
+    },
+  )
 
   it('leaves out a directory mkdtemp made and the copies cp wrote, but not anything else in that directory or what a link leads to', () => {
     writeFileSync(file('fixture.json'), '{}')
@@ -133,7 +235,7 @@ describe('trackFileInputs', () => {
     )
   })
 
-  it('counts a copy that cp made through a link it dereferenced, as its walk of the source does not enter the link', () => {
+  it('counts what a cp that follows links copies from behind one, by the path through the link, and not the copy', () => {
     mkdirSync(file('shared'))
     writeFileSync(file('shared/limits.json'), '{}')
     mkdirSync(file('source'))
@@ -147,7 +249,7 @@ describe('trackFileInputs', () => {
       [
         file('source'),
         file('source/link'),
-        path.join(temporary, 'link/limits.json'),
+        file('source/link/limits.json'),
       ].toSorted(),
     )
   })
@@ -184,6 +286,51 @@ describe('trackFileInputs', () => {
       ],
       modified: [file('destination/deep')],
     })
+  })
+
+  it('tells whether a path lies in a directory mkdtemp made, also by its real path', () => {
+    mkdirSync(file('real'))
+    symlinkSync(file('real'), file('link'))
+    let tracking = trackFileInputs(accept)
+    let before = tracking.temporary(file('real/temp-/a'))
+    let temporary = mkdtempSync(file('link/temp-'))
+    tracking.stop()
+
+    expect(before).toBe(false)
+    expect(
+      [
+        temporary,
+        path.join(temporary, 'a/b.json'),
+        path.join(realpathSync(temporary), 'a/b.json'),
+        `${temporary}-beside`,
+        file('real'),
+      ].map(entry => tracking.temporary(entry)),
+    ).toStrictEqual([true, true, true, false, false])
+  })
+
+  it('hands each path that the code changes to changed, but for a directory mkdtemp made and what lies in it', () => {
+    mkdirSync(file('folder'))
+    let changed: string[] = []
+    let tracking = trackFileInputs(
+      accept,
+      () => {},
+      written => {
+        changed.push(written)
+      },
+    )
+    let temporary = mkdtempSync(file('temp-'))
+    writeFileSync(path.join(temporary, 'a.json'), '{}')
+    writeFileSync(file('folder/a.json'), '{}')
+    tracking.change(file('b.json'))
+    tracking.write(file('c.json'))
+    tracking.stop()
+
+    let real = realpathSync(directory)
+
+    expect([...new Set(changed)].toSorted()).toStrictEqual([
+      path.join(real, 'b.json'),
+      path.join(real, 'folder/a.json'),
+    ])
   })
 
   it('leaves out a directory mkdtemp made by its real path too', () => {
@@ -244,6 +391,9 @@ describe('trackFileInputs', () => {
     }).toThrow()
     let canonical = realpathSync(file('link/helper.js'))
     readFileSync(canonical)
+    let made = path.join(mkdtempSync(file('link/temp-')), 'a/b')
+    mkdirSync(made, { recursive: true })
+    readdirSync(realpathSync(made))
     tracking.stop()
 
     expect(canonical).not.toBe(file('link/helper.js'))
@@ -251,8 +401,25 @@ describe('trackFileInputs', () => {
       [canonical, file('link/helper.js'), file('missing/helper.js')].map(
         entry => tracking.owns(entry),
       ),
-    ).toStrictEqual([true, true, true])
+    ).toStrictEqual([true, true, false])
     expect([...tracking.files]).toStrictEqual([])
+  })
+
+  it('keeps a written path below a root that is missing, as a drive on Windows may be', async () => {
+    vi.resetModules()
+    vi.doMock(import('node:fs'), async importOriginal => ({
+      ...(await importOriginal()),
+      realpathSync: vi.fn().mockImplementation(() => {
+        throw new Error('missing')
+      }) as never,
+    }))
+    let fresh = await import('../../../adapters/shared/track-file-inputs')
+    vi.doUnmock('node:fs')
+    let tracking = fresh.trackFileInputs(() => true)
+    tracking.write(path.resolve('/gone/a.txt'))
+    tracking.stop()
+
+    expect(tracking.owns(path.resolve('/gone/a.txt'))).toBe(true)
   })
 
   it('marks a path read before the code wrote it or its directory', () => {

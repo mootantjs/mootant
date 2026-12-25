@@ -234,6 +234,7 @@ describe('runMutation', () => {
       true,
     )
     expect(Object.keys(getBuiltInAdapters())).toStrictEqual([
+      'bun',
       'vitest',
       'jest',
       'mocha',

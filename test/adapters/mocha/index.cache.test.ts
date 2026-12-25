@@ -30,6 +30,7 @@ import { getDrySnapshotPath } from '../../../core/cache/get-dry-snapshot-path'
 import { readNodeRuntime } from '../../../adapters/shared/read-node-runtime'
 import { writeTimeoutConfig } from '../../helpers/write-timeout-config'
 import { meetsBabelEngines } from '../../helpers/meets-babel-engines'
+import { writeLookingTests } from '../../helpers/write-looking-tests'
 import { createMochaScope } from '../../helpers/create-mocha-scope'
 import { getCachePath } from '../../../core/cache/get-cache-path'
 import { getMochaMajors } from '../../helpers/get-mocha-majors'
@@ -846,6 +847,27 @@ describe('mochaAdapter', { timeout: 300_000 }, () => {
         [';', 'Killed', false],
         ['2', 'Survived', false],
       ],
+    ])
+  })
+
+  it('runs the mutants again once a file that a test only looks for with require.resolve goes or comes', async () => {
+    let root = await createCacheProject('cache')
+    let { paths, swap } = await writeLookingTests(root, null)
+    let { result: first } = await runCached(root, { paths })
+    let { result: unchanged } = await runCached(root, { paths })
+    await swap()
+    let { result: second } = await runCached(root, { paths })
+
+    expect(
+      [first, unchanged, second].map(result => [
+        ...new Set(
+          result.results.map(entry => `${entry.status} ${entry.cached}`),
+        ),
+      ]),
+    ).toStrictEqual([
+      ['Killed false', 'Survived false'],
+      ['Killed true', 'Survived true'],
+      ['Killed false'],
     ])
   })
 

@@ -1,9 +1,8 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { appendFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import type { VitestSessionState } from '../../../adapters/vitest/types/vitest-session-state'
 import type { VitestHeartbeat } from '../../../adapters/vitest/types/vitest-worker'
 import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { IsolatedUnit } from '../../../types/adapter/isolated-plan'
@@ -104,10 +103,7 @@ describe('runPlan', () => {
         state: { onUnhandledError },
         provide: vi.fn(),
       },
-      state: {
-        pool: createVitestSessionState().pool,
-        spawns,
-      } as Partial<VitestSessionState>,
+      state: { ...createVitestSessionState(), spawns },
       context: { workDirectory: directory, onUnitEnd },
     } as never
     let limits = { hitLimit: 1, timeout: 1 }
@@ -121,21 +117,34 @@ describe('runPlan', () => {
     let describeUnit = vi.fn(() => facts)
     let read = { message: 'x', kind: 'late', mutant: null, test: 't' }
 
-    await expect(
-      runPlan(handle, {
-        describe: describeUnit,
-        mode: 'isolated',
-        concurrency: 2,
-        units,
-      }),
-    ).resolves.toStrictEqual({
+    let readRecords = expect.any(Function) as () => []
+    let outcome = await runPlan(handle, {
+      describe: describeUnit,
+      mode: 'isolated',
+      concurrency: 2,
+      units,
+    })
+
+    expect(outcome).toStrictEqual({
       units: [
-        { records: [read], claimed: true, hung: null, pid: 12 },
-        { hung: createBeat(1), records: [read], claimed: true, pid: 13 },
-        { claimed: false, records: [], hung: null, pid: null },
+        { claimed: true, readRecords, hung: null, pid: 12 },
+        { hung: createBeat(1), claimed: true, readRecords, pid: 13 },
+        { claimed: false, readRecords, hung: null, pid: null },
       ],
       error: 'worker died',
     })
+    expect(outcome.units.map(unit => unit.readRecords())).toStrictEqual([
+      [read],
+      [read],
+      [],
+    ])
+
+    /**
+     * No records wait in memory: each call reads the file.
+     */
+    await appendFile(path.join(directory, 'out', `${hash}-0.jsonl`), late)
+
+    expect(outcome.units[0]!.readRecords()).toStrictEqual([read, read])
     expect(created).toStrictEqual([
       'a /a.test.ts',
       ' /b.test.ts',
@@ -190,8 +199,8 @@ describe('runPlan', () => {
         projects: [],
         state: {},
       },
-      state: { pool: createVitestSessionState().pool, spawns: new Map() },
       context: { workDirectory: directory, onUnitEnd },
+      state: createVitestSessionState(),
     } as never
     let unit = {
       limits: { load: { hitLimit: 1, timeout: 1 }, tests: [], total: 1 },
@@ -217,8 +226,8 @@ describe('runPlan', () => {
         provide: vi.fn(),
         projects: [],
       },
-      state: { pool: createVitestSessionState().pool, spawns: new Map() },
       context: { workDirectory: directory },
+      state: createVitestSessionState(),
     } as never
 
     await expect(runPlan(handle, { mode: 'batch', units: [] })).rejects.toThrow(

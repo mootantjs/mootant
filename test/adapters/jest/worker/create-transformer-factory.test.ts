@@ -116,9 +116,11 @@ function createChannel(): {
       written.push([token, record])
     },
     enterEnvironment() {},
+    owns: () => false,
     loads: new Set(),
     begin: () => 0,
     unit: null,
+    read() {},
     end() {},
     token: 3,
     vm: null,

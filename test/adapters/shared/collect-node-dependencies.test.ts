@@ -38,6 +38,7 @@ describe('collectNodeDependencies', () => {
           files: [path.join(root, 'data.txt'), 'relative.txt'],
           kind: 'end' as const,
           environment: [],
+          writes: false,
           modified: [],
         },
       ],
@@ -72,6 +73,7 @@ describe('collectNodeDependencies', () => {
     let end = {
       environment: ['*', '___INTERNAL___IS_INSIDE_BABEL_REGISTER_WORKER___'],
       kind: 'end' as const,
+      writes: false,
       modified: [],
       required: [],
       files: [],
@@ -93,7 +95,14 @@ describe('collectNodeDependencies', () => {
     let file = path.join(root, 'a.test.js')
     let text = JSON.stringify([
       { file: path.join(root, 'b.js'), kind: 'load' },
-      { environment: [], modified: [], required: [], kind: 'end', files: [] },
+      {
+        environment: [],
+        writes: false,
+        modified: [],
+        required: [],
+        kind: 'end',
+        files: [],
+      },
     ])
     let cache = {
       paths: new Map<string, string>(),
@@ -136,6 +145,7 @@ describe('collectNodeDependencies', () => {
           { file: path.join(esm, 'm.js'), kind: 'load' },
           {
             environment: [],
+            writes: false,
             modified: [],
             required: [],
             kind: 'end',

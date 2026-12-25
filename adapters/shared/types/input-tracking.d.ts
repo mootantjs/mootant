@@ -15,27 +15,62 @@ export interface InputTracking {
    *   path of a file in `files`.
    * @returns What `stop` returns.
    */
-  follow(receive: (read: { environment: string[]; files: string[] }) => void): {
-    environment: string[]
-    modified: string[]
-    files: string[]
-  }
+  follow(
+    receive: (read: { environment: string[]; files: string[] }) => void,
+  ): ReturnType<InputTracking['stop']>
 
   /**
    * Stops recording what the code reads.
    *
    * @returns Each sorted: the names of the environment variables read, `*` when
    *   the code listed them all, the files read that the code changed itself,
-   *   and the files read.
+   *   and the files read; and what `writes` tells.
    */
-  stop(): { environment: string[]; modified: string[]; files: string[] }
+  stop(): {
+    environment: string[]
+    modified: string[]
+    files: string[]
+    writes: boolean
+  }
 
   /**
-   * Files and directories read so far through `node:fs` that count as inputs
+   * Tells whether an absolute path lies in a directory that `mkdtemp` made for
+   * the code, where nothing is but what the code makes.
+   */
+  temporary(file: string): boolean
+
+  /**
+   * Tells whether the code wrote a path itself (`trackFileInputs`), such as a
+   * module it makes and then loads.
+   */
+  owns(file: string): boolean
+
+  /**
+   * Files and directories read so far that count as inputs
    * (`createInputFilter`), a missing one included, that the code had not
    * written before; the set stays live until `stop`.
    */
   files: ReadonlySet<string>
+
+  /**
+   * Takes in the absolute path of a file or directory that the code is about to
+   * change in another way than through `node:fs`, or opens in a way that lets
+   * it change it later.
+   */
+  change(file: string): void
+
+  /**
+   * Takes in the absolute path of a file or directory at which nothing of what
+   * was there could stay, once the code wrote or removed it in another way than
+   * through `node:fs`.
+   */
+  write(file: string): void
+
+  /**
+   * Takes in the absolute path of a file or directory that the code reads in
+   * another way than through `node:fs`, whether it exists or not.
+   */
+  read(file: string): void
 
   /**
    * `process.env` as Node made it, which reports nothing.
@@ -48,4 +83,10 @@ export interface InputTracking {
    * where no code of the project runs.
    */
   skipped: Set<string>
+
+  /**
+   * Tells whether the code may have changed a path that counts so far, where
+   * another run of it finds what is left (`UnitEndRecord.writes`).
+   */
+  writes(): boolean
 }

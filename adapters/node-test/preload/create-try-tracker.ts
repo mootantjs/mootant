@@ -73,6 +73,11 @@ interface TrackerOptions {
   runtime: MutantRuntime
 
   /**
+   * Tells whether the code changed files so far (`InputTracking.writes`).
+   */
+  writes(): boolean
+
+  /**
    * Time the preload started, from the same clock.
    */
   started: number
@@ -102,7 +107,8 @@ interface TrackerOptions {
  *
  * In an isolated unit with bail, a try that failed after the mutant was reached
  * makes the root `beforeEach` throw for every later test, so node:test skips
- * their bodies, and leaves a bail record; expected failures
+ * their bodies, and leaves a bail record, unless the code changed files by
+ * then, which a later test may put back; expected failures
  * (`NodeTestUnit.expected`) count as passed and never stop the unit.
  *
  * A failed todo test never fails the file, but no hook tells it is todo:
@@ -119,12 +125,12 @@ interface TrackerOptions {
  * error before the test file finished evaluating is a load error. Records are
  * written as things happen; the end record only at the exit.
  *
- * @param options - Runtime, unit, writer and clock.
+ * @param options - Runtime, unit, writer, clock and what the code changed.
  * @returns Tracker that the root `beforeEach`, the error listeners, the marker
  *   of the test file and the exit handler call.
  */
 export function createTryTracker(options: TrackerOptions): TryTracker {
-  let { runtime, started, write, unit, now } = options
+  let { runtime, started, writes, write, unit, now } = options
   let dry = unit.mode === 'dry'
   let outside = dry ? new Set<string>() : null
   let expected = new Set(
@@ -204,7 +210,7 @@ export function createTryTracker(options: TrackerOptions): TryTracker {
     if (failed) {
       failures.push({ error: context.error, seq: entry.seq })
     }
-    if (failed && unit.bail && facts.reached) {
+    if (failed && unit.bail && facts.reached && !writes()) {
       bailed = true
       write({ seq: entry.seq, kind: 'bail' })
     }
@@ -244,7 +250,7 @@ export function createTryTracker(options: TrackerOptions): TryTracker {
         finish(entry)
       }
       ended = []
-      if (bailed) {
+      if (bailed && !writes()) {
         throw createBailError()
       }
       let time = now()

@@ -49,19 +49,20 @@ describe('runIsolated', () => {
     await writeFile(todo, 'test("b")')
     await writeFile(path.join(directory, 'package.json'), '{}')
     let handle: NodeTestHandle = {
+      state: {
+        expected: new Map([[todo, [{ occurrence: 0, name: 'b' }]]]),
+        whole: new Map([[todo, true]]),
+        dependencies: new Map(),
+        modules: new Map(),
+        plan: null,
+        count: 0,
+      },
       context: {
         files: [{ file: '/p/src/a.js', switched: 's', original: 'o' }],
         workDirectory: directory,
         concurrency: null,
         root: directory,
         onUnitEnd,
-      },
-      state: {
-        expected: new Map([[todo, [{ occurrence: 0, name: 'b' }]]]),
-        todo: new Map([[todo, true]]),
-        modules: new Map(),
-        plan: null,
-        count: 0,
       },
       preload: '/m/preload/preload.js',
       checkTypeScript: () => null,
@@ -165,19 +166,20 @@ describe('runIsolated', () => {
     let file = path.join(directory, 'a.test.js')
     await writeFile(file, 'test("a", () => {})')
     let handle: NodeTestHandle = {
+      state: {
+        dependencies: new Map(),
+        expected: new Map(),
+        modules: new Map(),
+        whole: new Map(),
+        plan: null,
+        count: 0,
+      },
       context: {
         workDirectory: directory,
         concurrency: null,
         root: directory,
         files: [],
         onUnitEnd,
-      },
-      state: {
-        expected: new Map(),
-        modules: new Map(),
-        todo: new Map(),
-        plan: null,
-        count: 0,
       },
       preload: '/m/preload/preload.js',
       checkTypeScript: () => null,
@@ -228,9 +230,10 @@ describe('runIsolated', () => {
     await writeFile(file, 'test("a", () => {})')
     let handle: NodeTestHandle = {
       state: {
+        dependencies: new Map(),
         expected: new Map(),
         modules: new Map(),
-        todo: new Map(),
+        whole: new Map(),
         plan: null,
         count: 0,
       },
@@ -305,9 +308,10 @@ describe('runIsolated', () => {
     await writeFile(file, 'test("a", () => {})')
     let handle: NodeTestHandle = {
       state: {
+        dependencies: new Map(),
         expected: new Map(),
         modules: new Map(),
-        todo: new Map(),
+        whole: new Map(),
         plan: null,
         count: 0,
       },
@@ -382,19 +386,20 @@ describe('runIsolated', () => {
         return createTestProcessOutcome([createNodeTestEnd({ reached: true })])
       })
       let handle: NodeTestHandle = {
+        state: {
+          dependencies: new Map(),
+          expected: new Map(),
+          modules: new Map(),
+          whole: new Map(),
+          plan: null,
+          count: 0,
+        },
         context: {
           workDirectory: directory,
           concurrency: null,
           root: directory,
           parallelUnits,
           files: [],
-        },
-        state: {
-          expected: new Map(),
-          modules: new Map(),
-          todo: new Map(),
-          plan: null,
-          count: 0,
         },
         preload: '/m/preload/preload.js',
         checkTypeScript: () => null,
@@ -432,9 +437,10 @@ describe('runIsolated', () => {
     let file = path.join(directory, 'a.test.js')
     let handle: NodeTestHandle = {
       state: {
+        dependencies: new Map(),
         expected: new Map(),
         modules: new Map(),
-        todo: new Map(),
+        whole: new Map(),
         plan: null,
         count: 0,
       },
@@ -485,11 +491,8 @@ describe('runIsolated', () => {
     expect(
       vi.mocked(runTestFile).mock.calls.map(call => call[1].bail),
     ).toStrictEqual([true, false])
-    expect(
-      result.units[0]!.tests.map(test => [test.failed, test.message]),
-    ).toStrictEqual([
-      [false, null],
-      [false, null],
+    expect(result.units).toMatchObject([
+      { incomplete: null, hookError: null, tests: [] },
     ])
   })
 
@@ -540,9 +543,10 @@ describe('runIsolated', () => {
     })
     let handle: NodeTestHandle = {
       state: {
+        dependencies: new Map(),
         expected: new Map(),
         modules: new Map(),
-        todo: new Map(),
+        whole: new Map(),
         plan: null,
         count: 0,
       },

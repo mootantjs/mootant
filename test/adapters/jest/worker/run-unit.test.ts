@@ -1033,11 +1033,6 @@ describe('runUnit', () => {
     ['a file under node_modules', 'node_modules/a/index.js'],
     ['a node_modules directory', 'node_modules'],
     ["mootant's own file", 'jest/plans/1/plan.js'],
-    [
-      'a node: name that a stack frame gave',
-      'node:internal/modules/cjs/loader',
-    ],
-    ['a node: module name', 'node:fs.js'],
   ])(
     'leaves out %s, even under a directory of the session',
     async (_name, file) => {

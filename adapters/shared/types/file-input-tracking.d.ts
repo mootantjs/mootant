@@ -1,6 +1,5 @@
 /**
- * What code reads through `node:fs` while the tracking runs
- * (`trackFileInputs`).
+ * What code reads while the tracking runs (`trackFileInputs`).
  */
 export interface FileInputTracking {
   /**
@@ -20,6 +19,12 @@ export interface FileInputTracking {
   list(): { modified: string[]; files: string[] }
 
   /**
+   * Tells whether an absolute path lies in a directory that `mkdtemp` made for
+   * the code, where nothing is but what the code makes.
+   */
+  temporary(file: string): boolean
+
+  /**
    * Tells whether the code wrote a path itself, by the path it gave or by the
    * real path of its directory, also after `stop`.
    */
@@ -31,4 +36,24 @@ export interface FileInputTracking {
    * `stop`.
    */
   files: ReadonlySet<string>
+
+  /**
+   * Takes in the absolute path of a file or directory that the code is about to
+   * change in another way than through `node:fs`, or opens in a way that lets
+   * it change it later.
+   */
+  change(file: string): void
+
+  /**
+   * Takes in the absolute path of a file or directory at which nothing of what
+   * was there could stay, once the code wrote or removed it in another way than
+   * through `node:fs`.
+   */
+  write(file: string): void
+
+  /**
+   * Takes in the absolute path of a file or directory that the code reads in
+   * another way than through `node:fs`, whether it exists or not.
+   */
+  read(file: string): void
 }

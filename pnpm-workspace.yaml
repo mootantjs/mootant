@@ -9,6 +9,7 @@ minimumReleaseAgeExclude:
 onlyBuiltDependenciesFile: node_modules/.pnpm-config/@pnpm/plugin-trusted-deps/allow.json
 allowBuilds:
   '@parcel/watcher': false
+  bun: false
   esbuild: false
   simple-git-hooks: true
 

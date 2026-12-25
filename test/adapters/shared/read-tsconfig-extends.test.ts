@@ -40,6 +40,17 @@ describe('readTsconfigExtends', () => {
     await write('shared/package.json', '{ "name": "shared" }')
     await write('node_modules/@tsconfig/node/tsconfig.json', '{}')
     await write('node_modules/@tsconfig/node/package.json', '{}')
+    await write('node_modules/@tsconfig/node/base.jsonc', '{}')
+    await write('node_modules/preset/index.js', '')
+    await write('node_modules/preset/tsconfig.json', '{}')
+    await write('node_modules/code/index.js', '')
+    await write('configs/base.jsonc', '{}')
+    await write('configs/paths.json5', '{}')
+    await write('configs/bare', '{}')
+    await write('configs/web/tsconfig.json', '{}')
+    await write('configs/tsconfig.json', '{}')
+    await write('configs/both.d', '{}')
+    await write('configs/both.d.json', '{}')
     await mkdir(path.join(root, 'node_modules/@company'), { recursive: true })
     await symlink(
       path.join(root, 'shared'),
@@ -90,6 +101,37 @@ describe('readTsconfigExtends', () => {
   })
 
   it.each([
+    ['../configs/base.jsonc', 'configs/base.jsonc'],
+    ['../configs/paths.json5', 'configs/paths.json5'],
+    ['../configs/bare', 'configs/bare'],
+    ['../configs/web', 'configs/web/tsconfig.json'],
+    ['../configs/both.d', 'configs/both.d'],
+    ['../configs', 'configs/tsconfig.json'],
+    ['@tsconfig/node/base.jsonc', 'node_modules/@tsconfig/node/base.jsonc'],
+    ['preset', 'node_modules/preset/tsconfig.json'],
+  ])('finds the file that %s names', async (specifier, found) => {
+    let file = await write(
+      'app/tsconfig.json',
+      JSON.stringify({ extends: specifier }),
+    )
+
+    expect(readTsconfigExtends(file)).toStrictEqual([path.join(root, found)])
+  })
+
+  it('takes the file of the folder above for .. and none for a package that gives only code', async () => {
+    let file = await write('configs/web/child.json', '{ "extends": ".." }')
+
+    expect(readTsconfigExtends(file)).toStrictEqual([
+      path.join(root, 'configs/tsconfig.json'),
+    ])
+    expect(
+      readTsconfigExtends(
+        await write('app/tsconfig.json', '{ "extends": "code" }'),
+      ),
+    ).toStrictEqual([])
+  })
+
+  it.each([
     [
       'a comment after a trailing comma',
       '{\n  "extends": "../configs/base.json", // shared config\n}',
@@ -124,6 +166,18 @@ describe('readTsconfigExtends', () => {
     ],
   ])('reads JSON with %s', async (name, content) => {
     let file = await write(`jsonc/${name.replaceAll(' ', '-')}.json`, content)
+
+    expect(readTsconfigExtends(file)).toStrictEqual([
+      path.join(root, 'configs/base.json'),
+    ])
+  })
+
+  it('leaves out a file that it cannot reach, such as a link to itself', async () => {
+    await symlink('loop.json', path.join(root, 'loop.json'))
+    let file = await write(
+      'tsconfig.json',
+      '{ "extends": ["./loop.json", "./configs/base"] }',
+    )
 
     expect(readTsconfigExtends(file)).toStrictEqual([
       path.join(root, 'configs/base.json'),

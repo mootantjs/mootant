@@ -11,6 +11,7 @@ import { getJestCacheDirectory } from './get-jest-cache-directory'
 import { getJestBaseArguments } from './get-jest-base-arguments'
 import { filterJestArguments } from './filter-jest-arguments'
 import { resolveJestPackages } from './resolve-jest-packages'
+import { findScriptShell } from '../shared/find-script-shell'
 import { getJestCacheInputs } from './get-jest-cache-inputs'
 import { keepTransformReads } from './keep-transform-reads'
 import { writeWorkerSession } from './write-worker-session'
@@ -32,17 +33,19 @@ import { startWorker } from './start-worker'
 import { runDry } from './run-dry'
 
 /**
- * Starts a Jest session: finds the test command and the project's Jest, which
- * must be 29.7 or later before any flag reaches it, filters the flags, reads
- * the resolved configuration, checks it, picks the projects, and starts the
- * host, the project's Jest parked in mootant's runner with global setup done.
- * Variables of mootant's process, the command and the options reach Jest,
- * without those named `MOOTANT_*`. The context's concurrency reaches Jest as
- * `--maxWorkers`, so that a global setup sees it too. `detectOpenHandles` runs
- * a plain Jest serially, and such projects are the ones with shared resources,
- * so with no concurrency it reads as `-i`, while a concurrency, the user's own
- * call, wins with a warning, as it does over `-i`. Dry runs and isolated units
- * go to workers forked with the host's environment, as many at once as Jest's
+ * Starts a Jest session: finds the shell that runs the project's scripts
+ * (`findScriptShell`), the test command, whose globs that shell decides
+ * (`findJestCommand`), and the project's Jest, which must be 29.7 or later
+ * before any flag reaches it, filters the flags, reads the resolved
+ * configuration, checks it, picks the projects, and starts the host, the
+ * project's Jest parked in mootant's runner with global setup done. Variables
+ * of mootant's process, the command and the options reach Jest, without those
+ * named `MOOTANT_*`. The context's concurrency reaches Jest as `--maxWorkers`,
+ * so that a global setup sees it too. `detectOpenHandles` runs a plain Jest
+ * serially, and such projects are the ones with shared resources, so with no
+ * concurrency it reads as `-i`, while a concurrency, the user's own call, wins
+ * with a warning, as it does over `-i`. Dry runs and isolated units go to
+ * workers forked with the host's environment, as many at once as Jest's
  * `maxWorkers`, and their tests print to the console plain Jest gives the
  * project in a run of the whole suite, which the number of test files Jest
  * found has a say in. A kept project gets a warning when ts-jest or
@@ -77,7 +80,8 @@ export async function startJestSession(
 ): Promise<AdapterSession> {
   let { concurrency, root } = context
   let started = Date.now()
-  let command = await findJestCommand(root, options.command)
+  let shell = await findScriptShell(root)
+  let command = await findJestCommand(root, options.command, shell.name)
   let packages = await resolveJestPackages(root)
   let environment = Object.fromEntries(
     Object.entries({
@@ -186,6 +190,7 @@ export async function startJestSession(
   let handle: JestHandle = {
     state: {
       lateTransforms: new Set(),
+      dependencies: new Map(),
       transforms: new Set(),
       outside: new Set(),
       noFacts: new Set(),
@@ -288,6 +293,7 @@ export async function startJestSession(
           }),
           directory: files.directory,
           consoles: handle.consoles,
+          shellFiles: shell.files,
           args: filtered.args,
           root: realRoot,
           packages,

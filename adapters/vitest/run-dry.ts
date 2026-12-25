@@ -34,11 +34,12 @@ import { getFileKey } from './get-file-key'
  * past the file budget plus the timeouts of the file's suite hooks, and reports
  * it in `hung`. A test file that ran only for its computed imports and loaded
  * no related file is left out of the result, unless it failed outside its tests
- * (`dropUnrelated`). Each test file that ends is reported to the context's
- * `onUnitEnd`. Mutant sites the main process evaluated since the session
- * started, such as in a `globalSetup` file, are reported in `outside`. The
- * hashes of the environment variables of each project's workers are kept in the
- * session state for `getCacheInputs`.
+ * (`dropUnrelated`). A test file that passed tells what it depended on only
+ * when all of it is known (`hidePartial`). Each test file that ends is reported
+ * to the context's `onUnitEnd`. Mutant sites the main process evaluated since
+ * the session started, such as in a `globalSetup` file, are reported in
+ * `outside`. The hashes of the environment variables of each project's workers
+ * are kept in the session state for `getCacheInputs`.
  *
  * @param handle - Live Vitest instance of the session.
  * @param request - Related files, test files, repeats and whether to serve
@@ -99,12 +100,15 @@ export async function runDry(
       state.environment,
       readEnvironmentHashes(context.workDirectory),
     )
+    let read = await readDryResult(handle, specifications, error)
+    let result = dropUnrelated(read.result, {
+      related: request.related,
+      keys: handle.state.keys,
+      extra,
+    })
+    hidePartial(result, read.partial)
     return {
-      ...dropUnrelated(await readDryResult(handle, specifications, error), {
-        related: request.related,
-        keys: handle.state.keys,
-        extra,
-      }),
+      ...result,
       hung: hung.map(beat => ({
         name: beat.name,
         test: beat.test,
@@ -124,18 +128,23 @@ export async function runDry(
  * record failed to load, with the run's error as its message. The time a file
  * spent outside tries after loading, such as in suite hooks, is its whole time
  * minus loading and its tries. What a test file depended on comes from its end
- * record (`collectDependencies`).
+ * record (`collectDependencies`); it may depend on more when one of its modules
+ * takes only the names of the files `import.meta.glob` finds, as Vite does not
+ * link these files to it. Whether its units run every test, and its modules
+ * that Vite links such files to, are kept for later runs
+ * (`VitestSessionState`).
  *
  * @param handle - Live Vitest instance of the session.
  * @param specifications - Test files that ran.
  * @param error - First unhandled error of the run, or null.
- * @returns Result of the dry run.
+ * @returns Result of the dry run, and those of its test files that may depend
+ *   on more than they tell.
  */
 async function readDryResult(
   handle: VitestHandle,
   specifications: readonly TestSpecification[],
   error: string | null,
-): Promise<Omit<DryRunResult, 'hung'>> {
+): Promise<{ result: Omit<DryRunResult, 'hung'>; partial: Set<DryFile> }> {
   let { context, vitest, state } = handle
   let mismatched = [...state.mismatched].toSorted(compareCodeUnits)
   let outside = [...state.outside].toSorted(compareCodeUnits)
@@ -149,6 +158,7 @@ async function readDryResult(
   )
   let reported = new Set<string>()
   let collecting: [DryFile, Parameters<typeof collectDependencies>[0]][] = []
+  let partial = new Set<DryFile>()
   let files: DryFile[] = []
   let tests: DryTest[] = []
   let outputs = readOutFiles(vitest, context.workDirectory, new Map())
@@ -194,9 +204,20 @@ async function readDryResult(
           file,
         }
         files.push(entry)
+        if (record.writes) {
+          state.whole.add(hash)
+        } else {
+          state.whole.delete(hash)
+        }
         collecting.push([
           entry,
-          { reported: record.dependencies, project: source, tsconfigs, file },
+          {
+            reported: record.dependencies,
+            globs: state.globs,
+            project: source,
+            tsconfigs,
+            file,
+          },
         ])
       }
     }
@@ -206,7 +227,16 @@ async function readDryResult(
   }
   await Promise.all(
     collecting.map(async ([entry, input]) => {
-      entry.dependencies = await collectDependencies(input)
+      let collected = await collectDependencies(input)
+      entry.dependencies = collected?.files ?? null
+      let globs = collected?.globs ?? []
+      let linked = globs.filter(id => state.globs.get(id) === false)
+      let hash = getFileHash(entry.file, entry.project)
+      state.dependencies.set(hash, entry.dependencies)
+      state.linked.set(hash, new Set(linked))
+      if (linked.length < globs.length) {
+        partial.add(entry)
+      }
     }),
   )
   for (let [hash, entry] of entries) {
@@ -215,11 +245,14 @@ async function readDryResult(
     }
   }
   return {
-    tests: tests.toSorted(compareDryEntries),
-    files: files.toSorted(compareDryEntries),
-    mismatched,
-    outside,
-    served,
+    result: {
+      tests: tests.toSorted(compareDryEntries),
+      files: files.toSorted(compareDryEntries),
+      mismatched,
+      outside,
+      served,
+    },
+    partial,
   }
 }
 
@@ -325,6 +358,31 @@ async function findSpecifications(
       selected.has(getSpecificationHash(specification)),
     ),
     extra: new Set(),
+  }
+}
+
+/**
+ * Takes the list of what it depended on from each test file that may depend on
+ * more, so the cache keeps nothing of it. One that failed keeps the list, by
+ * which the core finds the switched file that broke it.
+ *
+ * @param result - Dry run without the test files left out.
+ * @param partial - Test files whose lists are not complete; changed in place.
+ */
+function hidePartial(
+  result: Omit<DryRunResult, 'hung'>,
+  partial: ReadonlySet<DryFile>,
+): void {
+  let failed = new Set(
+    result.tests
+      .filter(({ tries }) => tries[0]!.failed)
+      .map(({ project, file }) => getFileHash(file, project)),
+  )
+  for (let entry of partial) {
+    let { loadFailed, project, file } = entry
+    if (!loadFailed && !failed.has(getFileHash(file, project))) {
+      entry.dependencies = null
+    }
   }
 }
 

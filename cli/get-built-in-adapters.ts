@@ -4,25 +4,39 @@ import { scoreNodeTest } from '../adapters/node-test/score-node-test'
 import { scoreVitest } from '../adapters/vitest/score-vitest'
 import { scoreMocha } from '../adapters/mocha/score-mocha'
 import { scoreJest } from '../adapters/jest/score-jest'
+import { scoreBun } from '../adapters/bun/score-bun'
 
 /**
- * Lists the adapters that come with mootant, in detection order: Vitest, Jest,
- * Mocha, then node:test. Each one is imported only when a run uses it. Vitest
- * is detected when the project's test scripts call it or the project has it in
- * any version; Jest when the test scripts call it, the project depends on it,
- * or its root has a configuration file of Jest or a `jest` key in
- * `package.json`; Mocha when the test scripts call it or ts-mocha, the project
- * depends on it, or its root has an rc file of Mocha or a `mocha` key in
- * `package.json`. Starting the session reports a version mootant does not
- * support, or for Mocha a test script that runs ts-mocha, which mootant does
- * not run. The node:test adapter is detected when the test scripts run
- * node:test, the project depends on better-node-test or borp, or its test files
- * import `node:test`.
+ * Lists the adapters that come with mootant, in detection order: Bun, Vitest,
+ * Jest, Mocha, then node:test. Each one is imported only when a run uses it.
+ * Bun is detected when the project's test scripts call `bun test`, its
+ * `bunfig.toml` has a `[test]` table, or it uses Bun without Vitest, Jest or
+ * Mocha and its test files import `bun:test`; it comes first, as a script that
+ * calls `bun test` tells more than an installed runner. Vitest is detected when
+ * the test scripts call it or the project has it in any version; Jest when the
+ * test scripts call it, the project depends on it, or its root has a
+ * configuration file of Jest or a `jest` key in `package.json`; Mocha when the
+ * test scripts call it or ts-mocha, the project depends on it, or its root has
+ * an rc file of Mocha or a `mocha` key in `package.json`. Starting the session
+ * reports a version mootant does not support, or for Mocha a test script that
+ * runs ts-mocha, which mootant does not run. The node:test adapter is detected
+ * when the test scripts run node:test, the project depends on better-node-test
+ * or borp, or its test files import `node:test`.
  *
  * @returns Adapters by the name `run.runner` uses.
  */
 export function getBuiltInAdapters(): BuiltInAdapters {
   return Object.fromEntries([
+    [
+      'bun',
+      {
+        load: async () => {
+          let { bunAdapter } = await import('../adapters/bun/index')
+          return bunAdapter()
+        },
+        detect: scoreBun,
+      },
+    ],
     [
       'vitest',
       {

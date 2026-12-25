@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { VitestHandle } from '../../../adapters/vitest/types/vitest-session-state'
 import type { VitestHeartbeat } from '../../../adapters/vitest/types/vitest-worker'
 
+import { createUnitOutcome } from '../../helpers/create-unit-outcome'
 import { createTryFacts } from '../../helpers/create-try-facts'
 import { runBatch } from '../../../adapters/vitest/run-batch'
 import { runPlan } from '../../../adapters/vitest/run-plan'
@@ -40,6 +41,7 @@ let end = {
   hookError: null,
   loadError: null,
   reached: false,
+  writes: false,
   modified: [],
   duration: 2,
   covers: [],
@@ -80,39 +82,19 @@ describe('runBatch', () => {
     ]
     vi.mocked(runPlan).mockResolvedValue({
       units: [
-        {
-          records: [
-            { kind: 'test', name: 't', line: 1, tries },
-            { message: 'late', kind: 'late', mutant: 'm', test: 't' },
-            end,
-          ],
-          claimed: true,
-          hung: null,
-          pid: 1,
-        },
-        { hung: createBeat('m', 't'), claimed: true, records: [], pid: 1 },
-        { hung: createBeat(null, null), claimed: true, records: [], pid: 1 },
-        { hung: createBeat('m', null), claimed: true, records: [], pid: 1 },
-        { claimed: false, records: [], hung: null, pid: null },
-        {
-          records: [{ ...end, abandoned: true }],
-          claimed: true,
-          hung: null,
-          pid: 1,
-        },
-        { hung: createBeat('m', 't'), records: [end], claimed: true, pid: 1 },
-        {
-          records: [{ ...end, hookError: 'afterAll boom' }],
-          claimed: true,
-          hung: null,
-          pid: 1,
-        },
-        {
-          records: [{ ...end, dependencies: null }],
-          claimed: true,
-          hung: null,
-          pid: 1,
-        },
+        createUnitOutcome([
+          { kind: 'test', name: 't', line: 1, tries },
+          { message: 'late', kind: 'late', mutant: 'm', test: 't' },
+          end,
+        ]),
+        createUnitOutcome([], { hung: createBeat('m', 't') }),
+        createUnitOutcome([], { hung: createBeat(null, null) }),
+        createUnitOutcome([], { hung: createBeat('m', null) }),
+        createUnitOutcome([], { claimed: false, pid: null }),
+        createUnitOutcome([{ ...end, abandoned: true }]),
+        createUnitOutcome([end], { hung: createBeat('m', 't') }),
+        createUnitOutcome([{ ...end, hookError: 'afterAll boom' }]),
+        createUnitOutcome([{ ...end, dependencies: null }]),
       ],
       error: null,
     })
@@ -171,8 +153,8 @@ describe('runBatch', () => {
 
   it('names the run error of a crashed unit', async () => {
     vi.mocked(runPlan).mockResolvedValue({
-      units: [{ claimed: true, records: [], hung: null, pid: 1 }],
       error: 'Worker forks emitted error.',
+      units: [createUnitOutcome([])],
     })
 
     expect(

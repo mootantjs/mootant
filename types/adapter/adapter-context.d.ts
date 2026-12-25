@@ -25,11 +25,11 @@ export interface AdapterContext {
   /**
    * Files to serve switched. A module whose loaded text differs from `original`
    * (see `resolveSwitchedText`) is served as is and reported in
-   * `DryRunResult.mismatched`. Any module with a query in its id, and any file
-   * not listed, is served as is. The core adds files until the first `dryRun`
-   * and may remove the files that broke tests before repeating it; an adapter
-   * reads the list again at the start of every `dryRun` and drops cached
-   * transforms of removed files.
+   * `DryRunResult.mismatched`. Any file not listed is served as is, and whether
+   * a listed one is switched under an id with a query depends on the adapter.
+   * The core adds files until the first `dryRun` and may remove the files that
+   * broke tests before repeating it; an adapter reads the list again at the
+   * start of every `dryRun` and drops cached transforms of removed files.
    */
   files: readonly SwitchedFile[]
 

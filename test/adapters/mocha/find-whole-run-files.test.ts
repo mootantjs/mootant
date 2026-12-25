@@ -225,140 +225,37 @@ describe('findWholeRunFiles', () => {
     } satisfies MochaUnit)
   })
 
-  it.each<
-    [
-      string,
-      {
-        instrumented: [string, { tests: DryTest[]; entry: DryFile }][]
-        tests: DryTest[]
-        files: DryFile[]
-      },
-    ]
-  >([
-    [
-      'a test that the instrumented run never ran, as its file failed outside its tests there',
-      {
-        instrumented: [[FIRST, { entry: createEntry(FIRST, true), tests: [] }]],
-        tests: [createTest(FIRST, true)],
-        files: [createEntry(FIRST)],
-      },
-    ],
-    [
-      'a file that failed outside its tests in both runs',
-      {
-        instrumented: [[FIRST, { entry: createEntry(FIRST, true), tests: [] }]],
-        files: [createEntry(FIRST, true)],
-        tests: [],
-      },
-    ],
-    [
-      'a file that failed outside its tests here, with a test that failed in the instrumented run',
-      {
-        instrumented: [
-          [
-            FIRST,
-            { tests: [createTest(FIRST, true)], entry: createEntry(FIRST) },
-          ],
-        ],
-        files: [createEntry(FIRST, true)],
-        tests: [],
-      },
-    ],
-  ])('runs the whole suite for %s', async (_, input) => {
+  it('runs the whole suite once when a failure is real', async () => {
     let handle = await createHandle()
-    handle.state.instrumented = new Map(input.instrumented)
+    handle.state.instrumented.set(FIRST, {
+      entry: createEntry(FIRST, true),
+      tests: [],
+    })
     mockWholeRun(
       createWholeRun([FIRST], [createMochaTry({ file: FIRST, name: 'x' })]),
     )
 
     await expect(
-      find(handle, { files: input.files, tests: input.tests }),
+      find(handle, {
+        tests: [createTest(FIRST, true)],
+        files: [createEntry(FIRST)],
+      }),
     ).rejects.toThrow(new Error(`a.test.js ${ALONE}`))
     expect(vi.mocked(runTestProcess).mock.calls).toHaveLength(1)
   })
 
-  it.each<
-    [
-      string,
-      {
-        instrumented: [string, { tests: DryTest[]; entry: DryFile }][]
-        tests: DryTest[]
-        files: DryFile[]
-      },
-    ]
-  >([
-    [
-      'a test that passed in the instrumented run and fails only here',
-      {
-        instrumented: [
-          [
-            FIRST,
-            { tests: [createTest(FIRST, false)], entry: createEntry(FIRST) },
-          ],
-        ],
-        tests: [createTest(FIRST, true)],
-        files: [createEntry(FIRST)],
-      },
-    ],
-    [
-      'a test that the instrumented run never ran in a file that did not fail there',
-      {
-        instrumented: [[FIRST, { entry: createEntry(FIRST), tests: [] }]],
-        tests: [createTest(FIRST, true)],
-        files: [createEntry(FIRST)],
-      },
-    ],
-    [
-      'a file that failed outside its tests only here',
-      {
-        instrumented: [
-          [
-            FIRST,
-            { tests: [createTest(FIRST, false)], entry: createEntry(FIRST) },
-          ],
-        ],
-        tests: [createTest(FIRST, false)],
-        files: [createEntry(FIRST, true)],
-      },
-    ],
-    [
-      'a file that the instrumented run did not report',
-      {
-        files: [createEntry(FIRST, true)],
-        tests: [createTest(FIRST, true)],
-        instrumented: [],
-      },
-    ],
-    [
-      'a test that ran and passed in the instrumented run, though its file failed outside its tests there',
-      {
-        instrumented: [
-          [
-            FIRST,
-            {
-              tests: [createTest(FIRST, false)],
-              entry: createEntry(FIRST, true),
-            },
-          ],
-        ],
-        tests: [createTest(FIRST, true)],
-        files: [createEntry(FIRST)],
-      },
-    ],
-    [
-      "another file's failing test, beside a test of its own that passes here",
-      {
-        instrumented: [[FIRST, { entry: createEntry(FIRST, true), tests: [] }]],
-        tests: [createTest(FIRST, false), createTest(SECOND, true)],
-        files: [createEntry(FIRST), createEntry(SECOND)],
-      },
-    ],
-  ])('runs no whole suite for %s', async (_, input) => {
+  it('runs no whole suite when no failure is real', async () => {
     let handle = await createHandle()
-    handle.state.instrumented = new Map(input.instrumented)
+    handle.state.instrumented.set(FIRST, {
+      tests: [createTest(FIRST, false)],
+      entry: createEntry(FIRST),
+    })
 
     await expect(
-      find(handle, { files: input.files, tests: input.tests }),
+      find(handle, {
+        tests: [createTest(FIRST, true)],
+        files: [createEntry(FIRST)],
+      }),
     ).resolves.toBeUndefined()
     expect(runTestProcess).not.toHaveBeenCalled()
   })

@@ -173,6 +173,10 @@ export async function runDry(
       relates(finish!.reads)
     ) {
       let report = buildDryFile(outcome, { project: project.name, root, file })
+      state.dependencies.set(
+        getTestFileKey(report.entry),
+        report.entry.dependencies ?? null,
+      )
       result.files.push(report.entry)
       result.tests.push(...report.tests)
       if (report.hung !== null) {

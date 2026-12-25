@@ -190,6 +190,15 @@ jobs:
           name: package
           path: test/fixtures/smoke
 
+      - name: Test with Bun
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        working-directory: test/fixtures/smoke/bun
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts ../mootant.tgz
+          npm rebuild bun
+          node ../check.js
+
       - name: Test with Jest
         if: ${{ !cancelled() }}
         timeout-minutes: 5
@@ -289,6 +298,9 @@ jobs:
           - name: Adapters
             report: adapters
             filter: --project unit test/adapters/shared
+          - name: Adapters / Bun
+            report: bun
+            filter: --project unit test/adapters/bun
           - name: Adapters / Jest
             report: jest
             filter: --project unit test/adapters/jest

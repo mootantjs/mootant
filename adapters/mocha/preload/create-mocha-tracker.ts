@@ -147,10 +147,11 @@ interface TestName {
  * in the test or in its `before each` hook ends a test that began, or writes a
  * skipped try that never started, as for a test that Mocha skips without
  * beginning it. In an isolated unit with bail, a failure of a test or hook
- * after the mutant was reached stops the run before its next test. Mocha's
- * failure for an error with nothing to charge does not: Mocha runs on after it,
- * and the core lets no such error of a test file whose dry run had one decide,
- * which leaves the unit to its tests.
+ * after the mutant was reached stops the run before its next test, unless the
+ * code changed files by then, also in the hooks after the failure, which a
+ * later test may put back. Mocha's failure for an error with nothing to charge
+ * does not: Mocha runs on after it, and the core lets no such error of a test
+ * file whose dry run had one decide, which leaves the unit to its tests.
  *
  * At the real `end`, a run of no test under Mocha's `failZero` writes `hook`,
  * as Mocha fails such a run, naming the unit's test file, if it has one,
@@ -171,6 +172,8 @@ interface TestName {
  *   the tracker writes at `done`, and whose count of evaluations in tries and
  *   set of the sites of the open try it keeps.
  * @param options.write - Writer of records.
+ * @param options.writes - Tells whether the code changed files so far
+ *   (`InputTracking.writes`).
  * @param options.list - Prints the failures Mocha collected.
  * @param options.now - Milliseconds from the process's clock, never moved by
  *   fake timers.
@@ -182,6 +185,7 @@ export function createMochaTracker(options: {
   runtime: MutantRuntime
   ending: MochaEnding
   runner: MochaRunner
+  writes(): boolean
   now(): number
   list(): void
 }): () => void {
@@ -190,13 +194,14 @@ export function createMochaTracker(options: {
    */
   type TryRecord = Extract<MochaRecord, { kind: 'try' }>
 
-  let { runtime, runner, ending, write, unit, list, now } = options
+  let { runtime, runner, ending, writes, write, unit, list, now } = options
   let dry = unit.mode === 'dry'
   let outside = runtime.coverage
   let names = new WeakMap<MochaTest, TestName>()
   let written = new WeakMap<MochaTest, TryRecord>()
   let occurrences = new Map<string, number>()
   let current: OpenTry | null = null
+  let stopped = false
   let ended = false
   let done = false
 
@@ -256,11 +261,23 @@ export function createMochaTracker(options: {
 
   /**
    * Stops the run before its next test, in an isolated unit with bail once a
-   * failure came after the mutant was reached.
+   * failure came after the mutant was reached and the code changed no files.
    */
   function bail(): void {
-    if (unit.bail && runtime.reached) {
+    if (unit.bail && runtime.reached && !writes()) {
+      stopped = true
       runner.abort()
+    }
+  }
+
+  /**
+   * Lets the run go on that `bail` stopped, once a hook that ran after the
+   * failure changed files: Mocha has no public way to take an `abort` back.
+   */
+  function resume(): void {
+    if (stopped && writes()) {
+      stopped = false
+      runner._abort = false
     }
   }
 
@@ -408,6 +425,8 @@ export function createMochaTracker(options: {
     }
   })
 
+  runner.on('hook end', resume)
+
   runner.on(
     'fail',
     (
@@ -417,6 +436,7 @@ export function createMochaTracker(options: {
       if (runner.state === 'idle') {
         return
       }
+      resume()
       if (runnable.type === 'test') {
         let test = runnable.retriedTest() ?? runnable
         let earlier = written.get(test)

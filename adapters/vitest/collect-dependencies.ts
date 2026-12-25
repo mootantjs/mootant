@@ -80,11 +80,12 @@ interface GraphEnvironment {
  * not listed, so the files plugins watch for them are in; files under
  * `node_modules` are listed but not followed, as Vite transforms none of the
  * packages Node loads, so what they import is in only when the worker reported
- * it, each with the `package.json` files that decide its format and its `#`
- * imports (`listPackageFiles`) and the `package.json` of its package, which
- * decides what an import of the package resolves to (`getPackageManifest`), as
- * Node, not Vite, resolves and loads what Vitest leaves to it. The test file
- * itself is always in.
+ * it, but for a module of `input.globs`, whose call may find project files;
+ * each with the `package.json` files that decide its format and its `#` imports
+ * (`listPackageFiles`) and the `package.json` of its package, which decides
+ * what an import of the package resolves to (`getPackageManifest`), as Node,
+ * not Vite, resolves and loads what Vitest leaves to it. The test file itself
+ * is always in.
  *
  * @param input - Test file, its project and what its worker reported.
  * @param input.project - Project the test file ran in.
@@ -94,14 +95,17 @@ interface GraphEnvironment {
  *   tell.
  * @param input.tsconfigs - `tsconfig.json` files found before, by directory;
  *   shared by the test files of a run.
- * @returns Absolute paths, sorted, or null without a report.
+ * @param input.globs - Modules with a call of `import.meta.glob`, by id.
+ * @returns Absolute paths, sorted, with the ids of those of the modules that
+ *   are among `input.globs`, or null without a report.
  */
 export async function collectDependencies(input: {
+  globs: Pick<ReadonlySet<string>, 'has'>
   reported: undefined | string[] | null
   tsconfigs: Map<string, string[]>
   project: TestProject
   file: string
-}): Promise<string[] | null> {
+}): Promise<{ globs: string[]; files: string[] } | null> {
   let { reported, project } = input
   if (reported === undefined || reported === null) {
     return null
@@ -120,7 +124,7 @@ export async function collectDependencies(input: {
       return isVirtualModule(candidate)
     }
     files.add(file)
-    return !PACKAGES.test(file)
+    return !PACKAGES.test(file) || input.globs.has(candidate)
   }
   let environments: GraphEnvironment[] = Object.values(
     project.vite.environments,
@@ -169,6 +173,7 @@ export async function collectDependencies(input: {
     }
   }
   await Promise.all(roots)
+  let ids = new Set([...reported, ...[...seen].map(node => node.id ?? '')])
   let packages = new Map<string, string[]>()
   let manifests = [...files].flatMap(file => {
     if (!PACKAGES.test(file)) {
@@ -196,5 +201,8 @@ export async function collectDependencies(input: {
       files.add(tsconfig)
     }
   }
-  return [...files].toSorted(compareCodeUnits)
+  return {
+    globs: [...ids].filter(id => input.globs.has(id)),
+    files: [...files].toSorted(compareCodeUnits),
+  }
 }

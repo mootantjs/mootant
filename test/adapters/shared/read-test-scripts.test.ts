@@ -7,6 +7,7 @@ import {
   readTestScripts,
   readTestChains,
 } from '../../../adapters/shared/read-test-scripts'
+import { parseCommand } from '../../../adapters/shared/parse-command'
 import { KEPT } from '../../../adapters/shared/kept'
 
 /**
@@ -89,6 +90,40 @@ describe('readTestScripts', () => {
     ])
   })
 
+  it('takes a command of Bun for itself rather than for a script of its name, but bun run for the script', async () => {
+    await createProject({
+      scripts: Object.fromEntries([
+        ['test:all', 'bun run check && bun --bun test ./src && bun build x.ts'],
+        ['check', 'bun run --silent build'],
+        ['build', 'tsc'],
+      ]),
+    })
+
+    await expect(readTestScripts(root)).resolves.toStrictEqual([
+      'bun run check && bun --bun test ./src && bun build x.ts',
+      'bun run --silent build',
+      'tsc',
+    ])
+
+    await rm(root, { recursive: true })
+    await createProject({
+      scripts: {
+        'test:all': 'bun --bun build x.ts && bun test unit && bun lint',
+        lint: 'eslint .',
+        test: 'bun ci',
+        unit: 'mocha',
+        build: 'tsc',
+        ci: 'never',
+      },
+    })
+
+    await expect(readTestScripts(root)).resolves.toStrictEqual([
+      'bun ci',
+      'bun --bun build x.ts && bun test unit && bun lint',
+      'eslint .',
+    ])
+  })
+
   it('reads a package.json that starts with a byte order mark', async () => {
     await createProject(`${BYTE_ORDER_MARK}{"scripts":{"test":"vitest run"}}`)
 
@@ -138,10 +173,16 @@ describe('readTestChains', () => {
           ['mocha', '--recursive'],
           ['echo', 'done'],
         ],
+        misread: null,
         passed: null,
         name: 'test',
       },
-      { chain: [['mocha', '--recursive']], name: 'test:unit', passed: null },
+      {
+        chain: [['mocha', '--recursive']],
+        name: 'test:unit',
+        misread: null,
+        passed: null,
+      },
       {
         chain: [
           ['cypress', 'run'],
@@ -150,6 +191,7 @@ describe('readTestChains', () => {
         ],
         name: 'test:e2e',
         passed: 'e2e:a',
+        misread: null,
       },
     ])
   })
@@ -170,6 +212,7 @@ describe('readTestChains', () => {
           ['pnpm', 'run', '/(/'],
           ['yarn', 'exec', 'mocha'],
         ],
+        misread: null,
         passed: null,
         name: 'test',
       },
@@ -197,6 +240,7 @@ describe('readTestChains', () => {
           ],
           ['mocha', `spec/${KEPT}*${KEPT}*/${KEPT}*.js`],
         ],
+        misread: null,
         passed: null,
         name: 'test',
       },
@@ -216,7 +260,12 @@ describe('readTestChains', () => {
     })
 
     await expect(readTestChains(root)).resolves.toStrictEqual([
-      { chain: [['mocha'], ['mocha'], ['lint']], name: 'test', passed: null },
+      {
+        chain: [['mocha'], ['mocha'], ['lint']],
+        misread: 'npm test',
+        passed: null,
+        name: 'test',
+      },
     ])
   })
 
@@ -240,6 +289,7 @@ describe('readTestChains', () => {
           ['H=4', 'mocha'],
           ['tsc'],
         ],
+        misread: null,
         passed: null,
         name: 'test',
       },
@@ -265,6 +315,7 @@ describe('readTestChains', () => {
           ['export', 'A=1'],
           ['mocha'],
         ],
+        misread: null,
         passed: null,
         name: 'test',
       },
@@ -283,7 +334,7 @@ describe('readTestChains', () => {
     })
 
     await expect(readTestChains(root)).resolves.toStrictEqual([
-      { chain: [['mocha']], name: 'test', passed: null },
+      { chain: [['mocha']], misread: null, name: 'test', passed: null },
     ])
   })
 
@@ -301,20 +352,211 @@ describe('readTestChains', () => {
     ['pnpm --silent run unit', null],
     ['yarn unit --', 'unit'],
     ['bun run unit x', 'unit'],
+    ['bun unit x', 'unit'],
     ['run-s unit -- --grep x', 'unit'],
     ['run-s unit -- 2>/dev/null', null],
     ['run-p unit --print-label', null],
     ['npm-run-all unit --', null],
+    ["pnpm unit '<App/>'", 'unit'],
+    ["run-s unit -- '>out'", 'unit'],
   ])(
     'notes whether %s passes arguments to the script it runs',
     async (test, passed) => {
       await createProject({ scripts: { unit: 'mocha', test } })
 
       await expect(readTestChains(root)).resolves.toStrictEqual([
-        { chain: [['mocha']], name: 'test', passed },
+        { chain: [['mocha']], misread: null, name: 'test', passed },
       ])
     },
   )
+
+  it('keeps bun test as a command that runs no script and passes none arguments, but reads bun run test', async () => {
+    await createProject({
+      scripts: {
+        'test:unit': 'CI=1 bun test unit --bail',
+        'test:ci': 'bun run test --bail',
+        test: 'bun test',
+        unit: 'mocha',
+      },
+    })
+
+    await expect(readTestChains(root)).resolves.toStrictEqual([
+      { chain: [['bun', 'test']], misread: null, passed: null, name: 'test' },
+      {
+        chain: [['CI=1', 'bun', 'test', 'unit', '--bail']],
+        name: 'test:unit',
+        misread: null,
+        passed: null,
+      },
+      {
+        chain: [['bun', 'test']],
+        name: 'test:ci',
+        passed: 'test',
+        misread: null,
+      },
+    ])
+  })
+
+  it.each([
+    ["bun run --parallel 'test:*' > log.txt", ['unit', 'unit:deep']],
+    ['bun --sequential run lint test:unit', ['lint', 'unit']],
+    ['bun run --parallel lint', ['lint']],
+    ['bun run --parallel --shell system lint', ['lint']],
+  ])(
+    'reads every word of %s as the name of a script or a pattern of names',
+    async (test, tools) => {
+      await createProject({
+        scripts: {
+          'test:unit:deep': 'unit:deep',
+          'test:unit': 'unit',
+          lint: 'lint',
+          test,
+        },
+      })
+      let [chain] = await readTestChains(root)
+
+      expect(chain).toMatchObject({ misread: null, passed: null })
+      expect(new Set(chain!.chain.flat())).toStrictEqual(new Set(tools))
+    },
+  )
+
+  it('reads a word of such a Bun that names no script as a command line of its own', async () => {
+    await createProject({
+      scripts: {
+        test: `A=1 bun run --parallel unit ./smoke.js "bun test 'a b' && bun run lint" ./scripts/*.ts`,
+        lint: 'oxlint',
+        unit: 'mocha',
+      },
+    })
+
+    await expect(readTestChains(root)).resolves.toStrictEqual([
+      {
+        chain: [
+          ['export', 'A=1'],
+          ['mocha'],
+          ['export', 'A=1'],
+          ['./smoke.js'],
+          ['export', 'A=1'],
+          ['bun', 'test', 'a b'],
+          ['oxlint'],
+          ['export', 'A=1'],
+          ['./scripts/*.ts'],
+        ],
+        misread: null,
+        passed: null,
+        name: 'test',
+      },
+    ])
+  })
+
+  it('goes back to the root after a script that changes the folder', async () => {
+    await createProject({
+      scripts: {
+        test: 'npm run build && npm run lint && mocha',
+        build: 'cd packages/ui && vite build',
+        lint: 'oxlint',
+      },
+    })
+
+    await expect(readTestChains(root)).resolves.toMatchObject([
+      {
+        chain: [
+          ['cd', 'packages/ui'],
+          ['vite', 'build'],
+          ['cd', root],
+          ['oxlint'],
+          ['mocha'],
+        ],
+      },
+    ])
+  })
+
+  it('tells of a line of such a Bun that runs scripts of other packages', async () => {
+    await createProject({
+      scripts: { test: "bun run --sequential 'pnpm -r test' mocha" },
+    })
+
+    await expect(readTestChains(root)).resolves.toStrictEqual([
+      {
+        misread: 'pnpm -r test',
+        chain: [['mocha']],
+        passed: null,
+        name: 'test',
+      },
+    ])
+  })
+
+  it('follows no word of a Bun that runs scripts of other packages', async () => {
+    await createProject({
+      scripts: { test: 'bun run --parallel --filter a lint', lint: 'lint' },
+    })
+
+    await expect(readTestChains(root)).resolves.toMatchObject([
+      { chain: [['bun', 'run', '--parallel', '--filter', 'a', 'lint']] },
+    ])
+  })
+
+  it('keeps a command of Bun that has the name of the script around it', async () => {
+    await createProject({
+      scripts: { test: 'bun audit && bun test', audit: 'bun audit' },
+    })
+
+    await expect(readTestChains(root)).resolves.toStrictEqual([
+      {
+        chain: [
+          ['bun', 'audit'],
+          ['bun', 'test'],
+        ],
+        misread: null,
+        passed: null,
+        name: 'test',
+      },
+    ])
+  })
+
+  it.each([
+    'bun run --workspaces --if-present test',
+    "bun run --filter='*' test",
+    'pnpm -r test',
+    'npm test --workspaces',
+    'cd packages/a && pnpm test',
+    'bun run --cwd=packages/a unit',
+    'bun run -F=a unit',
+    'bun --env-file=.env.ci run unit',
+  ])(
+    'notes %s, which runs scripts of other packages or with other variables',
+    async command => {
+      await createProject({
+        scripts: { test: `${command} && lint`, unit: 'mocha' },
+      })
+      let [chain] = await readTestChains(root)
+
+      expect(chain).toMatchObject({
+        misread: parseCommand(command).at(-1)!.join(' '),
+        passed: null,
+      })
+      expect(chain!.chain.at(-1)).toStrictEqual(['lint'])
+    },
+  )
+
+  it('notes such a command of a script that the test script runs, the first of several', async () => {
+    await createProject({
+      scripts: {
+        mid: 'bun run --bun unit && bun --env-file=a unit && pnpm -r mid',
+        test: 'pnpm run mid && pnpm -r test',
+        unit: 'mocha',
+      },
+    })
+
+    await expect(readTestChains(root)).resolves.toStrictEqual([
+      {
+        misread: 'bun --env-file=a unit',
+        chain: [['mocha'], ['mocha']],
+        passed: null,
+        name: 'test',
+      },
+    ])
+  })
 
   it('notes the first script a command passes arguments to, also through a script it runs', async () => {
     await createProject({
@@ -328,8 +570,13 @@ describe('readTestChains', () => {
     })
 
     await expect(readTestChains(root)).resolves.toStrictEqual([
-      { chain: [['mocha'], ['mocha']], passed: 'unit', name: 'test' },
-      { chain: [['mocha']], name: 'test:outer', passed: 'mid' },
+      {
+        chain: [['mocha'], ['mocha']],
+        passed: 'unit',
+        misread: null,
+        name: 'test',
+      },
+      { chain: [['mocha']], name: 'test:outer', passed: 'mid', misread: null },
     ])
   })
 

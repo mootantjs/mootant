@@ -3,6 +3,7 @@ import type { Mock } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
 
+import type { InputTracking } from '../../../../adapters/shared/types/input-tracking'
 import type { MochaRunner } from '../../../../adapters/mocha/types/mocha-runner'
 import type { MochaEnding } from '../../../../adapters/mocha/types/mocha-ending'
 import type { MochaRecord } from '../../../../adapters/mocha/types/mocha-record'
@@ -86,7 +87,9 @@ let next = createTest(['u'])
  */
 function track(
   runner: FakeRunner,
-  options: Partial<Pick<MochaUnit, 'mode' | 'bail' | 'file'>> & {
+  options: Partial<
+    Pick<MochaUnit, 'mode' | 'bail' | 'file'> & Pick<InputTracking, 'writes'>
+  > & {
     runtime?: MutantRuntime
   } = {},
 ): {
@@ -106,7 +109,7 @@ function track(
     runner: null,
     tried: 0,
   }
-  let { runtime = createTestRuntime(), ...unit } = options
+  let { runtime = createTestRuntime(), writes = () => false, ...unit } = options
   let done = createMochaTracker({
     unit: { mode: 'isolated', bail: false, file: FILE, root: '/p', ...unit },
     write: record => {
@@ -116,6 +119,7 @@ function track(
     runtime,
     runner,
     ending,
+    writes,
     list,
   })
   return { records, ending, clock, list, done }
@@ -136,6 +140,7 @@ function createRunner(
   return Object.assign(new EventEmitter(), {
     abort: vi.fn<() => void>(),
     state: 'idle' as const,
+    _abort: false,
     _opts: {},
     total: 1,
     suite,
@@ -1091,6 +1096,82 @@ describe('createMochaTracker', () => {
       expect(runner.abort).toHaveBeenCalledExactlyOnceWith()
     },
   )
+
+  it('runs the later tests of a unit whose code changed a file, as they may put it back for the next one', () => {
+    let runner = createRunner({ tests: [bailed, next], suites: [] })
+    track(runner, {
+      runtime: createTestRuntime({ reached: true }),
+      writes: () => true,
+      bail: true,
+    })
+    runner.state = 'running'
+    replay(runner, [
+      ['start'],
+      ['test', bailed],
+      ['fail', bailed, new Error('x')],
+    ])
+
+    expect(runner.abort).not.toHaveBeenCalled()
+  })
+
+  it.each<[string, Step, boolean]>([
+    [
+      'a hook that ran later',
+      ['hook end', createHook('"after each" hook')],
+      false,
+    ],
+    [
+      'a hook that ran later and failed',
+      ['fail', createHook('"after each" hook'), new Error('y')],
+      false,
+    ],
+    ['no hook', ['hook end', createHook('"after each" hook')], true],
+  ])(
+    'lets the run go on that it stopped once %s changed a file',
+    (who, step, stops) => {
+      let changed = false
+      let runner = createRunner({ tests: [bailed, next], suites: [] })
+      track(runner, {
+        runtime: createTestRuntime({ reached: true }),
+        writes: () => changed,
+        bail: true,
+      })
+      runner.abort.mockImplementation(() => {
+        runner._abort = true
+      })
+      runner.state = 'running'
+      replay(runner, [
+        ['start'],
+        ['test', bailed],
+        ['fail', bailed, new Error('x')],
+      ])
+
+      expect(runner._abort).toBe(true)
+
+      changed = who !== 'no hook'
+      replay(runner, [step])
+
+      expect(runner._abort).toBe(stops)
+    },
+  )
+
+  it("leaves Mocha's own stop alone", () => {
+    let runner = createRunner({ tests: [bailed, next], suites: [] })
+    track(runner, {
+      runtime: createTestRuntime({ reached: true }),
+      writes: () => true,
+      bail: true,
+    })
+    runner.state = 'running'
+    runner._abort = true
+    replay(runner, [
+      ['start'],
+      ['test', bailed],
+      ['hook end', createHook('"after each" hook')],
+    ])
+
+    expect(runner._abort).toBe(true)
+  })
 
   it.each([
     {

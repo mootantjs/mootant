@@ -17,6 +17,8 @@ import type { MochaUnit } from './types/mocha-unit'
 
 import { collectMochaDependencies } from './collect-mocha-dependencies'
 import { createSpareProcesses } from '../shared/create-spare-processes'
+import { shareDependencies } from '../shared/share-dependencies'
+import { listTellingTries } from '../shared/list-telling-tries'
 import { writeSwitchPlan } from '../shared/write-switch-plan'
 import { getUnitDeadline } from '../shared/get-unit-deadline'
 import { foldLateRecords } from '../shared/fold-late-records'
@@ -45,14 +47,16 @@ interface Lingering {
 /**
  * Executes isolated units, each in a Mocha process of its own with its mutant
  * active from the start, with its hit limit and its own bail: Mocha's run stops
- * before its next test once a test or hook failed after the mutant was reached.
- * The units run with the session's processes at once but never two units of one
- * test file at once, in plan order per file (`runInPool`), unless the context
- * allows parallel units, when every unit has a key of its own. The switched
- * files come from the plan of the session's instrumented dry run, else from one
- * written now. A unit runs in a spare process of its test file when one is
- * ready (`createSpareProcesses`), with none when the session allows none,
- * except right after a unit whose processes outlived it or hung
+ * before its next test once a test or hook failed after the mutant was reached,
+ * unless the code changed files in the dry run of the file or in the unit by
+ * then, since a later test may put back what the next unit needs. The units run
+ * with the session's processes at once but never two units of one test file at
+ * once, in plan order per file (`runInPool`), unless the context allows
+ * parallel units, when every unit has a key of its own. The switched files come
+ * from the plan of the session's instrumented dry run, else from one written
+ * now. A unit runs in a spare process of its test file when one is ready
+ * (`createSpareProcesses`), with none when the session allows none, except
+ * right after a unit whose processes outlived it or hung
  * (`TestProcessOutcome.lingering`): the next unit to start, and the next unit
  * of the same test file, start a process of their own then, so what those
  * processes held is free for as long as a process takes to start, as without
@@ -61,11 +65,12 @@ interface Lingering {
  * after an error. A watchdog stops a unit past its timeout (`getUnitDeadline`),
  * or once Mocha's `done` wrote its end record, `END_GRACE` after that write, as
  * open handles keep a plain run alive after its end. Every unit with facts
- * (`buildIsolatedFacts`) reports them, with what it read, after its end record
- * too (`foldLateRecords`), once its process reached its end with dependencies
- * it can list (`collectMochaDependencies`), to the result and, as it ends, to
- * the context's `onUnitEnd`; a unit without facts is left out of the result,
- * which makes the core plan it once more, and reports only its end.
+ * (`buildIsolatedFacts`) reports them, with the tries that can change its
+ * verdict (`listTellingTries`) and what it read, after its end record too
+ * (`foldLateRecords`), once its process reached its end with dependencies it
+ * can list (`collectMochaDependencies`), to the result and, as it ends, to the
+ * context's `onUnitEnd`; a unit without facts is left out of the result, which
+ * makes the core plan it once more, and reports only its end.
  *
  * @param handle - Live session.
  * @param plan - Units to run.
@@ -118,6 +123,7 @@ export async function runIsolated(
             context.onUnitEnd?.({ unit: index })
             return null
           }
+          facts.tests = listTellingTries(facts)
           let end = outcome.records.find(record => record.kind === 'end')
           let dependencies = collectMochaDependencies({
             reporter: handle.reporter,
@@ -130,7 +136,13 @@ export async function runIsolated(
           facts.inputs =
             end === undefined || dependencies === null ?
               null
-            : { environment: end.environment, dependencies }
+            : {
+                dependencies: shareDependencies(
+                  dependencies,
+                  state.instrumented.get(file)?.entry.dependencies,
+                ),
+                environment: end.environment,
+              }
           context.onUnitEnd?.({ unit: index, facts })
           return facts
         },
@@ -182,11 +194,11 @@ async function runUnit(
         : getUnitDeadline(watch, limits.timeout)
     },
     ...(spare !== undefined && { spare }),
+    bail: handle.state.whole.get(file) !== true,
     mocha: handle.mocha.modules.mocha,
     setup: handle.inspect.setup,
     hitLimit: limits.hitLimit,
     mode: 'isolated',
-    bail: true,
     mutant,
     plan,
     file,

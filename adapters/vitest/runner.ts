@@ -39,6 +39,7 @@ import { writeHeartbeat } from './worker/write-heartbeat'
 import { findHookError } from './worker/find-hook-error'
 import { getHookBudget } from './worker/get-hook-budget'
 import { VALUE_PREFIXES } from './worker/value-prefixes'
+import { trackResolves } from '../shared/track-resolves'
 import { readTryFacts } from './worker/read-try-facts'
 import { captureClock } from '../shared/capture-clock'
 import { importVitest } from './worker/import-vitest'
@@ -160,6 +161,12 @@ interface TestRecord {
   test: RunnerTestCase
 
   /**
+   * Whether the test comes after the last planned one of a batch unit, whose
+   * budget holds nothing for it.
+   */
+  later: boolean
+
+  /**
    * Repetitions in one try: the test's own `repeats` plus one.
    */
   group: number
@@ -180,6 +187,13 @@ const HANG_GRACE = 1000
  * for a hook without a timeout, never stops the worker.
  */
 const MAX_BUDGET = 2 ** 31 - 1
+
+/**
+ * Milliseconds an attempt of a test after the last planned one may take when
+ * the test or a hook of it has no limit: the mutants before it may have left it
+ * waiting for what never comes.
+ */
+const UNLIMITED = 600_000
 
 /**
  * Timers of the worker, captured when the runner loads: before setup files and
@@ -209,21 +223,21 @@ let { builtinEnvironments, TestRunner } = await importVitest()
  * isolated run it claims one unit and keeps its mutant active from the start of
  * loading through the whole file, its teardown included; once a try fails after
  * the mutant was reached, which decides the unit whatever runs next, the tests
- * and suites that have not started are skipped, while hooks of started suites,
- * the cleanup of fixtures and the teardown still run. A unit ends only after
- * the worker's teardown: Vitest cleans up the worker-scoped fixtures, then
- * tears the test environment down; errors of both count as a failed suite hook,
- * and the heartbeat covers both, so a hang there stops the worker. What the
- * code reads is recorded until the unit ends, so files, environment variables
- * and values of `provide` and `define` read in that teardown are inputs of the
- * unit like those its tests read; a teardown step that runs after the unit
- * ended, as the test environment's when the worker's teardown cannot be
- * watched, counts for neither. A test environment other than Vitest's own loads
- * and sets up before the runner exists, out of sight, so its units report no
- * dependencies and are never cached. A unit waits until the worker of the unit
- * before it of the same test file is gone, so a test file never runs twice at
- * once, unless the run is an isolated one with parallel units
- * (`VitestWorkerOptions.parallel`).
+ * and suites that have not started are skipped, unless the code changed files
+ * (`runsWhole`), while hooks of started suites, the cleanup of fixtures and the
+ * teardown still run. A unit ends only after the worker's teardown: Vitest
+ * cleans up the worker-scoped fixtures, then tears the test environment down;
+ * errors of both count as a failed suite hook, and the heartbeat covers both,
+ * so a hang there stops the worker. What the code reads is recorded until the
+ * unit ends, so files, environment variables and values of `provide` and
+ * `define` read in that teardown are inputs of the unit like those its tests
+ * read; a teardown step that runs after the unit ended, as the test
+ * environment's when the worker's teardown cannot be watched, counts for
+ * neither. A test environment other than Vitest's own loads and sets up before
+ * the runner exists, out of sight, so its units report no dependencies and are
+ * never cached. A unit waits until the worker of the unit before it of the same
+ * test file is gone, so a test file never runs twice at once, unless the run is
+ * an isolated one with parallel units (`VitestWorkerOptions.parallel`).
  *
  * Tests the user marked concurrent stay concurrent in isolated units and in a
  * dry run that tries each test once, as in a plain run; a batch run and a dry
@@ -282,7 +296,7 @@ export default class Runner extends TestRunner {
 
   /**
    * Milliseconds the hooks around each test may take by Vitest's own hook
-   * timeouts, by test id; filled in a dry run.
+   * timeouts, by test id; filled in a dry run and in a batch run.
    */
   private readonly hookBudgets = new Map<string, number>()
 
@@ -349,7 +363,9 @@ export default class Runner extends TestRunner {
   private readonly values = new Set<string>()
 
   /**
-   * Ids of the tests that run, or null to run every test.
+   * Ids of the tests of a batch unit up to the last planned one, after which a
+   * test runs only in a unit that runs whole (`runsWhole`); empty without a
+   * unit, and null where every test runs.
    */
   private runnable: Set<string> | null = null
 
@@ -425,7 +441,8 @@ export default class Runner extends TestRunner {
   private concurrent = false
 
   /**
-   * Whether a try ran out of time, so the rest of the unit is skipped.
+   * Whether a try ran out of mootant's time, or in a batch unit of Vitest's, so
+   * the rest of the unit is skipped.
    */
   private abandoned = false
 
@@ -447,8 +464,9 @@ export default class Runner extends TestRunner {
   private outsideHits = 0
 
   /**
-   * Whether a try of an isolated unit failed after the mutant was reached, so
-   * the tests and suites that have not started yet are skipped.
+   * Whether a try of an isolated unit failed after the mutant was reached or
+   * ran out of Vitest's time, so the tests and suites that have not started yet
+   * are skipped, unless the unit runs whole (`runsWhole`).
    */
   private bailed = false
 
@@ -461,6 +479,12 @@ export default class Runner extends TestRunner {
    * Unhandled errors the runner recorded, which numbers the next one.
    */
   private strayCount = 0
+
+  /**
+   * Whether the test file changed files in its dry run
+   * (`VitestPlanFile.whole`).
+   */
+  private whole = false
 
   /**
    * Index of the unit in the run's plan.
@@ -607,6 +631,7 @@ export default class Runner extends TestRunner {
       await waitForTurn(options.directory, { index, hash }, clock)
     }
     this.started = clock.now()
+    this.whole = plan!.whole
     this.unitIndex = plan!.indexes[index]!
     this.outName = `${hash}-${index}`
     this.out = openSync(path.join(out, `${this.outName}.jsonl`), 'a')
@@ -626,13 +651,19 @@ export default class Runner extends TestRunner {
       }
       runtime.hitLimit = unit.limits.load.hitLimit
       this.budget = unit.limits.total
-      this.config.hookTimeout = Math.min(
-        hookTimeout,
-        unit.tests.reduce(
-          (longest, test) => Math.max(longest, test.timeout),
-          unit.limits.load.timeout,
-        ),
-      )
+      /**
+       * The hooks of tests after the last planned one, which a file that runs
+       * whole has, are in no bound of the plan.
+       */
+      if (!this.whole) {
+        this.config.hookTimeout = Math.min(
+          hookTimeout,
+          unit.tests.reduce(
+            (longest, test) => Math.max(longest, test.timeout),
+            unit.limits.load.timeout,
+          ),
+        )
+      }
     }
     this.beat(this.budget, null)
     this.startTracking(false)
@@ -644,22 +675,27 @@ export default class Runner extends TestRunner {
    * outermost `aroundEach` hook, and selects the tests of a batch unit: every
    * test up to the last planned one. An isolated unit runs every test of the
    * file, concurrent tests concurrently. A dry run reads the hook timeouts of
-   * every test and of the file's suite hooks first, for the watchdog.
+   * every test and of the file's suite hooks first, for the watchdog, and a
+   * batch run those of every test, as it may have to go on past the last
+   * planned one (`runsWhole`); that comes before mootant's own hook, which has
+   * no timeout.
    *
    * @param files - Collected test files.
    */
   public onCollected(files: RunnerTestFile[]): void {
     this.loadDuration = clock.now() - this.started
     let { options } = this
+    let { hookTimeout } = this.config
     for (let file of files) {
-      if (options.mode === 'dry') {
-        let { hookTimeout } = this.config
+      if (options.mode !== 'isolated') {
         for (let test of listTests(file)) {
           this.hookBudgets.set(
             test.id,
             getHookBudget(test, hookTimeout, TestRunner.getSuiteHooks),
           )
         }
+      }
+      if (options.mode === 'dry') {
         this.outsideBudget =
           options.timeouts!.file +
           getHookBudget(file, hookTimeout, TestRunner.getSuiteHooks)
@@ -679,8 +715,8 @@ export default class Runner extends TestRunner {
       return
     }
     let tests = files.flatMap(file => listTests(file))
-    let last = tests.findLastIndex(test => this.planned.has(test.id))
-    this.runnable = new Set(tests.slice(0, last + 1).map(test => test.id))
+    let count = tests.findLastIndex(test => this.planned.has(test.id)) + 1
+    this.runnable = new Set(tests.slice(0, count).map(test => test.id))
   }
 
   /**
@@ -690,7 +726,9 @@ export default class Runner extends TestRunner {
    * unplanned test before the last planned one once without a mutant; tests
    * after the last planned one are skipped, and so is every test after a
    * timed-out try or, in an isolated unit, after a try that failed once the
-   * mutant was reached. Each try repeats the test as often as its own `repeats`
+   * mutant was reached. In a unit that runs whole (`runsWhole`) neither the end
+   * of the plan nor a failure skips tests, nor does Vitest's own time limit in
+   * an isolated unit. Each try repeats the test as often as its own `repeats`
    * asks, so Vitest's repeats are multiplied; its `retry` is kept.
    *
    * @param test - Test or suite about to run.
@@ -702,11 +740,10 @@ export default class Runner extends TestRunner {
       return
     }
     let { options } = this
+    let later = this.runnable !== null && !this.runnable.has(test.id)
     if (
       options.mode !== 'dry' &&
-      (this.abandoned ||
-        this.bailed ||
-        (this.runnable !== null && !this.runnable.has(test.id)))
+      (this.abandoned || ((later || this.bailed) && !this.runsWhole()))
     ) {
       test.mode = 'skip'
       return
@@ -725,6 +762,7 @@ export default class Runner extends TestRunner {
       tries: [],
       next: 0,
       group,
+      later,
       plan,
       test,
     })
@@ -857,7 +895,7 @@ export default class Runner extends TestRunner {
   /**
    * Records a test that ended with a skip before a suite's hooks run. After an
    * isolated unit bailed, a suite that has not started is skipped with its
-   * hooks.
+   * hooks, unless the unit runs whole (`runsWhole`).
    *
    * @param suite - Suite about to run.
    */
@@ -865,7 +903,7 @@ export default class Runner extends TestRunner {
     suite: RunnerTestSuite,
   ): Promise<void> {
     this.finishEnded()
-    if (this.bailed) {
+    if (this.bailed && !this.runsWhole()) {
       suite.mode = 'skip'
     }
     await super.onBeforeRunSuite(suite)
@@ -969,13 +1007,11 @@ export default class Runner extends TestRunner {
     record.tries.push(facts)
     this.lastTest = test.id
     this.lastMutant = runtime.active
-    if (mode !== 'dry' && facts.timedOut) {
-      this.abandoned = true
-    }
-    if (mode === 'isolated' && facts.failed && facts.reached) {
-      this.bailed = true
-    }
-    if (mode === 'batch') {
+    if (mode === 'isolated') {
+      this.abandoned ||= current.timedOut
+      this.bailed ||= facts.timedOut || (facts.failed && facts.reached)
+    } else if (mode === 'batch') {
+      this.abandoned ||= facts.timedOut
       if (runtime.active !== null && (facts.failed || facts.timedOut)) {
         this.killed.add(runtime.active)
       }
@@ -983,12 +1019,69 @@ export default class Runner extends TestRunner {
       runtime.hitLimit = this.batch!.limits.load.hitLimit
       runtime.hits = 0
       runtime.reached = false
-    } else if (mode === 'dry') {
+    } else {
       this.routeCoverage()
       if (this.activeCovers.length === 0) {
         this.inside.hits += runtime.hits - this.inside.from
       }
     }
+  }
+
+  /**
+   * Runs one attempt from the outermost `aroundEach` hook. A retry continues
+   * the repetition its failed attempt belonged to, and drops that attempt's
+   * errors, as Vitest only counts the last attempt. Otherwise the attempt ends
+   * a repetition, and a new try starts after the try's last repetition, or
+   * after a try that timed out. A dry run beats with the attempt's budget: the
+   * dry test budget plus the test's own timeout and its hooks' timeouts. So
+   * does a batch run for a test after the last planned one, with those timeouts
+   * or with what the plan has left, whichever is longer. Then the inner hooks
+   * and the test run, and the attempt waits for the next turn of the event
+   * loop, so an unhandled rejection of the attempt lands in its try. A try's
+   * facts are read when the next try starts or the test ends.
+   *
+   * @param test - Test whose attempt begins.
+   * @param runTest - Runs the inner hooks and the test.
+   */
+  private async aroundTry(
+    test: RunnerTestCase,
+    runTest: () => Promise<void>,
+  ): Promise<void> {
+    let record = this.records.get(test)!
+    let { current } = record
+    let retries = test.result!.retryCount ?? 0
+    if (current === null || current.timedOut) {
+      this.startTry(record)
+    } else if (retries > current.retries) {
+      /**
+       * Vitest retries only after an attempt that added an error.
+       */
+      current.attempt = test.result!.errors!.length
+      current.state = undefined
+      current.retries = retries
+    } else if (current.repetitions + 1 === record.group) {
+      this.startTry(record)
+    } else {
+      finishRepetition(current)
+    }
+    let now = clock.now()
+    let { timeout, retry } = test
+    let delay = typeof retry === 'object' ? (retry.delay ?? 0) : 0
+    let limit =
+      (timeout > 0 ? timeout : Infinity) +
+      (this.hookBudgets.get(test.id) ?? 0) +
+      delay
+    if (this.options.mode === 'dry') {
+      record.current!.watch = now + this.options.timeouts!.test + limit
+      this.beatDry(now)
+    } else if (record.later) {
+      let left = this.budget - (now - this.started)
+      this.beat(Math.max(left, limit === Infinity ? UNLIMITED : limit), null)
+    }
+    await runTest()
+    await new Promise<void>(resolve => {
+      clock.setImmediate(resolve)
+    })
   }
 
   /**
@@ -1020,6 +1113,7 @@ export default class Runner extends TestRunner {
         modified: read.modified,
         strays: this.loadStrays,
         unit: this.unitIndex,
+        writes: read.writes,
         booted: this.booted,
         dependencies,
         kind: 'end',
@@ -1040,65 +1134,15 @@ export default class Runner extends TestRunner {
   }
 
   /**
-   * Runs one attempt from the outermost `aroundEach` hook. A retry continues
-   * the repetition its failed attempt belonged to, and drops that attempt's
-   * errors, as Vitest only counts the last attempt. Otherwise the attempt ends
-   * a repetition, and a new try starts after the try's last repetition, or
-   * after a try that timed out. A dry run beats with the attempt's budget: the
-   * dry test budget plus the test's own timeout and its hooks' timeouts. Then
-   * the inner hooks and the test run, and the attempt waits for the next turn
-   * of the event loop, so an unhandled rejection of the attempt lands in its
-   * try. A try's facts are read when the next try starts or the test ends.
-   *
-   * @param test - Test whose attempt begins.
-   * @param runTest - Runs the inner hooks and the test.
-   */
-  private async aroundTry(
-    test: RunnerTestCase,
-    runTest: () => Promise<void>,
-  ): Promise<void> {
-    let record = this.records.get(test)!
-    let { current } = record
-    let retries = test.result!.retryCount ?? 0
-    if (current === null || current.timedOut) {
-      this.startTry(record)
-    } else if (retries > current.retries) {
-      /**
-       * Vitest retries only after an attempt that added an error.
-       */
-      current.attempt = test.result!.errors!.length
-      current.state = undefined
-      current.retries = retries
-    } else if (current.repetitions + 1 === record.group) {
-      this.startTry(record)
-    } else {
-      finishRepetition(current)
-    }
-    if (this.options.mode === 'dry') {
-      let timeout = test.timeout > 0 ? test.timeout : Infinity
-      let now = clock.now()
-      record.current!.watch =
-        now +
-        this.options.timeouts!.test +
-        timeout +
-        this.hookBudgets.get(test.id)!
-      this.beatDry(now)
-    }
-    await runTest()
-    await new Promise<void>(resolve => {
-      clock.setImmediate(resolve)
-    })
-  }
-
-  /**
    * Starts recording the files the test code reads through `node:fs` that count
-   * as inputs, inside the project root or outside it (`createInputFilter`), the
-   * environment variables it reads, the defines of `import.meta` (`trackMeta`)
-   * and the modules the module runner fails to fetch (`trackFailedImports`),
-   * before the test file and its setup files load. The first worker of a
-   * project in a dry run also writes the hashes of the worker's environment
-   * variables, as Vitest set them up, to `env/<hash>.json` of the work
-   * directory, for the main process to tell what the variables read were.
+   * as inputs, inside the project root or outside it (`createInputFilter`),
+   * those it only looks for (`trackResolves`), the environment variables it
+   * reads, the defines of `import.meta` (`trackMeta`) and the modules the
+   * module runner fails to fetch (`trackFailedImports`), before the test file
+   * and its setup files load. The first worker of a project in a dry run also
+   * writes the hashes of the worker's environment variables, as Vitest set them
+   * up, to `env/<hash>.json` of the work directory, for the main process to
+   * tell what the variables read were.
    *
    * @param snapshot - Whether to write the environment of the project.
    */
@@ -1111,6 +1155,7 @@ export default class Runner extends TestRunner {
         ignored: VITEST_VARIABLES,
       },
     )
+    trackResolves(inputs)
     this.inputs = inputs
     this.failed = trackFailedImports(Reflect.get(this, 'moduleRunner'))
     this.trackMeta()
@@ -1185,18 +1230,20 @@ export default class Runner extends TestRunner {
    * @returns What the unit depended on, sorted, or null when it cannot tell,
    *   with the names of the environment variables it read, `*` for all of them,
    *   and of the values (`trackValues`), and the files and directories it read
-   *   and changed itself, both sorted.
+   *   and changed itself, both sorted, and whether it changed any path that
+   *   counts.
    */
   private stopTracking(): {
     dependencies: string[] | null
     environment: string[]
     modified: string[]
+    writes: boolean
   } {
     let dependencies = new Set([
       ...(this.dependencies ?? []),
       ...this.listDependencies(undefined),
     ])
-    let { environment, modified } = this.inputs!.stop()
+    let { environment, modified, writes } = this.inputs!.stop()
     this.inputs = null
     let state = Reflect.get(this, 'workerState') as {
       ctx: { environment: { name: string } }
@@ -1208,6 +1255,38 @@ export default class Runner extends TestRunner {
         : null,
       environment: [...environment, ...this.values].toSorted(),
       modified,
+      writes,
+    }
+  }
+
+  /**
+   * Finishes the last try of a test and writes the test's tries to the out
+   * file, then beats with the time left, to which the time counts that a test
+   * after the last planned one took.
+   *
+   * @param record - Test that ended.
+   */
+  private finishTest(record: TestRecord): void {
+    this.finishTry(record)
+    let { test } = record
+    this.records.delete(test)
+    writeOutRecord(this.out!, {
+      line: test.location?.line ?? null,
+      name: test.fullTestName,
+      tries: record.tries,
+      kind: 'test',
+    })
+    delete test.result!.errors
+    if (record.later) {
+      this.budget += record.tries.reduce(
+        (sum, { duration }) => sum + duration,
+        0,
+      )
+    }
+    if (this.options.mode === 'dry') {
+      this.beatDry()
+    } else {
+      this.beat(this.budget - (clock.now() - this.started), null)
     }
   }
 
@@ -1236,30 +1315,6 @@ export default class Runner extends TestRunner {
       },
       this.beatLength,
     )
-  }
-
-  /**
-   * Finishes the last try of a test and writes the test's tries to the out
-   * file, then beats with the time left.
-   *
-   * @param record - Test that ended.
-   */
-  private finishTest(record: TestRecord): void {
-    this.finishTry(record)
-    let { test } = record
-    this.records.delete(test)
-    writeOutRecord(this.out!, {
-      line: test.location?.line ?? null,
-      name: test.fullTestName,
-      tries: record.tries,
-      kind: 'test',
-    })
-    delete test.result!.errors
-    if (this.options.mode === 'dry') {
-      this.beatDry()
-    } else {
-      this.beat(this.budget - (clock.now() - this.started), null)
-    }
   }
 
   /**
@@ -1372,6 +1427,19 @@ export default class Runner extends TestRunner {
         this.finishTest(record)
       }
     }
+  }
+
+  /**
+   * Tells whether the unit goes on after a failure and past the last planned
+   * test: the code changed files in the dry run of the test file
+   * (`VitestPlanFile.whole`) or in this unit so far, which a later test may put
+   * back for the next unit. Asked before each test and suite that would be
+   * skipped, as a hook may change files after the failure.
+   *
+   * @returns Whether it does.
+   */
+  private runsWhole(): boolean {
+    return this.whole || this.inputs?.writes() === true
   }
 }
 

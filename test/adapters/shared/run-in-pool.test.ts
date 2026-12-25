@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises'
 import { describe, expect, it } from 'vitest'
 
 import { runInPool } from '../../../adapters/shared/run-in-pool'
@@ -50,6 +51,60 @@ describe('runInPool', () => {
     expect(log.slice(0, 2)).toStrictEqual(['start a1', 'start b1'])
     expect(log.indexOf('start a2')).toBeGreaterThan(log.indexOf('end a1'))
   })
+
+  it('starts the first job whose key is free, in the order given, as each slot frees up', async () => {
+    let log: string[] = []
+    let names = ['a1', 'a2', 'a3', 'b1', 'a4', 'c1', 'b2', 'd1', 'c2', 'd2']
+    let ends = new Map<string, () => void>()
+    let run = runInPool(
+      names.map(name => ({
+        run: () =>
+          new Promise<string>(resolve => {
+            log.push(name)
+            ends.set(name, () => {
+              resolve(name)
+            })
+          }),
+        key: name[0]!,
+      })),
+      3,
+    )
+    let started = [log.splice(0).join(' ')]
+    for (let name of ['b1', 'a1', 'c1', 'b2', 'a2', 'c2', 'd1', 'a3', 'd2']) {
+      ends.get(name)!()
+      // eslint-disable-next-line no-await-in-loop -- Each job ends after the one before it.
+      await setImmediate()
+      started.push(log.splice(0).join(' '))
+    }
+    ends.get('a4')!()
+
+    await expect(run).resolves.toStrictEqual(names)
+    expect(started).toStrictEqual([
+      'a1 b1 c1',
+      'b2',
+      'a2',
+      'd1',
+      'c2',
+      'a3',
+      '',
+      'd2',
+      'a4',
+      '',
+    ])
+  })
+
+  it.each([1, 100_000])(
+    'takes a hundred thousand jobs with %i keys in its stride',
+    async keys => {
+      let jobs = Array.from({ length: 100_000 }, (_, index) => ({
+        run: () => Promise.resolve(index),
+        key: String(index % keys),
+      }))
+
+      await expect(runInPool(jobs, 8)).resolves.toStrictEqual([...jobs.keys()])
+    },
+    10_000,
+  )
 
   it('resolves without jobs', async () => {
     await expect(runInPool([], 3)).resolves.toStrictEqual([])

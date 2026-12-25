@@ -6,14 +6,21 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs'
 
+import { walkDirectories } from './walk-directories'
+import { expandBraces } from './expand-braces'
+import { getGlobWalk } from './get-glob-walk'
+import { callThen } from './call-then'
+
 /**
  * Functions of `node:fs` that read a path given first, each with its `Sync`
- * variant and the one of `fs/promises` where they exist; `open` reads only with
- * a read-only flag and writes otherwise, and `glob`, of Node 22 and later,
- * reads the directories its patterns walk.
+ * variant and the one of `fs/promises` where they exist, and `loadEnvFile` of
+ * `process`; `glob`, of Node 22 and later, reads the directories its patterns
+ * walk.
  */
 const READERS = new Set([
   'createReadStream',
+  'loadEnvFile',
+  'openAsBlob',
   'readFile',
   'readdir',
   'opendir',
@@ -22,36 +29,63 @@ const READERS = new Set([
   'lstat',
   'glob',
   'stat',
-  'open',
 ])
 
 /**
- * Functions of `node:fs` that change the paths at the given arguments, with
- * their `Sync` and `fs/promises` variants; `mkdir` changes only the directories
- * it creates, and what `cp` changes is known once it succeeded (`listCopies`).
+ * Functions of `node:fs` that open a path given first by flags, with their
+ * `Sync` and `fs/promises` variants, each with the flags it uses when the call
+ * gives none.
+ */
+const OPENERS: Record<string, string> = {
+  createWriteStream: 'w',
+  appendFile: 'a',
+  writeFile: 'w',
+  open: 'r',
+}
+
+/**
+ * Other functions of `node:fs` that change the paths at the given arguments,
+ * with their `Sync` and `fs/promises` variants; `mkdir` changes only the
+ * directories it creates.
  */
 const WRITERS: Record<string, number[]> = {
-  createWriteStream: [0],
-  appendFile: [0],
-  writeFile: [0],
   rename: [0, 1],
   truncate: [0],
   copyFile: [1],
   symlink: [1],
+  lutimes: [0],
+  lchmod: [0],
+  lchown: [0],
   unlink: [0],
+  utimes: [0],
+  chmod: [0],
+  chown: [0],
   rmdir: [0],
   mkdir: [0],
   link: [1],
   rm: [0],
-  cp: [],
+  cp: [1],
 }
+
+/**
+ * Functions of `node:fs` that leave what is in a file as it is; `truncate`
+ * leaves a part of it with a length above 0.
+ */
+const KEEPERS = new Set([
+  'lutimes',
+  'lchmod',
+  'lchown',
+  'utimes',
+  'chmod',
+  'chown',
+])
 
 /**
  * Functions of `node:fs` that read the path at the first argument besides the
  * paths they change: the source of a copy, a move or a hard link, and the
  * target of a symbolic link, relative to the link's directory.
  */
-const SOURCES = new Set(['copyFile', 'symlink', 'rename', 'link', 'cp'])
+const SOURCES = new Set(['copyFile', 'symlink', 'rename', 'link'])
 
 /**
  * Functions of `node:fs` that make a directory under a name they choose, with
@@ -66,7 +100,7 @@ const CREATORS = new Set(['mkdtempDisposable', 'mkdtemp'])
  * calls of that walk report nothing, as what it reads and changes is reported
  * apart, and the callback of the callback form runs outside it.
  */
-const WALKERS = new Set(['glob', 'cp'])
+const WALKERS = new Set(['rmdir', 'glob', 'cp', 'rm'])
 
 /**
  * Directories a recursive copy of a directory does not walk into for the files
@@ -82,23 +116,45 @@ const SKIPPED = new Set(['.git'])
 const FILTERED_SKIPPED = new Set([...SKIPPED, 'node_modules'])
 
 /**
- * Characters that make a segment of a glob pattern match more than one name.
+ * Bits of the numeric flags of `open`.
  */
-const GLOB_MAGIC = /[!()*+?@[\\\]{}]/u
+const { O_WRONLY, O_CREAT, O_TRUNC, O_RDWR, O_EXCL } = fs.constants
 
 /**
- * Bits of numeric `open` flags that create, empty or append to a file.
+ * Bits by the letters that stand for them in the flags of `open`.
  */
-const WRITE_BITS =
-  fs.constants.O_WRONLY |
-  fs.constants.O_APPEND |
-  fs.constants.O_CREAT |
-  fs.constants.O_TRUNC
+const FLAG_BITS: Partial<Record<string, number>> = {
+  w: O_WRONLY | O_CREAT | O_TRUNC,
+  a: O_WRONLY | O_CREAT,
+  '+': O_RDWR,
+  x: O_EXCL,
+}
+
+/**
+ * Bits that let a call change the file.
+ */
+const CHANGE_BITS = O_WRONLY | O_RDWR | O_CREAT | O_TRUNC
+
+/**
+ * Functions that ignore their path when their options give a descriptor (`fd`).
+ */
+const STREAMS = new Set(['createWriteStream', 'createReadStream'])
 
 /**
  * Global slot of the tracking state of the process.
  */
 const SLOT = Symbol.for('mootant.file-reads')
+
+/**
+ * `Object.hasOwn` as this module loads, since the code it watches may replace
+ * it.
+ */
+let { hasOwn } = Object
+
+/**
+ * `Reflect.apply` as this module loads.
+ */
+let { apply } = Reflect
 
 /**
  * `path.resolve` as this module loads: code it watches may replace it, as a
@@ -126,7 +182,29 @@ let readFileUrl = fileURLToPath
  */
 export interface FileAccessReceiver {
   /**
-   * Receives the absolute path of a file or directory written.
+   * Tells whether an absolute path lies in a directory that `create` got, where
+   * nothing is but what the code makes.
+   */
+  temporary(file: string): boolean
+
+  /**
+   * Receives the absolute path of a directory made under a name of its own, as
+   * `mkdtemp` makes one.
+   */
+  create(directory: string): void
+
+  /**
+   * Receives the absolute path of a file or directory that a call is about to
+   * change, or to open in a way that lets the code change it later, whether the
+   * call then succeeds or not.
+   */
+  change(file: string): void
+
+  /**
+   * Receives the absolute path of a file or directory that a call made, moved,
+   * removed or gave another content as a whole, once it did, but not of one
+   * that the call would have kept if it had been there, unless it lies in a
+   * directory that `create` got.
    */
   write(file: string): void
 
@@ -173,7 +251,14 @@ interface FileSlot {
  */
 interface FileAccess {
   /**
-   * Absolute paths it changes.
+   * Absolute paths it changes, or opens in a way that lets the code change
+   * them.
+   */
+  changed: string[]
+
+  /**
+   * Absolute paths at which nothing of what was there could stay once it
+   * succeeds.
    */
   written: string[]
 
@@ -184,29 +269,57 @@ interface FileAccess {
 }
 
 /**
- * Makes `node:fs` report the paths code reads and writes through it: replaces
+ * Function that reads or changes files.
+ */
+interface FileFunction {
+  /**
+   * The function as Node made it.
+   */
+  original(...parameters: unknown[]): unknown
+
+  /**
+   * Whether a function given last is its callback.
+   */
+  hasCallback: boolean
+
+  /**
+   * Its name, such as `readFileSync`.
+   */
+  name: string
+}
+
+/**
+ * Makes `node:fs` report the paths code reads and changes through it: replaces
  * the functions that read a path (`readFile`, `readdir`, `opendir`, `stat`,
- * `lstat`, `access`, `exists`, `open` and `createReadStream`, in their
- * callback, `Sync` and `fs/promises` forms) and those that change one (write,
- * create, remove, move, copy or link it) with wrappers, once per process, and
- * updates the named exports of the ESM modules `node:fs` and `node:fs/promises`
- * to them. A path is reported before the call, so a missing file counts too.
- * `open` reads unless its flags create, empty or append to the file, as `w`,
- * `a` or `O_CREAT` do; `r+` reads. The source of a copy, a move or a link is
- * read, and so is every file and directory in a directory `cp` copies, outside
- * `.git`, and outside `node_modules` too with a `filter`, whose copies it
- * writes once it succeeded, unless a `filter`, `force: false` or
- * `verbatimSymlinks` may make a copy other than its source (`listCopies`);
- * `mkdir` writes only the directories that did not exist. `mkdtemp` and
- * `mkdtempDisposable` write the directory they made once they give it. A
- * recursive `readdir` or `opendir` reads the directory and every directory in
- * it, each listed by its own names, so adding a file anywhere in the tree
- * changes what was read; `readdir` also reads the directories behind the links
- * it follows. `glob` reads the same of the directory where each pattern's fixed
- * part ends. Calls of `node:fs` that a wrapped function makes while it runs
- * report nothing, and neither do those of the asynchronous work of `glob` and
- * `cp`, but those of their callbacks do. Descriptors and file handles are not
- * paths and are not reported.
+ * `lstat`, `access`, `exists`, `openAsBlob` and `createReadStream`, in their
+ * callback, `Sync` and `fs/promises` forms), those that open one by flags and
+ * those that change one (create, remove, move, copy or link it, or its times
+ * and rights) with wrappers, once per process, and updates the named exports of
+ * the ESM modules `node:fs` and `node:fs/promises` to them. `loadEnvFile` of
+ * `process`, which reads past them, gets a wrapper too. A path read or changed
+ * is reported before the call, so a missing file and a call that fails count
+ * too; a path is written once the call succeeded, and only when nothing of what
+ * was there could stay: `w` empties a file and `wx` wants it missing, but `r+`,
+ * an append, `truncate` to a length, a recursive `mkdir` and new times or
+ * rights keep it. An append and a recursive `mkdir` keep a missing path too, as
+ * another run may find something there, but in a directory that `mkdtemp` made.
+ * Flags with which a call can read what was in the file, such as `r+` and `a+`,
+ * read it. The source of a copy, a move or a link is read, and so is every file
+ * and directory in a directory `cp` copies, outside `.git`, and outside
+ * `node_modules` too with a `filter`; it writes the copies of the files unless
+ * a `filter`, `force: false` or `verbatimSymlinks` may make a copy other than
+ * its source (`getCopyAccess`), and `mkdir` changes only the directories that
+ * did not exist. `mkdtemp` and `mkdtempDisposable` create the directory they
+ * made once they give it. A recursive `readdir` or `opendir` reads the
+ * directory and every directory in it, each listed by its own names, so adding
+ * a file anywhere in the tree changes what was read; `readdir` also reads the
+ * directories behind the links it follows. `glob` reads the same of the
+ * directory where each pattern's fixed part ends. Calls of `node:fs` that a
+ * wrapped function makes while it runs report nothing, and neither do those of
+ * the asynchronous work of `glob`, `cp`, `rm` and `rmdir`, but those of their
+ * callbacks do. Descriptors and file handles are not paths and are not
+ * reported, nor is the path that a stream over a descriptor is given, which it
+ * never opens.
  *
  * @param receiver - Receives the paths while it is the current receiver; the
  *   next call replaces it, and null stops recording.
@@ -227,18 +340,19 @@ export function trackFileReads(receiver: FileAccessReceiver | null): void {
       inside: false,
     }
     global[SLOT] = slot
-    let names = [...READERS, ...Object.keys(WRITERS), ...CREATORS].flatMap(
-      name => [name, `${name}Sync`],
-    )
-    for (let target of [fs, fs.promises]) {
+    let names = [
+      ...Object.keys(OPENERS),
+      ...Object.keys(WRITERS),
+      ...CREATORS,
+      ...READERS,
+    ].flatMap(name => [name, `${name}Sync`])
+    for (let target of [fs, fs.promises, process]) {
       for (let name of names) {
-        let original: unknown = Reflect.get(target, name)
-        if (typeof original === 'function') {
-          Reflect.set(
-            target,
-            name,
-            wrap(original as (...parameters: unknown[]) => unknown, name, slot),
-          )
+        let original = Reflect.get(target, name) as
+          FileFunction['original'] | undefined
+        if (original !== undefined) {
+          let hasCallback = target === fs && !name.endsWith('Sync')
+          Reflect.set(target, name, wrap({ hasCallback, original, name }, slot))
         }
       }
     }
@@ -248,18 +362,19 @@ export function trackFileReads(receiver: FileAccessReceiver | null): void {
 }
 
 /**
- * Wraps a function of `node:fs` so it reports its path argument to the current
- * receiver before it runs.
+ * Wraps a function of `node:fs` so it reports its paths to the current receiver
+ * before it runs, and those it wrote once it succeeded.
  *
- * @param original - Function to wrap.
- * @param name - Its name, such as `readFileSync`.
+ * @param target - Function to wrap.
+ * @param target.hasCallback - Whether a function given last is its callback.
+ * @param target.original - The function as Node made it.
+ * @param target.name - Its name, such as `readFileSync`.
  * @param slot - Tracking state of the process.
  * @returns Wrapper with the properties of the function, such as its
  *   `util.promisify.custom`.
  */
 function wrap(
-  original: (...parameters: unknown[]) => unknown,
-  name: string,
+  { hasCallback, original, name }: FileFunction,
   slot: FileSlot,
 ): (...parameters: unknown[]) => unknown {
   let base = name.replace(/Sync$/u, '')
@@ -289,22 +404,20 @@ function wrap(
             let folder = resolvePath(
               Buffer.isBuffer(given) ? given.toString() : String(given),
             )
-            receiver.write(folder)
+            receiver.create(folder)
           }
         } else {
-          let access = getAccess(base, parameters, slot)
-          for (let file of access.read) {
+          let { changed, written, read } = getAccess(base, parameters, slot)
+          for (let file of read) {
             receiver.read(file)
           }
-          for (let file of access.written) {
-            receiver.write(file)
+          for (let file of changed) {
+            receiver.change(file)
           }
-          let copies =
-            base === 'cp' ? listCopies(parameters, access.read, slot) : []
-          if (copies.length > 0) {
+          if (written.length > 0) {
             after = () => {
-              for (let copy of copies) {
-                receiver.write(copy)
+              for (let file of written) {
+                receiver.write(file)
               }
             }
           }
@@ -317,10 +430,14 @@ function wrap(
      * @param values - Arguments of the call.
      * @returns What the function returns.
      */
-    let call = (values: unknown[]): unknown =>
-      after === null ?
-        original.apply(this, values)
-      : callThen((...given) => original.apply(this, given), values, after)
+    let call = (values: unknown[]): unknown => {
+      if (after === null) {
+        return original.apply(this, values)
+      }
+      return hasCallback ?
+          callThen((...given) => original.apply(this, given), values, after)
+        : callThen(() => original.apply(this, values), [], after)
+    }
     slot.inside = true
     try {
       if (!WALKERS.has(name)) {
@@ -338,335 +455,327 @@ function wrap(
 }
 
 /**
- * Calls a function of `node:fs` and runs what to report once it succeeded: with
- * the value of the `Sync` form, the value of the promise of the `fs/promises`
- * form, or what the callback of the callback form gets. A call that fails
- * reports nothing, and its error reaches the code as it would: the promise
- * given back is one that settles as the function's does, so a rejection nobody
- * handles still is one. Reporting never reaches the code it watches.
- *
- * @param call - Calls the function with some arguments.
- * @param parameters - Arguments of the call.
- * @param after - What to report, with what the function gave.
- * @returns What the function returns, or the promise that settles as its own.
- */
-function callThen(
-  call: (...values: unknown[]) => unknown,
-  parameters: unknown[],
-  after: (value: unknown) => void,
-): unknown {
-  /**
-   * Reports, keeping any error away from the code.
-   *
-   * @param value - What the function gave.
-   */
-  function report(value: unknown): void {
-    try {
-      after(value)
-    } catch {}
-  }
-  let callback = parameters.at(-1)
-  if (typeof callback === 'function') {
-    return call(
-      ...parameters.slice(0, -1),
-      (error: unknown, value: unknown, ...rest: unknown[]) => {
-        if (error === null || error === undefined) {
-          report(value)
-        }
-        return Reflect.apply(callback, undefined, [
-          error,
-          value,
-          ...rest,
-        ]) as unknown
-      },
-    )
-  }
-  /**
-   * Waits for the promise of the function and reports its value.
-   *
-   * @param promise - What the function gave.
-   * @returns The value of the promise; its rejection rejects this too.
-   */
-  async function settle(promise: Promise<unknown>): Promise<unknown> {
-    let value = await promise
-    report(value)
-    return value
-  }
-  let result = call(...parameters)
-  if (result instanceof Promise) {
-    return settle(result)
-  }
-  report(result)
-  return result
-}
-
-/**
- * Lists the directories a recursive listing reads: the path itself, whether it
- * is a directory or not, and every directory in it. A recursive `readdir`
- * follows links to directories, so with `follow` such a link is listed and
- * walked into by its own path, once per real directory, so a loop of links
- * ends; `opendir` and `glob` do not follow links. `node_modules` is listed but
- * not walked into, as a listing of a project would read every installed package
- * then, while the files of packages count where they are read.
- *
- * @param file - Absolute path of the listed directory.
- * @param slot - Tracking state of the process, with the functions as Node made
- *   them.
- * @param follow - Whether the listing follows links to directories.
- * @returns Absolute paths of the directories, the listed path first.
- */
-function walkDirectories(
-  file: string,
-  slot: FileSlot,
-  follow: boolean,
-): string[] {
-  let read = [file]
-  let seen = new Set<string>()
-  let directories = [file]
-  while (directories.length > 0) {
-    let directory = directories.shift()!
-    let entries: Dirent[] = []
-    try {
-      seen.add(slot.original.realpathSync(directory))
-      entries = slot.original.readdirSync(directory, { withFileTypes: true })
-    } catch {}
-    for (let entry of entries) {
-      let child = joinPaths(directory, entry.name)
-      let walked = entry.isDirectory()
-      if (follow && entry.isSymbolicLink()) {
-        try {
-          walked = slot.original.statSync(child).isDirectory()
-          if (walked && seen.has(slot.original.realpathSync(child))) {
-            read.push(child)
-            continue
-          }
-        } catch {}
-      }
-      if (walked) {
-        read.push(child)
-        if (entry.name !== 'node_modules') {
-          directories.push(child)
-        }
-      }
-    }
-  }
-  return read
-}
-
-/**
  * Lists a path a copy reads: a file, or a directory with every file and
- * directory in it, outside the skipped directories; links in it are listed, not
- * followed.
+ * directory in it, outside the skipped directories; links in it are listed, and
+ * followed when the copy does (`dereference`), each link once, however many
+ * paths lead to it, so that a loop of links ends.
  *
  * @param file - Absolute path of the source.
  * @param slot - Tracking state of the process, with the functions as Node made
  *   them.
- * @param skipped - Names of the directories not walked into.
- * @returns Absolute paths, the source first.
+ * @param options - Options of the copy.
+ * @returns Absolute paths, the source first, and which of them are directories.
  */
 function walk(
   file: string,
   slot: FileSlot,
-  skipped: ReadonlySet<string>,
-): string[] {
+  options: { dereference?: unknown; filter?: unknown },
+): { folders: Set<string>; read: string[] } {
+  let skipped = options.filter === undefined ? SKIPPED : FILTERED_SKIPPED
+  let { realpathSync, readdirSync, statSync } = slot.original
   let read = [file]
-  let directories: string[] = []
-  try {
-    if (slot.original.statSync(file).isDirectory()) {
-      directories.push(file)
+  let directories = [file]
+  let folders = new Set<string>()
+  let links = new Set<string>()
+
+  /**
+   * Tells whether a link leads to a directory and was not entered yet, by its
+   * own real place.
+   *
+   * @param directory - Absolute path of the directory that holds it.
+   * @param name - What the directory calls it.
+   * @returns Whether to enter it.
+   */
+  function isNewLink(directory: string, name: string): boolean {
+    try {
+      let link = joinPaths(realpathSync(directory), name)
+      let isNew = !links.has(link) && statSync(link).isDirectory()
+      links.add(link)
+      return isNew
+    } catch {
+      return false
     }
-  } catch {}
+  }
+
   while (directories.length > 0) {
     let directory = directories.shift()!
     let entries: Dirent[] = []
     try {
-      entries = slot.original.readdirSync(directory, { withFileTypes: true })
+      entries = readdirSync(directory, { withFileTypes: true })
+      folders.add(directory)
     } catch {}
     for (let entry of entries) {
       if (!skipped.has(entry.name)) {
         let child = joinPaths(directory, entry.name)
+        let isFollowed = options.dereference === true && entry.isSymbolicLink()
         read.push(child)
-        if (entry.isDirectory()) {
+        if (
+          entry.isDirectory() ||
+          (isFollowed && isNewLink(directory, entry.name))
+        ) {
           directories.push(child)
         }
       }
     }
   }
-  return read
+  return { folders, read }
 }
 
 /**
- * Lists the paths a call of a function of `node:fs` that changes paths reads
- * besides them: the source of a copy, a move or a hard link, with every file
- * and directory in a directory `cp` copies, and the target of a symbolic link,
- * relative to the link's directory.
+ * Finds the paths a call of a function of `node:fs` reads and changes.
  *
- * @param base - Name of the function without `Sync`, such as `copyFile`.
+ * @param base - Name of the function without `Sync`, such as `readFile`.
  * @param parameters - Arguments of the call.
  * @param slot - Tracking state of the process, with the functions as Node made
  *   them.
- * @returns Absolute paths read, none for a function that reads no source.
+ * @returns Paths read and changed, absolute.
  */
-function listSourceReads(
+function getAccess(
   base: string,
   parameters: unknown[],
   slot: FileSlot,
-): string[] {
-  let first = toPath(parameters[0])
-  if (first === null || !SOURCES.has(base)) {
-    return []
+): FileAccess {
+  if (STREAMS.has(base)) {
+    let options = parameters[1] as { fd?: unknown } | undefined | null
+    if ((options?.fd ?? null) !== null) {
+      return { changed: [], written: [], read: [] }
+    }
   }
-  if (base === 'symlink') {
-    let link = toPath(parameters[1])
-    return [
-      link === null || typeof parameters[0] !== 'string' ?
-        first
-      : resolvePath(getDirectory(link), parameters[0]),
-    ]
+  if (hasOwn(OPENERS, base)) {
+    return getOpenAccess(base, parameters, slot)
   }
+  if (READERS.has(base)) {
+    let read =
+      base === 'glob' ?
+        listGlobReads(parameters, slot)
+      : listReads(base, parameters, slot)
+    return { changed: [], written: [], read }
+  }
+  let changed = listChanges(base, parameters, slot)
   if (base === 'cp') {
-    let options: unknown = parameters[2]
-    let filtered =
-      typeof options === 'object' &&
-      options !== null &&
-      Reflect.get(options, 'filter') !== undefined
-    return walk(first, slot, filtered ? FILTERED_SKIPPED : SKIPPED)
+    return { ...getCopyAccess(parameters, slot), changed }
   }
-  return [first]
+  let keeps =
+    base === 'truncate' ? Number(parameters[1]) > 0 : KEEPERS.has(base)
+  let options = parameters[1] as { recursive?: unknown } | undefined | null
+  let written = changed
+  if (keeps || (base === 'mkdir' && options?.recursive === true)) {
+    written = changed.filter(file => isVacant(file, slot))
+  }
+  return { read: listSourceReads(base, parameters), changed, written }
 }
 
 /**
- * Lists what a call of `cp` writes once it succeeds: the destination and each
- * file and directory its walk of the source found, under the destination, but a
- * directory that is there before the call, which the copy merges into and whose
- * other entries stay inputs. None is listed with a `filter`, with `force:
- * false`, which keeps a file that is there, or with `verbatimSymlinks`, which
- * keeps a relative link as it is, so a copy of it may lead elsewhere than the
- * link it copies: what such a call may make other than its source stays an
- * input.
+ * Finds what a call of `cp` reads, its source with every file and directory in
+ * it, and what it writes once it succeeds: each of them under the destination,
+ * but a directory only where nothing is in a directory of the code's own, as
+ * the copy merges into one that is there and whose other entries stay inputs.
+ * It writes none with a `filter`, with `force: false`, which keeps a file that
+ * is there, or with `verbatimSymlinks`, which keeps a relative link as it is,
+ * so a copy of it may lead elsewhere than the link it copies: what such a call
+ * may make other than its source stays an input.
  *
  * @param parameters - Arguments of the call.
- * @param read - What the call reads, the source first (`listSourceReads`).
  * @param slot - Tracking state of the process, with the functions as Node made
  *   them.
  * @returns Absolute paths, taken before the call.
  */
-function listCopies(
+function getCopyAccess(
   parameters: unknown[],
-  read: readonly string[],
   slot: FileSlot,
-): string[] {
-  let [source] = read
+): Omit<FileAccess, 'changed'> {
+  let source = toPath(parameters[0])
+  if (source === null) {
+    return { written: [], read: [] }
+  }
   let destination = toPath(parameters[1])
   let options = (parameters[2] ?? {}) as {
     verbatimSymlinks?: unknown
+    dereference?: unknown
     filter?: unknown
     force?: unknown
   }
+  let { folders, read } = walk(source, slot, options)
   if (
-    source === undefined ||
     destination === null ||
     options.filter !== undefined ||
     options.force === false ||
     options.verbatimSymlinks === true
   ) {
-    return []
+    return { written: [], read }
   }
-  return read
-    .map(file => `${destination}${file.slice(source.length)}`)
-    .filter(copy => {
-      try {
-        return !slot.original.statSync(copy).isDirectory()
-      } catch {
-        return true
-      }
-    })
+  let written = read.flatMap(file => {
+    let copy = `${destination}${file.slice(source.length)}`
+    return folders.has(file) && !isVacant(copy, slot) ? [] : [copy]
+  })
+  return { written, read }
 }
 
 /**
- * Finds the paths a call of a function of `node:fs` reads and changes when the
- * function reads a path given first: `open` changes the path unless its flags
- * leave the file as it is, a recursive `readdir` or `opendir` reads the path
- * and every directory in it, and any other call reads the path.
+ * Lists the directories a call of `glob` reads: those each pattern given as a
+ * string walks, relative to the `cwd` option, or to the working directory of
+ * the process without one. Node takes a backslash in a pattern for a slash on
+ * every system. Which links to directories Node enters depends on its version,
+ * on the pattern and on an option, so all count. Patterns that start in one
+ * directory share one walk.
  *
- * @param base - Name of the function without `Sync`, such as `readFile`.
+ * @param parameters - Arguments of the call.
+ * @param slot - Tracking state of the process, with the functions as Node made
+ *   them.
+ * @returns Absolute paths of the directories.
+ */
+function listGlobReads(parameters: unknown[], slot: FileSlot): string[] {
+  let options = parameters[1] as { cwd?: unknown } | undefined
+  let cwd = typeof options === 'object' ? toPath(options.cwd) : null
+  let depths = new Map<string, number>()
+  for (let pattern of [parameters[0]].flat()) {
+    let alternatives =
+      typeof pattern === 'string' ?
+        expandBraces(pattern.replaceAll('\\', '/'))
+      : []
+    for (let alternative of alternatives) {
+      let { directory, depth } = getGlobWalk(alternative, cwd ?? process.cwd())
+      depths.set(directory, Math.max(depth, depths.get(directory) ?? 0))
+    }
+  }
+  return [...depths].flatMap(([directory, depth]) =>
+    walkDirectories(directory, slot.original, {
+      follow: true,
+      hidden: true,
+      depth,
+    }),
+  )
+}
+
+/**
+ * Reads the flags with which a call of a function of `node:fs` opens a file:
+ * the second argument of `open`, `flags` in the options of `createWriteStream`
+ * and `flag` in those of the others, else the ones the function uses.
+ *
+ * @param base - Name of the function without `Sync`, such as `writeFile`.
+ * @param parameters - Arguments of the call.
+ * @returns Bits of the flags.
+ */
+function readOpenFlags(base: string, parameters: unknown[]): number {
+  /**
+   * Options of a call that opens a file; each function takes one of the two
+   * names of the flags.
+   */
+  interface OpenOptions {
+    flags?: unknown
+    flag?: unknown
+  }
+  let given: unknown
+  if (base === 'open') {
+    ;[, given] = parameters
+  } else if (base === 'createWriteStream') {
+    given = ((parameters[1] ?? {}) as OpenOptions).flags
+  } else {
+    given = ((parameters[2] ?? {}) as OpenOptions).flag
+  }
+  if (typeof given === 'number') {
+    return given
+  }
+  let letters = typeof given === 'string' ? given : OPENERS[base]!
+  let bits = 0
+  for (let letter of letters) {
+    bits |= FLAG_BITS[letter] ?? 0
+  }
+  return bits
+}
+
+/**
+ * Finds what a call of a function of `node:fs` that opens a path by flags does
+ * with it. A file that the call empties or wants missing holds only what the
+ * code writes from then on. So does a missing one that the call makes in a
+ * directory of the code's own; elsewhere another run may find a file there,
+ * which such a call would keep. A stream opens its file only after the call, by
+ * `open`, which then tells what the stream wrote.
+ *
+ * @param base - Name of the function without `Sync`, such as `writeFile`.
  * @param parameters - Arguments of the call.
  * @param slot - Tracking state of the process, with the functions as Node made
  *   them.
  * @returns Paths read and changed, absolute; none when the first argument is no
  *   path, such as a descriptor.
  */
-function getReaderAccess(
+function getOpenAccess(
   base: string,
   parameters: unknown[],
   slot: FileSlot,
 ): FileAccess {
-  let access: FileAccess = { written: [], read: [] }
-  let first = toPath(parameters[0])
-  if (first === null) {
-    return access
+  let file = toPath(parameters[0])
+  if (file === null) {
+    return { changed: [], written: [], read: [] }
   }
-  if (base === 'open' && !isReadOpen(parameters[1])) {
-    access.written.push(first)
-  } else if (
+  let bits = readOpenFlags(base, parameters)
+  let owned =
+    (bits & O_TRUNC) !== 0 ||
+    ((bits & O_CREAT) !== 0 && ((bits & O_EXCL) !== 0 || isVacant(file, slot)))
+  let reads = !owned && (bits & (O_RDWR | O_WRONLY)) !== O_WRONLY
+  return {
+    written: owned && base !== 'createWriteStream' ? [file] : [],
+    changed: (bits & CHANGE_BITS) === 0 ? [] : [file],
+    read: reads ? [file] : [],
+  }
+}
+
+/**
+ * Lists the paths a call of a function of `node:fs` reads that reads a path
+ * given first: a recursive `readdir` or `opendir` reads the path and every
+ * directory in it, and any other call the path; `loadEnvFile` without one reads
+ * `.env`. A name that starts with `node:` is none: what maps a stack asks for
+ * the source of every frame, and Node's own modules have no file.
+ *
+ * @param base - Name of the function without `Sync`, such as `readFile`.
+ * @param parameters - Arguments of the call.
+ * @param slot - Tracking state of the process, with the functions as Node made
+ *   them.
+ * @returns Absolute paths; none when the first argument is no path, such as a
+ *   descriptor.
+ */
+function listReads(
+  base: string,
+  parameters: unknown[],
+  slot: FileSlot,
+): string[] {
+  let given = base === 'loadEnvFile' ? (parameters[0] ?? '.env') : parameters[0]
+  let first = toPath(given)
+  if (first === null || String(given).startsWith('node:')) {
+    return []
+  }
+  if (
     (base === 'readdir' || base === 'opendir') &&
     Boolean(
       (parameters[1] as { recursive?: unknown } | undefined | null)?.recursive,
     )
   ) {
-    access.read.push(...walkDirectories(first, slot, base === 'readdir'))
-  } else {
-    access.read.push(first)
+    return walkDirectories(first, slot.original, {
+      follow: base === 'readdir',
+      hidden: true,
+    })
   }
-  return access
+  return [first]
 }
 
 /**
- * Lists the directories a call of `glob` reads: those each pattern given as a
- * string walks, relative to the `cwd` option, or to the working directory of
- * the process without one.
+ * Lists the paths a call of a function of `node:fs` changes that opens none by
+ * flags: those at the arguments the function changes, where `mkdir` changes
+ * only the directories it creates, the given one first, then each parent that
+ * does not exist yet.
  *
- * @param parameters - Arguments of the call.
- * @param slot - Tracking state of the process, with the functions as Node made
- *   them.
- * @returns Absolute paths of the directories, pattern by pattern.
- */
-function listGlobReads(parameters: unknown[], slot: FileSlot): string[] {
-  let read: string[] = []
-  let patterns = [parameters[0]].flat()
-  let options = parameters[1] as { cwd?: unknown } | undefined
-  let cwd = typeof options === 'object' ? toPath(options.cwd) : null
-  for (let pattern of patterns) {
-    if (typeof pattern === 'string') {
-      read.push(
-        ...walkDirectories(
-          getGlobBase(pattern, cwd ?? process.cwd()),
-          slot,
-          false,
-        ),
-      )
-    }
-  }
-  return read
-}
-
-/**
- * Lists the paths a call of a function of `node:fs` changes: those at the
- * arguments the function changes, where `mkdir` changes only the directories it
- * creates, the given one first, then each parent that does not exist yet.
- *
- * @param base - Name of the function without `Sync`, such as `writeFile`.
+ * @param base - Name of the function without `Sync`, such as `rename`.
  * @param parameters - Arguments of the call.
  * @param slot - Tracking state of the process, with the functions as Node made
  *   them.
  * @returns Absolute paths changed.
  */
-function listWrites(
+function listChanges(
   base: string,
   parameters: unknown[],
   slot: FileSlot,
 ): string[] {
-  let written: string[] = []
+  let changed: string[] = []
   let indexes = WRITERS[base]!
   for (let index of indexes) {
     let file = toPath(parameters[index])
@@ -675,14 +784,14 @@ function listWrites(
     }
     if (base === 'mkdir') {
       while (!slot.original.existsSync(file)) {
-        written.push(file)
+        changed.push(file)
         file = getDirectory(file)
       }
     } else {
-      written.push(file)
+      changed.push(file)
     }
   }
-  return written
+  return changed
 }
 
 /**
@@ -708,76 +817,28 @@ function guardIterator(result: unknown, slot: FileSlot): unknown {
 }
 
 /**
- * Finds the directory a glob pattern walks: where its fixed segments end, one
- * level up for every `..` after them, since each may leave a directory the
- * pattern entered.
+ * Lists the paths a call of a function of `node:fs` that changes paths reads
+ * besides them: the source of a copy, a move or a hard link, and the target of
+ * a symbolic link, relative to the link's directory.
  *
- * @param pattern - Pattern as `fs.glob` takes it, with `/` between segments.
- * @param cwd - Absolute path the pattern is relative to.
- * @returns Absolute path of the directory.
- */
-function getGlobBase(pattern: string, cwd: string): string {
-  let segments = pattern.split('/')
-  let magic = segments.findIndex(segment => GLOB_MAGIC.test(segment))
-  if (magic === -1) {
-    return resolvePath(cwd, pattern)
-  }
-  let base = resolvePath(cwd, segments.slice(0, magic).join('/'))
-  for (let segment of segments.slice(magic)) {
-    if (segment === '..') {
-      base = getDirectory(base)
-    }
-  }
-  return base
-}
-
-/**
- * Finds the paths a call of a function of `node:fs` reads and changes.
- *
- * @param base - Name of the function without `Sync`, such as `readFile`.
+ * @param base - Name of the function without `Sync`, such as `copyFile`.
  * @param parameters - Arguments of the call.
- * @param slot - Tracking state of the process, with the functions as Node made
- *   them.
- * @returns Paths read and changed, absolute.
+ * @returns Absolute paths read, none for a function that reads no source.
  */
-function getAccess(
-  base: string,
-  parameters: unknown[],
-  slot: FileSlot,
-): FileAccess {
-  if (base === 'glob') {
-    return { read: listGlobReads(parameters, slot), written: [] }
+function listSourceReads(base: string, parameters: unknown[]): string[] {
+  let first = toPath(parameters[0])
+  if (first === null || !SOURCES.has(base)) {
+    return []
   }
-  if (READERS.has(base)) {
-    return getReaderAccess(base, parameters, slot)
+  if (base === 'symlink') {
+    let link = toPath(parameters[1])
+    return [
+      link === null || typeof parameters[0] !== 'string' ?
+        first
+      : resolvePath(getDirectory(link), parameters[0]),
+    ]
   }
-  return {
-    read: listSourceReads(base, parameters, slot),
-    written: listWrites(base, parameters, slot),
-  }
-}
-
-/**
- * Makes the callback of the callback form of `glob` or `cp`, the last argument,
- * run outside the work of the function, so its own calls of `node:fs` report as
- * those of the code do.
- *
- * @param parameters - Arguments of the call.
- * @param slot - Tracking state of the process.
- * @returns The arguments, with the callback replaced if there is one.
- */
-function leaveWalk(parameters: unknown[], slot: FileSlot): unknown[] {
-  let callback = parameters.at(-1)
-  if (typeof callback !== 'function') {
-    return parameters
-  }
-  return [
-    ...parameters.slice(0, -1),
-    (...values: unknown[]): unknown =>
-      slot.walking.exit(
-        () => Reflect.apply(callback, undefined, values) as unknown,
-      ),
-  ]
+  return [first]
 }
 
 /**
@@ -797,6 +858,27 @@ function toPath(value: unknown): string | null {
     file = value.toString()
   }
   return file === null ? null : resolvePath(file)
+}
+
+/**
+ * Makes the callback of the callback form of `glob` or `cp`, the last argument,
+ * run outside the work of the function, so its own calls of `node:fs` report as
+ * those of the code do.
+ *
+ * @param parameters - Arguments of the call.
+ * @param slot - Tracking state of the process.
+ * @returns The arguments, with the callback replaced if there is one.
+ */
+function leaveWalk(parameters: unknown[], slot: FileSlot): unknown[] {
+  let callback = parameters.at(-1)
+  if (typeof callback !== 'function') {
+    return parameters
+  }
+  return [
+    ...parameters.slice(0, -1),
+    (...values: unknown[]): unknown =>
+      slot.walking.exit(() => apply(callback, undefined, values) as unknown),
+  ]
 }
 
 /**
@@ -822,15 +904,14 @@ function isUrl(value: unknown): value is URL {
 }
 
 /**
- * Tells whether flags of `open` leave the content of an existing file as it is,
- * so what code reads from it is an input.
+ * Tells whether nothing is at a path in a directory that the code made under a
+ * name of its own, so that no other run finds anything there either.
  *
- * @param flags - Flags argument of `open`.
- * @returns Whether the flags neither create, empty nor append to the file.
+ * @param file - Absolute path.
+ * @param slot - Tracking state of the process, with the functions as Node made
+ *   them, while it has a receiver.
+ * @returns Whether only the code can make something there.
  */
-function isReadOpen(flags: unknown): boolean {
-  if (typeof flags === 'number') {
-    return (flags & WRITE_BITS) === 0
-  }
-  return typeof flags !== 'string' || !/[aw]/u.test(flags)
+function isVacant(file: string, slot: FileSlot): boolean {
+  return slot.receiver!.temporary(file) && !slot.original.existsSync(file)
 }

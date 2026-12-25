@@ -14,9 +14,9 @@ import { listAssignments } from './list-assignments'
  * @param words - Words of the simple command, with what they keep marked.
  * @param exported - `NAME=value` words of each `export` of the script before
  *   it.
- * @returns The variables with their values, the warnings about them, the base
- *   name of the binary and the words after it, still marked, or null when the
- *   words run a script of the package or hold no binary.
+ * @returns The variables with their values, the warnings about them, the binary
+ *   as written, its base name and the words after it, still marked, or null
+ *   when the words run a script of the package or hold no binary.
  */
 export function readSimpleCommand(
   words: readonly string[],
@@ -24,6 +24,7 @@ export function readSimpleCommand(
 ): {
   env: Record<string, string>
   diagnostics: Diagnostic[]
+  binary: string
   rest: string[]
   name: string
 } | null {
@@ -45,6 +46,7 @@ export function readSimpleCommand(
     : -1
   return {
     rest: prefix.rest.filter((_, index) => index !== taken),
+    binary: prefix.binary,
     name: prefix.name,
     diagnostics,
     env,

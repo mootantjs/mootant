@@ -1,13 +1,23 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFile, mkdtemp, rm } from 'node:fs/promises'
-import { describe, expect, it } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { createRecordWriter } from '../../../../adapters/shared/preload/create-record-writer'
 
+/**
+ * Temporary directory of the current test.
+ */
+let directory = ''
+
 describe('createRecordWriter', () => {
+  afterEach(async () => {
+    vi.restoreAllMocks()
+    await rm(directory, { recursive: true, force: true })
+  })
+
   it('appends one JSON line per record to the out file', async () => {
-    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-records-'))
+    directory = await mkdtemp(path.join(tmpdir(), 'mootant-records-'))
     let file = path.join(directory, 'out.jsonl')
     let write = createRecordWriter(file)
     let other = createRecordWriter(file)
@@ -24,7 +34,16 @@ describe('createRecordWriter', () => {
       { file: '/a.js', kind: 'load' },
       null,
     ])
+  })
 
-    await rm(directory, { recursive: true })
+  it('writes the record after a test replaced JSON.stringify', async () => {
+    directory = await mkdtemp(path.join(tmpdir(), 'mootant-records-'))
+    let file = path.join(directory, 'out.jsonl')
+    let write = createRecordWriter(file)
+    let replaced = vi.spyOn(JSON, 'stringify').mockReturnValue('replaced')
+    write({ kind: 'loaded' })
+    replaced.mockRestore()
+
+    await expect(readFile(file, 'utf8')).resolves.toBe('{"kind":"loaded"}\n')
   })
 })

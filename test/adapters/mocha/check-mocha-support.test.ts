@@ -51,7 +51,7 @@ describe('checkMochaSupport', () => {
         },
         {
           message:
-            'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit still stops at its first failure after the mutant is reached.',
+            'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit may still stop at its first failure after the mutant is reached.',
           code: 'config-overridden',
           severity: 'warning',
           column: null,

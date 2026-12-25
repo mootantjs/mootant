@@ -83,8 +83,10 @@ export function createWorkerChannel(): WorkerChannel {
       queue = []
     },
     enterEnvironment() {},
+    owns: () => false,
     loads: new Set(),
     unit: null,
+    read() {},
     vm: null,
     token: 0,
   }

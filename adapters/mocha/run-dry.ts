@@ -40,15 +40,16 @@ import { KEPT_OUTPUT } from './kept-output'
  * loaded one, so a test file that ran to its end without loading one cannot
  * fail the run. A watchdog stops a process past the request's budgets
  * (`getDryDeadline`) and reports it in `hung`, with the time it had and how to
- * give it more (`describeBudget`). The modules of every file that ran are kept
- * for later runs, and so is what an instrumented run reported of each file. A
- * switched file in the `require` cache of a process whose module hooks run in a
- * thread of their own, never served nor found changed, is reported in
- * `unserved` (`listRequiredEsm`). For a global teardown that failed in the unit
- * of a reported file, the session keeps an error, once per message, naming the
- * file, which closing the session gives. When files fail without switched files
- * as they failed with them, the project's whole suite runs once, and the files
- * that pass there stop the run (`findWholeRunFiles`).
+ * give it more (`describeBudget`). The modules of every file that ran, and
+ * whether its units run every test, are kept for later runs, and so is what an
+ * instrumented run reported of each file. A switched file in the `require`
+ * cache of a process whose module hooks run in a thread of their own, never
+ * served nor found changed, is reported in `unserved` (`listRequiredEsm`). For
+ * a global teardown that failed in the unit of a reported file, the session
+ * keeps an error, once per message, naming the file, which closing the session
+ * gives. When files fail without switched files as they failed with them, the
+ * project's whole suite runs once, and the files that pass there stop the run
+ * (`findWholeRunFiles`).
  *
  * @param handle - Live session.
  * @param request - Test files or related files, budgets and whether to serve
@@ -106,6 +107,10 @@ export async function runDry(
     let file = files[index]!
     let modules = listLoadedFiles(outcome.records)
     state.modules.set(file, modules)
+    state.whole.set(
+      file,
+      outcome.records.some(record => record.kind === 'end' && record.writes),
+    )
     if (
       request.files === null &&
       report.hung === null &&

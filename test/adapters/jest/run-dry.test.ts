@@ -130,6 +130,7 @@ function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
   return {
     state: {
       lateTransforms: new Set(),
+      dependencies: new Map(),
       transforms: new Set(),
       noFacts: new Set(),
       outside: new Set(),

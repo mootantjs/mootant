@@ -46,7 +46,8 @@ interface SpawnerSlot {
   /**
    * Whether code made the promisified form of `execFile` or `exec` before the
    * functions were wrapped: Node keeps it and hands it out again, and it starts
-   * processes with the variables of the process without the wrappers.
+   * processes with the variables of the process without the wrappers. Never in
+   * Bun, which gives both functions such a form itself.
    */
   early: boolean
 
@@ -85,7 +86,9 @@ type Spawner = (...parameters: unknown[]) => unknown
  *   replaces it, and null stops recording.
  * @param own - Variables to set in `real` for the process's own use.
  * @returns Whether such a promisified function was made before the first call,
- *   so that any process may get the variables with no word.
+ *   so that any process may get the variables with no word; always false in
+ *   Bun, which gives both functions such a form itself, so that one made early
+ *   goes unnoticed.
  */
 export function trackSpawners(
   real: object,
@@ -96,16 +99,18 @@ export function trackSpawners(
   let slot = global[SPAWNER_SLOT]
   if (slot === undefined) {
     slot = {
-      early: ['execFile', 'exec'].some(name => {
-        let custom: unknown = Reflect.get(
-          Reflect.get(childProcess, name) as object,
-          promisify.custom,
-        )
-        return (
-          typeof custom === 'function' &&
-          Reflect.get(custom, promisify.custom) === custom
-        )
-      }),
+      early:
+        process.versions['bun'] === undefined &&
+        ['execFile', 'exec'].some(name => {
+          let custom: unknown = Reflect.get(
+            Reflect.get(childProcess, name) as object,
+            promisify.custom,
+          )
+          return (
+            typeof custom === 'function' &&
+            Reflect.get(custom, promisify.custom) === custom
+          )
+        }),
       wrappers: new WeakMap(),
       kept: new Map(),
       record: null,

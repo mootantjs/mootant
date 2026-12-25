@@ -1,14 +1,19 @@
 import type { VitestHandle } from './types/vitest-session-state'
 import type { RunInputs } from '../../types/adapter/run-inputs'
 
+import { shareDependencies } from '../shared/share-dependencies'
 import { collectDependencies } from './collect-dependencies'
+import { getFileHash } from './worker/get-file-hash'
 
 /**
  * Turns what the worker of a batch or isolated unit reported it read into the
  * inputs of the unit, the same way as for a dry run (`collectDependencies`). A
  * unit whose unhandled errors `onUnhandledError` of the root configuration
  * decided has no inputs, as what that callback depends on is out of sight, so
- * the cache never stores its verdicts.
+ * the cache never stores its verdicts. Nor has a unit that loaded a module with
+ * a call of `import.meta.glob` which its test file did not load in the dry run:
+ * a file that comes to the folder later changes what the call gives, and only
+ * the dry run of that later run would tell of it.
  *
  * @param handle - Live Vitest instance of the session.
  * @param unit - Test file and project of the unit.
@@ -24,7 +29,8 @@ import { collectDependencies } from './collect-dependencies'
  *   read (`VitestOutRecord.environment`).
  * @param reported.filtered - Whether `onUnhandledError` decided an unhandled
  *   error of the unit.
- * @returns Inputs of the unit, or null without a report or dependencies.
+ * @returns Inputs of the unit, or null without a report or when some of its
+ *   dependencies are not known.
  */
 export async function readUnitInputs(
   handle: VitestHandle,
@@ -40,13 +46,22 @@ export async function readUnitInputs(
   if (reported === undefined || reported.filtered) {
     return null
   }
-  let dependencies = await collectDependencies({
+  let collected = await collectDependencies({
     project: handle.vitest.getProjectByName(unit.project),
     reported: reported.dependencies,
     tsconfigs: unit.tsconfigs,
+    globs: handle.state.globs,
     file: unit.file,
   })
-  return dependencies === null ? null : (
-      { environment: reported.environment, dependencies }
-    )
+  let hash = getFileHash(unit.file, unit.project)
+  let linked = handle.state.linked.get(hash)
+  return collected?.globs.every(id => linked?.has(id)) === true ?
+      {
+        dependencies: shareDependencies(
+          collected.files,
+          handle.state.dependencies.get(hash),
+        ),
+        environment: reported.environment,
+      }
+    : null
 }

@@ -1,6 +1,6 @@
 import type { NodeTestCommand } from './types/node-test-command'
 
-import { findScriptCommand } from '../shared/find-script-command'
+import { readScriptCommand } from '../shared/read-script-command'
 import { readTestScripts } from '../shared/read-test-scripts'
 import { createWarning } from '../shared/create-warning'
 import { resolveCommand } from './resolve-command'
@@ -9,22 +9,28 @@ import { resolveCommand } from './resolve-command'
  * Finds the command a project runs node:test with: the given command, else the
  * first command of the test scripts of `package.json` (`readTestScripts`) that
  * runs node:test (`resolveCommand`), with the variables the script exports
- * before it (`findScriptCommand`), else plain `node --test`, with a warning
- * when there is a test script, since then none of them runs node:test in a way
- * that can be read.
+ * before it and its globs as the shell that runs the scripts hands them over
+ * (`readScriptCommand`), else plain `node --test`, with a warning when there is
+ * a test script, since then none of them runs node:test in a way that can be
+ * read.
  *
  * @param root - Project root, with the `package.json` of the scripts.
  * @param command - Test command the options give, or undefined to read the
  *   scripts.
+ * @param shell - Name of the shell that runs the scripts (`findScriptShell`).
  * @returns Tool, flags, files, variables and warnings of the command.
  * @throws {Error} When the given command does not run node:test.
  */
 export async function findTestCommand(
   root: string,
   command: undefined | string,
+  shell: string,
 ): Promise<NodeTestCommand> {
   let sources = command === undefined ? await readTestScripts(root) : [command]
-  let resolved = findScriptCommand(sources, resolveCommand)
+  let resolved = await readScriptCommand(sources, resolveCommand, {
+    shell,
+    root,
+  })
   if (resolved !== null) {
     return resolved
   }

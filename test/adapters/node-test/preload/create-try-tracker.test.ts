@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { NodeTestRecord } from '../../../../adapters/node-test/types/node-test-record'
 import type { NodeTestUnit } from '../../../../adapters/node-test/types/node-test-unit'
+import type { InputTracking } from '../../../../adapters/shared/types/input-tracking'
 import type { TryContext } from '../../../../adapters/node-test/types/try-context'
 import type { MutantRuntime } from '../../../../types/adapter/mutant-runtime'
 
@@ -31,16 +32,20 @@ interface FakeTest {
 /**
  * Creates a tracker with a fake clock.
  *
- * @param unit - Fields of the unit that differ from a dry run.
+ * @param options - Fields of the unit that differ from a dry run, and what
+ *   tells whether its code changed a file, by default nothing did.
  * @returns Tracker, runtime, records, and a setter of the clock.
  */
-function setup(unit: Partial<NodeTestUnit> = {}): {
+function setup(
+  options: Partial<Pick<InputTracking, 'writes'> & NodeTestUnit> = {},
+): {
   tracker: ReturnType<typeof createTryTracker>
   records: NodeTestRecord[]
   runtime: MutantRuntime
   at(time: number): void
 } {
   let records: NodeTestRecord[] = []
+  let { writes = () => false, ...unit } = options
   let runtime = createRuntime()
   let time = 10
   let tracker = createTryTracker({
@@ -58,6 +63,7 @@ function setup(unit: Partial<NodeTestUnit> = {}): {
     now: () => time,
     started: 10,
     runtime,
+    writes,
   })
   return {
     at: value => {
@@ -165,6 +171,7 @@ function runTest(
 let inputs = {
   required: ['/a.cjs'],
   environment: ['A'],
+  writes: false,
   modified: [],
   files: [],
 }
@@ -373,6 +380,55 @@ describe('createTryTracker', () => {
       reached: true,
       covers: null,
     })
+  })
+
+  it('runs the later tests of a unit whose code changed a file, as they may put it back for the next one', () => {
+    let { tracker, records, runtime } = setup({
+      writes: () => true,
+      mode: 'isolated',
+      mutant: 'm1',
+      bail: true,
+    })
+    runtime.hit('m1')
+    runTest(tracker, 'failed', { passed: false })
+    runTest(tracker, 'next')
+    tracker.exit(1, inputs)
+
+    expect(pick(records, 'bail')).toStrictEqual([])
+    expect(
+      pick(records, 'try').map(entry => [entry.name, entry.failed]),
+    ).toStrictEqual([
+      ['failed', true],
+      ['next', false],
+    ])
+  })
+
+  it('goes on after it stopped once a hook that ran later changed a file', () => {
+    let changed = false
+    let { tracker, records, runtime } = setup({
+      writes: () => changed,
+      mode: 'isolated',
+      mutant: 'm1',
+      bail: true,
+    })
+    runtime.hit('m1')
+    runTest(tracker, 'failed', { passed: false })
+
+    expect(() => {
+      tracker.open(createTest('skipped').context)
+    }).toThrow(expect.objectContaining({ name: 'MootantBailError' }))
+
+    changed = true
+    runTest(tracker, 'next')
+    tracker.exit(1, inputs)
+
+    expect(pick(records, 'bail')).toStrictEqual([{ kind: 'bail', seq: 0 }])
+    expect(
+      pick(records, 'try').map(entry => [entry.name, entry.failed]),
+    ).toStrictEqual([
+      ['failed', true],
+      ['next', false],
+    ])
   })
 
   it('never stops for expected failures or failures before the reach', () => {

@@ -1208,6 +1208,44 @@ describe('startJestSession', { timeout: 60_000 }, () => {
       ])
     })
 
+    it.each<{ files: Record<string, string>; manager: string; test: string }>([
+      { test: 'test/sub/other.test.js', manager: 'npm', files: {} },
+      {
+        files: { 'yarn.lock': '__metadata:\n  version: 8\n' },
+        test: 'test/sub/other.test.js',
+        manager: 'Yarn 2 and later',
+      },
+      {
+        files: { '.npmrc': 'script-shell=cmd.exe\n' },
+        manager: 'npm with cmd.exe',
+        test: 'test/other.test.js',
+      },
+    ])(
+      'reads the unquoted test/*/other.test.js of the command as the shell of $manager hands it to Jest, whose files the cache then depends on: the paths there, or a test path pattern where Jest gets it as written',
+      async ({ files, test }) => {
+        let root = await createProject()
+        await mkdir(path.join(root, 'test/sub'))
+        await Promise.all(
+          Object.entries({
+            'test/sub/other.test.js': '',
+            'test/other.test.js': '',
+            ...files,
+          }).map(([name, text]) => writeFile(path.join(root, name), text)),
+        )
+        let session = await start(root, {
+          command: 'jest test/*/other.test.js',
+        })
+        let inputs = await session.cacheInputs!()
+
+        await expect(session.listTestFiles()).resolves.toStrictEqual([
+          path.join(root, 'global-setup.js'),
+          path.join(root, 'global-teardown.js'),
+          path.join(root, test),
+        ])
+        expect(inputs.files).toContain(path.join(root, '.npmrc'))
+      },
+    )
+
     it('rejects a broken config with the words of Jest', async () => {
       let root = await createProject()
       await writeFile(

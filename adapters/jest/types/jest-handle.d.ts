@@ -20,6 +20,13 @@ export interface JestHandle {
     timeouts: DryRunRequest['timeouts'] | null
 
     /**
+     * What each test file depended on in its last dry run, by `getTestFileKey`,
+     * which its units share (`shareDependencies`), or null when it is not
+     * known.
+     */
+    dependencies: Map<string, string[] | null>
+
+    /**
      * Files each test file read in its last dry run, by `getTestFileKey`, but
      * those under `node_modules`, which no file mutants come from is among; a
      * test file with no `finish` has no entry, so it runs again.

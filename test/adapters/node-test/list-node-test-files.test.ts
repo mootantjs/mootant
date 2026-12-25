@@ -59,6 +59,21 @@ describe('listNodeTestFiles', () => {
     ])
   })
 
+  it('takes a file whose name holds brackets as it is, and reads such a word as a glob only when no file has that name', async () => {
+    await createProject(['src/[id].test.js', 'src/i.test.js', 'src/d.test.js'])
+
+    await expect(list(['src/[id].test.js'], [])).resolves.toStrictEqual([
+      'src/[id].test.js',
+    ])
+
+    await rm(path.join(root, 'src/[id].test.js'))
+
+    await expect(list(['src/[id].test.js'], [])).resolves.toStrictEqual([
+      'src/d.test.js',
+      'src/i.test.js',
+    ])
+  })
+
   it('takes files as they are, directories with the defaults, and globs', async () => {
     await createProject([
       'node_modules/x/x.test.js',

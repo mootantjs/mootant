@@ -16,6 +16,7 @@ export function createNodeTestEnd(
     hookDuration: 1,
     environment: [],
     reached: false,
+    writes: false,
     duration: 20,
     modified: [],
     required: [],

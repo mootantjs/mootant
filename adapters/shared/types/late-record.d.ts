@@ -25,8 +25,8 @@ export interface LateRecord {
 
   /**
    * Site evaluations since the end record as this record was written; 0 where
-   * the process does not count them, as in isolated units, and in node-test's
-   * records of a read.
+   * the process does not count them, as in isolated units, and in the records
+   * of a read of node-test and bun.
    */
   hits: number
 

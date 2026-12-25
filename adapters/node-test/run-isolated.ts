@@ -14,6 +14,8 @@ import type { NodeTestUnit } from './types/node-test-unit'
 
 import { collectNodeTestDependencies } from './collect-node-test-dependencies'
 import { createSpareProcesses } from '../shared/create-spare-processes'
+import { shareDependencies } from '../shared/share-dependencies'
+import { listTellingTries } from '../shared/list-telling-tries'
 import { writeSwitchPlan } from '../shared/write-switch-plan'
 import { getUnitDeadline } from '../shared/get-unit-deadline'
 import { foldLateRecords } from '../shared/fold-late-records'
@@ -28,25 +30,28 @@ import { runInPool } from '../shared/run-in-pool'
  * units of one test file at once, in plan order per file (`runInPool`), unless
  * the context allows parallel units, when every unit has a key of its own. A
  * unit stops starting tests after a test failed once the mutant was reached,
- * unless its test file reported a todo test or suite in its dry run, since
- * node:test reports todo tests only some time after they ran; tests that failed
- * in the file's dry run of a process that still exited with 0 never count. A
- * unit that stopped for a failure that turned out a todo test, as one that only
- * the mutant made todo, runs again without stopping (`checkTodoBail`). A
- * watchdog stops a unit past its timeout (`getUnitDeadline`). A unit runs in a
- * spare process of its test file when one is ready (`createSpareProcesses`),
- * except right after a unit whose processes outlived it or hung
- * (`TestProcessOutcome.lingering`): the next unit to start, and the next unit
- * of the same test file, start a process of their own then, so what those
- * processes held is free for as long as a process takes to start, as without
- * spares. A unit whose spare ended before it began the unit runs again in a
- * process of its own, as a run again after a todo test does. The spares no unit
- * took stop once the run is over. Every unit with facts (`buildIsolatedFacts`)
- * reports them, with what it read, after its end record too
- * (`foldLateRecords`), once its process reached its end with dependencies it
- * can list (`collectNodeTestDependencies`), to the result and, as it ends, to
- * the context's `onUnitEnd`; a unit without facts is left out of the result,
- * which makes the core plan it once more, and reports only its end.
+ * unless the code changed files in the dry run of the file or in the unit by
+ * then, since a later test may put back what the next unit needs, or the file
+ * reported a todo test or suite in the dry run, since node:test reports todo
+ * tests only some time after they ran; tests that failed in the file's dry run
+ * of a process that still exited with 0 never count. A unit that stopped for a
+ * failure that turned out a todo test, as one that only the mutant made todo,
+ * runs again without stopping (`checkTodoBail`). A watchdog stops a unit past
+ * its timeout (`getUnitDeadline`). A unit runs in a spare process of its test
+ * file when one is ready (`createSpareProcesses`), except right after a unit
+ * whose processes outlived it or hung (`TestProcessOutcome.lingering`): the
+ * next unit to start, and the next unit of the same test file, start a process
+ * of their own then, so what those processes held is free for as long as a
+ * process takes to start, as without spares. A unit whose spare ended before it
+ * began the unit runs again in a process of its own, as a run again after a
+ * todo test does. The spares no unit took stop once the run is over. Every unit
+ * with facts (`buildIsolatedFacts`) reports them, with the tries that can
+ * change its verdict (`listTellingTries`) and what it read, after its end
+ * record too (`foldLateRecords`), once its process reached its end with
+ * dependencies it can list (`collectNodeTestDependencies`), to the result and,
+ * as it ends, to the context's `onUnitEnd`; a unit without facts is left out of
+ * the result, which makes the core plan it once more, and reports only its
+ * end.
  *
  * @param handle - Live session.
  * @param plan - Units to run.
@@ -109,7 +114,7 @@ export async function runIsolated(
             }
             return ran
           }
-          let bail = state.todo.get(file) !== true
+          let bail = state.whole.get(file) !== true
           let fresh = lingering.jobs > 0 || lingering.files.has(file)
           lingering.jobs = Math.max(0, lingering.jobs - 1)
           let spare = spares.take(index, fresh) ?? undefined
@@ -133,6 +138,7 @@ export async function runIsolated(
             context.onUnitEnd?.({ unit: index })
             return null
           }
+          facts.tests = listTellingTries(facts)
           let end = outcome.records.find(record => record.kind === 'end')
           let dependencies = collectNodeTestDependencies({
             records: outcome.records,
@@ -144,7 +150,13 @@ export async function runIsolated(
           facts.inputs =
             end === undefined || dependencies === null ?
               null
-            : { environment: end.environment, dependencies }
+            : {
+                dependencies: shareDependencies(
+                  dependencies,
+                  state.dependencies.get(file),
+                ),
+                environment: end.environment,
+              }
           context.onUnitEnd?.({ unit: index, facts })
           return facts
         },

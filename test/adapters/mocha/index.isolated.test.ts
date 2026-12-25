@@ -243,10 +243,7 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
     )
     expect(units[1]).toStrictEqual([
       expect.objectContaining({
-        tests: [
-          expect.objectContaining({ reached: false, failed: false }),
-          expect.objectContaining({ failed: false, reached: true }),
-        ],
+        tests: [expect.objectContaining({ failed: false, reached: true })],
         reached: true,
       }),
     ])
@@ -935,13 +932,10 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
       expect(units).toStrictEqual([
         [
           expect.objectContaining({
-            tests: [
-              expect.objectContaining({ failed: false }),
-              expect.objectContaining({ failed: false }),
-            ],
             incomplete: null,
             hookError: null,
             reached: true,
+            tests: [],
           }),
         ],
       ])
@@ -1027,17 +1021,8 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
         ),
       ).toStrictEqual([
         [[[first, true, true]], [[first, true, true]]],
-        [0, 1].map(() => [
-          [first, false, false],
-          [last, true, true],
-        ]),
-        [
-          [
-            [first, false, false],
-            [last, false, false],
-            [empty, false, true],
-          ],
-        ],
+        [[[last, true, true]], [[last, true, true]]],
+        [[[empty, false, true]]],
       ])
     },
   )
@@ -1045,9 +1030,10 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
   it('kills a mutant on the try of the next test, which the timer that a test left fails', async () => {
     let root = await createProject('basic')
     let test = path.join(root, 'test/timer.test.js')
-    let [schedules, waits] = ['schedules a job', 'waits a while'].map(name =>
-      getTestId(root, test, { name: `schedule > ${name}`, occurrence: 0 }),
-    )
+    let waits = getTestId(root, test, {
+      name: 'schedule > waits a while',
+      occurrence: 0,
+    })
 
     let { verdicts, units } = await runBasic(
       root,
@@ -1073,10 +1059,7 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
         ]),
       ),
     ).toStrictEqual(
-      [0, 1].map(() => [
-        [schedules, false, false, null],
-        [waits, true, true, 'The job is not a function'],
-      ]),
+      [0, 1].map(() => [[waits, true, true, 'The job is not a function']]),
     )
   })
 
@@ -1140,10 +1123,7 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
       ),
     ).toStrictEqual([
       [[[platform, false, true, true]], [[platform, false, true, true]]],
-      [0, 1].map(() => [
-        [platform, true, false, false],
-        [runtime, false, true, true],
-      ]),
+      [[[runtime, false, true, true]], [[runtime, false, true, true]]],
     ])
     expect(tested).toStrictEqual([
       'pending > checks the platform before it skips itself',
@@ -1221,10 +1201,10 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
     'reads the tests that --fail-hook-affected-tests fails on Mocha %i after a before each hook failed after the reach',
     async major => {
       let root = await createProject('basic', major)
-      let test = path.join(root, 'test/affected.test.js')
-      let [reads, writes] = ['reads', 'writes'].map(name =>
-        getTestId(root, test, { name: `queries > ${name}`, occurrence: 0 }),
-      )
+      let reads = getTestId(root, path.join(root, 'test/affected.test.js'), {
+        name: 'queries > reads',
+        occurrence: 0,
+      })
 
       let { verdicts, units } = await runBasic(
         root,
@@ -1240,7 +1220,8 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
       ).toStrictEqual([['Killed', reads]])
       /**
        * Mocha fails the test after it at once, with no run of the hook, which
-       * the unit's own bail cannot stop; the unit reached the mutant before.
+       * the unit's own bail cannot stop; the facts leave it out, as the first
+       * failure decides.
        */
       expect(
         units[0]!.map(facts =>
@@ -1252,15 +1233,7 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
           ]),
         ),
       ).toStrictEqual(
-        [0, 1].map(() => [
-          [reads, true, true, 'Cannot connect to db://test'],
-          [
-            writes,
-            true,
-            true,
-            'Test skipped due to failure in hook ""before each" hook for "reads"": Cannot connect to db://test',
-          ],
-        ]),
+        [0, 1].map(() => [[reads, true, true, 'Cannot connect to db://test']]),
       )
     },
   )

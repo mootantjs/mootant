@@ -36,7 +36,14 @@ export interface IsolatedFacts {
   timedOut: boolean
 
   /**
-   * Tries of the tests that ran, in file order.
+   * Tries of the tests that ran, in file order. An adapter may leave some out
+   * to save memory when a test failed or ran out of time from the reach on, or
+   * when nothing failed in the unit, no hook and nothing outside its tests
+   * either. The verdict then needs the first try that reached the mutant and,
+   * up to the first failure from the reach on, those that failed, ran out of
+   * time or had stray errors, as well as the failed one with the most hits. Any
+   * other unit needs all its tries, since the core looks for tests that did not
+   * run.
    */
   tests: TryFacts[]
 

@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -38,23 +38,52 @@ describe('findJestCommand', () => {
       test: 'pnpm run /^test:/',
     })
 
-    await expect(findJestCommand(root, undefined)).resolves.toStrictEqual({
-      args: ['--config', 'unit.js'],
-      env: { NODE_ENV: 'test' },
-      diagnostics: [],
-      nodeFlags: [],
-    })
+    await expect(findJestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        args: ['--config', 'unit.js'],
+        env: { NODE_ENV: 'test' },
+        diagnostics: [],
+        nodeFlags: [],
+      },
+    )
   })
+
+  it.each<[string, string[]]>([
+    ['sh', ['--testPathIgnorePatterns', 'test/a.js', 'test/b.js', 'test/*.js']],
+    [
+      'yarn',
+      ['--testPathIgnorePatterns', 'test/a.js', 'test/b.js', 'test/*.js'],
+    ],
+    ['cmd.exe', ['--testPathIgnorePatterns', 'test/*.js', 'test/*.js']],
+  ])(
+    'gives Jest the words that the shell %s makes of the globs, whether a flag takes them or not, in the scripts and in the given command',
+    async (shell, expected) => {
+      let command = "jest --testPathIgnorePatterns test/*.js 'test/*.js'"
+      await mkdir(path.join(root, 'test'))
+      await writeFile(path.join(root, 'test/b.js'), '')
+      await writeFile(path.join(root, 'test/a.js'), '')
+      await writeScripts({ test: command })
+
+      await expect(
+        findJestCommand(root, undefined, shell),
+      ).resolves.toMatchObject({ args: expected })
+      await expect(
+        findJestCommand(root, command, shell),
+      ).resolves.toMatchObject({ args: expected })
+    },
+  )
 
   it('falls back to plain jest, without a warning when there is no test script', async () => {
     await writeScripts({ build: 'tsc' })
 
-    await expect(findJestCommand(root, undefined)).resolves.toStrictEqual({
-      diagnostics: [],
-      nodeFlags: [],
-      args: [],
-      env: {},
-    })
+    await expect(findJestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        diagnostics: [],
+        nodeFlags: [],
+        args: [],
+        env: {},
+      },
+    )
   })
 
   it.each<[string, Record<string, string>]>([
@@ -69,34 +98,36 @@ describe('findJestCommand', () => {
   ])('warns when it runs plain jest in place of %s', async (test, scripts) => {
     await writeScripts({ ...scripts, test })
 
-    await expect(findJestCommand(root, undefined)).resolves.toStrictEqual({
-      diagnostics: [
-        {
-          message:
-            'mootant cannot read how the test scripts run Jest, so it runs plain jest; give the command in the options of the adapter.',
-          code: 'config-overridden',
-          severity: 'warning',
-          column: null,
-          line: null,
-          file: null,
-        },
-      ],
-      nodeFlags: [],
-      args: [],
-      env: {},
-    })
+    await expect(findJestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        diagnostics: [
+          {
+            message:
+              'mootant cannot read how the test scripts run Jest, so it runs plain jest; give the command in the options of the adapter.',
+            code: 'config-overridden',
+            severity: 'warning',
+            column: null,
+            line: null,
+            file: null,
+          },
+        ],
+        nodeFlags: [],
+        args: [],
+        env: {},
+      },
+    )
   })
 
   it('reads the given command instead of the scripts', async () => {
     await writeScripts({ test: 'jest --config scripts.js' })
 
     await expect(
-      findJestCommand(root, 'tsc && jest --config given.js'),
+      findJestCommand(root, 'tsc && jest --config given.js', 'sh'),
     ).resolves.toMatchObject({ args: ['--config', 'given.js'] })
   })
 
   it('refuses a given command that does not run Jest', async () => {
-    await expect(findJestCommand(root, 'vitest run')).rejects.toThrow(
+    await expect(findJestCommand(root, 'vitest run', 'sh')).rejects.toThrow(
       'The command "vitest run" does not run Jest; give one such as "jest --config jest.config.js".',
     )
   })
@@ -110,7 +141,7 @@ describe('findJestCommand', () => {
     ['node_modules/.bin/jest.cmd -i', ['-i']],
     ['node_modules/jest/bin/jest.js -i', ['-i']],
   ])('reads %s', async (command, arguments_) => {
-    await expect(findJestCommand(root, command)).resolves.toMatchObject({
+    await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject({
       args: arguments_,
     })
   })
@@ -125,7 +156,7 @@ describe('findJestCommand', () => {
     ['pnpm exec jest -- --ci', ['--', '--ci']],
     ['jest -- --ci', ['--', '--ci']],
   ])('keeps the -- that reaches Jest in %s', async (command, arguments_) => {
-    await expect(findJestCommand(root, command)).resolves.toMatchObject({
+    await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject({
       args: arguments_,
     })
   })
@@ -144,9 +175,10 @@ describe('findJestCommand', () => {
     ['jest --ci >', ['--ci']],
     ['node jest.js --ci > out.txt', ['--ci']],
     ['jest -t "<Button />"', ['-t', '<Button />']],
+    ["jest --roots '<rootDir>/src'", ['--roots', '<rootDir>/src']],
     ['jest --config=a>b.js', ['--config=a>b.js']],
   ])('leaves redirects out of %s', async (command, arguments_) => {
-    await expect(findJestCommand(root, command)).resolves.toMatchObject({
+    await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject({
       args: arguments_,
       diagnostics: [],
     })
@@ -155,6 +187,7 @@ describe('findJestCommand', () => {
   it.each([
     ['jest $JEST_ARGS --ci', '$JEST_ARGS', ['--ci']],
     [`jest \${ARGS}`, `\${ARGS}`, []],
+    [`jest "\${FILES}"`, `\${FILES}`, []],
     ['jest "$@"', '$@', []],
     ['jest $*', '$*', []],
     ['jest $1', '$1', []],
@@ -162,18 +195,20 @@ describe('findJestCommand', () => {
   ])(
     'warns about the shell variable of %s',
     async (command, word, arguments_) => {
-      await expect(findJestCommand(root, command)).resolves.toMatchObject({
-        diagnostics: [
-          { message: `mootant ignores ${word} of the test command.` },
-        ],
-        args: arguments_,
-      })
+      await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject(
+        {
+          diagnostics: [
+            { message: `mootant ignores ${word} of the test command.` },
+          ],
+          args: arguments_,
+        },
+      )
     },
   )
 
   it('reads $* and $? in double quotes as written', async () => {
     await expect(
-      findJestCommand(root, 'QUOTED="$*$?" jest "$*" "$?"'),
+      findJestCommand(root, 'QUOTED="$*$?" jest "$*" "$?"', 'sh'),
     ).resolves.toStrictEqual({
       env: { QUOTED: '$*$?' },
       args: ['$*', '$?'],
@@ -184,7 +219,7 @@ describe('findJestCommand', () => {
 
   it('keeps a shell variable in a word as written', async () => {
     await expect(
-      findJestCommand(root, 'jest --config=$CONFIG src/$NAME'),
+      findJestCommand(root, 'jest --config=$CONFIG src/$NAME', 'sh'),
     ).resolves.toMatchObject({
       args: ['--config=$CONFIG', 'src/$NAME'],
       diagnostics: [],
@@ -198,12 +233,14 @@ describe('findJestCommand', () => {
     await expect(
       findJestCommand(
         root,
-        `NODE_OPTIONS="$FROM_SHELL --flag" BRACED=\${FROM_SHELL}/x REDEFINED=$REDEFINED-after EARLIER=$BRACED! UNSET=[$NOT_SET] PRICE=5$ jest`,
+        `NODE_OPTIONS="$FROM_SHELL --flag" BRACED=\${FROM_SHELL}/x QUOTED="\${FROM_SHELL}/{a,b}" REDEFINED=$REDEFINED-after EARLIER=$BRACED! UNSET=[$NOT_SET] PRICE=5$ jest`,
+        'sh',
       ),
     ).resolves.toMatchObject({
       env: {
         NODE_OPTIONS: 'shell --flag',
         REDEFINED: 'before-after',
+        QUOTED: 'shell/{a,b}',
         EARLIER: 'shell/x!',
         BRACED: 'shell/x',
         UNSET: '[]',
@@ -219,6 +256,7 @@ describe('findJestCommand', () => {
       findJestCommand(
         root,
         String.raw`SINGLE='$FROM_SHELL' ESCAPED=\$FROM_SHELL QUOTED="\$FROM_SHELL" PASSWORD='pa$$word' BEFORE="x$"FROM_SHELL DOUBLE="$FROM_SHELL" jest -t '$FROM_SHELL'`,
+        'sh',
       ),
     ).resolves.toStrictEqual({
       env: {
@@ -244,27 +282,29 @@ describe('findJestCommand', () => {
   ])(
     'keeps an expansion it cannot make in %s as written, with a warning that names the variable alone',
     async (command, name, value) => {
-      await expect(findJestCommand(root, command)).resolves.toStrictEqual({
-        diagnostics: [
-          {
-            message: `mootant cannot expand the value of ${name} in the test command, so it keeps it as written; give ${name} in the env option of the adapter.`,
-            code: 'config-overridden',
-            severity: 'warning',
-            column: null,
-            line: null,
-            file: null,
-          },
-        ],
-        env: { [name]: value },
-        nodeFlags: [],
-        args: [],
-      })
+      await expect(findJestCommand(root, command, 'sh')).resolves.toStrictEqual(
+        {
+          diagnostics: [
+            {
+              message: `mootant cannot expand the value of ${name} in the test command, so it keeps it as written; give ${name} in the env option of the adapter.`,
+              code: 'config-overridden',
+              severity: 'warning',
+              column: null,
+              line: null,
+              file: null,
+            },
+          ],
+          env: { [name]: value },
+          nodeFlags: [],
+          args: [],
+        },
+      )
     },
   )
 
   it('keeps a backtick in single quotes as written, with no warning', async () => {
     await expect(
-      findJestCommand(root, "TICKS='a`b`' jest"),
+      findJestCommand(root, "TICKS='a`b`' jest", 'sh'),
     ).resolves.toMatchObject({ env: { TICKS: 'a`b`' }, diagnostics: [] })
   })
 
@@ -275,6 +315,7 @@ describe('findJestCommand', () => {
       findJestCommand(
         root,
         String.raw`KEPT='$FROM_SHELL' OUTER=outer cross-env SET='$FROM_SHELL' ESCAPED='\$FROM_SHELL' HALVED='\\$FROM_SHELL' UNQUOTED=\$FROM_SHELL BRACED='${'$'}{FROM_SHELL}' FROM_OUTER='$OUTER' OWN=own FROM_OWN='$OWN' jest`,
+        'sh',
       ),
     ).resolves.toStrictEqual({
       env: {
@@ -299,7 +340,11 @@ describe('findJestCommand', () => {
     vi.stubEnv('NODE_ENV', 'production')
 
     await expect(
-      findJestCommand(root, 'cross-env NODE_ENV=test TARGET=$NODE_ENV jest'),
+      findJestCommand(
+        root,
+        'cross-env NODE_ENV=test TARGET=$NODE_ENV jest',
+        'sh',
+      ),
     ).resolves.toMatchObject({
       env: { TARGET: 'production', NODE_ENV: 'test' },
       diagnostics: [],
@@ -321,10 +366,12 @@ describe('findJestCommand', () => {
     async (command, environment) => {
       vi.stubEnv('FLAG', 'old')
 
-      await expect(findJestCommand(root, command)).resolves.toMatchObject({
-        env: environment,
-        diagnostics: [],
-      })
+      await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject(
+        {
+          env: environment,
+          diagnostics: [],
+        },
+      )
     },
   )
 
@@ -336,10 +383,12 @@ describe('findJestCommand', () => {
     async (command, environment) => {
       vi.stubEnv('A', 'old')
 
-      await expect(findJestCommand(root, command)).resolves.toMatchObject({
-        env: environment,
-        diagnostics: [],
-      })
+      await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject(
+        {
+          env: environment,
+          diagnostics: [],
+        },
+      )
     },
   )
 
@@ -350,6 +399,7 @@ describe('findJestCommand', () => {
       findJestCommand(
         root,
         'export A=1 B=$FROM_SHELL C; export D=2 && A=3 jest --ci',
+        'sh',
       ),
     ).resolves.toStrictEqual({
       env: { B: 'shell', A: '3', D: '2' },
@@ -369,7 +419,9 @@ describe('findJestCommand', () => {
       vi.stubEnv('MODE', undefined)
       await writeScripts({ test })
 
-      await expect(findJestCommand(root, undefined)).resolves.toStrictEqual({
+      await expect(
+        findJestCommand(root, undefined, 'sh'),
+      ).resolves.toStrictEqual({
         env: environment,
         diagnostics: [],
         nodeFlags: [],
@@ -382,12 +434,14 @@ describe('findJestCommand', () => {
     vi.stubEnv('MODE', 'lax')
     await writeScripts({ test: 'MODE=strict; jest' })
 
-    await expect(findJestCommand(root, undefined)).resolves.toStrictEqual({
-      env: { MODE: 'strict' },
-      diagnostics: [],
-      nodeFlags: [],
-      args: [],
-    })
+    await expect(findJestCommand(root, undefined, 'sh')).resolves.toStrictEqual(
+      {
+        env: { MODE: 'strict' },
+        diagnostics: [],
+        nodeFlags: [],
+        args: [],
+      },
+    )
   })
 
   it.each([
@@ -398,7 +452,9 @@ describe('findJestCommand', () => {
     'jester',
     'node jester.js',
   ])('does not take %s for Jest', async command => {
-    await expect(findJestCommand(root, command)).rejects.toThrow('does not run')
+    await expect(findJestCommand(root, command, 'sh')).rejects.toThrow(
+      'does not run',
+    )
   })
 
   it('reads Node flags and Jest arguments of a command that runs Jest with node', async () => {
@@ -406,6 +462,7 @@ describe('findJestCommand', () => {
       findJestCommand(
         root,
         'A=1 node --expose-gc --max-old-space-size 512 node_modules/jest/bin/jest.js -i a',
+        'sh',
       ),
     ).resolves.toStrictEqual({
       nodeFlags: ['--expose-gc', '--max-old-space-size', '512'],
@@ -414,7 +471,7 @@ describe('findJestCommand', () => {
       env: { A: '1' },
     })
     await expect(
-      findJestCommand(root, String.raw`node "node_modules\.bin\jest" -i`),
+      findJestCommand(root, String.raw`node "node_modules\.bin\jest" -i`, 'sh'),
     ).resolves.toMatchObject({ args: ['-i'] })
   })
 
@@ -423,6 +480,7 @@ describe('findJestCommand', () => {
       findJestCommand(
         root,
         'node --experimental_loader ./l.mjs node_modules/jest/bin/jest.js -i',
+        'sh',
       ),
     ).resolves.toStrictEqual({
       nodeFlags: ['--experimental_loader', './l.mjs'],
@@ -436,6 +494,7 @@ describe('findJestCommand', () => {
     let command = await findJestCommand(
       root,
       'node --inspect-brk --inspect-port 9229 --debug-port=1 --expose-gc node_modules/.bin/jest',
+      'sh',
     )
 
     expect(command.nodeFlags).toStrictEqual(['--expose-gc'])

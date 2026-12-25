@@ -19,6 +19,7 @@ describe('readCommandPrefix', () => {
     expect(readCommandPrefix(words)).toStrictEqual({
       environment: { C: 'x=y', A: '1', B: '2' },
       rest: ['--ci', 'a.test.js'],
+      binary: 'jest',
       name: 'jest',
     })
     expect(words).toHaveLength(9)
@@ -27,6 +28,7 @@ describe('readCommandPrefix', () => {
   it('reads an empty value as a variable', () => {
     expect(readCommandPrefix(['A=', 'jest'])).toStrictEqual({
       environment: { A: '' },
+      binary: 'jest',
       name: 'jest',
       rest: [],
     })
@@ -36,6 +38,7 @@ describe('readCommandPrefix', () => {
     expect(readCommandPrefix(['1A=x', 'jest'])).toStrictEqual({
       environment: {},
       rest: ['jest'],
+      binary: '1A=x',
       name: '1A=x',
     })
   })
@@ -55,6 +58,7 @@ describe('readCommandPrefix', () => {
       expect(readCommandPrefix(words)).toStrictEqual({
         environment: {},
         rest: ['--ci'],
+        binary: 'jest',
         name: 'jest',
       })
     }
@@ -68,6 +72,7 @@ describe('readCommandPrefix', () => {
     ]) {
       expect(readCommandPrefix(words)).toStrictEqual({
         environment: {},
+        binary: 'mocha',
         name: 'mocha',
         rest: ['-b'],
       })
@@ -78,11 +83,12 @@ describe('readCommandPrefix', () => {
     expect(readCommandPrefix(['pnpm', 'x', 'jest'])).toStrictEqual({
       environment: {},
       rest: ['jest'],
+      binary: 'x',
       name: 'x',
     })
   })
 
-  it('gives the base name of the binary without .cmd or .exe', () => {
+  it('gives the binary as written and its base name without .cmd or .exe', () => {
     for (let [binary, name] of [
       ['node_modules/.bin/jest', 'jest'],
       ['/usr/local/bin/node.exe', 'node'],
@@ -92,6 +98,7 @@ describe('readCommandPrefix', () => {
       expect(readCommandPrefix([binary])).toStrictEqual({
         environment: {},
         rest: [],
+        binary,
         name,
       })
     }

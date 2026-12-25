@@ -10,6 +10,12 @@ export interface EnvironmentListing {
   last: { value: boolean; name: string } | null
 
   /**
+   * Keys the listing returned that are not enumerable, as Bun's `process.env`
+   * has some: a copy asks for their descriptor and never reads their value.
+   */
+  hidden: ReadonlySet<string | symbol>
+
+  /**
    * Names whose value a listing that reads the values after all descriptors, in
    * any order, as `JSON.stringify` and Node passing them to a child process do,
    * has yet to read; or null before it reads one.
@@ -41,7 +47,7 @@ export interface EnvironmentListing {
   described: number
 
   /**
-   * Names the listing returned, in its order.
+   * Enumerable names the listing returned, in its order.
    */
   names: string[]
 

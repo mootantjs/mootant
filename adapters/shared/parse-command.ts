@@ -17,8 +17,9 @@ const WHITESPACE = /\s/u
  * @param text - Command line, such as a `package.json` script.
  * @param mark - Text put before each `$` and backtick that the shell keeps as
  *   written, in single quotes, after a backslash or right before a quote, and
- *   before each `*`, `?` and `[` that quotes or a backslash keep, so that a
- *   caller that expands them can tell them apart; none by default.
+ *   before each `*`, `?`, `[`, `{`, `~`, `<` and `>` that quotes or a backslash
+ *   keep, so that a caller that expands them or takes redirects out can tell
+ *   them apart; none by default.
  * @returns Words of each simple command that has any, in order.
  */
 export function parseCommand(text: string, mark = ''): string[][] {
@@ -28,15 +29,16 @@ export function parseCommand(text: string, mark = ''): string[][] {
   let quote: null | '"' | "'" = null
   let redirect: number | null = null
   /**
-   * Gives a character the shell keeps as written, marked when it would expand
+   * Gives a character the shell keeps as written, marked when it would read it
    * otherwise.
    *
    * @param character - A character that quotes or a backslash keep.
-   * @returns The character, with the mark before a `$`, a backtick, or a `*`,
-   *   `?` or `[` that would match file names.
+   * @returns The character, with the mark before a `$`, a backtick, a `*`, `?`
+   *   or `[` that would match file names, a `{` that would start a list, a `~`
+   *   that would start a path, or a `<` or `>` of a redirect.
    */
   function keep(character: string): string {
-    return '$`*?['.includes(character) ? mark + character : character
+    return '$`*?[{~<>'.includes(character) ? mark + character : character
   }
   /**
    * Ends the current word, if any.
@@ -71,6 +73,9 @@ export function parseCommand(text: string, mark = ''): string[][] {
       } else if (character === '\\' && '"$\\`'.includes(text[index + 1]!)) {
         index += 1
         word += keep(text[index]!)
+      } else if (character === '$' && text[index + 1] === '{') {
+        index += 1
+        word += '${'
       } else if ('$`'.includes(character) && text[index + 1] !== '"') {
         word += character
       } else {

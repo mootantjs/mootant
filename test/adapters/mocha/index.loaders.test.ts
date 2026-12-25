@@ -407,9 +407,11 @@ describe('mochaAdapter', { timeout: 120_000 }, () => {
     expect(
       isolated.units.map(facts => [
         facts.unit,
-        facts.tests.map(test => test.failed),
+        facts.incomplete,
+        facts.loadError,
+        facts.tests,
       ]),
-    ).toStrictEqual([[0, [false, false]]])
+    ).toStrictEqual([[0, null, null, []]])
     expect(ends.count).toBe(2)
   })
 

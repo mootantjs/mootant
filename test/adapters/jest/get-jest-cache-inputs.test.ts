@@ -82,6 +82,7 @@ function createInput(
     options: { env: { EXTRA: '1' } },
     transforms: new Set(),
     directory: '/w/jest',
+    shellFiles: [],
     args: [],
     root,
     ...fields,
@@ -324,6 +325,19 @@ describe('getJestCacheInputs', () => {
       [],
     )
     expect(files).not.toContain('/w/jest/runner.host')
+  })
+
+  it('lists the files that name the shell of the scripts, above the root too, since that shell decides how globs read', () => {
+    let shellFiles = [
+      path.join(path.dirname(root), 'pnpm-workspace.yaml'),
+      path.join(root, '.npmrc'),
+    ]
+
+    expect(getJestCacheInputs(createInput({ shellFiles })).files).toStrictEqual(
+      [...getJestCacheInputs(createInput()).files, ...shellFiles].toSorted(
+        compareCodeUnits,
+      ),
+    )
   })
 
   it('lists the configuration files of the directory of every project', () => {

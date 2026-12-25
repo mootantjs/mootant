@@ -1,4 +1,5 @@
-import { writeFile, readFile, rm } from 'node:fs/promises'
+import { writeFile, readFile, mkdir, rm } from 'node:fs/promises'
+import { setTimeout } from 'node:timers/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
@@ -7,6 +8,7 @@ import type { RunReportMutant } from '../../types/report/run-report'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
 import type { MutantResult } from '../../types/run/mutant-result'
 import type { RunResult } from '../../types/run/run-result'
+import type { Mutant } from '../../types/mutant/mutant'
 
 import { buildRunReport } from '../../cli/report/build-run-report'
 import { compareCodeUnits } from '../../core/compare-code-units'
@@ -117,6 +119,30 @@ interface ContractObservations {
   }>
 
   /**
+   * Statuses of the mutants of `src/price.js`, by replacement, one of which
+   * makes a test open a file for reading and appending, which the test takes
+   * away while it is empty: of a run with the cache while the file is missing,
+   * then, once the file is there, of one with the cache and one without it.
+   */
+  'missing-file'(): Promise<
+    Record<'missing' | 'fresh' | 'there', Record<string, string>>
+  >
+
+  /**
+   * Verdicts of runs on a test file whose last test removes a file, one that a
+   * suite hook made and one that only a mutant makes, next to those by hand,
+   * and whether the file is left; with a batch mode, of runs in fast mode too.
+   */
+  'clean-up'(): Promise<(Pick<BothWays, 'rows'> & { left: boolean })[]>
+
+  /**
+   * Test files of the isolated units that gave a list of their own although all
+   * of it is in that of the dry run, and how many units gave the very list of
+   * the dry run.
+   */
+  'read-lists'(): Promise<{ copies: string[]; shared: number }>
+
+  /**
    * Lines of the lock log where a unit of a test file started while another one
    * held its lock, in runs without parallel units, and whether units took the
    * lock in each run besides its dry run, which takes it once.
@@ -166,13 +192,14 @@ interface ContractObservations {
  */
 interface ContractSetup {
   /**
-   * Tells how a plain run of the test runner goes in a copy: arguments of
-   * `node` before the test files and the time limit.
+   * Tells how a plain run of the test runner goes in a copy: the binary, that
+   * of Node.js unless given, its arguments before the test files and the time
+   * limit.
    *
    * @param root - Root of the copy.
    * @returns Settings of `runReference`.
    */
-  reference(root: string): { timeout: number; args: string[] }
+  reference(root: string): { timeout: number; binary?: string; args: string[] }
 
   /**
    * Creates the adapter of a run with options that run only one test file.
@@ -360,19 +387,36 @@ export function observeContract(
     }
   }
 
+  /**
+   * Runs mutants of a copy by hand.
+   *
+   * @param root - Root of the copy.
+   * @param mutants - Mutants to apply one at a time.
+   * @param listTests - Lists the test files that can reach a source, by name.
+   * @returns Verdicts by hand.
+   */
+  function referTo(
+    root: string,
+    mutants: Mutant[],
+    listTests: (file: string) => string[],
+  ): ReturnType<typeof runReference> {
+    let { binary = process.execPath, ...settings } = setup.reference(root)
+    return runReference(root, mutants, {
+      testFiles: file => listTests(file).map(name => `test/${name}.test.js`),
+      node: binary,
+      ...settings,
+    })
+  }
+
   let main = once(async () => {
     let root = await copy(MAIN_TESTS)
     let { adapter, record } = recordAdapter(setup.createAdapter())
     let both = await runBothWays(root, {
       reference: mutants =>
-        runReference(
+        referTo(
           root,
           mutants.filter(mutant => mutant.file.startsWith('src/')),
-          {
-            ...setup.reference(root),
-            testFiles: file => [`test/${path.basename(file, '.js')}.test.js`],
-            node: process.execPath,
-          },
+          file => [path.basename(file, '.js')],
         ),
       paths: [...MAIN_SOURCES, 'test'],
       adapter,
@@ -518,6 +562,82 @@ export function observeContract(
         status,
         cause,
       }
+    }),
+    'missing-file': once(async () => {
+      let root = await copy(['journal'])
+      let folder = path.join(root, 'data')
+      await mkdir(folder)
+      /**
+       * What was modified in the millisecond a run starts counts as changed
+       * during it.
+       */
+      await setTimeout(5)
+      /**
+       * Runs the mutants with a new adapter.
+       *
+       * @param cache - Whether the run uses the cache.
+       * @returns Status of each mutant.
+       */
+      async function look(cache: boolean): Promise<Record<string, string>> {
+        let { result } = await run(
+          root,
+          { paths: ['src/price.js'], cache },
+          recordAdapter(setup.createAdapter()),
+        )
+        return Object.fromEntries(
+          result.results.map(({ mutant, status }) => [
+            mutant.replacement,
+            status,
+          ]),
+        )
+      }
+      let missing = await look(true)
+      await writeFile(path.join(folder, 'journal'), 'bread')
+      return { fresh: await look(false), there: await look(true), missing }
+    }),
+    'read-lists': once(async () => {
+      let { record } = await main()
+      let [dry] = record.dryRuns
+      let known = new Map(
+        dry!.result.files.map(entry => [entry.file, entry.dependencies!]),
+      )
+      let given = record.isolated.flatMap(({ result, plan }) =>
+        result.units
+          .filter(({ inputs }) => inputs)
+          .map(({ inputs, unit }) => ({
+            list: inputs!.dependencies,
+            ...plan.units[unit]!,
+          })),
+      )
+      return {
+        copies: given
+          .filter(
+            ({ file, list }) =>
+              list !== known.get(file) &&
+              list.every(entry => known.get(file)!.includes(entry)),
+          )
+          .map(({ file }) => path.basename(file)),
+        shared: given.filter(({ file, list }) => list === known.get(file))
+          .length,
+      }
+    }),
+    'clean-up': once(async () => {
+      let modes = batch ? ['strict', 'fast'] : ['strict']
+      return Promise.all(
+        modes.flatMap(mode =>
+          ['ticket', 'queue'].map(async name => {
+            let root = await copy([name])
+            let untouched = await copy([name])
+            let { rows } = await runBothWays(root, {
+              reference: mutants => referTo(untouched, mutants, () => [name]),
+              adapter: setup.createAdapter(),
+              paths: ['src/price.js'],
+              fast: mode === 'fast',
+            })
+            return { left: existsSync(path.join(root, 'ticket')), rows }
+          }),
+        ),
+      )
     }),
     'dry-coverage': once(async () => {
       let parts = [

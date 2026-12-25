@@ -3,6 +3,8 @@ import { defineConfig } from 'cspell'
 export default defineConfig({
   words: [
     'azat',
+    'bunfig',
+    'bunx',
     'cmder',
     'changelogithub',
     'instrumenter',
@@ -20,9 +22,11 @@ export default defineConfig({
     'scrollers',
     'shlvl',
     'signale',
+    'smol',
     'subtest',
     'subtests',
     'taskkill',
+    'unswitched',
     'windowid',
     'wordmark',
   ],

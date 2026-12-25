@@ -1,7 +1,7 @@
 import type { JestCommand } from './types/jest-command'
 
 import { splitNodeArguments } from '../shared/split-node-arguments'
-import { findScriptCommand } from '../shared/find-script-command'
+import { readScriptCommand } from '../shared/read-script-command'
 import { readSimpleCommand } from '../shared/read-simple-command'
 import { removeShellWords } from '../shared/remove-shell-words'
 import { removeDebugFlags } from '../shared/remove-debug-flags'
@@ -19,21 +19,27 @@ const JEST_PATH = /(?:^|[/\\])jest(?:\.js)?$/u
  * Jest, else plain `jest`, with a warning when there is a test script, since
  * then none of them runs Jest in a way that can be read. `export NAME=value`
  * before the command counts as its own variable, and so does a variable set
- * alone under a name that an earlier `export` named or the environment holds
- * (`findScriptCommand`).
+ * alone under a name that an earlier `export` named or the environment holds;
+ * its globs read as the shell that runs the scripts hands them over
+ * (`readScriptCommand`).
  *
  * @param root - Project root, with the `package.json` of the scripts.
  * @param command - Test command the options give, or undefined to read the
  *   scripts.
+ * @param shell - Name of the shell that runs the scripts (`findScriptShell`).
  * @returns Variables, Node flags and Jest's arguments of the command.
  * @throws {Error} When the given command does not run Jest.
  */
 export async function findJestCommand(
   root: string,
   command: undefined | string,
+  shell: string,
 ): Promise<JestCommand> {
   let sources = command === undefined ? await readTestScripts(root) : [command]
-  let resolved = findScriptCommand(sources, readJestCommand)
+  let resolved = await readScriptCommand(sources, readJestCommand, {
+    shell,
+    root,
+  })
   if (resolved !== null) {
     return resolved
   }

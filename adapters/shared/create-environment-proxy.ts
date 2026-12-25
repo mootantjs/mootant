@@ -9,23 +9,31 @@ import { ENVIRONMENT_SLOT } from './environment-slot'
 type ReadKind = 'descriptor' | 'presence' | 'value'
 
 /**
+ * `Object.keys` as this module loads, since a test may replace it or count its
+ * calls.
+ */
+let listNames = Object.keys
+
+/**
  * Wraps an object of environment variables, or of other values code reads by
  * name, in a proxy that reports to the receiver of the state the names read and
  * `*` when they are listed. Reads in the same synchronous run after a listing
  * are part of that `*` and are not reported, but for the variables the state
  * names as counted by name only (`byName`): a read of one is reported unless it
- * is a read of a listing that goes through every name it returned, in order, as
- * spreading, `Object.keys`, `JSON.stringify` and `for...in` do. Such a listing
- * asks for the descriptor of each name but those rest destructuring took right
- * before, and reads each value either right after its descriptor, with a second
- * look at the descriptor allowed, or after all descriptors; reads another proxy
- * makes for its reads are part of it. The reads of a listing that stops short
- * are reported at the end of the synchronous run, and a question whether a name
- * exists is never part of a listing. While the state is `late`, as after the
- * end record of a test process, which may end before a listing does, each read
- * of a variable counted by name only is reported at once, a read of a listing
- * too. The fields of the state are read at every trap, since their owner
- * replaces them later.
+ * is a read of a listing that goes through every enumerable name it returned,
+ * in order, as spreading, `Object.keys`, `JSON.stringify` and `for...in` do.
+ * Such a listing asks for the descriptor of each name but those rest
+ * destructuring took right before, and reads each value either right after its
+ * descriptor, with a second look at the descriptor allowed, or after all
+ * descriptors; reads another proxy makes for its reads are part of it. During
+ * any listing the descriptor of a name that is not enumerable is never
+ * reported, since a copy asks for it too. The reads of a listing that stops
+ * short are reported at the end of the synchronous run, and a question whether
+ * a name exists is never part of a listing. While the state is `late`, as after
+ * the end record of a test process, which may end before a listing does, each
+ * read of a variable counted by name only is reported at once, a read of a
+ * listing too. The fields of the state are read at every trap, since their
+ * owner replaces them later.
  *
  * @param target - Object to wrap.
  * @param state - Tracking state; `listing` is written here too.
@@ -72,7 +80,11 @@ export function createEnvironmentProxy(
    */
   function track<T>(name: string | symbol, kind: ReadKind, read: () => T): T {
     let { listing } = state
-    if (typeof name !== 'string' || listing?.nested === name) {
+    if (
+      typeof name !== 'string' ||
+      listing?.nested === name ||
+      (kind === 'descriptor' && listing?.hidden.has(name))
+    ) {
       return read()
     }
     let reported = !state.ignored.has(name)
@@ -120,8 +132,10 @@ export function createEnvironmentProxy(
       }
       state.record?.('*')
       let keys = Reflect.ownKeys(object)
+      let names = listNames(object)
+      let enumerable = new Set<string | symbol>(names)
       state.listing = {
-        names: keys.filter(key => typeof key === 'string'),
+        hidden: new Set(keys.filter(key => !enumerable.has(key))),
         described: 0,
         unread: null,
         nested: null,
@@ -129,6 +143,7 @@ export function createEnvironmentProxy(
         last: null,
         copied: 0,
         next: 0,
+        names,
         taken,
       }
       taken = new Set()

@@ -12,29 +12,10 @@ let { clearVariables } = createJestScope()
  * How the adapter breaks the contract today, by scenario. Its tracker records a
  * failed or timed out `beforeAll`, but the adapter counts it on the tests under
  * it, as plain Jest does, and keeps only `afterAll` for the whole unit, so the
- * core gets failed tries of tests that never ran instead of a failed suite
+ * core gets the failed try of a test that never ran instead of a failed suite
  * hook.
  */
 let divergences: Parameters<typeof describeAdapterContract>[1] = {
-  /**
-   * A failed suite hook kills the mutant by an assertion of the first test of
-   * its suite, without `hookError`.
-   */
-  'hook-error': {
-    pin: observation => {
-      expect(observation).toMatchObject({
-        tried: ['store > keeps a value', 'store > refuses another kind'],
-        killedBy: 'store > keeps a value',
-        hookErrors: [null],
-        cause: 'assertion',
-        timedOut: [false],
-        status: 'Killed',
-      })
-    },
-    today:
-      'kills a mutant that fails a suite hook by an assertion of its first test',
-    reference: 'IsolatedFacts.hookError',
-  },
   /**
    * A suite hook past its own timeout times out the first test of its suite,
    * without `timedOut` and `hookError` of the unit: the status and cause are
@@ -54,6 +35,25 @@ let divergences: Parameters<typeof describeAdapterContract>[1] = {
     today:
       'times out a mutant that keeps a suite hook past its own timeout by its first test',
     reference: 'IsolatedFacts.timedOut',
+  },
+  /**
+   * A failed suite hook kills the mutant by an assertion of the first test of
+   * its suite, without `hookError`.
+   */
+  'hook-error': {
+    pin: observation => {
+      expect(observation).toMatchObject({
+        killedBy: 'store > keeps a value',
+        tried: ['store > keeps a value'],
+        hookErrors: [null],
+        cause: 'assertion',
+        timedOut: [false],
+        status: 'Killed',
+      })
+    },
+    today:
+      'kills a mutant that fails a suite hook by an assertion of its first test',
+    reference: 'IsolatedFacts.hookError',
   },
 }
 

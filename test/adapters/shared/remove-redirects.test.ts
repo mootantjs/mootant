@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { removeRedirects } from '../../../adapters/shared/remove-redirects'
+import { KEPT } from '../../../adapters/shared/kept'
 
 describe('removeRedirects', () => {
   it.each([
@@ -19,8 +20,14 @@ describe('removeRedirects', () => {
     expect(removeRedirects(words)).toStrictEqual(rest)
   })
 
-  it('keeps words that hold a redirect character among other text, and variables', () => {
-    let words = ['<Button />', '--config=a>b.js', '$ARGS', 'x']
+  it('keeps words that hold a redirect character among other text or in quotes, and variables', () => {
+    let words = [
+      '<Button />',
+      `${KEPT}<App/${KEPT}>`,
+      '--config=a>b.js',
+      '$ARGS',
+      'x',
+    ]
 
     expect(removeRedirects(words)).toStrictEqual(words)
   })

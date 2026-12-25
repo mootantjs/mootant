@@ -44,6 +44,7 @@ function create(
     files: ['/p/fixture.json'],
     environment: ['HOME'],
     modified: [],
+    writes: true,
   }))
   let ending = createMochaEnding({
     write: record => {
@@ -129,6 +130,7 @@ describe('createMochaEnding', () => {
         environment: ['HOME'],
         reached: true,
         modified: [],
+        writes: true,
         kind: 'end',
         via: 'done',
         total: 7,

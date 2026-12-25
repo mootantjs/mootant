@@ -78,6 +78,79 @@ describe('createMootantPlugin', () => {
     expect(state.served.size).toBe(0)
   })
 
+  it.each([
+    "Object.keys(import.meta.glob('./*.json'))",
+    "Object.keys (import.meta.glob('./*.json'))",
+    "Object.keys(/* all */ import.meta /* files */ .glob('./*.json'))",
+    "Object\n  .keys(import.meta\n  .glob('./*.json'))",
+    "Object.keys((import.meta as any).glob('./*.json'))",
+    "Object.keys(import.meta!.glob('./*.json'))",
+    "Object.keys((<any>import.meta).glob('./*.json'))",
+    "Object['keys'](import.meta.glob<Page>('./*.json'))",
+    "Object.keys(<Pages<string>>import.meta.glob('./*.json'))",
+    "Object.keys( // every page\r\n  // of the site\r\n  import.meta.glob('./*.json'))",
+    "Object.keys(import.meta /* a; b */ .glob('./*.json'))",
+  ])(
+    'records a module that may take only the names of globbed files: %j',
+    code => {
+      let { transform, state } = setup()
+
+      expect(transform(code, '/project/src/names.ts')).toBeNull()
+      expect([...state.globs]).toStrictEqual([['/project/src/names.ts', true]])
+    },
+  )
+
+  it.each([
+    "Object.values(import.meta.glob('./*.json'))",
+    "let pages = import.meta.glob('./*.json'); Object.keys(pages)",
+    "[...texts.keys()].map(name => import.meta.glob('./*.json')[name])",
+    "let pages = import.meta\n  .glob('./*.json')",
+    "let pages = (import.meta as any).glob('./*.json')",
+    "let pages = import.meta!.glob<Page>('./*.json')",
+  ])(
+    'records a module that takes globbed files, which are in its list: %j',
+    code => {
+      let { transform, state } = setup()
+
+      expect(transform(code, '/project/src/pages.ts')).toBeNull()
+      expect([...state.globs]).toStrictEqual([['/project/src/pages.ts', false]])
+    },
+  )
+
+  it.each([
+    // eslint-disable-next-line no-template-curly-in-string
+    'let load = name => import(`../data/${name}.json`)',
+    // eslint-disable-next-line no-template-curly-in-string
+    'let load = name => import( /* a page */ // of the site\n `./${name}.js`)',
+    // eslint-disable-next-line no-template-curly-in-string
+    'let find = name => new URL(`./icons/${name}.svg`, import.meta.url).href',
+  ])(
+    'records a module for whose path with a value in it Vite makes such a call: %j',
+    code => {
+      let { transform, state } = setup()
+
+      expect(transform(code, '/project/src/pages.ts')).toBeNull()
+      expect([...state.globs]).toStrictEqual([['/project/src/pages.ts', false]])
+    },
+  )
+
+  it.each([
+    'let load = () => import(`../data/a.json`)',
+    'let load = name => import(name)',
+    // eslint-disable-next-line no-template-curly-in-string
+    "import('./a.js'); let text = `${name}`",
+    "new URL('./icons/a.svg', import.meta.url)",
+    "Object.keys(glob.sync('./*.json', { cwd: import.meta.dirname }))",
+    'Object.keys(import.meta.env)',
+    'Object.keys({ ...globalThis.env, ...(import.meta as any).env })',
+    'let pages = import.meta.globs',
+  ])('does not record a module without such a call: %j', code => {
+    let { transform, state } = setup()
+
+    expect(transform(code, '/project/src/names.ts')).toBeNull()
+    expect(state.globs.size).toBe(0)
+  })
+
   it('configures every project', () => {
     let { context, state } = setup()
     let plugin = createMootantPlugin(context, state)

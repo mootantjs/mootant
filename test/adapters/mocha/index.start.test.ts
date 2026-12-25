@@ -298,7 +298,7 @@ describe('mochaAdapter', { timeout: 60_000 }, () => {
         'mootant runs each test file in a process of its own, so --parallel of the Mocha options is overridden.',
       ),
       warn(
-        'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit still stops at its first failure after the mutant is reached.',
+        'mootant runs every test of a file, so --bail of the Mocha options is overridden; an isolated unit may still stop at its first failure after the mutant is reached.',
       ),
     ])
   })

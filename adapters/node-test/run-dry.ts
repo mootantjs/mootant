@@ -40,10 +40,10 @@ import { buildDryFile } from './build-dry-file'
  * tests or modules. A watchdog stops a process past the request's budgets
  * (`getDryDeadline`) and reports it in `hung`, with the time it had and where
  * to set `--test-timeout` (`describeBudget`). The modules and the expected
- * failures of every file that ran, and whether it reported a todo test or
- * suite, are kept for later runs. A switched file in the `require` cache of a
- * process whose module hooks run in a thread of their own, never served nor
- * found changed, is reported in `unserved` (`listRequiredEsm`), since only
+ * failures of every file that ran, and whether its units run every test, are
+ * kept for later runs. A switched file in the `require` cache of a process
+ * whose module hooks run in a thread of their own, never served nor found
+ * changed, is reported in `unserved` (`listRequiredEsm`), since only
  * `require()` of an ES module loads it so, unless a module that `NODE_OPTIONS`
  * requires before mootant's preload, as with a legacy loader, did. The end of
  * every test file is reported to the context's `onUnitEnd`.
@@ -130,9 +130,12 @@ export async function runDry(
     state.modules.set(file, modules)
     let report = buildDryFile(outcome, { root: context.root, file })
     state.expected.set(file, report.expected)
-    state.todo.set(
+    state.whole.set(
       file,
-      outcome.records.some(record => record.kind === 'todo'),
+      outcome.records.some(
+        record =>
+          record.kind === 'todo' || (record.kind === 'end' && record.writes),
+      ),
     )
     if (
       request.files === null &&
@@ -150,6 +153,7 @@ export async function runDry(
       cache,
       file,
     })
+    state.dependencies.set(file, report.entry.dependencies)
     result.files.push(report.entry)
     result.tests.push(...report.tests)
     if (report.hung !== null) {

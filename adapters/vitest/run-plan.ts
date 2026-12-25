@@ -3,11 +3,11 @@ import path from 'node:path'
 
 import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { IsolatedUnit } from '../../types/adapter/isolated-plan'
+import type { UnitOutcome, UnitRecords } from './types/unit-outcome'
 import type { VitestHandle } from './types/vitest-session-state'
 import type { BatchUnit } from '../../types/adapter/batch-plan'
 import type { StrayDecisions } from './types/stray-decisions'
 import type { VitestHeartbeat } from './types/vitest-worker'
-import type { UnitOutcome } from './types/unit-outcome'
 
 import { resetRunDirectory } from './reset-run-directory'
 import { runSpecifications } from './run-specifications'
@@ -16,7 +16,6 @@ import { readOutRecords } from './read-out-records'
 import { stopHungWorker } from './stop-hung-worker'
 import { writePlanFiles } from './write-plan-files'
 import { watchUnitEnds } from './watch-unit-ends'
-import { readOutFiles } from './read-out-files'
 
 /**
  * Runs the units of a batch or isolated plan in one Vitest run: writes the plan
@@ -31,7 +30,7 @@ import { readOutFiles } from './read-out-files'
  * it could, so the progress reaches the number of units that ran. The context's
  * `onUnitEnd` gets the index of each finished unit and, for a unit its worker
  * marked done, its facts with `describe`, else how long it ran, from its
- * records. The read as a unit ends and the read after the run share their
+ * records. The read as a unit ends and those after the run share their
  * decisions of the unhandled errors, so each error is decided once
  * (`StrayDecisions`).
  *
@@ -50,10 +49,7 @@ import { readOutFiles } from './read-out-files'
 export async function runPlan(
   handle: VitestHandle,
   plan: {
-    describe?(
-      unit: number,
-      outcome: Omit<UnitOutcome, 'claimed'>,
-    ): IsolatedFacts
+    describe?(unit: number, ended: UnitRecords): IsolatedFacts
     units: readonly (IsolatedUnit | BatchUnit)[]
     mode: 'isolated' | 'batch'
     concurrency?: number
@@ -64,7 +60,7 @@ export async function runPlan(
   let directory = handle.context.workDirectory
   resetRunDirectory(directory)
   handle.state.spawns.clear()
-  let names = await writePlanFiles(directory, units)
+  let names = await writePlanFiles(directory, units, handle.state.whole)
   let specifications = units.map(unit =>
     vitest.getProjectByName(unit.project).createSpecification(unit.file),
   )
@@ -128,7 +124,7 @@ export async function runPlan(
       config.maxWorkers = maxWorkers[index]!
     }
   }
-  let records = readOutFiles(vitest, directory, decisions)
+  let written = new Set(readdirSync(path.join(directory, 'out')))
   let claims = new Set(readdirSync(path.join(directory, 'claim')))
   let done = new Set(readdirSync(path.join(directory, 'done')))
   for (let [unit, name] of names.entries()) {
@@ -139,12 +135,16 @@ export async function runPlan(
   return {
     units: names.map((name, index) => {
       let claimed = claims.has(name)
+      let out = `${name}.jsonl`
       return {
+        readRecords: () =>
+          written.has(out) ?
+            readOutRecords(vitest, path.join(directory, 'out', out), decisions)
+          : [],
         pid:
           claimed ?
             Number(readFileSync(path.join(directory, 'claim', name), 'utf8'))
           : null,
-        records: records.get(name) ?? [],
         hung: hung.get(index) ?? null,
         claimed,
       }

@@ -6,6 +6,7 @@ import type { ProcessHandle } from './types/process-handle'
 
 import { startTestProcess } from './start-test-process'
 import { stopProcessGroup } from './stop-process-group'
+import { findNextJobs } from './find-next-jobs'
 
 /**
  * Creates the spare test processes of the jobs of a pool (`runInPool`). A spare
@@ -25,32 +26,29 @@ import { stopProcessGroup } from './stop-process-group'
  * @param handle - Live session.
  * @param jobs - Real absolute path of the test file and key of each job, in the
  *   order of the pool.
+ * @param startProcess - Starts a spare of a test file, for an adapter that
+ *   gives each process more than the arguments of the session.
  * @returns The spares of the jobs.
  */
 export function createSpareProcesses(
   handle: ProcessHandle,
   jobs: readonly { file: string; key: string }[],
+  startProcess = (file: string): ChildProcess => startSpare(handle, file),
 ): SpareProcesses {
   let { context } = handle
   let spares = new Map<string, ChildProcess[]>()
+  let following = findNextJobs(jobs)
+  let waiting = new Map<string, number>()
   let started = new Set<number>()
   let alive = 0
-  let first = 0
+  let next = 0
   /**
    * Starts a spare of a test file.
    *
    * @param file - Real absolute path of the test file.
    */
   function start(file: string): void {
-    let spare = startTestProcess({
-      output: context.onOutput === undefined ? 'ignore' : 'pipe',
-      env: { ...handle.env, MOOTANT_UNIT_FD: '3' },
-      args: [...handle.args, file],
-      groups: handle.groups,
-      node: handle.node,
-      cwd: context.root,
-      pipe: true,
-    })
+    let spare = startProcess(file)
     spares.set(file, [...(spares.get(file) ?? []), spare])
     alive += 1
     /**
@@ -76,27 +74,24 @@ export function createSpareProcesses(
   /**
    * Stops the spares that the first waiting jobs, one per key, do not need, and
    * starts those they lack; once the run is interrupted, does neither, as the
-   * session stops every spare then.
+   * session stops every spare then. Those jobs are in `waiting`, which has the
+   * key of each job before `next` that waits, so no job is looked at twice.
    */
   function fill(): void {
     if (context.signal?.aborted === true) {
       return
     }
-    while (started.has(first)) {
-      first += 1
-    }
-    let keys = new Set<string>()
-    let needed = new Map<string, number>()
-    for (
-      let index = first;
-      index < jobs.length && keys.size < handle.spares;
-      index += 1
-    ) {
-      let job = jobs[index]!
-      if (!started.has(index) && !keys.has(job.key)) {
-        keys.add(job.key)
-        needed.set(job.file, (needed.get(job.file) ?? 0) + 1)
+    while (waiting.size < handle.spares && next < jobs.length) {
+      let { key } = jobs[next]!
+      if (!started.has(next) && !waiting.has(key)) {
+        waiting.set(key, next)
       }
+      next += 1
+    }
+    let needed = new Map<string, number>()
+    for (let index of waiting.values()) {
+      let { file } = jobs[index]!
+      needed.set(file, (needed.get(file) ?? 0) + 1)
     }
     for (let [file, list] of spares) {
       let unused = list.splice(needed.get(file) ?? 0)
@@ -116,7 +111,13 @@ export function createSpareProcesses(
   return {
     take: (index, fresh) => {
       started.add(index)
-      let { file } = jobs[index]!
+      let { file, key } = jobs[index]!
+      let later = following[index]!
+      if (later < next) {
+        waiting.set(key, later)
+      } else if (waiting.get(key) === index) {
+        waiting.delete(key)
+      }
       let [spare = null, ...rest] = fresh ? [] : (spares.get(file) ?? [])
       if (spare !== null) {
         spares.set(file, rest)
@@ -138,6 +139,26 @@ export function createSpareProcesses(
       }
     },
   }
+}
+
+/**
+ * Starts a spare process with the arguments of the session.
+ *
+ * @param handle - Live session.
+ * @param file - Real absolute path of the test file.
+ * @returns The process, which may still be starting.
+ */
+function startSpare(handle: ProcessHandle, file: string): ChildProcess {
+  let { context } = handle
+  return startTestProcess({
+    output: context.onOutput === undefined ? 'ignore' : 'pipe',
+    env: { ...handle.env, MOOTANT_UNIT_FD: '3' },
+    args: [...handle.args, file],
+    groups: handle.groups,
+    node: handle.node,
+    cwd: context.root,
+    pipe: true,
+  })
 }
 
 /**

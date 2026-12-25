@@ -16,6 +16,8 @@ import type { JestHandle } from './types/jest-handle'
 import { collectJestDependencies } from './collect-jest-dependencies'
 import { getTestFileKey } from '../../core/run/get-test-file-key'
 import { compareCodeUnits } from '../../core/compare-code-units'
+import { shareDependencies } from '../shared/share-dependencies'
+import { listTellingTries } from '../shared/list-telling-tries'
 import { keepLateTransforms } from './keep-late-transforms'
 import { buildIsolatedFacts } from './build-isolated-facts'
 import { getUnitDeadline } from './get-unit-deadline'
@@ -80,12 +82,14 @@ interface RanUnit extends UnitAttempt {
  * chain, in plan order, holding one slot, and chains of one file never overlap,
  * whatever project they are in. The limits of a unit reach the worker as they
  * are, and a test's own timeout stays: a clamp that fires before the reach
- * would read as not covered. Once every chain ended, each unit with inputs also
- * depends on what the transformers, the test environments, the test runners and
- * the projects' own resolvers read so far in isolated units and checks but in
- * no dry run (`state.lateTransforms`), as for a module only mutants load: a
- * warm worker transforms the module once, so a later unit that loads it reads
- * none of that, and on another worker Jest's disk cache may spare `process`.
+ * would read as not covered. The facts of a unit keep only the tries that can
+ * change its verdict (`listTellingTries`). Once every chain ended, each unit
+ * with inputs also depends on what the transformers, the test environments, the
+ * test runners and the projects' own resolvers read so far in isolated units
+ * and checks but in no dry run (`state.lateTransforms`), as for a module only
+ * mutants load: a warm worker transforms the module once, so a later unit that
+ * loads it reads none of that, and on another worker Jest's disk cache may
+ * spare `process`.
  *
  * @param handle - Live session.
  * @param plan - Units to run.
@@ -120,12 +124,16 @@ export async function runIsolated(
     pool.size,
   )
   let late = [...state.lateTransforms]
+  let lists = new Map<string[], string[]>()
   let units = facts.flat()
   for (let { inputs } of units) {
-    if (inputs) {
-      inputs.dependencies = [
-        ...new Set([...inputs.dependencies, ...late]),
-      ].toSorted(compareCodeUnits)
+    if (inputs && late.length > 0) {
+      let { dependencies } = inputs
+      let list =
+        lists.get(dependencies) ??
+        [...new Set([...dependencies, ...late])].toSorted(compareCodeUnits)
+      lists.set(dependencies, list)
+      inputs.dependencies = list
     }
   }
   return { units }
@@ -192,11 +200,16 @@ async function runIsolatedUnit(
   if (facts === null) {
     state.noFacts.add(key)
   } else {
+    facts.tests = listTellingTries(facts)
     let dependencies = collectJestDependencies(outcome.records, file)
     let finish = outcome.records.find(record => record.kind === 'finish')
+    let known = state.dependencies.get(getTestFileKey(unit))
     facts.inputs =
       dependencies === null ? null : (
-        { environment: finish!.variables, dependencies }
+        {
+          dependencies: shareDependencies(dependencies, known),
+          environment: finish!.variables,
+        }
       )
   }
   context.onUnitEnd?.(facts === null ? { unit: index } : { unit: index, facts })

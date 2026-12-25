@@ -2,6 +2,47 @@ import type { ProcessHandle } from '../../shared/types/process-handle'
 import type { NodeTestUnit } from './node-test-unit'
 
 /**
+ * What the runs of a node:test session learned.
+ */
+export interface NodeTestState {
+  /**
+   * Tests that failed in the last dry run of a test file that exited with 0,
+   * such as failing todo tests, by test file.
+   */
+  expected: Map<string, NodeTestUnit['expected']>
+
+  /**
+   * What each test file depended on in its last dry run, by test file, which
+   * its units share (`shareDependencies`), or null when it is not known.
+   */
+  dependencies: Map<string, string[] | null>
+
+  /**
+   * Absolute paths of the modules each test file loaded in its last dry run, by
+   * test file.
+   */
+  modules: Map<string, Set<string>>
+
+  /**
+   * Whether the units of a test file run every test, by test file: when its
+   * code changed files in its last dry run (`UnitEndRecord.writes`), or that
+   * run reported a todo test or suite.
+   */
+  whole: Map<string, boolean>
+
+  /**
+   * Absolute path of the switch plan of the last instrumented dry run, or null
+   * before one.
+   */
+  plan: string | null
+
+  /**
+   * Test processes started in the session, which names their out files.
+   */
+  count: number
+}
+
+/**
  * Live node:test session: how it starts test processes (`ProcessHandle`) and
  * what its runs learned.
  */
@@ -46,38 +87,4 @@ export interface NodeTestHandle extends ProcessHandle {
    * modules compile.
    */
   tsx: boolean
-}
-
-/**
- * What the runs of a node:test session learned.
- */
-export interface NodeTestState {
-  /**
-   * Tests that failed in the last dry run of a test file that exited with 0,
-   * such as failing todo tests, by test file.
-   */
-  expected: Map<string, NodeTestUnit['expected']>
-
-  /**
-   * Absolute paths of the modules each test file loaded in its last dry run, by
-   * test file.
-   */
-  modules: Map<string, Set<string>>
-
-  /**
-   * Whether a test file reported a todo test or suite in its last dry run, by
-   * test file.
-   */
-  todo: Map<string, boolean>
-
-  /**
-   * Absolute path of the switch plan of the last instrumented dry run, or null
-   * before one.
-   */
-  plan: string | null
-
-  /**
-   * Test processes started in the session, which names their out files.
-   */
-  count: number
 }

@@ -152,6 +152,23 @@ describe('createSpareProcesses', () => {
     expect(stopProcessGroup).not.toHaveBeenCalled()
   })
 
+  it('starts the spares as the adapter does, when it gives each process more', () => {
+    mockSpares()
+    let files: string[] = []
+    let spares = createSpareProcesses(
+      createHandle(2),
+      ['a', 'b'].map(name => ({ file: `/project/${name}`, key: name })),
+      file => {
+        files.push(file)
+        return startTestProcess({ args: [file], node: 'bun' } as never)
+      },
+    )
+    spares.take(0, false)
+
+    expect(files).toStrictEqual(['/project/b'])
+    expect(spares.take(1, false)).toBe(started[0])
+  })
+
   it('starts a spare per waiting job of a file when every job has a key of its own', () => {
     mockSpares(() => ({ stdio: [null, null, null, null] }))
     let spares = createSpareProcesses(
@@ -185,6 +202,25 @@ describe('createSpareProcesses', () => {
     expect(spares.take(1, true)).toBeNull()
     expect(spares.take(2, false)).toBe(started[0])
     expect(started).toHaveLength(1)
+  })
+
+  it('looks at each job only a few times, however many wait with one key', () => {
+    mockSpares()
+    let reads = 0
+    let jobs = Array.from({ length: 1000 }, () => ({
+      get key() {
+        reads += 1
+        return 'a'
+      },
+      file: '/project/a',
+    }))
+    let spares = createSpareProcesses(createHandle(2), jobs)
+    for (let index of jobs.keys()) {
+      spares.take(index, false)
+    }
+
+    expect(started).toHaveLength(jobs.length - 1)
+    expect(reads).toBeLessThan(jobs.length * 6)
   })
 
   it('drops spares that ended or failed, and gives none whose process ended unseen', () => {

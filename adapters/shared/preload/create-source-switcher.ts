@@ -26,7 +26,9 @@ const LOADED_MARKER = `\n;globalThis[Symbol.for(${JSON.stringify(LOADED_KEY)})]?
  * given, gets a call appended that reports that it finished evaluating.
  * Appending keeps the line and column of every character. A text that already
  * ends with such a call, as when the hooks of another thread switched it first,
- * stays as it is. The `SwitchedFile` of a file is read on first use.
+ * stays as it is. The `SwitchedFile` of a file is read on first use, by what
+ * `node:fs` and `JSON` gave when the switcher was made, since a test may
+ * replace them before it loads the file.
  *
  * @param options - Switch plan, test file and writer of records.
  * @param options.plan - Absolute path of the switch plan (`SwitchPlan`).
@@ -37,24 +39,24 @@ const LOADED_MARKER = `\n;globalThis[Symbol.for(${JSON.stringify(LOADED_KEY)})]?
  *   the thread ask.
  */
 export function createSourceSwitcher(options: {
-  write(record: UnitRecord): void
+  write(record: Extract<UnitRecord, { file: string }>): void
   main?: string
   plan: string
 }): SourceSwitcher {
   let { write, main } = options
-  let plan = JSON.parse(readFileSync(options.plan, 'utf8')) as SwitchPlan
+  let { stringify, parse } = JSON
+  let read = readFileSync
+  let plan = parse(read(options.plan, 'utf8')) as SwitchPlan
   let mismatched = new Set<string>()
   return {
     switch(file, code) {
-      let served = `\n;globalThis[Symbol.for(${JSON.stringify(SERVED_KEY)})]?.(${JSON.stringify(file)})`
+      let served = `\n;globalThis[Symbol.for(${stringify(SERVED_KEY)})]?.(${stringify(file)})`
       if (code.endsWith(served) || code.endsWith(LOADED_MARKER)) {
         return null
       }
       let text = code
       if (Object.hasOwn(plan, file)) {
-        let entry = JSON.parse(
-          readFileSync(plan[file]!, 'utf8'),
-        ) as SwitchedFile
+        let entry = parse(read(plan[file]!, 'utf8')) as SwitchedFile
         let switched = resolveSwitchedText(entry, code)
         if (switched !== null) {
           text = switched + served

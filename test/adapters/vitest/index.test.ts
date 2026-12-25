@@ -1,4 +1,4 @@
-import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises'
+import { readFile, readdir, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -588,7 +588,13 @@ describe('vitestAdapter', () => {
   }, 30_000)
 
   it('runs a unit once more when a test running out of time, a failed suite hook or a failed load kept its tests from reaching the mutant, and takes the verdict of that run', async () => {
-    let loads = await mkdtemp(path.join(tmpdir(), 'mootant-loads-'))
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-loads-'))
+    /**
+     * Files in a folder of caches count for nothing, so a unit that writes
+     * there still ends at a try that ran out of time.
+     */
+    let loads = path.join(directory, 'node_modules/.cache')
+    await mkdir(loads, { recursive: true })
     vi.stubEnv('MOOTANT_LOADS', loads)
     try {
       let result = await runMutants({
@@ -620,7 +626,7 @@ describe('vitestAdapter', () => {
     } finally {
       /* Cspell:disable-next-line */
       vi.unstubAllEnvs()
-      await rm(loads, { recursive: true, force: true })
+      await rm(directory, { recursive: true, force: true })
     }
   }, 30_000)
 
@@ -839,8 +845,8 @@ describe('vitestAdapter', () => {
             unit.tests.map(facts => facts.failed),
           ]),
       ).toStrictEqual([
-        [0, 'crash', false, [false]],
-        [1, null, true, [false, false, true]],
+        [0, 'crash', false, []],
+        [1, null, true, [true]],
       ])
 
       let hang = path.join(runnerRoot, 'test/hang.test.ts')

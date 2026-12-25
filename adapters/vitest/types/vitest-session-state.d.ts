@@ -17,6 +17,19 @@ export interface VitestSessionState {
   environment: Record<string, Record<string, string>>
 
   /**
+   * What each test file depended on in its last dry run, by `getFileHash`,
+   * which its units share (`shareDependencies`), or null when it is not known.
+   */
+  dependencies: Map<string, string[] | null>
+
+  /**
+   * Modules of `globs` that each test file reached in its last dry run and to
+   * which Vite links the files they find, by the key of the test file
+   * (`getFileHash`).
+   */
+  linked: Map<string, ReadonlySet<string>>
+
+  /**
    * Switched files by real path, or null until the plugin or a dry run reads
    * `AdapterContext.files`.
    */
@@ -35,6 +48,13 @@ export interface VitestSessionState {
    * process, by process id (`createForksPool`).
    */
   spawns: Map<number, number>
+
+  /**
+   * Modules with a call of `import.meta.glob`, their own or one that Vite
+   * writes for a dynamic path, by id, and whether they may take only the names
+   * of the files it finds, which Vite does not link to them then.
+   */
+  globs: Map<string, boolean>
 
   /**
    * Vitest projects that Vitest handed to the plugin to set up.
@@ -82,6 +102,12 @@ export interface VitestSessionState {
    * Switched files the plugin served.
    */
   served: Set<string>
+
+  /**
+   * Keys (`getFileHash`) of the test files whose units run every test, as their
+   * code changed files in their last dry run (`VitestOutRecord`).
+   */
+  whole: Set<string>
 
   /**
    * Absolute path of mootant's worker runner.

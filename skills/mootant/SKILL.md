@@ -223,12 +223,13 @@ global setup) · `not reached`. A guessed verdict is worse than `not reached`.
 
 No test reached the code, so it needs a test that calls the code and checks its
 result. Read the problems first: `never-served` means no test loaded the file
-through the test runner's transform. If tests import it through a built copy, an
-external or a pre-bundled dependency, report that rather than writing a second
-set of tests. If no test imports it, there is no file to extend: create a test
-file named and placed like the project's others. Write one test per behavior of
-each uncovered function, not one per mutant. Their expected values usually come
-only from the code: `pinned`.
+through the test runner's transform, `unswitched-child` that tests load it in
+child processes or workers, where no mutant runs. If tests import it through a
+built copy, an external or a pre-bundled dependency, or only in such a process,
+report that rather than writing a second set of tests. If no test imports it,
+there is no file to extend: create a test file named and placed like the
+project's others. Write one test per behavior of each uncovered function, not
+one per mutant. Their expected values usually come only from the code: `pinned`.
 
 ## Equivalent mutants
 

@@ -19,6 +19,7 @@ describe('readSimpleCommand', () => {
       ),
     ).toStrictEqual({
       env: { C: 'shell', A: '1', B: '1' },
+      binary: 'node_modules/.bin/mocha',
       rest: [`${KEPT}$X`, 'a'],
       diagnostics: [],
       name: 'mocha',
@@ -39,6 +40,7 @@ describe('readSimpleCommand', () => {
         },
       ],
       env: { A: '$(pwd)' },
+      binary: 'mocha',
       name: 'mocha',
       rest: [],
     })
