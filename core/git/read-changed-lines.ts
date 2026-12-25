@@ -58,7 +58,10 @@ const NUMSTAT_OPTIONS = [
  * exclude, whole. A file git counts as binary has no line hunks, so it counts
  * whole too: a source file can be binary to git, such as one with a NUL byte or
  * marked `-diff` in `.gitattributes`. Submodules are left out. Paths are real,
- * so they match the paths of listed files.
+ * so they match the paths of listed files. Once the merge base is known, git
+ * reads the patch, the binary files and the untracked files at the same time.
+ * They are no snapshot: a file that changes meanwhile may count in one of them
+ * and not in another.
  *
  * @param directory - Directory inside the working tree, such as the project
  *   root.
@@ -66,6 +69,8 @@ const NUMSTAT_OPTIONS = [
  * @returns Changed lines by file and the merge-base commit.
  * @throws Error - When git is missing, the directory is not in a repository,
  *   the revision is unknown or has no common commit with `HEAD`, or git fails.
+ *   When several of the reads fail, the error is that of the first in the order
+ *   above, whichever ended first.
  */
 export async function readChangedLines(
   directory: string,
@@ -73,12 +78,17 @@ export async function readChangedLines(
 ): Promise<ChangedLines> {
   let gitRoot = await findGitRoot(directory)
   let base = await getMergeBase(revision, gitRoot)
-  let diff = await readGit([...DIFF_OPTIONS, base], gitRoot)
-  let numstat = await readGit([...NUMSTAT_OPTIONS, base], gitRoot)
-  let untracked = await readGit(
-    ['ls-files', '--others', '--exclude-standard', '-z'],
-    gitRoot,
-  )
+  let reads = [
+    readGit([...DIFF_OPTIONS, base], gitRoot),
+    readGit([...NUMSTAT_OPTIONS, base], gitRoot),
+    readGit(['ls-files', '--others', '--exclude-standard', '-z'], gitRoot),
+  ] as const
+  /*
+   * All of them end before an error is thrown, so none is left running, and
+   * `Promise.all` then rejects with the first error in their order.
+   */
+  await Promise.allSettled(reads)
+  let [diff, numstat, untracked] = await Promise.all(reads)
   let files: ChangedLines['files'] = new Map()
   for (let [file, lines] of parseUnifiedDiff(diff)) {
     files.set(resolveRealPath(gitRoot, file), lines)
