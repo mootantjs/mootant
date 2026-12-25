@@ -21,12 +21,15 @@ export function renderTree(
   query: string,
 ): string {
   let directories = new Map<string, IndexedFile[]>()
+  let text = query.toLowerCase()
   for (let file of files) {
-    if (file.path.toLowerCase().includes(query.toLowerCase())) {
-      directories.set(file.directory, [
-        ...(directories.get(file.directory) ?? []),
-        file,
-      ])
+    if (file.path.toLowerCase().includes(text)) {
+      let list = directories.get(file.directory)
+      if (list === undefined) {
+        directories.set(file.directory, [file])
+      } else {
+        list.push(file)
+      }
     }
   }
   if (directories.size === 0) {
