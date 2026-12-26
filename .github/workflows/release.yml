@@ -133,3 +133,72 @@ jobs:
         run: pnpm run ci:changelog
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  announce:
+    name: Announce
+    if: endsWith(github.ref_name, '.0') && !contains(github.ref_name, '-')
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: |
+            api.github.com:443
+            api.openai.com:443
+            github.com:443
+            registry.npmjs.org:443
+            release-assets.githubusercontent.com:443
+            ${{ secrets.BLUESKY_HOST }}:443
+            ${{ secrets.MASTODON_HOST }}:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Tools
+        uses: ./.github/actions/install-tools
+
+      - name: Install Dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Write Post
+        id: post
+        continue-on-error: true
+        run: |
+          post=$(pnpm exec social-changelog \
+            --org mootantjs \
+            --repo mootant \
+            --name Mootant \
+            --tag "$GITHUB_REF_NAME" \
+            --prompt-file .github/resources/social-changelog.md)
+          printf '%s' "$post" | tee post.txt
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Render Card
+        id: card
+        if: steps.post.outcome == 'success'
+        continue-on-error: true
+        run: pnpm run ci:card post.txt
+
+      - name: Post to Bluesky and Mastodon
+        if: steps.card.outcome == 'success'
+        continue-on-error: true
+        run: |
+          pnpm exec crosspost \
+            --bluesky \
+            --mastodon \
+            --file post.txt \
+            --image post.png \
+            --image-alt "Mootant $GITHUB_REF_NAME: $(grep -m 1 '^- ' post.txt | cut -c 3-)"
+        env:
+          BLUESKY_HOST: ${{ secrets.BLUESKY_HOST }}
+          BLUESKY_IDENTIFIER: ${{ secrets.BLUESKY_IDENTIFIER }}
+          BLUESKY_PASSWORD: ${{ secrets.BLUESKY_PASSWORD }}
+          MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
+          MASTODON_HOST: ${{ secrets.MASTODON_HOST }}
