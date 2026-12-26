@@ -309,11 +309,12 @@ interface Executed {
  * @param options - Paths, configuration, adapters and run settings.
  * @returns Verdicts, diagnostics and timings, before they are formatted.
  * @throws Error - When the configuration, the paths, a `--mutant` id, the
- *   adapter or its session is invalid, when another output of the command is
- *   the HTML report, when the changed lines cannot be read from git, when the
- *   test runner cannot start, or when tests fail without mutants; the reason of
- *   the signal of the options once it aborted before the last run of the test
- *   runner or the type check of survivors ended.
+ *   adapter, its session or the result of an isolated run is invalid, when
+ *   another output of the command is the HTML report, when the changed lines
+ *   cannot be read from git, when the test runner cannot start, or when tests
+ *   fail without mutants; the reason of the signal of the options once it
+ *   aborted before the last run of the test runner or the type check of
+ *   survivors ended.
  */
 export async function runMutants(
   options: RunMutantsOptions,

@@ -6,6 +6,7 @@ import type { IsolatedRequest, RunState } from '../../types/run/run-state'
 import type { IsolatedResult } from '../../types/adapter/isolated-result'
 import type { MutantState } from '../../types/run/mutant-state'
 
+import { indexIsolatedFacts } from './index-isolated-facts'
 import { readIsolatedUnit } from './read-isolated-unit'
 import { getUnitEvidence } from './get-unit-evidence'
 import { getDisplayPath } from './get-display-path'
@@ -48,7 +49,9 @@ const UNREPORTED = 'The test runner did not report this mutant.'
  * reached passes and final timeouts go to the cache of the run, which keeps
  * only what it may reuse; a timeout, a crash or a kill that waits for another
  * run does not, and the cache never keeps an `Error`. The cost of a unit counts
- * the start of its process too.
+ * the start of its process too. A result with two entries for one unit, or with
+ * an index that the plan does not have, stops the run before any of it is
+ * recorded (`indexIsolatedFacts`).
  *
  * @param state - State of the run, updated in place.
  * @param planned - The plan the run executed and the requests it was built
@@ -57,6 +60,8 @@ const UNREPORTED = 'The test runner did not report this mutant.'
  * @param planned.requests - Mutants and files of the units.
  * @param result - What the adapter reported.
  * @returns Requests for the next isolated run: retries and confirmations.
+ * @throws Error - When the adapter reported a unit more than once or one that
+ *   the plan does not have.
  */
 export function applyIsolatedResult(
   state: RunState,
@@ -64,7 +69,7 @@ export function applyIsolatedResult(
   result: IsolatedResult,
 ): IsolatedRequest[] {
   let { requests, plan } = planned
-  let facts = new Map(result.units.map(unit => [unit.unit, unit]))
+  let facts = indexIsolatedFacts(result.units, plan.units.length)
   let next: IsolatedRequest[] = []
   let missing: { request: IsolatedRequest; unit: IsolatedUnit }[] = []
   let touched = new Set<MutantState>()

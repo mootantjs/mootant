@@ -1,3 +1,5 @@
+import type { Mock } from 'vitest'
+
 import { describe, expect, it, vi } from 'vitest'
 
 import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
@@ -93,6 +95,51 @@ async function applyRounds(
     0,
   )
   return { state, plans, next }
+}
+
+/**
+ * Runs an isolated unit for each of three mutants in `/t/a.test.ts`, whose
+ * facts all leave something behind once recorded: a kill waits for its rerun, a
+ * pass goes to the cache and a hang gives a warning.
+ *
+ * @returns The plan, its requests and the facts of its units in plan order, not
+ *   recorded yet, with the state to record them in and what its cache gets.
+ */
+async function runTracedUnits(): Promise<{
+  state: Awaited<ReturnType<typeof createTestRun>>['state']
+  recordUnit: Mock<RunCache['recordUnit']>
+  requests: IsolatedRequest[]
+  units: IsolatedFacts[]
+  plan: IsolatedPlan
+}> {
+  let mutants = ['killed', 'passed', 'hung']
+  let { session, state } = await createTestRun(
+    {
+      tests: [
+        {
+          kills: { killed: 'expected 1 to be 2' },
+          file: '/t/a.test.ts',
+          covers: mutants,
+          id: 'a1',
+        },
+      ],
+    },
+    { isolate: true, mutants },
+  )
+  let recordUnit = vi.fn<RunCache['recordUnit']>()
+  state.cache = createFakeCache({ recordUnit })
+  let requests = mutants.map(mutant => ({
+    file: '/t/a.test.ts',
+    confirming: false,
+    crashed: false,
+    retried: false,
+    raised: false,
+    mutant,
+  }))
+  let plan = planIsolated(state, requests)
+  let { units } = await session.runIsolated(plan)
+  units[2]!.incomplete = 'hang'
+  return { recordUnit, requests, state, units, plan }
 }
 
 /**
@@ -1233,6 +1280,93 @@ describe('applyIsolatedResult', () => {
           line: null,
         },
       ])
+    },
+  )
+
+  it('records the units of a result in any order alike', async () => {
+    let orders = [
+      [0, 1, 2],
+      [0, 2, 1],
+      [1, 0, 2],
+      [1, 2, 0],
+      [2, 0, 1],
+      [2, 1, 0],
+    ]
+    let recorded = await Promise.all(
+      orders.map(async order => {
+        let { recordUnit, requests, state, units, plan } =
+          await runTracedUnits()
+        let next = applyIsolatedResult(
+          state,
+          { requests, plan },
+          { units: order.map(index => units[index]!) },
+        )
+        return {
+          cached: recordUnit.mock.calls.map(([mutant, , { verdict }]) => [
+            mutant.mutant.id,
+            verdict,
+          ]),
+          diagnostics: state.diagnostics,
+          mutants: state.mutants,
+          next,
+        }
+      }),
+    )
+    let [first] = recorded
+
+    expect(first!.cached).toStrictEqual([['passed', 'survived']])
+    expect(first!.diagnostics.map(({ code }) => code)).toStrictEqual([
+      'worker-hang',
+    ])
+    expect(first!.next.map(({ mutant }) => mutant)).toStrictEqual([
+      'killed',
+      'hung',
+    ])
+    expect(recorded).toStrictEqual(orders.map(() => first))
+  })
+
+  it.each<[string, (units: IsolatedFacts[]) => IsolatedFacts[]]>([
+    [
+      'a negative index',
+      ([killed, ...others]) => [...others, { ...killed!, unit: -1 }],
+    ],
+    [
+      'a fraction for an index',
+      ([killed, ...others]) => [...others, { ...killed!, unit: 0.5 }],
+    ],
+    [
+      'NaN for an index',
+      ([killed, ...others]) => [...others, { ...killed!, unit: Number.NaN }],
+    ],
+    [
+      'the length of the plan for an index',
+      units => [...units, { ...units[0]!, unit: 3 }],
+    ],
+    ['an equal copy of its last unit', units => [...units, { ...units[2]! }]],
+    [
+      'a pass after the kill of the same unit',
+      units => [...units, { ...units[1]!, unit: 0 }],
+    ],
+    [
+      'a pass before the kill of the same unit',
+      units => [{ ...units[1]!, unit: 0 }, ...units],
+    ],
+  ])(
+    'refuses a result with %s and records none of its units',
+    async (_name, change) => {
+      let { recordUnit, requests, state, units, plan } = await runTracedUnits()
+      let before = structuredClone(state.mutants)
+
+      expect(() =>
+        applyIsolatedResult(
+          state,
+          { requests, plan },
+          { units: change(units) },
+        ),
+      ).toThrow('"runIsolated" reported unit')
+      expect(state.mutants).toStrictEqual(before)
+      expect(state.diagnostics).toStrictEqual([])
+      expect(recordUnit).not.toHaveBeenCalled()
     },
   )
 

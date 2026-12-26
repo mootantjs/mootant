@@ -2078,6 +2078,60 @@ describe('runMutants', () => {
       await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
     })
 
+    it.each([
+      { place: 'after', round: 1, unit: 2 },
+      { place: 'before', round: 1, unit: 2 },
+      { place: 'after', round: 2, unit: 0 },
+    ])(
+      'rejects when isolated run $round reports a pass $place the kill of the same unit, closes the session and saves neither verdicts nor the dry run',
+      async ({ place, round, unit }) => {
+        let fake = createFakeAdapter(
+          createWorld({
+            onIsolated: (result, _plan, call) => {
+              if (call !== round) {
+                return result
+              }
+              let killed = result.units.find(({ tests }) =>
+                tests.some(test => test.failed),
+              )!
+              let passed = {
+                ...killed,
+                tests: killed.tests.map(test => ({
+                  ...test,
+                  failed: false,
+                  message: null,
+                })),
+              }
+              return {
+                units:
+                  place === 'after' ?
+                    [...result.units, passed]
+                  : [passed, ...result.units],
+              }
+            },
+          }),
+        )
+        vi.mocked(loadConfig).mockResolvedValue(null)
+
+        await expect(
+          runMutants({
+            builtIns: createBuiltIns('fake', fake.adapter),
+            paths: ['src'],
+            cwd: root,
+          }),
+        ).rejects.toThrow(
+          `The test runner adapter is invalid: "runIsolated" reported unit ${unit} more than once.`,
+        )
+        expect(fake.calls.isolated).toHaveLength(round)
+        expect(fake.closed).toBe(1)
+        await expect(stat(fake.context!.workDirectory)).rejects.toThrow(
+          'ENOENT',
+        )
+        await expect(stat(cacheFile())).rejects.toThrow('ENOENT')
+        await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
+      },
+    )
+
     it('replays no saved dry run once the signal aborts while the mutants are listed', async () => {
       await run(createWorld())
       let notes: string[] = []

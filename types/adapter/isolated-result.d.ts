@@ -75,7 +75,8 @@ export interface IsolatedFacts {
   hits: number
 
   /**
-   * Index of the unit in the plan.
+   * Index of the unit in the plan of the run, from 0; no two entries of a
+   * result have the same one.
    */
   unit: number
 }
@@ -88,7 +89,9 @@ export interface IsolatedFacts {
  */
 export interface IsolatedResult {
   /**
-   * Facts of the units that reported, in any order.
+   * Facts of the units that reported, in any order, at most one entry per unit
+   * of the plan. A second entry for a unit, even an equal one, or an index that
+   * the plan does not have stops the run with an error.
    */
   units: IsolatedFacts[]
 }
