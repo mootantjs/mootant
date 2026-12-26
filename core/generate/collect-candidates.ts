@@ -44,6 +44,7 @@ import { findClosestName } from '../text/find-closest-name'
 import { findIgnoreRule } from '../ignore/find-ignore-rule'
 import { getReplacementKind } from './get-replacement-kind'
 import { parseExpression } from '../text/parse-expression'
+import { findReferenceHost } from './find-reference-host'
 import { getScopePath } from '../identity/get-scope-path'
 import { getContextSlot } from '../tree/get-context-slot'
 import { groupReplacement } from './group-replacement'
@@ -338,6 +339,13 @@ interface VisitorEntry {
  * expression inside parentheses, a statement list inside braces, read in the
  * language of the file and in the function around the node (see
  * `readReplacementText`). The texts of built-in mutators are not checked.
+ *
+ * A replacement that leaves a name or a member in place of a callee or a tag,
+ * or a name in place of the operand of `typeof`, is hosted around the whole
+ * call, tagged template or `typeof`, since a conditional expression there would
+ * give them only a value (see `findReferenceHost`). It is then dropped where a
+ * replacement of the whole call would be, as with a Vue compiler macro in the
+ * arguments of the call.
  *
  * A change of a JSX attribute, opening tag or child is hosted by an element or
  * fragment, with the replaced node as its default focus (see
@@ -858,7 +866,15 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
       })
       return
     }
-    let { start, end } = target
+    let hosted =
+      change.kind === 'expression' ?
+        findReferenceHost(
+          { text: change.text, node: target },
+          { parsed, tree },
+          reading,
+        )
+      : null
+    let { start, end } = hosted ?? target
     let replaced = proposal.node
     let pin = pins.find(entry =>
       entry.inside ?
@@ -933,7 +949,11 @@ export function collectCandidates(input: CollectInput): CandidateCollection {
     let host: MutantHost =
       change.kind === 'element' || change.kind === 'property' ?
         { focus: change.focus, kind: change.kind, list: change.list }
-      : { kind: change.kind!, ...pickFocus(change) }
+      : {
+          kind: change.kind!,
+          ...(hosted && { host: hosted }),
+          ...pickFocus(change),
+        }
     let site = getMutantSite(change)
     candidates.push({
       ignoreRule: findIgnoreRule(rules, {

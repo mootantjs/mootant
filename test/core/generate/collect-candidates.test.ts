@@ -1098,6 +1098,47 @@ describe('collectCandidates', () => {
     )
   })
 
+  it.each(['first', 'acme/first'])(
+    'hosts a name or a member that %s leaves where the code around it reads a reference around that code',
+    id => {
+      let code = '[(a || b)(c), (a || b)`c`, typeof (a || b), f(a || b)]'
+      let { diagnostics, candidates } = collect(
+        [code],
+        [
+          activate(id, 0, () => ({
+            LogicalExpression: node =>
+              ['o.m', 'o', 'o()'].map(text => ({ text, node })),
+          })),
+        ],
+      )
+
+      expect(diagnostics).toStrictEqual([])
+      expect(
+        candidates.map(candidate => {
+          let host = 'host' in candidate ? candidate.host : null
+          return [
+            code.slice(candidate.start, candidate.end),
+            candidate.text,
+            host && code.slice(host.start, host.end),
+          ]
+        }),
+      ).toStrictEqual([
+        ['a || b', 'o.m', '(a || b)(c)'],
+        ['a || b', 'o', '(a || b)(c)'],
+        ['a || b', 'o()', null],
+        ['a || b', 'o.m', '(a || b)`c`'],
+        ['a || b', 'o', '(a || b)`c`'],
+        ['a || b', 'o()', null],
+        ['a || b', 'o.m', null],
+        ['a || b', 'o', 'typeof (a || b)'],
+        ['a || b', 'o()', null],
+        ['a || b', 'o.m', null],
+        ['a || b', 'o', null],
+        ['a || b', 'o()', null],
+      ])
+    },
+  )
+
   it('lists an invalid replacement and a loop-advance value as skipped', () => {
     let { skipped } = collect(
       ['let x = 1', 'while (!done) {', '  done = check()', '}'],

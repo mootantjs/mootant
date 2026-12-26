@@ -3,14 +3,14 @@ import type { TextEdit } from '../source/text-edit'
 
 /**
  * How the mutant switch hosts a mutant, with what the host needs: a mutant that
- * replaces a range is hosted around that range, and the removal of an array
- * element or an object member is hosted with the other removals of its
- * literal.
+ * replaces a range is hosted around that range, or around more of the code
+ * where its replacement needs it, and the removal of an array element or an
+ * object member is hosted with the other removals of its literal.
  */
 export type MutantHost = RemovalHost | RangeHost
 
 /**
- * Mutant hosted around the range it replaces.
+ * Mutant hosted around the range it replaces, or around a wider one.
  */
 interface RangeHost {
   /**
@@ -18,6 +18,14 @@ interface RangeHost {
    * `block` for an `if`/`else` around the replaced statement.
    */
   kind: 'expression' | 'block'
+
+  /**
+   * Range around the replaced one that every branch of the switch writes whole,
+   * such as the call whose callee the mutant turns into a member (see
+   * `findReferenceHost`). Absent when the mutant is hosted around the replaced
+   * range. Reports leave it out.
+   */
+  host?: SourceRange
 
   /**
    * Edit inside the replaced range that the mutant amounts to, which reports

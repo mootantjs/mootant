@@ -200,6 +200,64 @@ describe('renderMutantRange', () => {
     )
   })
 
+  it('writes the whole range in the branch of a mutant that replaces a part of it', () => {
+    let source = '(own || box.read)(a + 1)'
+    let host = { start: 0, end: 24 }
+    let [range] = groupMutantRanges([
+      createMutant({ replacement: 'box.read', start: 1, end: 16, host }),
+      createMutant({ replacement: 'own', start: 1, id: 'm2', end: 16, host }),
+      createMutant({ replacement: '1', start: 0, id: 'm3', end: 24 }),
+      createMutant({
+        replacement: 'own ?? box.read',
+        start: 1,
+        id: 'm4',
+        end: 16,
+      }),
+      createMutant({ replacement: 'a - 1', start: 18, id: 'm5', end: 23 }),
+    ])
+
+    expect(
+      renderMutantRange(range!, source, {
+        statementStarts: new Map([[0, ';']]),
+      }),
+    ).toBe(
+      [
+        `;(${check('m1')} ? (((box.read))(a + 1)) : `,
+        `${check('m2')} ? (((own))(a + 1)) : `,
+        `${check('m3')} ? (1) : `,
+        `(((${check('m4')} ? (own ?? box.read) : (own || box.read)))((${check('m5')} ? (a - 1) : (a + 1)))))`,
+      ].join(''),
+    )
+  })
+
+  it('puts a replacement at the start or the end of a wider range in parentheses', () => {
+    let source = '[typeof-own, make()(a)]'
+    let ranges = groupMutantRanges([
+      createMutant({
+        host: { start: 1, end: 11 },
+        replacement: 'own',
+        start: 7,
+        end: 11,
+      }),
+      createMutant({
+        host: { start: 13, end: 22 },
+        replacement: 'box.read',
+        start: 13,
+        id: 'm2',
+        end: 19,
+      }),
+    ])
+
+    expect(
+      ranges.map(range =>
+        renderMutantRange(range, source, { statementStarts: new Map() }),
+      ),
+    ).toStrictEqual([
+      `(${check('m1')} ? (typeof(own)) : (typeof-own))`,
+      `(${check('m2')} ? ((box.read)(a)) : (make()(a)))`,
+    ])
+  })
+
   it('keeps the guard of an expression inside a block host', () => {
     let [range] = groupMutantRanges([
       createMutant({ replacement: ';', kind: 'block', start: 0, end: 3 }),

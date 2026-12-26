@@ -2,10 +2,11 @@ import type { MutantKind } from './mutant-kind'
 import type { Mutant } from './mutant'
 
 /**
- * Mutants that replace the same range of a file, with the groups of the ranges
- * inside it. The switched file hosts each group once. The range of a group of
- * removals of array elements or object members is their literal, which they are
- * hosted around together.
+ * Mutants hosted around the same range of a file, with the groups of the ranges
+ * inside it. The switched file hosts each group once. The range is the one that
+ * the mutants replace, or a wider one that some of them need (see
+ * `MutantHost`), and that of a group of removals of array elements or object
+ * members is their literal, which they are hosted around together.
  */
 export interface MutantRange {
   /**
@@ -26,14 +27,12 @@ export interface MutantRange {
   kind: MutantKind
 
   /**
-   * Offset of the first replaced code unit, or of the literal of an `element`
-   * or `property` group.
+   * Offset of the first code unit of the range.
    */
   start: number
 
   /**
-   * Offset just past the last replaced code unit, or past the literal of an
-   * `element` or `property` group.
+   * Offset just past the last code unit of the range.
    */
   end: number
 }

@@ -40,7 +40,9 @@ interface InstrumentFileInput {
  * Builds the switched text of a file: every mutant is hosted behind a site
  * check of the mutant runtime, so one text runs the original code or any one of
  * its mutants. Mutants of one range share a host; nested ranges are hosted
- * inside the original branch of the outer one. The removals of the elements or
+ * inside the original branch of the outer one. A mutant that leaves a method in
+ * place of a callee is hosted around the whole call, which each branch then
+ * writes in full (see `findReferenceHost`). The removals of the elements or
  * members of one array or object literal share a host around the literal. A
  * mutant of a quoted JSX attribute value or JSX element child is hosted in
  * braces, and one after a lone `>`, `>>` or `>>>` of TypeScript in an array

@@ -42,7 +42,9 @@ let chainElementTypes = new Set([
  * that carry `this`, short-circuiting elements of optional chains, JSX
  * attribute values and JSX children are rejected. A quoted attribute value may
  * still be replaced with a plain string, which the switch hosts in braces (see
- * `validateReplacement`).
+ * `validateReplacement`). Only the node decides, not the code written in its
+ * place: a replacement that would itself carry `this` there is hosted around
+ * the whole call or tagged template (see `findReferenceHost`).
  *
  * @param tree - Runtime tree of the file.
  * @param node - Node of the runtime tree.

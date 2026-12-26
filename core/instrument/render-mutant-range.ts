@@ -51,22 +51,24 @@ type RemovalMutant = Extract<Mutant, { kind: 'property' | 'element' }>
  * first. An expression group becomes a chain of conditional expressions, a
  * block group a chain of `if` statements; the last branch holds the original
  * text with the nested hosts in it, and replacement texts are used verbatim.
- * The branches of an expression group are in parentheses (see `renderBranch`).
- * A group of removals of array elements or object members becomes one
- * conditional expression around their literal: while none of them is active it
- * runs the literal as written, with the nested hosts in it, and otherwise a
- * copy of the literal that leaves the active element out (see `renderCopy`). An
- * expression group or a group of removals that starts a statement of a
- * statement list gets the guard of that statement in front. An expression group
- * at a quoted JSX attribute value or element child is hosted in braces, where a
- * conditional expression may stand for the value. A group that follows a lone
- * `>`, `>>` or `>>>` of TypeScript is hosted in an array that it is read from,
- * as `[(host)][0]`, since TypeScript would read its parentheses as the
- * arguments of type arguments that the `>` ends; reading an element calls
- * nothing that tests may replace. A group there that is called or tags a
- * template is popped from the array instead, as `[(host)].pop()`, since the
- * element read would get the array as its `this`, while the popped value, like
- * the parenthesized one, carries none.
+ * The branches of an expression group are in parentheses (see `renderBranch`);
+ * the branch of a mutant hosted around more than it replaces, such as a call
+ * whose callee it changes, holds all of that code (see `getBranchText`). A
+ * group of removals of array elements or object members becomes one conditional
+ * expression around their literal: while none of them is active it runs the
+ * literal as written, with the nested hosts in it, and otherwise a copy of the
+ * literal that leaves the active element out (see `renderCopy`). An expression
+ * group or a group of removals that starts a statement of a statement list gets
+ * the guard of that statement in front. An expression group at a quoted JSX
+ * attribute value or element child is hosted in braces, where a conditional
+ * expression may stand for the value. A group that follows a lone `>`, `>>` or
+ * `>>>` of TypeScript is hosted in an array that it is read from, as
+ * `[(host)][0]`, since TypeScript would read its parentheses as the arguments
+ * of type arguments that the `>` ends; reading an element calls nothing that
+ * tests may replace. A group there that is called or tags a template is popped
+ * from the array instead, as `[(host)].pop()`, since the element read would get
+ * the array as its `this`, while the popped value, like the parenthesized one,
+ * carries none.
  *
  * @param range - Group to render.
  * @param source - Text of the file the mutants belong to.
@@ -142,7 +144,7 @@ function renderRange(
   if (range.kind === 'expression') {
     let branches = range.mutants.map(
       mutant =>
-        `${runtime}?.hit(${quote(mutant.id)}) ? ${renderBranch(mutant.replacement)} : `,
+        `${runtime}?.hit(${quote(mutant.id)}) ? ${renderBranch(getBranchText(mutant, range, source))} : `,
     )
     host = `${guard}(${branches.join('')}${renderBranch(original)})`
   } else {
@@ -215,6 +217,32 @@ function renderCopy(
   }
   copy += source.slice(cursor, range.end)
   return range.kind === 'property' ? copy : `${runtime}.cut(${copy})`
+}
+
+/**
+ * Reads what a mutant of an expression group runs in place of the range of the
+ * group: its replacement, or, when the group is wider than the code it
+ * replaces, the original text of the group with the replacement in it, in
+ * parentheses, which keep the `this` of a method called through them. No other
+ * mutant is active then, so that text has no nested host.
+ *
+ * @param mutant - Mutant of the group.
+ * @param range - Group the mutant is hosted in.
+ * @param source - Text of the file the mutants belong to.
+ * @returns Text of the branch, without parentheses.
+ */
+function getBranchText(
+  mutant: Mutant,
+  range: MutantRange,
+  source: string,
+): string {
+  let { replacement, start, end } = mutant
+  if (start === range.start && end === range.end) {
+    return replacement
+  }
+  let before = source.slice(range.start, start)
+  let after = source.slice(end, range.end)
+  return `${before}(${replacement})${after}`
 }
 
 /**

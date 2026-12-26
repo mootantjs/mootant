@@ -14,15 +14,17 @@ let kindRanks: Record<MutantKind, number> = {
 }
 
 /**
- * Groups the mutants of one file by the range they replace and the way they are
- * hosted, and nests the groups into a forest: a group is the child of the
- * smallest group whose range holds it. The removals of the elements of one
- * array literal, or of the members of one object literal, form one group whose
- * range is the literal, since they are hosted together around it. An expression
- * statement can be removed as a block and changed as an expression; its block
- * group then holds its expression group. A group of removals holds an
- * expression group of its whole literal. Mutants keep their list order within a
- * group.
+ * Groups the mutants of one file by the range they are hosted around and the
+ * way they are hosted, and nests the groups into a forest: a group is the child
+ * of the smallest group whose range holds it. The range is the one a mutant
+ * replaces unless its host is wider (see `MutantHost`): a mutant hosted around
+ * a call shares a group with the mutants that replace the call. The removals of
+ * the elements of one array literal, or of the members of one object literal,
+ * form one group whose range is the literal, since they are hosted together
+ * around it. An expression statement can be removed as a block and changed as
+ * an expression; its block group then holds its expression group. A group of
+ * removals holds an expression group of its whole literal. Mutants keep their
+ * list order within a group.
  *
  * @param mutants - Mutants of one file to host.
  * @returns Top-level groups sorted by start, each with its nested groups.
@@ -32,9 +34,7 @@ export function groupMutantRanges(mutants: readonly Mutant[]): MutantRange[] {
   let groups = new Map<string, MutantRange>()
   for (let mutant of mutants) {
     let { start, end } =
-      mutant.kind === 'element' || mutant.kind === 'property' ?
-        mutant.list
-      : mutant
+      'list' in mutant ? mutant.list : (mutant.host ?? mutant)
     let key = `${mutant.kind}:${start}:${end}`
     let group = groups.get(key)
     if (group === undefined) {

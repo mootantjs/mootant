@@ -241,6 +241,74 @@ const PROGRAMS: { inputs: unknown[][]; lines: string[]; file: string }[] = [
   },
   {
     lines: [
+      'let handlers = { ping(...args) { return [this === handlers, ...args] } }',
+      'function plain(...args) { return [this === handlers, ...args] }',
+      'function note(value) {',
+      '  use(value)',
+      '  return value',
+      '}',
+      'function f(name, owned) {',
+      '  let own = owned ? plain : null',
+      '  return [',
+      '    (handlers[name] ?? plain)(note(1), note(name)),',
+      '    (own || handlers.ping)(note(2)),',
+      '    (name && handlers.ping)(note(3)),',
+      `    (own ?? handlers.ping)\`a\${note(4)}\`,`,
+      '    (own ?? handlers.ping)?.(note(5)).length,',
+      '    (handlers.gone ?? handlers[name])?.(note(6))?.at(note(1)),',
+      '    ((own ?? handlers.ping)?.(note(7)).concat)(note(8)),',
+      '    delete (own ?? handlers.ping)(note(9)),',
+      '    delete (own ?? handlers.ping)?.(note(10)).length,',
+      '  ]',
+      '}',
+    ],
+    inputs: [
+      ['ping', true],
+      ['ping', false],
+      ['gone', false],
+    ],
+    file: 'example.js',
+  },
+  {
+    lines: [
+      "let secret = 'outer'",
+      'function f(value, box) {',
+      "  let secret = ['inner']",
+      '  let kinds = [typeof (value ?? missing), typeof-value, typeof (value || box.gone)]',
+      "  let read = (box.gone ?? eval)('typeof secret')",
+      '  with (box) {',
+      '    return [kinds, read, (gone ?? toString)().length]',
+      '  }',
+      '}',
+    ],
+    inputs: [
+      [1, { gone: null }],
+      ['a', { gone: null, size: 2 }],
+    ],
+    file: 'example.cjs',
+  },
+  {
+    lines: [
+      'type Read = (this: unknown, ...args: unknown[]) => unknown[]',
+      'let box = { read(this: unknown, ...args: unknown[]) { return [this === box, ...args] } }',
+      'function f(own: Read | null, step: number) {',
+      '  return [',
+      '    (own ?? box.read)!(step + 1),',
+      '    ((own ?? box.read) as Read)(step + 2),',
+      '    (<Read>(own ?? box.read))?.(step + 3)!.length,',
+      `    ((own ?? box.read) satisfies Read)\`a\${step}\`,`,
+      '    [step > 1, (own ?? box.read)(step < 2, 3 > step)],',
+      '  ]',
+      '}',
+    ],
+    inputs: [
+      [null, 1],
+      [null, 2],
+    ],
+    file: 'example.ts',
+  },
+  {
+    lines: [
       'let base = { x: 1 }',
       'function f(extra: unknown) {',
       '  let item = {',
@@ -666,6 +734,126 @@ describe('instrumentFile', () => {
       runSwitchedProgram({ active: null, switched, file }, inputs),
     ).resolves.toStrictEqual(original)
     expect(actual).toStrictEqual(expected)
+  })
+
+  it('writes a call in every branch of a mutant that leaves a method in place of its callee', () => {
+    let source = 'x = (own ?? box.read)(a + 1)'
+    let host = { start: 4, end: 28 }
+
+    expect(
+      instrumentFile({
+        mutants: [
+          createMutant({ replacement: 'box.read', start: 5, end: 20, host }),
+          createMutant({ replacement: 'a - 1', start: 22, id: 'm2', end: 27 }),
+        ],
+        file: 'example.ts',
+        source,
+      }),
+    ).toBe(
+      [
+        'x = (globalThis.__mootant?.hit("m1") ? (((box.read))(a + 1)) : ',
+        '((own ?? box.read)((globalThis.__mootant?.hit("m2") ? (a - 1) : (a + 1)))))',
+      ].join(''),
+    )
+  })
+
+  it.each([
+    {
+      code: '(handlers[name] ?? plain)(note(1), note(name))',
+      expected: 'handlers[name](note(1), note(name))',
+      replacement: 'handlers[name]',
+    },
+    {
+      code: '(handlers[name] ?? plain)(note(1), note(name))',
+      expected: 'plain(note(1), note(name))',
+      replacement: 'plain',
+    },
+    {
+      code: '(own ?? handlers.ping)(note(1), note(2))',
+      expected: 'handlers.ping(note(1), note(2))',
+      replacement: 'handlers.ping',
+    },
+    {
+      code: '(own || (handlers.ping as Ping))(note(1))',
+      replacement: '(handlers.ping as Ping)',
+      expected: 'handlers.ping(note(1))',
+    },
+    {
+      code: '(name && handlers.ping)(note(1))',
+      expected: 'handlers.ping(note(1))',
+      replacement: 'handlers.ping',
+    },
+    {
+      code: `(own ?? handlers.ping)\`a\${note(1)}\``,
+      expected: `handlers.ping\`a\${note(1)}\``,
+      replacement: 'handlers.ping',
+    },
+    {
+      code: '(own ?? handlers.ping)?.(note(1)).concat(note(2))',
+      expected: 'handlers.ping(note(1)).concat(note(2))',
+      replacement: 'handlers.ping',
+    },
+    {
+      code: '(handlers.gone ?? handlers.ping)?.(note(1))',
+      replacement: 'handlers.gone',
+      expected: 'undefined',
+    },
+    {
+      code: 'typeof (own ?? missing)',
+      expected: "'undefined'",
+      replacement: 'missing',
+    },
+    {
+      code: "(own ?? eval)('typeof name')",
+      expected: "'string'",
+      replacement: 'eval',
+    },
+  ])(
+    'runs $code with only $replacement left as $expected',
+    async ({ replacement, expected, code }) => {
+      let file = 'example.ts'
+      let [source, applied] = [code, expected].map(text =>
+        [
+          'type Ping = (...args: unknown[]) => unknown[]',
+          'let handlers: any = { ping(...args) { return [this === handlers, ...args] } }',
+          'function plain(...args) { return [this === handlers, ...args] }',
+          'function note(value) {',
+          '  use(value)',
+          '  return value',
+          '}',
+          'function f(name, own) {',
+          `  return ${text}`,
+          '}',
+        ].join('\n'),
+      ) as [string, string]
+      let mutants = generateMutants(source, { file })
+      let { id } = mutants.find(
+        mutant =>
+          mutant.replacement === replacement &&
+          mutant.start > source.indexOf('return ('),
+      )!
+      let switched = instrumentFile({ mutants, source, file })
+      let inputs = [['ping', null]]
+
+      await expect(
+        runSwitchedProgram({ active: id, switched, file }, inputs),
+      ).resolves.toStrictEqual(await runProgram(applied, file, inputs))
+    },
+  )
+
+  it('calls a prop that a mutant leaves in place of a callee as Vue reads it, from its context', () => {
+    let source = '<template>{{ (own ?? format)(1) }}</template>'
+    let file = 'card.vue'
+    let mutants = generateMutants(source, { file })
+    let { id } = mutants.find(mutant => mutant.replacement === 'format')!
+    let switched = instrumentFile({ mutants, source, file })
+
+    expect(renderTemplate(source, null)).toBe('1 without this')
+    expect(renderTemplate(switched, null)).toBe('1 without this')
+    expect(
+      renderTemplate(source.replace('(own ?? format)', 'format'), null),
+    ).toBe('1 on the context')
+    expect(renderTemplate(switched, id)).toBe('1 on the context')
   })
 
   it('reaches the runtime through Math in a Vue template', () => {
@@ -1423,6 +1611,36 @@ function readEventValues(source: string): string[] {
 
   visit(parseDom(source, { parseMode: 'sfc' }))
   return values
+}
+
+/**
+ * Renders the template of a Vue component, a single interpolation, in a realm
+ * of its own, with `own` null and a `format` that tells whether it is called on
+ * the context of the component, and a mutant runtime with the given mutant
+ * active.
+ *
+ * @param source - Text of the component.
+ * @param active - Id of the active mutant, or null for the original code.
+ * @returns Rendered text.
+ */
+function renderTemplate(source: string, active: string | null): string {
+  let { descriptor } = parse(source, { filename: 'card.vue' })
+  let { code } = compileDom(descriptor.template!.content, {
+    prefixIdentifiers: true,
+    mode: 'function',
+  })
+  return runInContext(
+    [
+      "Math[Symbol.for('mootant')] = { hit: id => id === active }",
+      `let render = (Vue => { ${code} })({ toDisplayString: String })`,
+      'let context = {',
+      "  format(value) { return value + (this === context ? ' on the context' : ' without this') },",
+      '  own: null,',
+      '}',
+      'render(context)',
+    ].join('\n'),
+    createContext({ active }),
+  ) as string
 }
 
 /**

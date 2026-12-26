@@ -4071,6 +4071,50 @@ describe('generateFileMutants', () => {
     ).toStrictEqual([])
   })
 
+  it('skips a mutant whose switch would write a Vue compiler macro in more than one branch', () => {
+    let result = generateFileMutants({
+      mutators: [
+        activate('first', 0, {
+          create: () => ({
+            LogicalExpression: node =>
+              ['wrap || lib.wrap', 'lib.wrap', 'wrap'].map(text => ({
+                text,
+                node,
+              })),
+          }),
+          meta: { description: 'Test.' },
+        }),
+      ],
+      source: [
+        '<script setup>',
+        "let props = (wrap ?? lib.wrap)(defineProps(['size']))",
+        '</script>',
+      ].join('\n'),
+      compilers: { svelte: null, vue },
+      file: 'src/Card.vue',
+      settings: SETTINGS,
+      knownMutatorIds,
+      skipped: true,
+    })
+    let reason =
+      'it would move a Vue compiler macro out of the top level of the script, where the compiler reads it'
+
+    expect(result.diagnostics).toStrictEqual([])
+    expect(result.mutants.map(mutant => mutant.replacement)).toStrictEqual([
+      'wrap || lib.wrap',
+    ])
+    expect(
+      result.skipped.map(mutant => [
+        mutant.replacement,
+        mutant.rule,
+        mutant.reason,
+      ]),
+    ).toStrictEqual([
+      ['lib.wrap', 'compiler-macro', reason],
+      ['wrap', 'compiler-macro', reason],
+    ])
+  })
+
   it.each([
     {
       source: [

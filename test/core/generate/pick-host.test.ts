@@ -31,4 +31,13 @@ describe('pickHost', () => {
       pickHost(createMutant({ kind: 'block', start: 0, end: 6 })),
     ).toStrictEqual({ kind: 'block' })
   })
+
+  it('copies the wider range that a mutant is hosted around', () => {
+    let host = { start: 0, end: 9 }
+
+    expect(pickHost(createMutant({ start: 1, end: 6, host }))).toStrictEqual({
+      kind: 'expression',
+      host,
+    })
+  })
 })

@@ -2,11 +2,12 @@
  * How the mutant switch hosts a mutant, and so how a mutant is applied to the
  * file:
  *
- * - `expression`: a conditional expression around the replaced expression; the
- *   replacement is written inside parentheses, and inside braces around them in
- *   place of a quoted JSX attribute value, as in `type={("")}`, or of an
- *   element or fragment among JSX children. A change of a JSX attribute, tag or
- *   child that Mootant places on the element or fragment around it (see
+ * - `expression`: a conditional expression around the replaced expression, or
+ *   around more of the code where the replacement needs it (see `MutantHost`);
+ *   the replacement is written inside parentheses, and inside braces around
+ *   them in place of a quoted JSX attribute value, as in `type={("")}`, or of
+ *   an element or fragment among JSX children. A change of a JSX attribute, tag
+ *   or child that Mootant places on the element or fragment around it (see
  *   `getJsxHost`) is of this kind, so it is in braces when that element is
  *   among children. The removal of an argument is of this kind, as is a removal
  *   that replaces a whole literal: the replacement is the call, its optional

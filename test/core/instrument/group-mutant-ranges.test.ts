@@ -158,6 +158,30 @@ describe('groupMutantRanges', () => {
     ])
   })
 
+  it('groups a mutant hosted around more than it replaces by that range', () => {
+    let host = { start: 0, end: 9 }
+
+    expect(
+      describeRanges(
+        groupMutantRanges([
+          createMutant({ start: 0, id: 'a', end: 6 }),
+          createMutant({ start: 0, id: 'b', end: 6, host }),
+          createMutant({ start: 0, id: 'c', end: 9 }),
+          createMutant({ start: 7, id: 'd', end: 8 }),
+        ]),
+      ),
+    ).toStrictEqual([
+      {
+        children: [
+          { range: 'expression 0-6', mutants: ['a'], children: [] },
+          { range: 'expression 7-8', mutants: ['d'], children: [] },
+        ],
+        range: 'expression 0-9',
+        mutants: ['b', 'c'],
+      },
+    ])
+  })
+
   it('throws on overlapping ranges', () => {
     expect(() =>
       groupMutantRanges([
