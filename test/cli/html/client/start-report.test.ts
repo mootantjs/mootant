@@ -4,6 +4,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type { HtmlReport } from '../../../../types/report/html-report'
 
 import { serializeReportData } from '../../../../cli/html/serialize-report-data'
+import { revealInList } from '../../../../cli/html/client/reveal-in-list'
 import { downloadJson } from '../../../../cli/html/client/download-json'
 import { startReport } from '../../../../cli/html/client/start-report'
 import { createHtmlReport } from '../../../helpers/create-html-report'
@@ -12,6 +13,10 @@ import { trackListeners } from '../../../helpers/track-listeners'
 
 vi.mock(import('../../../../cli/html/client/download-json'), () => ({
   downloadJson: vi.fn<typeof downloadJson>(),
+}))
+
+vi.mock(import('../../../../cli/html/client/reveal-in-list'), () => ({
+  revealInList: vi.fn<typeof revealInList>(),
 }))
 
 /**
@@ -382,6 +387,76 @@ describe('startReport', () => {
     get('[data-filter="all"]').click()
 
     expect(text('#code')).toBe('The file could not be read.')
+  })
+
+  it('keeps the file list in place when it opens another file', async () => {
+    let report = createHtmlReport()
+    report.files.push(
+      { file: 'src/a b.ts', parsed: true, source: 'x' },
+      { file: 'other.ts', parsed: true, source: 'x' },
+    )
+    start(report)
+    await open('/file/src/cart.ts')
+    let list = get('#file-list')
+    let spaced = get('#tree a[href="#/file/src/a%20b.ts"]')
+    list.scrollTop = 90
+    spaced.click()
+    await settle()
+
+    expect(text('#file-title')).toBe('src/a b.ts')
+    expect(get('#file-list')).toBe(list)
+    expect([...document.querySelectorAll('#tree [aria-current]')]).toEqual([
+      spaced,
+    ])
+    expect(spaced.getAttribute('aria-current')).toBe('page')
+    expect(revealInList).toHaveBeenLastCalledWith(list, spaced)
+    vi.mocked(revealInList).mockClear()
+    spaced.click()
+    await settle()
+
+    expect(get('#file-list')).toBe(list)
+    expect(list.scrollTop).toBe(90)
+    expect(spaced.getAttribute('aria-current')).toBe('page')
+    expect(revealInList).not.toHaveBeenCalled()
+  })
+
+  it('shows the current file in a new file list once its rows are complete', async () => {
+    start()
+    await open('/overview')
+    vi.mocked(revealInList).mockClear()
+    location.hash = '#/file/src/cart.ts'
+    dispatchEvent(new Event('hashchange'))
+    let link = get('#tree [aria-current="page"]')
+
+    expect(revealInList).not.toHaveBeenCalled()
+    await Promise.resolve()
+
+    expect(revealInList).toHaveBeenCalledExactlyOnceWith(
+      get('#file-list'),
+      link,
+    )
+    await settle()
+  })
+
+  it('marks no file while the filter of the list hides the current one', async () => {
+    let report = createHtmlReport()
+    report.files.push({ file: 'other.ts', parsed: true, source: 'x' })
+    start(report)
+    await open('/file/src/cart.ts')
+    type(get('[data-tree-filter]') as HTMLInputElement, 'cart')
+    vi.mocked(revealInList).mockClear()
+    await open('/file/other.ts')
+
+    expect(text('#file-title')).toBe('other.ts')
+    expect(document.querySelector('#tree [aria-current]')).toBeNull()
+    expect(revealInList).not.toHaveBeenCalled()
+    await open('/file/src/cart.ts')
+
+    expect(text('#tree [aria-current="page"]')).toContain('cart.ts')
+    expect(revealInList).toHaveBeenCalledExactlyOnceWith(
+      get('#file-list'),
+      get('#tree [aria-current="page"]'),
+    )
   })
 
   it('focuses mutant details, keeps the step control, and returns to the line badge', async () => {

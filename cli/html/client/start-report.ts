@@ -6,6 +6,7 @@ import type { HtmlReport } from '../../../types/report/html-report'
 import type { RunStatus } from '../../../types/run/run-status'
 import type { FileView } from '../../../types/html/file-view'
 
+import { renderFileWorkspace } from './render-file-workspace'
 import { renderMutatorsView } from './render-mutators-view'
 import { renderMutantsTable } from './render-mutants-table'
 import { findSearchResults } from './find-search-results'
@@ -21,6 +22,7 @@ import { renderFileCode } from './render-file-code'
 import { filterByStatus } from './filter-by-status'
 import { renderOverview } from './render-overview'
 import { getTestGroups } from './get-test-groups'
+import { revealInList } from './reveal-in-list'
 import { renderChange } from './render-change'
 import { downloadJson } from './download-json'
 import { getFileHref } from './get-file-href'
@@ -87,20 +89,30 @@ export function startReport(document: Document): void {
   let tests: TestsFilter = { limit: TESTS_PAGE, target: null, group: 'all' }
 
   /**
-   * Shows the files page for the current view, or only its code and panel when
-   * the page is already shown, so the file list keeps its scroll.
+   * Shows the files page for the current view. When the page is already shown,
+   * the file list stays in place with its scroll, and only the shown file, or
+   * only its code and panel, is rendered again.
    *
-   * @param whole - Whether to render the whole page.
+   * @param whole - Whether to render the shown file with its head and filter.
    */
   function showFiles(whole: boolean): void {
     let shown = view!
-    let code = document.querySelector('#code')
-    if (whole || !code) {
+    let workspace = document.querySelector('#workspace')
+    if (!workspace) {
       setMarkup(main, renderFilesView(index, shown))
+      queueMicrotask(revealFile)
+      return
+    }
+    if (whole) {
+      setMarkup(workspace, renderFileWorkspace(index, shown))
+      document
+        .querySelector('[data-toggle-tree]')!
+        .setAttribute('aria-expanded', 'false')
+      markFile(shown.file)
       return
     }
     setMarkup(
-      code,
+      document.querySelector('#code')!,
       shown.file.readable ?
         renderFileCode(index, shown)
       : '<p class="empty">The file could not be read.</p>',
@@ -111,6 +123,36 @@ export function startReport(document: Document): void {
   }
 
   /**
+   * Scrolls the file list to the current file when it is out of view. After a
+   * new list this waits for a microtask: the live layer adds its buttons to the
+   * rows in one queued before it, and they change the height of the list.
+   */
+  function revealFile(): void {
+    let link = document.querySelector('.tree-file[aria-current]')
+    if (link) {
+      revealInList(document.querySelector('#file-list')!, link)
+    }
+  }
+
+  /**
+   * Marks a file as the current one in the file list and shows it there. A file
+   * that is already marked leaves the scroll of the list as it is.
+   *
+   * @param file - File shown.
+   */
+  function markFile(file: FileView['file']): void {
+    let marked = document.querySelector('.tree-file[aria-current]')
+    let link = document.querySelector(
+      `.tree-file[href="${CSS.escape(getFileHref(file.path))}"]`,
+    )
+    if (link !== marked) {
+      marked?.removeAttribute('aria-current')
+      link?.setAttribute('aria-current', 'page')
+      revealFile()
+    }
+  }
+
+  /**
    * Opens a view of a file, keeping the filter, the switch of the skipped
    * candidates and the file filter of the last one. The filter goes back to
    * every mutant when it hides the selected one or the file has no mutant of
@@ -118,8 +160,8 @@ export function startReport(document: Document): void {
    *
    * @param file - File to show.
    * @param selected - Mutant to select, or null.
-   * @returns Whether the whole page must be rendered: the file or the filter
-   *   changed.
+   * @returns Whether the head and the filter of the file must be rendered too:
+   *   the file or the filter changed.
    */
   function openFile(
     file: FileView['file'],
