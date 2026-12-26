@@ -11,6 +11,12 @@ export interface HashedInputs {
   environment: Record<string, Record<string, string>>
 
   /**
+   * Absolute paths where the test runner looks for test files; missing when the
+   * session gave none.
+   */
+  searched?: string[]
+
+  /**
    * SHA-256 of the settings that change verdicts, in hex.
    */
   settings: string

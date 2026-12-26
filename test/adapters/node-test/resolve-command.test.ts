@@ -2,15 +2,20 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveCommand } from '../../../adapters/node-test/resolve-command'
 import { parseCommand } from '../../../adapters/shared/parse-command'
+import { KEPT } from '../../../adapters/shared/kept'
 
 /**
  * Resolves the first simple command of a command line.
  *
  * @param text - Command line.
+ * @param mark - Mark before what the shell keeps as written, none by default.
  * @returns What `resolveCommand` gives.
  */
-function resolve(text: string): ReturnType<typeof resolveCommand> {
-  return resolveCommand(parseCommand(text)[0] ?? [], [])
+function resolve(
+  text: string,
+  mark?: string,
+): ReturnType<typeof resolveCommand> {
+  return resolveCommand(parseCommand(text, mark)[0] ?? [], [])
 }
 
 describe('resolveCommand', () => {
@@ -39,6 +44,33 @@ describe('resolveCommand', () => {
       files: [],
       env: {},
     })
+  })
+
+  it('keeps the marks of its files, and of nothing else', () => {
+    expect(
+      resolve(
+        `tsx --tsconfig 'b*.json' --test --test-name-pattern 'a*' 'test/*.ts' src/*.ts`,
+        KEPT,
+      ),
+    ).toStrictEqual({
+      flags: [['--import', 'tsx'], ['--test'], ['--test-name-pattern', 'a*']],
+      files: [`test/${KEPT}*.ts`, 'src/*.ts'],
+      env: { TSX_TSCONFIG_PATH: 'b*.json' },
+      diagnostics: [],
+      tool: 'tsx',
+    })
+    expect(resolve(`tsx '--tsconfig=b*.json' --test`, KEPT)).toMatchObject({
+      env: { TSX_TSCONFIG_PATH: 'b*.json' },
+    })
+  })
+
+  it('leaves out redirects, the arguments of the script and variables that give a flag or nothing', () => {
+    expect(
+      resolve(
+        `node --test > log.txt 2>&1 a.js>log.txt "$@" $* "\${@}" \${@} "\${*}" \${*} \${CI:+--test-only} \${CI:-b.js} $C`,
+        KEPT,
+      ),
+    ).toMatchObject({ files: ['a.js', `\${CI:-b.js}`, '$C'] })
   })
 
   it('reads binaries behind package managers', () => {
@@ -159,7 +191,7 @@ describe('resolveCommand', () => {
   it('reads borp', () => {
     expect(
       resolve(
-        'borp --pattern "test/*.test.js" -p x -t 500 --timeout 600 -o --only --expose-gc -c 2 --reporter spec -C --coverage-exclude y z.test.js',
+        'borp --pattern "test/*.test.js" -p x -t 500 --timeout 600 -o --only --expose-gc -c 2 --reporter spec -C --lines 95 --coverage-exclude y z.test.js',
       ),
     ).toStrictEqual({
       flags: [

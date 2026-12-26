@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import path from 'node:path'
 
 import type { AdapterSession } from '../../../types/adapter/adapter-session'
 import type { DryRunResult } from '../../../types/adapter/dry-run-result'
+import type { HashedInputs } from '../../../types/cache/hashed-inputs'
 import type { ProjectTree } from '../../../types/cache/project-tree'
 import type { Diagnostic } from '../../../types/mutant/diagnostic'
 import type { DryFile } from '../../../types/adapter/dry-file'
@@ -13,7 +15,7 @@ import { CACHE_VERSION } from '../../../core/cache/cache-version'
 /**
  * What the session of the runs said every verdict depends on.
  */
-let inputs = {
+let inputs: HashedInputs = {
   settings: 'hash of the settings',
   files: ['/p/vitest.config.ts'],
   environment: {},
@@ -37,6 +39,8 @@ let warning: Diagnostic = {
  * @param changes - What differs from that run.
  * @param changes.keyed - Test files with a key; both by default.
  * @param changes.runs - Runs of the dry phase; 1 by default.
+ * @param changes.searched - Paths where the runner looks for tests; none told
+ *   by default.
  * @param changes.session - Session of the run.
  * @param changes.tree - Project tree; one whose hash is `tree` by default.
  * @returns The saved dry run, or null.
@@ -45,6 +49,7 @@ function create(
   changes: {
     tree?: ProjectTree | null
     session?: AdapterSession
+    searched?: string[]
     keyed?: string[]
     runs?: number
   } = {},
@@ -99,14 +104,18 @@ function create(
       diagnostics: [],
       dry,
     },
+    inputs:
+      changes.searched === undefined ?
+        inputs
+      : { ...inputs, searched: changes.searched },
     tree:
       changes.tree === undefined ?
         { entries: new Map(), hash: 'tree' }
       : changes.tree,
     environment: { HOME: '/home', MODE: 'test', PWD: '/p' },
     testFiles: ['/p/a.test.ts', '/p/b.test.ts'],
+    root: import.meta.dirname,
     key: 'key',
-    inputs,
   })
 }
 
@@ -190,5 +199,15 @@ describe('createDrySnapshot', () => {
     expect(create({ keyed: ['/p/a.test.ts'] })).toBeNull()
     expect(create({ runs: 2 })).toBeNull()
     expect(create({ tree: null })).toBeNull()
+  })
+
+  it('saves nothing when the test runner looks for test files outside the project root', () => {
+    let inside = [path.join(import.meta.dirname, 'later')]
+
+    expect(create({ searched: inside })!.session.inputs).toStrictEqual({
+      ...inputs,
+      searched: inside,
+    })
+    expect(create({ searched: [...inside, path.resolve('/')] })).toBeNull()
   })
 })

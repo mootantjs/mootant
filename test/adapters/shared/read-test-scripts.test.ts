@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import {
+  findTestScriptCommand,
   readTestScripts,
   readTestChains,
 } from '../../../adapters/shared/read-test-scripts'
@@ -19,6 +20,31 @@ const BYTE_ORDER_MARK = String.fromCodePoint(0xfe_ff)
  * Temporary project of the current test.
  */
 let root = ''
+
+/**
+ * Finds the first command that starts with `run`, as the scripts of a fresh
+ * project run it, with what it gets.
+ *
+ * @param scripts - Scripts of its `package.json`.
+ * @returns The command with the exports and the commands before it, as text, or
+ *   null.
+ */
+async function findRun(scripts: Record<string, string>): Promise<{
+  exported: string[]
+  before: string[]
+  words: string
+} | null> {
+  await createProject({ scripts })
+  return findTestScriptCommand(root, (words, exported, before) =>
+    words[0] === 'run' ?
+      {
+        exported: exported.map(group => group.join(' ')),
+        before: before.map(command => command.join(' ')),
+        words: words.join(' '),
+      }
+    : null,
+  )
+}
 
 /**
  * Writes the `package.json` of a fresh temporary project.
@@ -216,6 +242,35 @@ describe('readTestChains', () => {
         passed: null,
         name: 'test',
       },
+    ])
+  })
+
+  it('keeps the own commands of a package manager that run a program, and starts a script of the same name only with run', async () => {
+    let own = [
+      'pnpm exec mocha',
+      'pnpm dlx mocha',
+      'npm exec mocha',
+      'npm x mocha',
+      'yarn exec mocha',
+      'yarn node a.js',
+      'bun x mocha',
+    ]
+    await createProject({
+      scripts: {
+        test: [...own, 'pnpm node', 'pnpm run exec', 'yarn dlx'].join(' && '),
+        node: 'by node',
+        exec: 'by exec',
+        dlx: 'by dlx',
+        x: 'by x',
+      },
+    })
+    let [test] = await readTestChains(root)
+
+    expect(test!.chain.map(words => words.join(' '))).toStrictEqual([
+      ...own,
+      'by node',
+      'by exec',
+      'by dlx',
     ])
   })
 
@@ -592,5 +647,94 @@ describe('readTestChains', () => {
     await expect(
       readTestChains(path.join(root, 'missing')),
     ).resolves.toStrictEqual([])
+  })
+})
+
+describe('findTestScriptCommand', () => {
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true })
+  })
+
+  it('finds the first command that the test script runs, in the place of the script that holds it', async () => {
+    await expect(
+      findRun({
+        test: 'cd a && npm run unit && run last',
+        unit: 'export B=1; lint; run first',
+        'test:a': 'run other',
+      }),
+    ).resolves.toStrictEqual({
+      before: ['cd a', 'export B=1', 'lint'],
+      words: 'run first',
+      exported: ['B=1'],
+    })
+  })
+
+  it('reads the other test scripts when the test script holds none, and no script twice along the way', async () => {
+    await expect(
+      findRun({
+        test: 'npm run loop && npm run missing',
+        loop: 'npm test; npm run loop',
+        'test:a': 'run a',
+        build: 'run b',
+      }),
+    ).resolves.toMatchObject({ words: 'run a' })
+    await expect(findRun({ build: 'run b' })).resolves.toBeNull()
+  })
+
+  it('gives a script the variables of the command that runs it, and those of no script that ended', async () => {
+    await expect(
+      findRun({
+        test: 'export A=1; B=2 npm run build && C=3 cross-env D=4 npm run unit',
+        build: 'export E=5; compile',
+        unit: 'run',
+      }),
+    ).resolves.toStrictEqual({
+      before: ['export A=1', 'B=2 npm run build'],
+      exported: ['A=1', 'C=3', 'D=4'],
+      words: 'run',
+    })
+  })
+
+  it.each([
+    ['npm run unit -- a.js --flag', 'run --own a.js --flag'],
+    ['npm run unit a.js --silent -w b', 'run --own a.js'],
+    ['npm run unit --silent', 'run --own'],
+    ['npm run unit a.js -- b.js', 'run --own a.js b.js'],
+    ['pnpm unit a.js --flag', 'run --own a.js --flag'],
+    ['pnpm run unit -- a.js', 'run --own -- a.js'],
+    ['yarn unit -- a.js -- b.js', 'run --own a.js -- b.js'],
+    ['yarn unit a.js', 'run --own a.js'],
+    ['bun run unit -- a.js', 'run --own a.js'],
+    ['npm run unit -- a.js > log.txt', 'run --own a.js'],
+    ['run-s unit -- a.js', 'run --own'],
+  ])('puts the arguments of %s after the script', async (test, words) => {
+    await expect(findRun({ unit: 'run --own', test })).resolves.toMatchObject({
+      words,
+    })
+  })
+
+  it('puts the arguments after the last command of a script, also through a script in between', async () => {
+    await expect(
+      findRun({
+        middle: 'npm run unit -- b.js',
+        test: 'npm run middle -- a.js',
+        unit: 'lint && run',
+      }),
+    ).resolves.toMatchObject({ words: 'run b.js a.js' })
+    await expect(
+      findRun({ test: 'npm run unit -- a.js', unit: 'run; report' }),
+    ).resolves.toMatchObject({ words: 'run' })
+  })
+
+  it('splits the scripts as the given function does', async () => {
+    await createProject({ scripts: { test: 'a|b' } })
+
+    await expect(
+      findTestScriptCommand(
+        root,
+        words => words,
+        text => [text.split('|')],
+      ),
+    ).resolves.toStrictEqual(['a', 'b'])
   })
 })

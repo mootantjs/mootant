@@ -896,6 +896,7 @@ async function execute(context: {
         testFiles,
         session,
         cache,
+        root,
       })
     }
   }

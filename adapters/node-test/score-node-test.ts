@@ -4,10 +4,8 @@ import path from 'node:path'
 import type { DetectionScore } from '../../types/adapter/built-in-adapters'
 
 import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
-import { findScriptCommand } from '../shared/find-script-command'
-import { readTestScripts } from '../shared/read-test-scripts'
-import { getDefaultPatterns } from './get-default-patterns'
-import { listNodeTestFiles } from './list-node-test-files'
+import { findTestScriptCommand } from '../shared/read-test-scripts'
+import { listNamedTests } from './list-named-tests'
 import { resolveCommand } from './resolve-command'
 
 /**
@@ -30,18 +28,17 @@ const NODE_TEST_IMPORT = /["'`]node:test["'`]/u
  * @returns Score of the detection.
  */
 export async function scoreNodeTest(root: string): Promise<DetectionScore> {
-  let scripts = await readTestScripts(root)
-  if (findScriptCommand(scripts, resolveCommand) !== null) {
+  if ((await findTestScriptCommand(root, resolveCommand)) !== null) {
     return 2
   }
   if (await dependsOnRunnerPackage(root)) {
     return 1
   }
-  let files = await listNodeTestFiles(
-    root,
-    [],
-    getDefaultPatterns('node', true),
-  )
+  let files = listNamedTests(root, {
+    typescript: true,
+    follow: false,
+    hidden: false,
+  })
   return (await importsNodeTest(files)) ? 1 : 0
 }
 

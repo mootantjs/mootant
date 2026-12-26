@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { stripByteOrderMark } from '../../core/text/strip-byte-order-mark'
+import { findChainCommand } from './find-chain-command'
 import { removeRedirects } from './remove-redirects'
 import { parseCommand } from './parse-command'
 import { ASSIGNMENT } from './assignment'
@@ -16,13 +17,8 @@ import { KEPT } from './kept'
 const TEST_NAME = /^test(?:$|[-:_])/u
 
 /**
- * Package managers that run a script of the package by its name.
- */
-const MANAGERS = new Set(['pnpm', 'yarn', 'npm', 'bun'])
-
-/**
- * Commands of Bun itself that win over a script of the same name, which only
- * `bun run` starts. Its `compile`, `check`, `lint` and `fmt` give way to one.
+ * Commands of Bun itself that win over a script of the same name. Its
+ * `compile`, `check`, `lint` and `fmt` give way to one.
  */
 const BUN_COMMANDS = new Set([
   'getcompletes',
@@ -74,6 +70,18 @@ const BUN_COMMANDS = new Set([
 ])
 
 /**
+ * Commands of each package manager that win over a script of the same name,
+ * which only its `run` starts: those of Bun, and of the others those that run a
+ * program, whose words follow them.
+ */
+const OWN_COMMANDS = new Map([
+  ['yarn', new Set(['exec', 'node'])],
+  ['pnpm', new Set(['exec', 'dlx'])],
+  ['npm', new Set(['exec', 'x'])],
+  ['bun', BUN_COMMANDS],
+])
+
+/**
  * Tools that run several scripts given by names or `*` patterns.
  */
 const RUNNERS = new Set(['npm-run-all', 'run-s', 'run-p'])
@@ -101,6 +109,18 @@ const SEVERAL_FLAG = /^--(?:parallel|sequential)$/u
  * A flag before the name of a script that takes the next word as its value.
  */
 const SHELL_FLAG = '--shell'
+
+/**
+ * Flags of `npm run` that take the next word as their value.
+ */
+const NPM_VALUE_FLAGS = new Set([
+  '--script-shell',
+  '--workspace',
+  '--loglevel',
+  '--prefix',
+  '-C',
+  '-w',
+])
 
 /**
  * Whitespace between two words of a command.
@@ -211,6 +231,95 @@ export async function readTestChains(root: string): Promise<
 }
 
 /**
+ * Finds the first simple command that `read` takes (`findChainCommand`) among
+ * those that the test scripts of a project run: the `test` script first, then
+ * the others named like `test:unit`, with the commands of a script in the place
+ * of the command that runs it. A script gets what its own shell gets: the
+ * variables that the command that runs it sets or inherits, which end with the
+ * script, unlike in the chains of `readTestChains`, and the arguments that this
+ * command passes, which the package manager puts after its last command. A
+ * script already being read along the way is not read again, and neither are
+ * the command lines that `bun run --parallel` takes.
+ *
+ * @param root - Directory of the project's `package.json`.
+ * @param read - Reads one simple command, as for `findChainCommand`; the
+ *   commands before it start with those before the ones that run its script.
+ * @param parse - Splits the text of a script into its simple commands and their
+ *   words, with `KEPT` before what the shell keeps as written; as a POSIX shell
+ *   by default.
+ * @returns What `read` gave for the first command it took, or null when it took
+ *   none.
+ */
+export async function findTestScriptCommand<Command>(
+  root: string,
+  read: Parameters<typeof findChainCommand<Command>>[1],
+  parse: (text: string) => string[][] = text => parseCommand(text, KEPT),
+): Promise<Command | null> {
+  let scripts = await readScripts(root)
+  let names = Object.keys(scripts)
+  /**
+   * Finds the command among those of scripts and of the scripts they run.
+   *
+   * @param targets - Names of the scripts.
+   * @param start - What each of them gets.
+   * @param start.exported - Variables of its environment, as `NAME=value`
+   *   words.
+   * @param start.reading - Names of the scripts being read along the way.
+   * @param start.before - Commands before the one that runs it.
+   * @param start.given - Its arguments.
+   * @returns What `read` gave, or null.
+   */
+  function find(
+    targets: readonly string[],
+    start: {
+      exported: readonly (readonly string[])[]
+      before: readonly (readonly string[])[]
+      reading: readonly string[]
+      given: readonly string[]
+    },
+  ): Command | null {
+    for (let target of targets) {
+      let reading = [...start.reading, target]
+      let chain = parse(scripts[target]!)
+      chain.at(-1)?.push(...start.given)
+      let taken = findChainCommand(
+        chain,
+        (words, exported, own) => {
+          let before = [...start.before, ...own]
+          let found = findReferences(words, names)
+          if (found.names.length === 0) {
+            return read(words, exported, before)
+          }
+          let set = words
+            .slice(0, found.start)
+            .filter(word => word.includes('='))
+          return find(
+            found.names.filter(name => !reading.includes(name)),
+            {
+              exported: [...exported, ...set.map(word => [word])],
+              given: found.given,
+              reading,
+              before,
+            },
+          )
+        },
+        start.exported,
+      )
+      if (taken !== null) {
+        return taken
+      }
+    }
+    return null
+  }
+  return find(listTestNames(names), {
+    exported: [],
+    reading: [],
+    before: [],
+    given: [],
+  })
+}
+
+/**
  * Lists the commands of the scripts a project runs its tests with: the `test`
  * script first, then the other scripts named like `test:unit`, each followed by
  * the scripts it runs through a package manager (`pnpm run lint`, `npm test`,
@@ -251,19 +360,22 @@ export async function readTestScripts(root: string): Promise<string[]> {
  * @returns Names of the scripts it runs, in the order of the command; the
  *   command lines it runs beside them (`lines`); the place of its binary, after
  *   the words that set variables for it (`start`); whether a flag of Bun makes
- *   it run them elsewhere or otherwise (`away`); and whether it passes the
- *   scripts arguments (`passes`): for pnpm, yarn and bun any word after the
- *   script's name, for npm a word after `--` or one after the name that does
- *   not start with `-`, since npm 7 and later keep such flags to themselves,
- *   and for `npm-run-all`, `run-s` and `run-p` a word after `--`; redirects and
- *   their targets do not count, since the shell takes them
- *   (`removeRedirects`).
+ *   it run them elsewhere or otherwise (`away`); whether it passes the scripts
+ *   arguments (`passes`): for pnpm, yarn and bun any word after the script's
+ *   name, for npm a word after `--` or one after the name that does not start
+ *   with `-`, since npm 7 and later keep such flags to themselves, and for
+ *   `npm-run-all`, `run-s` and `run-p` a word after `--`; redirects and their
+ *   targets do not count, since the shell takes them (`removeRedirects`); and
+ *   the arguments that reach the scripts (`given`), still marked
+ *   (`listArguments`), none from `npm-run-all`, `run-s` and `run-p`, which only
+ *   put them in the place of `{1}` or `{@}` in the name of a script.
  */
 function findReferences(
   marked: readonly string[],
   names: readonly string[],
 ): {
   passes: boolean
+  given: string[]
   names: string[]
   lines: string[]
   start: number
@@ -277,14 +389,22 @@ function findReferences(
   let targets = rest.filter(
     index => !words[index]!.startsWith('-') && words[index - 1] !== SHELL_FLAG,
   )
-  if (tool === 'bun' && BUN_COMMANDS.has(words[targets[0]!]!)) {
-    return { passes: false, away: false, names: [], lines: [], start }
+  if (OWN_COMMANDS.get(tool)?.has(words[targets[0]!]!)) {
+    return {
+      passes: false,
+      away: false,
+      names: [],
+      given: [],
+      lines: [],
+      start,
+    }
   }
   let patterns: (RegExp | null)[] = []
+  let given: string[] = []
   let lines: string[] = []
   let passes = false
   let away = false
-  if (MANAGERS.has(tool)) {
+  if (OWN_COMMANDS.has(tool)) {
     let target =
       targets[['run-script', 'run'].includes(words[targets[0]!]!) ? 1 : 0]
     if (target !== undefined) {
@@ -305,6 +425,7 @@ function findReferences(
         }
       } else {
         patterns.push(toPattern(script === 't' ? 'test' : script))
+        given = listArguments(tool, after)
         passes =
           tool === 'npm' ?
             (end !== -1 && end < after.length - 1) ||
@@ -325,6 +446,7 @@ function findReferences(
       names.filter(name => pattern?.test(name)),
     ),
     passes,
+    given,
     lines,
     start,
     away,
@@ -357,6 +479,30 @@ async function readScripts(root: string): Promise<Record<string, string>> {
     return {}
   }
   return scripts
+}
+
+/**
+ * Lists the arguments that a script gets of the words after its name. Npm keeps
+ * the flags before `--` to itself, with their values, and hands on the rest;
+ * pnpm hands on every word, and so do Yarn and Bun, but for a `--` right after
+ * the name, which Yarn 1 and Bun leave out.
+ *
+ * @param tool - Package manager that runs the script.
+ * @param after - Words after the name of the script, without redirects.
+ * @returns The arguments, in order.
+ */
+function listArguments(tool: string, after: readonly string[]): string[] {
+  if (tool !== 'npm') {
+    return after.slice(tool !== 'pnpm' && after[0] === '--' ? 1 : 0)
+  }
+  let end = after.includes('--') ? after.indexOf('--') : after.length
+  let own = after
+    .slice(0, end)
+    .filter(
+      (word, index) =>
+        !word.startsWith('-') && !NPM_VALUE_FLAGS.has(after[index - 1]!),
+    )
+  return [...own, ...after.slice(end + 1)]
 }
 
 /**

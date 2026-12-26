@@ -58,24 +58,21 @@ describe('hashProjectTree', () => {
 
   it('changes with any file, directory or link but those of skipped directories and outputs', async () => {
     let report = path.join(root, 'reports/mutation.html')
+    await mkdir(path.join(root, 'reports'))
     let first = await hashTree([report])
     await mkdir(path.join(root, 'node_modules/a'), { recursive: true })
     await mkdir(path.join(root, 'src/node_modules'))
     await mkdir(path.join(root, '.pnpm-store/v10'), { recursive: true })
     await mkdir(path.join(root, '.git'))
     await mkdir(path.join(root, '.mootant'))
-    await mkdir(path.join(root, 'reports'))
     await writeFile(path.join(root, 'node_modules/a/index.js'), 'x')
     await writeFile(path.join(root, 'src/node_modules/b.js'), 'x')
     await writeFile(path.join(root, '.pnpm-store/v10/index'), 'x')
     await writeFile(path.join(root, '.git/HEAD'), 'x')
     await writeFile(path.join(root, '.mootant/report.html'), 'x')
     await writeFile(report, 'x')
-    let skipped = await hashTree([report])
-    await writeFile(report, 'y')
 
-    await expect(hashTree([report])).resolves.toBe(skipped)
-    expect(skipped).not.toBe(first)
+    await expect(hashTree([report])).resolves.toBe(first)
 
     let changes: (() => Promise<void>)[] = [
       () => writeFile(path.join(root, 'src/a.ts'), 'b'),
@@ -97,7 +94,7 @@ describe('hashProjectTree', () => {
         await change()
         return [...done, await hashTree([report])]
       },
-      Promise.resolve([skipped]),
+      Promise.resolve([first]),
     )
 
     let unique = new Set(hashes)

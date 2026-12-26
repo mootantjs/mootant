@@ -20,6 +20,16 @@ vi.mock(import('node:child_process'), async importOriginal => {
 let directory = ''
 
 /**
+ * Whether the Node of the tests strips TypeScript types without flags, those of
+ * `NODE_OPTIONS` included.
+ */
+let strips =
+  execFileSync(process.execPath, ['-p', 'typeof process.features.typescript'], {
+    env: { ...process.env, NODE_OPTIONS: undefined },
+    encoding: 'utf8',
+  }).trim() === 'string'
+
+/**
  * Module for `NODE_OPTIONS` that prints a line, a line without its end and one
  * more on exit.
  */
@@ -144,9 +154,9 @@ describe('readNodeRuntime', () => {
     await expect(
       readNodeRuntime(process.execPath, directory),
     ).resolves.toStrictEqual({
-      typescript: typeof process.features.typescript === 'string',
       compiles: await observeCompile(),
       version: process.version,
+      typescript: strips,
     })
   })
 
@@ -171,6 +181,18 @@ describe('readNodeRuntime', () => {
       readNodeRuntime(process.execPath, directory),
     ).resolves.toMatchObject({ version: process.version })
   })
+
+  it.skipIf(!strips)(
+    'reads type stripping as Node has it by default, whatever NODE_OPTIONS says',
+    async () => {
+      directory = await mkdtemp(path.join(tmpdir(), 'mootant-runtime-'))
+      vi.stubEnv('NODE_OPTIONS', '--no-experimental-strip-types')
+
+      await expect(
+        readNodeRuntime(process.execPath, directory),
+      ).resolves.toMatchObject({ typescript: true })
+    },
+  )
 
   it('asks Node itself whether CommonJS compiles, without NODE_OPTIONS', async () => {
     directory = await mkdtemp(path.join(tmpdir(), 'mootant-runtime-'))

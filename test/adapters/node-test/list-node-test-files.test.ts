@@ -31,11 +31,12 @@ async function createProject(files: string[]): Promise<void> {
  *
  * @param patterns - Files, directories and globs.
  * @param defaults - Default globs.
- * @returns Relative paths.
+ * @returns Sorted relative paths.
  */
-async function list(patterns: string[], defaults: string[]): Promise<string[]> {
-  let files = await listNodeTestFiles(root, patterns, defaults)
-  return files.map(file => path.relative(root, file))
+function list(patterns: string[], defaults: string[]): string[] {
+  return listNodeTestFiles(root, patterns, defaults)
+    .map(file => path.relative(root, file))
+    .toSorted()
 }
 
 describe('listNodeTestFiles', () => {
@@ -53,7 +54,7 @@ describe('listNodeTestFiles', () => {
       'f.js',
     ])
 
-    await expect(list([], ['**/*.test.js'])).resolves.toStrictEqual([
+    expect(list([], ['**/*.test.js'])).toStrictEqual([
       'a.test.js',
       'src/b.test.js',
     ])
@@ -62,13 +63,11 @@ describe('listNodeTestFiles', () => {
   it('takes a file whose name holds brackets as it is, and reads such a word as a glob only when no file has that name', async () => {
     await createProject(['src/[id].test.js', 'src/i.test.js', 'src/d.test.js'])
 
-    await expect(list(['src/[id].test.js'], [])).resolves.toStrictEqual([
-      'src/[id].test.js',
-    ])
+    expect(list(['src/[id].test.js'], [])).toStrictEqual(['src/[id].test.js'])
 
     await rm(path.join(root, 'src/[id].test.js'))
 
-    await expect(list(['src/[id].test.js'], [])).resolves.toStrictEqual([
+    expect(list(['src/[id].test.js'], [])).toStrictEqual([
       'src/d.test.js',
       'src/i.test.js',
     ])
@@ -83,7 +82,7 @@ describe('listNodeTestFiles', () => {
       'other.test.js',
     ])
 
-    await expect(
+    expect(
       list(
         [
           './node_modules/x/x.test.js',
@@ -94,26 +93,44 @@ describe('listNodeTestFiles', () => {
         ],
         ['**/*.test.js'],
       ),
-    ).resolves.toStrictEqual([
+    ).toStrictEqual([
       'node_modules/x/x.test.js',
+      'spec/c.spec.js',
       'spec/c.spec.js',
       'test/a.test.js',
       'test/unit/b.test.js',
     ])
-    await expect(list(['.'], ['**/*.test.js'])).resolves.toStrictEqual([
+    expect(list(['.'], ['**/*.test.js'])).toStrictEqual([
       'other.test.js',
       'test/a.test.js',
       'test/unit/b.test.js',
     ])
   })
 
-  it('gives real paths once and skips links', async () => {
-    await createProject(['a.test.js'])
-    await symlink(path.join(root, 'a.test.js'), path.join(root, 'b.test.js'))
-
-    await expect(list(['b.test.js', 'a.test.js'], [])).resolves.toStrictEqual([
-      'a.test.js',
+  it('searches a folder whose name reads as a glob, and matches globs as Node does', async () => {
+    await createProject([
+      '[ab]/x.test.js',
+      'a/y.test.js',
+      'spec/x1.js',
+      'spec/x2.js',
+      'spec/.x3.js',
+      'spec/y.js',
     ])
-    await expect(list(['*.test.js'], [])).resolves.toStrictEqual(['a.test.js'])
+
+    expect(list(['[ab]'], ['**/*.test.js'])).toStrictEqual(['[ab]/x.test.js'])
+    expect(list(['spec/x{1..2}.js', './spec/@(.x3|z).js'], [])).toStrictEqual([
+      'spec/.x3.js',
+      'spec/x1.js',
+      'spec/x2.js',
+    ])
+  })
+
+  it('gives links to files as they are, but no folders and no links to nothing', async () => {
+    await createProject(['a.test.js'])
+    await symlink('a.test.js', path.join(root, 'b.test.js'))
+    await symlink('missing.js', path.join(root, 'c.test.js'))
+    await mkdir(path.join(root, 'd.test.js'))
+
+    expect(list(['*.test.js'], [])).toStrictEqual(['a.test.js', 'b.test.js'])
   })
 })

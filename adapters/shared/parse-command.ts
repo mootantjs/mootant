@@ -4,15 +4,22 @@
 const WHITESPACE = /\s/u
 
 /**
+ * What a redirect right after it leaves in its word: the number of a file
+ * descriptor, or nothing.
+ */
+const DESCRIPTOR = /^\d*$/u
+
+/**
  * Splits a shell command line into its simple commands and their words, as a
  * POSIX shell would before running them: commands end at `&&`, `||`, `;`, `|`,
  * `&` and line breaks, but for an `&` right after an unquoted `>` or `<`, which
- * belongs to a redirect such as `2>&1`; words end at unquoted whitespace;
- * single quotes keep their text as it is; a backslash escapes the next
- * character, inside double quotes only a double quote, a dollar sign, a
- * backtick or a backslash; quotes are removed. Nothing is expanded, so `$VAR`
- * and globs stay as written, for the tool the command runs to read; parentheses
- * and redirects are plain text.
+ * belongs to a redirect such as `2>&1`; words end at unquoted whitespace and
+ * before a redirect, but for the number of its file descriptor; single quotes
+ * keep their text as it is; a backslash escapes the next character, inside
+ * double quotes only a double quote, a dollar sign, a backtick or a backslash;
+ * quotes are removed. Nothing is expanded, so `$VAR` and globs stay as written,
+ * for the tool the command runs to read; parentheses and redirects are plain
+ * text.
  *
  * @param text - Command line, such as a `package.json` script.
  * @param mark - Text put before each `$` and backtick that the shell keeps as
@@ -98,6 +105,9 @@ export function parseCommand(text: string, mark = ''): string[][] {
     } else {
       let quoted = text[index + 1] === '"' || text[index + 1] === "'"
       if ('<>'.includes(character)) {
+        if (redirect !== index - 1 && !DESCRIPTOR.test(word ?? '')) {
+          endWord()
+        }
         redirect = index
       }
       word =

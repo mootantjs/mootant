@@ -2,6 +2,6 @@
   "name": "node-test-wrapped",
   "private": true,
   "scripts": {
-    "test": "c8 node --test test/unit/"
+    "test": "c8 node --test test/unit/*.test.js"
   }
 }

@@ -28,8 +28,8 @@ export interface NodeTestCommand {
   flags: string[][]
 
   /**
-   * Test files, directories or globs relative to the project root, as given;
-   * empty for the tool's defaults.
+   * Test files, directories or globs relative to the project root, as the tool
+   * gets them; empty for the tool's defaults.
    */
   files: string[]
 }

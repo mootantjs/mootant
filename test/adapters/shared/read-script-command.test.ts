@@ -58,6 +58,17 @@ describe('readScriptCommand', () => {
     })
   })
 
+  it('takes the commands of the lines in order, and hands the exports of a line to no other line', async () => {
+    let sources = ['export A=1', 'export B=$A; run "$A" \'$B\'', 'run last']
+
+    await expect(
+      readScriptCommand(sources, read, { shell: 'sh', root }),
+    ).resolves.toStrictEqual({
+      args: ['$A', `${KEPT}$B`],
+      exported: [['B=$A']],
+    })
+  })
+
   it('gives null when it takes no command', async () => {
     let taken = vi.fn(read)
 

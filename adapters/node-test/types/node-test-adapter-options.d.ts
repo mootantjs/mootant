@@ -15,8 +15,9 @@ export interface NodeTestAdapterOptions {
 
   /**
    * Test command as a `package.json` script has it, such as `node --test
-   * --import tsx 'test/**\/*.test.ts'` or `bnt`; it is parsed, never run. Found
-   * in the test scripts of `package.json` when omitted.
+   * --import tsx "test/**\/*.test.ts"` or `bnt`; it is parsed as the shell of
+   * the scripts reads it, never run. Found in the test scripts of
+   * `package.json` when omitted.
    */
   command?: string
 

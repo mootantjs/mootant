@@ -1,11 +1,12 @@
+import { writeFile, symlink, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { type ChildProcess, spawn } from 'node:child_process'
 import { availableParallelism, tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { realpathSync } from 'node:fs'
 import path from 'node:path'
 
+import type { NodeTestAdapterOptions } from '../../../adapters/node-test/types/node-test-adapter-options'
 import type { NodeTestHandle } from '../../../adapters/node-test/types/node-test-handle'
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
 
@@ -40,7 +41,12 @@ vi.mock(import('../../../adapters/shared/get-spare-limit'), () => ({
 }))
 
 /**
- * Temporary project of the current test.
+ * Temporary folder of the current test, with the project in `project`.
+ */
+let directory = ''
+
+/**
+ * Root of the project of the current test.
  */
 let root = ''
 
@@ -84,7 +90,11 @@ async function createProject(
   manifest: object,
   files: string[],
 ): Promise<AdapterContext> {
-  root = realpathSync(await mkdtemp(path.join(tmpdir(), 'mootant-session-')))
+  directory = realpathSync(
+    await mkdtemp(path.join(tmpdir(), 'mootant-session-')),
+  )
+  root = path.join(directory, 'project')
+  await mkdir(root)
   await writeFile(path.join(root, 'package.json'), JSON.stringify(manifest))
   await Promise.all(
     files.map(async file => {
@@ -178,7 +188,7 @@ describe('startNodeTestSession', () => {
       stopProcessGroup(child.pid!)
     }
     process.env = { ...SAVED }
-    await rm(root, { recursive: true, force: true })
+    await rm(directory, { recursive: true, force: true })
   })
 
   it('starts a session from the test script', async () => {
@@ -668,6 +678,9 @@ describe('startNodeTestSession', () => {
     await expect(
       readHandle(context, { execArgv: ['--no-experimental-strip-types'] }),
     ).resolves.toMatchObject({ files: [path.join(root, 'b.test.js')] })
+    await expect(
+      readHandle(context, { execArgv: ['--no_strip-types'] }),
+    ).resolves.toMatchObject({ files: [path.join(root, 'b.test.js')] })
 
     mockRuntime('v22.12.0')
 
@@ -684,6 +697,176 @@ describe('startNodeTestSession', () => {
     ).resolves.toMatchObject({
       files: [path.join(root, 'a.test.ts'), path.join(root, 'b.test.js')],
     })
+    await expect(
+      readHandle(context, { execArgv: ['--strip-types'] }),
+    ).resolves.toMatchObject({
+      files: [path.join(root, 'a.test.ts'), path.join(root, 'b.test.js')],
+    })
+  })
+
+  it.each<{
+    inherited: Record<string, string>
+    options?: NodeTestAdapterOptions
+    typescript: boolean
+    title: string
+    test: string
+    all: boolean
+  }>([
+    {
+      test: 'NODE_OPTIONS=--no-strip-types node --test',
+      title: 'a variable of the command',
+      typescript: true,
+      inherited: {},
+      all: false,
+    },
+    {
+      title: 'the environment, over which the command goes',
+      inherited: { NODE_OPTIONS: '--no-strip-types' },
+      test: 'NODE_OPTIONS= node --test',
+      typescript: true,
+      all: true,
+    },
+    {
+      options: { env: { NODE_OPTIONS: '--experimental-strip-types' } },
+      test: 'NODE_OPTIONS=--no-strip-types node --test',
+      title: 'the env option, over which nothing goes',
+      typescript: false,
+      inherited: {},
+      all: true,
+    },
+    {
+      inherited: { NODE_OPTIONS: '--no-strip-types --strip-types' },
+      title: 'the last of its flags',
+      test: 'node --test',
+      typescript: false,
+      all: true,
+    },
+    {
+      inherited: { NODE_OPTIONS: '--strip-types --no-strip-types' },
+      title: 'the last of its flags, which turns it off',
+      test: 'node --test',
+      typescript: true,
+      all: false,
+    },
+    {
+      title: 'a flag of the command, which comes after its own',
+      inherited: { NODE_OPTIONS: '--no-strip-types' },
+      test: 'node --strip-types --test',
+      typescript: true,
+      all: true,
+    },
+    {
+      title: 'an env file of the command',
+      test: 'node --env-file=.env --test',
+      typescript: true,
+      inherited: {},
+      all: false,
+    },
+  ])(
+    'lists TypeScript test files as NODE_OPTIONS of $title tells',
+    async ({ typescript, inherited, options, test, all }) => {
+      let context = await createProject({ scripts: { test }, type: 'module' }, [
+        'a.test.ts',
+        'b.test.js',
+      ])
+      await writeFile(
+        path.join(root, '.env'),
+        'NODE_OPTIONS=--no-experimental-strip-types\n',
+      )
+      Object.assign(process.env, inherited)
+      mockRuntime('v24.22.3', typescript)
+
+      let { files } = await readHandle(context, options)
+
+      expect(files.map(file => path.basename(file))).toStrictEqual(
+        all ? ['a.test.ts', 'b.test.js'] : ['b.test.js'],
+      )
+    },
+  )
+
+  it('runs a test file once by its real path, which it lists, whatever links lead to it', async () => {
+    let context = await createProject({}, ['src/a.js', 'test/b.js'])
+    await symlink('../src', path.join(root, 'test/app'))
+    await symlink('../src/a.js', path.join(root, 'test/c.js'))
+    mockRuntime('v26.11.1', true)
+    let options = { files: ['test/b.js', 'test/app/a.js', 'test/c.js'] }
+    let files = [path.join(root, 'src/a.js'), path.join(root, 'test/b.js')]
+    let session = await startNodeTestSession(context, options)
+
+    await expect(session.listTestFiles()).resolves.toStrictEqual(files)
+    await expect(readHandle(context, options)).resolves.toMatchObject({ files })
+  })
+
+  it.each<{
+    options: NodeTestAdapterOptions
+    searched: string[]
+    test: string
+  }>([
+    {
+      searched: ['test/later', 'a.test.js', 'a.test.js'],
+      test: 'node --test "test/later/*.js" a.test.js',
+      options: {},
+    },
+    {
+      test: 'node --test ../*/a.test.js',
+      searched: ['..', 'a.test.js'],
+      options: {},
+    },
+    {
+      test: 'node --test --require ../setup/*.cjs a.test.js',
+      searched: ['a.test.js', '../setup', 'a.test.js'],
+      options: {},
+    },
+    {
+      searched: ['a.test.js', '../later/a.js', 'a.test.js'],
+      options: { files: ['{a.test,../later/a}.js'] },
+      test: 'node --test ../*/a.test.js',
+    },
+    { searched: ['a.test.js'], test: 'node --test', options: {} },
+  ])(
+    'tells the cache where the test files of $test with the options $options come from, as they are written and as found: $searched',
+    async ({ searched, options, test }) => {
+      let context = await createProject({ scripts: { test } }, ['a.test.js'])
+      mockRuntime('v24.22.3')
+
+      let session = await startNodeTestSession(context, options)
+      let inputs = await session.cacheInputs!()
+
+      expect(
+        inputs.searched!.map(file => path.relative(root, file)),
+      ).toStrictEqual(searched.map(file => path.normalize(file)))
+    },
+  )
+
+  it('takes the files option for paths and globs that no shell reads, in place of a command whose files it cannot know', async () => {
+    let context = await createProject(
+      { scripts: { test: 'node --test $FILES' } },
+      ['test/a.js', 'test/$b.js', 'test/sub/c.js'],
+    )
+    mockRuntime('v26.11.1', true)
+
+    await expect(startNodeTestSession(context, {})).rejects.toThrow(
+      'mootant cannot tell what $FILES of the test command stands for; set nodeTestAdapter({ files }).',
+    )
+    await expect(
+      readHandle(context, { files: ['test/$b.js', 'test/**/@(a|c).js'] }),
+    ).resolves.toMatchObject({
+      files: ['test/$b.js', 'test/a.js', 'test/sub/c.js'].map(file =>
+        path.join(root, file),
+      ),
+    })
+  })
+
+  it('reads the files of the command as the version of the Node binary does', async () => {
+    let context = await createProject(
+      { scripts: { test: "node --test 'test/*.js'" } },
+      ['test/a.js'],
+    )
+    mockRuntime('v20.19.0')
+
+    await expect(startNodeTestSession(context, {})).rejects.toThrow(
+      'The test command names "test/*.js", which is no file or folder, and Node v20.19.0 takes no globs',
+    )
   })
 
   it('adds the TypeScript flags of better-node-test', async () => {

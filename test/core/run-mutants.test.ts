@@ -1902,6 +1902,27 @@ describe('runMutants', () => {
       ])
     })
 
+    it('starts the test runner in every run while it looks for test files outside the project, and reuses the verdicts', async () => {
+      let outside = {
+        cacheInputs: {
+          searched: [path.dirname(root)],
+          settings: null,
+          files: [],
+        },
+      }
+      let inside = {
+        cacheInputs: { searched: [root], settings: null, files: [] },
+      }
+      await run(createWorld(outside))
+      let second = await run(createWorld(outside))
+      let third = await run(createWorld(inside))
+      let replayed = await run(createWorld(inside))
+
+      expect(second.result.runs).toStrictEqual({ dry: 1 })
+      expect(third.result.runs).toStrictEqual({ dry: 1 })
+      expect(replayed.result.runs).toStrictEqual({})
+    })
+
     it('replays the dry run once the command wrote its other outputs into the project, such as the SARIF report', async () => {
       let sarif = path.join(root, 'mootant.sarif')
       try {

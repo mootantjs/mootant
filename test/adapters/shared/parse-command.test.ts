@@ -105,6 +105,29 @@ i "" \$HOME`),
     ])
   })
 
+  it('ends a word before a redirect, but for the number of its file descriptor', () => {
+    expect(
+      parseCommand(`a.js>b c2>>d 2>e f<g "h">i 3<&4>j k'>'l>&2 >m`),
+    ).toStrictEqual([
+      [
+        'a.js',
+        '>b',
+        'c2',
+        '>>d',
+        '2>e',
+        'f',
+        '<g',
+        'h',
+        '>i',
+        '3<&4',
+        '>j',
+        'k>l',
+        '>&2',
+        '>m',
+      ],
+    ])
+  })
+
   it('keeps operators inside quotes and ignores empty commands', () => {
     expect(parseCommand(`;; echo 'a && b' "c;d"`)).toStrictEqual([
       ['echo', 'a && b', 'c;d'],

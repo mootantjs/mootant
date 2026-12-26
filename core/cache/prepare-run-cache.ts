@@ -367,9 +367,11 @@ async function readInputs(
     return null
   }
   let inputs = await session.cacheInputs()
+  let { searched } = inputs
   return {
     settings: createDigest([inputs.settings]),
     environment: inputs.environment ?? {},
+    ...(searched !== undefined && { searched }),
     files: inputs.files,
   }
 }

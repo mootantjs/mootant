@@ -176,7 +176,8 @@ describe('findJestCommand', () => {
     ['node jest.js --ci > out.txt', ['--ci']],
     ['jest -t "<Button />"', ['-t', '<Button />']],
     ["jest --roots '<rootDir>/src'", ['--roots', '<rootDir>/src']],
-    ['jest --config=a>b.js', ['--config=a>b.js']],
+    ['jest --config=a>b.js', ['--config=a']],
+    ["jest --config='a>b.js'", ['--config=a>b.js']],
   ])('leaves redirects out of %s', async (command, arguments_) => {
     await expect(findJestCommand(root, command, 'sh')).resolves.toMatchObject({
       args: arguments_,

@@ -3,6 +3,7 @@ import type { NodeTestCommand } from './types/node-test-command'
 import { splitNodeArguments } from '../shared/split-node-arguments'
 import { readSimpleCommand } from '../shared/read-simple-command'
 import { readCommandPrefix } from '../shared/read-command-prefix'
+import { removeRedirects } from '../shared/remove-redirects'
 import { findWrapped } from '../shared/find-wrapped'
 import { WRAPPERS } from '../shared/wrappers'
 import { KEPT } from '../shared/kept'
@@ -25,14 +26,25 @@ const BORP_VALUES = new Set([
   '--coverage-exclude',
   '--post-compile',
   '--concurrency',
+  '--statements',
+  '--functions',
+  '--branches',
   '--reporter',
   '--ignore',
+  '--lines',
   '-X',
   '-P',
   '-c',
   '-r',
   '-i',
 ])
+
+/**
+ * A word that names no test file: `$@` or `$*`, the arguments of the script,
+ * which the package manager puts after its last command instead, or a variable
+ * that gives a flag or nothing, such as `${CI:+--test-only}`.
+ */
+const NO_FILE = /^\$(?:\0?[*@]|\{(?:\0?[*@]|\w+:?\+-[^}]*)\})$/u
 
 /**
  * Reads the test command of one simple command of a script (`parseCommand`):
@@ -43,14 +55,16 @@ const BORP_VALUES = new Set([
  * name pattern, coverage options left out) or borp (`--pattern`, `--timeout`,
  * `--only` and `--expose-gc` kept, its other options left out). A binary of a
  * coverage tool such as nyc or c8 gives way, with its own options and their
- * values, to the command it runs (`findWrapped`), without a warning. The words
- * after the binary lose their `KEPT` marks. A command that runs a script of the
+ * values, to the command it runs (`findWrapped`), without a warning. Redirects
+ * are left out with their targets (`removeRedirects`), and so are words that
+ * can name no test file (`NO_FILE`). A command that runs a script of the
  * package, or anything else, gives null.
  *
  * @param words - Words of the simple command, with what they keep marked.
  * @param exported - `NAME=value` words of each `export` of the script before
  *   it.
- * @returns The test command, or null when the words do not run node:test.
+ * @returns The test command, only its files still marked, or null when the
+ *   words do not run node:test.
  */
 export function resolveCommand(
   words: readonly string[],
@@ -78,7 +92,7 @@ export function resolveCommand(
     ]
   }
   let { diagnostics, name, rest, env } = readSimpleCommand(read, exported)!
-  let after = rest.map(word => word.replaceAll(KEPT, ''))
+  let after = removeRedirects(rest).filter(word => !NO_FILE.test(word))
   let command: Omit<NodeTestCommand, 'diagnostics'> | null = null
   switch (name) {
     case 'better-node-test':
@@ -96,7 +110,15 @@ export function resolveCommand(
       break
     }
   }
-  return command === null ? null : { ...command, diagnostics }
+  return command === null ? null : (
+      {
+        ...command,
+        flags: command.flags.map(flag =>
+          flag.map(word => word.replaceAll(KEPT, '')),
+        ),
+        diagnostics,
+      }
+    )
 }
 
 /**
@@ -167,9 +189,15 @@ function readNode(
     for (let index = 0; index < words.length; index++) {
       if (words[index] === '--tsconfig') {
         index += 1
-        environment['TSX_TSCONFIG_PATH'] = words[index] ?? ''
+        environment['TSX_TSCONFIG_PATH'] = (words[index] ?? '').replaceAll(
+          KEPT,
+          '',
+        )
       } else if (words[index]!.startsWith('--tsconfig=')) {
-        environment['TSX_TSCONFIG_PATH'] = words[index]!.slice(11)
+        environment['TSX_TSCONFIG_PATH'] = words[index]!.slice(11).replaceAll(
+          KEPT,
+          '',
+        )
       } else {
         rest.push(words[index]!)
       }

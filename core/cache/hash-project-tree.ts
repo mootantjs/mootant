@@ -6,17 +6,10 @@ import path from 'node:path'
 
 import type { ProjectTree } from '../../types/cache/project-tree'
 
+import { SKIPPED_DIRECTORIES } from './skipped-directories'
 import { compareCodeUnits } from '../compare-code-units'
 import { runWithLimit } from './run-with-limit'
 import { hashFiles } from './hash-files'
-
-/**
- * Directories the hash of a project tree leaves out, at any depth: installed
- * packages and the store pnpm keeps at the root of a project mounted as a file
- * system of its own, whose files count where tests load or read them, git's own
- * files, and the reports mootant writes.
- */
-const SKIPPED = new Set(['node_modules', '.pnpm-store', '.mootant', '.git'])
 
 /**
  * Most directories listed or links read at once, so a large project does not
@@ -29,7 +22,7 @@ const READ_LIMIT = 32
  * removing, renaming or changing any file, directory or symbolic link changes
  * the hash: a new test file, a test file the dry run did not run that now
  * imports a mutated file, or a file that now shadows a module a test imports.
- * Directories in `SKIPPED` and the given outputs of mootant are left out. A
+ * `SKIPPED_DIRECTORIES` and the given outputs of mootant are left out. A
  * symbolic link counts by its target, never followed, and a path that is
  * neither a file nor a directory by its name, as `hashFiles` cannot read it. A
  * directory that cannot be listed may still hold files a test loads by their
@@ -89,7 +82,7 @@ export async function hashProjectTree(
         if (entry.isSymbolicLink()) {
           links.push(file)
         } else if (entry.isDirectory()) {
-          if (!SKIPPED.has(entry.name)) {
+          if (!SKIPPED_DIRECTORIES.has(entry.name)) {
             found.push(file)
           }
         } else {

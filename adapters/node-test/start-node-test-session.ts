@@ -1,5 +1,6 @@
 import { availableParallelism } from 'node:os'
 import { pathToFileURL } from 'node:url'
+import { realpathSync } from 'node:fs'
 import path from 'node:path'
 
 import type { NodeTestAdapterOptions } from './types/node-test-adapter-options'
@@ -9,6 +10,7 @@ import type { NodeTestHandle } from './types/node-test-handle'
 
 import { readEnvironmentFileOptions } from '../shared/read-environment-file-options'
 import { readPreforkSwitch } from '../shared/read-prefork-switch'
+import { compareCodeUnits } from '../../core/compare-code-units'
 import { placeTestPreload } from '../shared/place-test-preload'
 import { stopProcessGroup } from '../shared/stop-process-group'
 import { readNodeOptions } from '../shared/read-node-options'
@@ -20,8 +22,12 @@ import { listFlagValues } from '../shared/list-flag-values'
 import { listSetupFiles } from '../shared/list-setup-files'
 import { listNodeTestFiles } from './list-node-test-files'
 import { getSpareLimit } from '../shared/get-spare-limit'
+import { listCommandFiles } from './list-command-files'
+import { readFlagName } from '../shared/read-flag-name'
 import { checkNodeSupport } from './check-node-support'
+import { expandBraces } from '../shared/expand-braces'
 import { allowsSpares } from '../shared/allows-spares'
+import { getGlobWalk } from '../shared/get-glob-walk'
 import { findTestCommand } from './find-test-command'
 import { readTestTimeout } from './read-test-timeout'
 import { LOADER_FLAGS } from '../shared/loader-flags'
@@ -42,42 +48,52 @@ import { runDry } from './run-dry'
 const TEST_CONTEXT = 'mootant'
 
 /**
+ * A flag that makes Node strip TypeScript types or keeps it from that.
+ */
+const STRIPPING_FLAG =
+  /^--(?:(?:no-)?(?:experimental-)?strip-types|experimental-transform-types)$/u
+
+/**
  * Starts a node:test session: finds the shell that runs the project's scripts
  * (`findScriptShell`), the test command, whose globs that shell decides
  * (`findTestCommand`), and the Node binary, checks its version, filters the
  * command's flags (`filterExecArgv`), adds the TypeScript flags
  * better-node-test would add (type stripping on Node 22, where it turns it on
- * from 22.6, else tsx), lists the test files and the setup files that
- * `NODE_OPTIONS` and the flags load by path (`listSetupFiles`), and checks that
- * the processes can load and mootant can switch their TypeScript
- * (`checkTypeScript`; dry runs check the switched files), with the loaders of
- * `NODE_OPTIONS` and of the flags; a legacy `--loader` gets a warning. Every
- * test process runs `node`, mootant's preload placed before the modules the
- * project loads first, or with a legacy loader a module that requires it in the
- * main thread only, as the first `--require` of the command line, after the
- * modules `NODE_OPTIONS` requires (`placeTestPreload`), the filtered flags and
- * the extra flags of the options, mootant's reporter and the spec reporter,
- * then one test file, in the project root, with the variables of mootant's
- * process, the command and the options, `NODE_OPTIONS` of the env files of the
- * flags when none of them sets it, as Node takes it from there
- * (`readEnvironmentFileOptions`), and mootant's own `NODE_TEST_CONTEXT`. A test
- * process gets its unit through file descriptor 3, except on Windows, where it
- * gets it in a variable. Isolated runs start spare test processes
- * (`createSpareProcesses`), up to the cores the running units leave free
- * (`getSpareLimit`), unless `MOOTANT_PREFORK=0` (`readPreforkSwitch`), Windows,
- * a legacy loader, whose code runs before mootant's preload, or flags that load
- * code from a file first or watch the process (`allowsSpares`) rule them out.
- * Closing the session stops the test processes that still run, spares too, and
- * so does an interrupt of the run (`AdapterContext.signal`), after which no
- * test process starts. The warnings of the session start with those of the test
- * command.
+ * from 22.6, else tsx), lists the test files that the options name
+ * (`listNodeTestFiles`) or the command runs (`listCommandFiles`), TypeScript
+ * ones by default when the last flag about types, of `NODE_OPTIONS` first and
+ * of the command then, strips them or the binary does so without a flag, and
+ * the setup files that `NODE_OPTIONS` and the flags load by path
+ * (`listSetupFiles`), and checks that the processes can load and mootant can
+ * switch their TypeScript (`checkTypeScript`; dry runs check the switched
+ * files), with the loaders of `NODE_OPTIONS` and of the flags; a legacy
+ * `--loader` gets a warning. A test file goes by its real path, as Node runs
+ * it, once for all links to it. Every test process runs `node`, mootant's
+ * preload placed before the modules the project loads first, or with a legacy
+ * loader a module that requires it in the main thread only, as the first
+ * `--require` of the command line, after the modules `NODE_OPTIONS` requires
+ * (`placeTestPreload`), the filtered flags and the extra flags of the options,
+ * mootant's reporter and the spec reporter, then one test file, in the project
+ * root, with the variables of mootant's process, the command and the options,
+ * `NODE_OPTIONS` of the env files of the flags when none of them sets it, as
+ * Node takes it from there (`readEnvironmentFileOptions`), and mootant's own
+ * `NODE_TEST_CONTEXT`. A test process gets its unit through file descriptor 3,
+ * except on Windows, where it gets it in a variable. Isolated runs start spare
+ * test processes (`createSpareProcesses`), up to the cores the running units
+ * leave free (`getSpareLimit`), unless `MOOTANT_PREFORK=0`
+ * (`readPreforkSwitch`), Windows, a legacy loader, whose code runs before
+ * mootant's preload, or flags that load code from a file first or watch the
+ * process (`allowsSpares`) rule them out. Closing the session stops the test
+ * processes that still run, spares too, and so does an interrupt of the run
+ * (`AdapterContext.signal`), after which no test process starts. The warnings
+ * of the session start with those of the test command.
  *
  * @param context - Switched files, work directory, concurrency and root.
  * @param options - Options of the adapter.
  * @returns Session whose methods run the tests.
  * @throws {Error} When the command does not run node:test, the Node version is
- *   not supported, no test files match, or the TypeScript files cannot be
- *   loaded or switched.
+ *   not supported, the test files of the command cannot be known or none match,
+ *   or the TypeScript files cannot be loaded or switched.
  */
 export async function startNodeTestSession(
   context: AdapterContext,
@@ -94,19 +110,46 @@ export async function startNodeTestSession(
       `mootant runs node:test on Node 20.19 or a later 20.x and on Node 22.12 or later, but ${node} is Node ${runtime.version}.`,
     )
   }
+  let major = Number.parseInt(runtime.version.slice(1))
   let { diagnostics, execArgv } = filterExecArgv(command.flags)
   diagnostics.unshift(...command.diagnostics)
   execArgv.push(...(options.execArgv ?? []))
+  let environment: NodeJS.ProcessEnv = {
+    ...readEnvironmentFileOptions(root, execArgv),
+    ...process.env,
+    ...command.env,
+    ...options.env,
+    NODE_TEST_CONTEXT: TEST_CONTEXT,
+  }
+  delete environment['MOOTANT_UNIT']
+  delete environment['MOOTANT_UNIT_FD']
+  let inherited = readNodeOptions(environment['NODE_OPTIONS'] ?? '')
+  let decisive = [...inherited, ...execArgv]
+    .map(readFlagName)
+    .findLast(name => STRIPPING_FLAG.test(name))
   let strips =
-    execArgv.includes('--experimental-strip-types') ||
-    execArgv.includes('--experimental-transform-types') ||
-    (runtime.typescript && !execArgv.includes('--no-experimental-strip-types'))
+    decisive === undefined ? runtime.typescript : !decisive.startsWith('--no-')
+  if (options.files === undefined && command.problem !== null) {
+    throw new Error(command.problem)
+  }
   let patterns = options.files ?? command.files
-  let files = await listNodeTestFiles(
-    root,
-    patterns,
-    getDefaultPatterns(command.tool, strips),
-  )
+  let found =
+    options.files === undefined ?
+      await listCommandFiles(command, {
+        directory: context.workDirectory,
+        version: runtime.version,
+        strips,
+        node,
+        root,
+      })
+    : listNodeTestFiles(
+        root,
+        options.files,
+        getDefaultPatterns(command.tool, strips),
+      )
+  let files = [
+    ...new Set(found.map(file => realpathSync.native(file))),
+  ].toSorted(compareCodeUnits)
   if (files.length === 0) {
     let given =
       patterns.length > 0 ?
@@ -118,7 +161,7 @@ export async function startNodeTestSession(
   }
   if (command.tool === 'bnt' && files.some(file => file.endsWith('.ts'))) {
     let tsx = resolveTsx(root)
-    if (Number.parseInt(runtime.version.slice(1)) >= 22) {
+    if (major >= 22) {
       execArgv.unshift(
         '--disable-warning=ExperimentalWarning',
         '--experimental-strip-types',
@@ -128,19 +171,7 @@ export async function startNodeTestSession(
       execArgv.unshift('--enable-source-maps', '--import', tsx)
     }
   }
-  let environment: NodeJS.ProcessEnv = {
-    ...readEnvironmentFileOptions(root, execArgv),
-    ...process.env,
-    ...command.env,
-    ...options.env,
-    NODE_TEST_CONTEXT: TEST_CONTEXT,
-  }
-  delete environment['MOOTANT_UNIT']
-  delete environment['MOOTANT_UNIT_FD']
-  let flags = [
-    ...readNodeOptions(environment['NODE_OPTIONS'] ?? ''),
-    ...execArgv,
-  ]
+  let flags = [...inherited, ...execArgv]
   let loaders = listFlagValues(flags, LOADER_FLAGS)
   /**
    * Checks TypeScript files with what the test processes load.
@@ -173,6 +204,12 @@ export async function startNodeTestSession(
     root,
     tsx,
   })
+  let searched = [
+    ...(options.files ?? command.written)
+      .flatMap(expandBraces)
+      .map(pattern => getGlobWalk(pattern, root).directory),
+    ...files,
+  ]
   let preload = getPreloadPath()
   let { legacy, ...placed } = placeTestPreload({
     directory: context.workDirectory,
@@ -248,9 +285,9 @@ export async function startNodeTestSession(
       handle.groups.clear()
       return Promise.resolve()
     },
+    cacheInputs: () => Promise.resolve({ ...inputs, searched }),
     listTestFiles: () => Promise.resolve([...files, ...setup]),
     runIsolated: plan => runIsolated(handle, plan),
-    cacheInputs: () => Promise.resolve(inputs),
     dryRun: request => runDry(handle, request),
     version: runtime.version.slice(1),
     workers: handle.workers,

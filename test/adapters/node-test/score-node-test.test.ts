@@ -109,6 +109,15 @@ describe('scoreNodeTest', () => {
     await expect(scoreNodeTest(project)).resolves.toBe(0)
   })
 
+  it.each(['.a.test.js', 'test/.a.js', '.old/a.test.js'])(
+    'skips a test file with a dot, as node --test does: %s',
+    async file => {
+      let project = await createProject(null, { [file]: "import 'node:test'" })
+
+      await expect(scoreNodeTest(project)).resolves.toBe(0)
+    },
+  )
+
   it('skips test files it cannot read', async () => {
     let project = await createProject(null, {
       'test/a.test.js': "import 'node:test'",

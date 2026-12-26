@@ -396,6 +396,16 @@ describe('prepareRunCache', () => {
     await expect(reuses(cache!)).resolves.toBe(true)
   })
 
+  it('hands on where the test runner looks for test files, which changes no key', async () => {
+    let searched = [path.join(root, 'test')]
+    let { inputs, cache } = await prepare({
+      cacheInputs: { ...createInputs(), searched },
+    })
+
+    expect(inputs).toStrictEqual({ ...hashInputs(createInputs()), searched })
+    await expect(reuses(cache!)).resolves.toBe(true)
+  })
+
   it('takes what a replayed dry run saved instead of asking the session', async () => {
     let file = path.join(root, 'a.test.ts')
     let { state } = await createTestRun(

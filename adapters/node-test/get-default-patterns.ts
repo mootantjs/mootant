@@ -1,23 +1,15 @@
 import type { NodeTestCommand } from './types/node-test-command'
 
 /**
- * Names of test files node:test runs by default, without extensions.
- */
-const NODE_NAMES = [
-  '**/*.test',
-  '**/*-test',
-  '**/*_test',
-  '**/test-*',
-  '**/test',
-  '**/test/**/*',
-]
-
-/**
  * Gives the globs of the test files a tool runs when the command names none:
- * Node's own patterns for `node` and `tsx`, with TypeScript extensions when
- * types are stripped or tsx loads them; `*.test` and `*.spec` files with `.js`
- * and `.ts` for better-node-test; `*.test` files for borp, with TypeScript
- * extensions as for Node.
+ * those of Node for `node`, with TypeScript extensions when types are stripped;
+ * the one that tsx gives Node instead of them; `*.test` and `*.spec` files with
+ * `.js` and `.ts` for better-node-test; `*.test` files for borp, with
+ * TypeScript extensions as for Node. Node spells its own with braces, which
+ * make 24 globs of one. Here the extensions are an extended glob, so that fewer
+ * globs find the same files about twice as fast, but not after the bare name
+ * `test`, as only names without magic keep their letter case on macOS and
+ * Windows.
  *
  * @param tool - Tool of the test command.
  * @param typescript - Whether the test processes can load TypeScript.
@@ -27,11 +19,27 @@ export function getDefaultPatterns(
   tool: NodeTestCommand['tool'],
   typescript: boolean,
 ): string[] {
-  if (tool === 'bnt') {
-    return ['**/*.{test,spec}.{js,ts}']
+  let extensions = [
+    'cjs',
+    'mjs',
+    'js',
+    ...(typescript ? ['cts', 'mts', 'ts'] : []),
+  ]
+  switch (tool) {
+    case 'borp': {
+      return [`**/*.test.{${extensions.join(',')}}`]
+    }
+    case 'node': {
+      return [
+        `**/test.{${extensions.join(',')}}`,
+        `**/{test/**/*,test-*,*[-._]test}.@(${extensions.join('|')})`,
+      ]
+    }
+    case 'bnt': {
+      return ['**/*.{test,spec}.{js,ts}']
+    }
+    case 'tsx': {
+      return ['**/{test,test/**/*,test-*,*[-._]test}.?(c|m)@(t|j)s']
+    }
   }
-  let extensions =
-    typescript || tool === 'tsx' ? '{cjs,mjs,js,cts,mts,ts}' : '{cjs,mjs,js}'
-  let names = tool === 'borp' ? ['**/*.test'] : NODE_NAMES
-  return names.map(name => `${name}.${extensions}`)
 }

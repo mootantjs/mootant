@@ -9,6 +9,7 @@ import type { RunCache } from '../../types/cache/run-cache'
 import { listVariableHashes } from './list-variable-hashes'
 import { compareCodeUnits } from '../compare-code-units'
 import { CACHE_VERSION } from './cache-version'
+import { staysInRoot } from './stays-in-root'
 
 /**
  * What a saved dry run is built from.
@@ -61,6 +62,11 @@ interface SnapshotInput {
   cache: RunCache
 
   /**
+   * Project root.
+   */
+  root: string
+
+  /**
    * Key of the run (`getDrySnapshotKey`).
    */
   key: string
@@ -76,17 +82,20 @@ interface SnapshotInput {
  * so the saved files never name such a file. Nor does a run whose dry phase ran
  * the tests more than once, as after a test file that failed and passed when it
  * ran again, since a fresh dry run may not repeat what it kept, and nor does
- * one with a directory or link of the project it could not read.
+ * one with a directory or link of the project it could not read, or one whose
+ * test runner may find test files outside the project root (`staysInRoot`).
  *
  * @param input - Dry phase, session, cache, environment, tree and key.
  * @returns The saved dry run, or null when the run cannot be replayed.
  */
 export function createDrySnapshot(input: SnapshotInput): DrySnapshot | null {
-  let { session, phase, cache, tree } = input
+  let { session, inputs, phase, cache, tree } = input
   if (
     tree === null ||
     cache.dependencies.size !== phase.dry.files.length ||
-    phase.runs !== 1
+    phase.runs !== 1 ||
+    (inputs.searched !== undefined &&
+      !staysInRoot(inputs.searched, tree, input.root))
   ) {
     return null
   }
@@ -108,7 +117,7 @@ export function createDrySnapshot(input: SnapshotInput): DrySnapshot | null {
       diagnostics: [...(session.diagnostics ?? [])],
       version: session.version ?? null,
       workers: session.workers ?? null,
-      inputs: input.inputs,
+      inputs,
     },
     files: [...files]
       .toSorted(compareCodeUnits)

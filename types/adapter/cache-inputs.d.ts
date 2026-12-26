@@ -16,6 +16,16 @@ export interface CacheInputs {
   environment?: Record<string, Record<string, string>>
 
   /**
+   * Absolute paths where the test runner looks for test files: files, and
+   * folders with all below them, there or not. Mootant watches the project root
+   * alone, without `node_modules` in it, so when one of them lies elsewhere, or
+   * a link of the project leads to a folder elsewhere, the next run starts the
+   * test runner, which finds the new ones, even when nothing else changed.
+   * Without these paths it does not.
+   */
+  searched?: string[]
+
+  /**
    * Resolved settings that change verdicts, as plain JSON, such as the pool,
    * test isolation and the test environment of each project; never
    * concurrency.
