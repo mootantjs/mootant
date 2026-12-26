@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { writeFile, mkdtemp, rm } from 'node:fs/promises'
-import { afterEach, describe, expect, it } from 'vitest'
+import { ChildProcess } from 'node:child_process'
+import { PassThrough } from 'node:stream'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -12,6 +14,42 @@ import { runTestProcess } from '../../../adapters/shared/run-test-process'
  * Temporary directory of the current test.
  */
 let directory = ''
+
+/**
+ * Runs a process that emits only what the test tells it to, on fake timers.
+ *
+ * @returns The process, its standard output and what `runTestProcess` returned.
+ */
+async function runSilent(): Promise<{
+  running: ReturnType<typeof runTestProcess>
+  stdout: PassThrough
+  child: ChildProcess
+}> {
+  directory = await mkdtemp(path.join(tmpdir(), 'mootant-process-'))
+  let out = path.join(directory, 'out.jsonl')
+  await writeFile(out, '')
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+  })
+  let stdout = new PassThrough()
+  let child = Object.assign(new ChildProcess(), {
+    stdio: [null, stdout, null, null, null] as ChildProcess['stdio'],
+    stderr: null,
+    stdout,
+  })
+  let running = runTestProcess({
+    deadline: () => Infinity,
+    node: '/never/started',
+    onOutput: () => {},
+    groups: new Set(),
+    env: process.env,
+    cwd: directory,
+    spare: child,
+    args: [],
+    out,
+  })
+  return { running, stdout, child }
+}
 
 /**
  * Runs a script of Node in a test process with an empty out file passed in
@@ -51,6 +89,7 @@ async function run(
 
 describe('runTestProcess', () => {
   afterEach(async () => {
+    vi.useRealTimers()
     await rm(directory, { recursive: true, force: true })
   })
 
@@ -150,6 +189,61 @@ describe('runTestProcess', () => {
     expect(Date.now() - started).toBeLessThan(4500)
     expect(outcome.exited).toBeGreaterThanOrEqual(started)
     expect(Date.now() - outcome.exited).toBeGreaterThanOrEqual(250)
+  })
+
+  it('leaves no timer behind once a process ended and its output closed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    await expect(
+      run('console.log("out")', { onOutput: () => {} }),
+    ).resolves.toMatchObject({ code: 0 })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('stops waiting for the output as soon as it closes', async () => {
+    let { running, stdout, child } = await runSilent()
+    child.emit('exit', 0, null)
+
+    expect(vi.getTimerCount()).toBe(2)
+
+    child.emit('close', 0, null)
+
+    expect(vi.getTimerCount()).toBe(0)
+    expect(stdout.destroyed).toBe(false)
+    await expect(running).resolves.toMatchObject({ signal: null, code: 0 })
+  })
+
+  it('gives held output 300 ms to close, then drops it and settles once', async () => {
+    let { running, stdout, child } = await runSilent()
+    let settled = vi.fn()
+    void running.then(settled)
+    child.emit('exit', 3, null)
+    await vi.advanceTimersByTimeAsync(299)
+
+    expect(stdout.destroyed).toBe(false)
+    expect(settled).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(stdout.destroyed).toBe(true)
+    expect(settled).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ signal: null, code: 3 }),
+    )
+    expect(vi.getTimerCount()).toBe(0)
+    expect(() => child.emit('close', 3, null)).not.toThrow()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('starts no wait for the output after an error ended the run', async () => {
+    let { running, child } = await runSilent()
+    child.emit('error', new Error('spawn EAGAIN'))
+
+    await expect(running).rejects.toThrow('spawn EAGAIN')
+    expect(vi.getTimerCount()).toBe(0)
+
+    child.emit('exit', 1, null)
+
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it('holds its group in the set of its session while it runs, and not after', async () => {

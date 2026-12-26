@@ -100,9 +100,11 @@ interface TestProcessOptions<Entry> {
  * (`lingering`), on Windows always (`isGroupAlive`); the deadline no longer
  * applies, and the output gets 300 ms to close before it is dropped, so a
  * process the tests detached into a group of its own cannot hold the outcome
- * back. While the process runs, its group is in `groups`, which the session
- * stops when it closes. A line that is not JSON, as the last line of a stopped
- * process, is ignored; the others are the records of the adapter's preload.
+ * back. That wait ends as soon as the output closes, so it does not keep
+ * mootant running. While the process runs, its group is in `groups`, which the
+ * session stops when it closes. A line that is not JSON, as the last line of a
+ * stopped process, is ignored; the others are the records of the adapter's
+ * preload.
  *
  * @param options - Binary, arguments, environment, out file, deadline, the unit
  *   for file descriptor 3 and a spare process, if any.
@@ -180,9 +182,11 @@ export function runTestProcess<Entry>(
       })
     }
   }, POLL_INTERVAL)
+  let grace: NodeJS.Timeout | undefined
   let finished = false
   /**
-   * Stops reading the out file once, after a last read.
+   * Stops reading the out file once, after a last read, and waiting for the
+   * output to close.
    *
    * @returns Whether this call stopped it.
    */
@@ -191,6 +195,7 @@ export function runTestProcess<Entry>(
       return false
     }
     finished = true
+    clearTimeout(grace)
     clearInterval(timer)
     read()
     closeSync(descriptor)
@@ -217,12 +222,14 @@ export function runTestProcess<Entry>(
       exited = Date.now()
       lingering = hung || isGroupAlive(child.pid!)
       stopGroupLeftovers(child.pid!)
-      setTimeout(() => {
-        for (let stream of child.stdio) {
-          stream?.destroy()
-        }
-        settle(code, signal)
-      }, CLOSE_GRACE)
+      if (!finished) {
+        grace = setTimeout(() => {
+          for (let stream of child.stdio) {
+            stream?.destroy()
+          }
+          settle(code, signal)
+        }, CLOSE_GRACE)
+      }
     })
     child.on('close', settle)
   })
