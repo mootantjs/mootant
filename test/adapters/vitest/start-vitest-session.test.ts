@@ -3,6 +3,7 @@ import type { Writable } from 'node:stream'
 
 import {
   beforeEach,
+  afterEach,
   beforeAll,
   afterAll,
   describe,
@@ -84,6 +85,15 @@ let context: AdapterContext = {
   files: [],
 }
 
+/**
+ * Reads the variables Vitest's command line sets before it creates Vitest.
+ *
+ * @returns Values of `NODE_ENV`, `TEST` and `VITEST`, null for those not set.
+ */
+function readVariables(): (string | null)[] {
+  return ['NODE_ENV', 'TEST', 'VITEST'].map(name => process.env[name] ?? null)
+}
+
 describe('startVitestSession', () => {
   let directory: string
   let node: string
@@ -137,12 +147,20 @@ describe('startVitestSession', () => {
       version: '5.0.4',
     }
     createVitest.mockReset().mockResolvedValue(vitest)
+    vi.stubEnv('NODE_ENV', undefined)
+    vi.stubEnv('VITEST', undefined)
+    vi.stubEnv('TEST', undefined)
     vi.mocked(detectVitest).mockResolvedValue({
       modules: MODULES,
       version: '5.0.4',
       available: true,
       node,
     })
+  })
+
+  afterEach(() => {
+    /* Cspell:disable-next-line */
+    vi.unstubAllEnvs()
   })
 
   afterAll(async () => {
@@ -215,6 +233,7 @@ describe('startVitestSession', () => {
     expect(getCacheInputs).toHaveBeenCalledWith(
       vitest,
       handle.state.environment,
+      'test',
     )
     expect(handle.vitest).toBe(vitest)
     expect(projects).toBe(vitest.projects)
@@ -324,6 +343,60 @@ describe('startVitestSession', () => {
       ['out\n', null],
       ['Warning: x\n', null],
     ])
+  })
+
+  it("sets the variables of Vitest's command line after the import of Vitest and before it reads the configuration", async () => {
+    let seen: (string | null)[][] = []
+    let entry = path.join(directory, 'evaluated.mjs')
+    await writeFile(
+      entry,
+      `export * from './node.mjs'\nglobalThis.${HOOK}.evaluated()\n`,
+    )
+    vi.mocked(detectVitest).mockResolvedValueOnce({
+      modules: MODULES,
+      version: '5.0.4',
+      available: true,
+      node: entry,
+    })
+    Reflect.set(createVitest, 'evaluated', () => {
+      seen.push(readVariables())
+    })
+    createVitest.mockImplementationOnce(() => {
+      seen.push(readVariables())
+      return Promise.resolve(vitest)
+    })
+    let session = await startVitestSession(context, {})
+    await session.close()
+
+    expect(seen).toStrictEqual([
+      [null, null, null],
+      ['test', 'true', 'true'],
+    ])
+  })
+
+  it.each(['production', ''])(
+    'keeps NODE_ENV=%j of the user and replaces TEST and VITEST',
+    async value => {
+      vi.stubEnv('NODE_ENV', value)
+      vi.stubEnv('VITEST', 'no')
+      vi.stubEnv('TEST', '0')
+      let session = await startVitestSession(context, {})
+      await session.close()
+
+      expect(readVariables()).toStrictEqual([value, 'true', 'true'])
+    },
+  )
+
+  it('tells the cache inputs NODE_ENV from before the configuration loaded, as a module of the project may read it before another one changes it', async () => {
+    createVitest.mockImplementationOnce(() => {
+      process.env['NODE_ENV'] = 'production'
+      return Promise.resolve(vitest)
+    })
+    let session = await startVitestSession(context, {})
+    await session.cacheInputs!()
+    await session.close()
+
+    expect(vi.mocked(getCacheInputs).mock.lastCall![2]).toBe('test')
   })
 
   it('leaves a coverage set it did not install when it closes', async () => {

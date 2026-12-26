@@ -45,11 +45,14 @@ const INSPECT_OPTIONS = {
  * @param vitest - Vitest instance of the session.
  * @param variables - Hashes of the environment variables of each project's
  *   workers in the last dry run, by name, by project name.
+ * @param nodeEnvironment - `NODE_ENV` of this process before Vitest read the
+ *   configuration.
  * @returns Files, settings and environment variables for the cache key.
  */
 export function getCacheInputs(
   vitest: Vitest,
   variables: Readonly<Record<string, Record<string, string>>>,
+  nodeEnvironment: string,
 ): CacheInputs {
   let files = new Set(vitest.vite.config.configFileDependencies)
   let environment: Record<string, Record<string, string>> = {}
@@ -61,7 +64,7 @@ export function getCacheInputs(
     )
     environment[project.name] = { ...hashes, ...hashValues(project) }
     addProjectFiles(project, files)
-    settings.push(describeProjectSettings(project, hashes))
+    settings.push(describeProjectSettings(project, hashes, nodeEnvironment))
   }
   return { files: [...files], environment, settings }
 }
@@ -71,19 +74,27 @@ export function getCacheInputs(
  * concurrency and without the values of `provide` and `define`, which count by
  * name (`hashValues`): with `dangerouslyIgnoreUnhandledErrors` and the source
  * of `onUnhandledError` of the root configuration, which decide for every
- * project whether unhandled errors count, and with the hashes of `TZ`,
- * `NODE_ENV`, `LANG`, the `LC_*` variables, `NODE_ICU_DATA`, `NODE_PATH`,
+ * project whether unhandled errors count, with the hashes of `TZ`, `NODE_ENV`,
+ * `LANG`, the `LC_*` variables, `NODE_ICU_DATA`, `NODE_PATH`,
  * `NODE_PRESERVE_SYMLINKS` and `NODE_OPTIONS` that the project's workers saw,
- * which change verdicts whether test code reads them or not.
+ * which change verdicts whether test code reads them or not, and with
+ * `NODE_ENV`, `VITEST` and `TEST` of this process, by which Vite and plugins
+ * transform the modules, as the project may change them here or give its
+ * workers others (`test.env`). `NODE_ENV` counts as it was before the
+ * configuration loaded too, since a module of the project may read it before
+ * another one changes it.
  *
  * @param project - Vitest project.
  * @param hashes - Hashes of the environment variables the project's workers
  *   saw, by name (`indexEnvironmentHashes`).
+ * @param nodeEnvironment - `NODE_ENV` of this process before Vitest read the
+ *   configuration.
  * @returns Settings for the cache key.
  */
 function describeProjectSettings(
   project: TestProject,
   hashes: Readonly<Record<string, string>>,
+  nodeEnvironment: string,
 ): Record<string, unknown> {
   let { config } = project
   let filter = project.vitest.state.onUnhandledError
@@ -94,6 +105,10 @@ function describeProjectSettings(
       shuffle: config.sequence.shuffle,
       hooks: config.sequence.hooks,
     },
+    mainVariables: [
+      nodeEnvironment,
+      ...['NODE_ENV', 'VITEST', 'TEST'].map(name => process.env[name] ?? null),
+    ],
     variables: Object.entries(hashes).filter(([name]) =>
       VERDICT_VARIABLE_PATTERN.test(name),
     ),

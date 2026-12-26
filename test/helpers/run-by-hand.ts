@@ -9,14 +9,15 @@ import { spawn } from 'node:child_process'
  * @param words - Binary and its arguments.
  * @param options - Variables and time limit of the run.
  * @param options.timeout - Milliseconds the run may take.
- * @param options.env - Variables the run gets over those of the process.
+ * @param options.env - Variables the run gets over those of the process; it
+ *   runs without one that is undefined.
  * @returns Exit code, null after a signal, or `Timeout` when the run did not
  *   end in time.
  */
 export function runByHand(
   directory: string,
   [binary = '', ...words]: string[],
-  options: { env?: Record<string, string>; timeout: number },
+  options: { env?: NodeJS.ProcessEnv; timeout: number },
 ): Promise<'Timeout' | number | null> {
   let environment = Object.fromEntries(
     Object.entries(process.env).filter(

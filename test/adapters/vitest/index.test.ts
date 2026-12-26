@@ -8,21 +8,23 @@ import type { VitestAdapterOptions } from '../../../adapters/vitest/index'
 import type { BatchSession } from '../../../types/adapter/adapter-session'
 import type { MutantResult } from '../../../types/run/mutant-result'
 
-import { startVitestSession } from '../../../adapters/vitest/start-vitest-session'
 import { createWorkDirectory } from '../../../core/run/create-work-directory'
+import { startVitestHost } from '../../../adapters/vitest/start-vitest-host'
 import { listOptionKeys } from '../../helpers/list-option-keys'
 import { createBuiltIns } from '../../helpers/create-built-ins'
 import { vitestAdapter } from '../../../adapters/vitest/index'
 import { runMutants } from '../../../core/run-mutants'
 import { version } from '../../../package.json'
 
-vi.mock(
-  import('../../../adapters/vitest/start-vitest-session'),
-  async importOriginal => {
-    let actual = await importOriginal()
-    return { startVitestSession: vi.fn(actual.startVitestSession) }
-  },
-)
+/**
+ * The sessions run in this process, for coverage and speed; the contract and
+ * environment tests run them in processes of their own.
+ */
+vi.mock(import('../../../adapters/vitest/start-vitest-host'), async () => {
+  let { startVitestSession } =
+    await import('../../../adapters/vitest/start-vitest-session')
+  return { startVitestHost: vi.fn(startVitestSession) }
+})
 
 /**
  * Verdicts of the fixture `unhandled` that do not depend on how Vitest treats
@@ -176,12 +178,12 @@ function summarizeVerdict(result: MutantResult): string {
 
 describe('vitestAdapter', () => {
   afterEach(() => {
-    vi.mocked(startVitestSession).mockReset()
+    vi.mocked(startVitestHost).mockReset()
   })
 
-  it("creates a batch adapter with parallel units and mootant's version that starts a Vitest session", async () => {
+  it("creates a batch adapter with parallel units and mootant's version that starts the process of a Vitest session", async () => {
     let session = {} as BatchSession
-    vi.mocked(startVitestSession).mockResolvedValue(session)
+    vi.mocked(startVitestHost).mockResolvedValue(session)
     let context = {} as AdapterContext
     let adapter = vitestAdapter({ config: 'vitest.unit.ts' })
 
@@ -192,13 +194,13 @@ describe('vitestAdapter', () => {
       version,
     })
     await expect(adapter.start(context)).resolves.toBe(session)
-    expect(startVitestSession).toHaveBeenCalledWith(context, {
+    expect(startVitestHost).toHaveBeenCalledWith(context, {
       config: 'vitest.unit.ts',
     })
 
     await vitestAdapter().start(context)
 
-    expect(startVitestSession).toHaveBeenLastCalledWith(context, {})
+    expect(startVitestHost).toHaveBeenLastCalledWith(context, {})
   })
 
   it('gives a saved dry run another key with any other option', () => {

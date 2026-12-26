@@ -376,6 +376,7 @@ export default defineConfig({
         'adapters/mocha/index.ts',
         'adapters/vitest/index.ts',
         'adapters/vitest/runner.ts',
+        'adapters/vitest/host.ts',
         'adapters/jest/index.ts',
         'adapters/bun/index.ts',
         'core/runtime/index.ts',

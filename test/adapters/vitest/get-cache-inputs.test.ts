@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { inspect } from 'node:util'
 import path from 'node:path'
 
@@ -100,6 +100,7 @@ function listInputs(projects: unknown[]): ReturnType<typeof getCacheInputs> {
   return getCacheInputs(
     { vite: { config: { configFileDependencies: [] } }, projects } as never,
     {},
+    'test',
   )
 }
 
@@ -125,7 +126,15 @@ function dropErrors(): boolean {
 }
 
 describe('getCacheInputs', () => {
+  afterEach(() => {
+    /* Cspell:disable-next-line */
+    vi.unstubAllEnvs()
+  })
+
   it('lists the files and settings of every project', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VITEST', 'true')
+    vi.stubEnv('TEST', 'unit')
     let inputs = getCacheInputs(
       {
         projects: [
@@ -158,6 +167,7 @@ describe('getCacheInputs', () => {
           TZ: 't',
         },
       },
+      'development',
     )
     let values = {
       'provide=*': createDigest(
@@ -194,6 +204,7 @@ describe('getCacheInputs', () => {
           shuffle: true,
           seed: 123,
         },
+        mainVariables: ['development', 'production', 'true', 'unit'],
         dangerouslyIgnoreUnhandledErrors: true,
         onUnhandledError: String(dropErrors),
         environment: './env/custom.ts',
@@ -284,6 +295,7 @@ describe('getCacheInputs', () => {
           PATH: 'p',
         },
       },
+      'test',
     )
     let [settings] = inputs.settings as { variables: [string, string][] }[]
 
@@ -301,6 +313,7 @@ describe('getCacheInputs', () => {
         vite: { config: { configFileDependencies: [] } },
       } as never,
       { '': { NODE_OPTIONS: 'o', PATH: 'p' } },
+      'test',
     )
     let settings = inputs.settings as {
       variables: [string, string][]
@@ -312,6 +325,27 @@ describe('getCacheInputs', () => {
     ).toStrictEqual([
       ['o', []],
       [null, []],
+    ])
+  })
+
+  it('tells a variable that the project removed from this process from an empty one, as plugins may ask for it', () => {
+    vi.stubEnv('NODE_ENV', undefined)
+    vi.stubEnv('VITEST', undefined)
+    vi.stubEnv('TEST', '')
+    let { settings } = getCacheInputs(
+      {
+        vite: { config: { configFileDependencies: [] } },
+        projects: [createProject({})],
+      } as never,
+      { '': { NODE_ENV: 'n' } },
+      'test',
+    )
+
+    expect(settings).toStrictEqual([
+      expect.objectContaining({
+        mainVariables: ['test', null, null, ''],
+        variables: [['NODE_ENV', 'n']],
+      }),
     ])
   })
 

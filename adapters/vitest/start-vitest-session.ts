@@ -44,7 +44,11 @@ import { runDry } from './run-dry'
  * spreads out the units of one test file (`createInterleavedSequencer`). The
  * mutant runtime of this process records the mutant sites switched code
  * evaluates here, outside the workers, such as in a `globalSetup` file, until
- * the session closes. The listeners of SIGINT and SIGTERM that Vitest adds as
+ * the session closes. This process gets the environment variables that Vitest's
+ * own command line sets, at the same moment: after the import of Vitest and
+ * before Vitest reads its configuration. They stay, as does all that the
+ * project's configuration changes, so each session needs a process of its own
+ * (`startVitestHost`). The listeners of SIGINT and SIGTERM that Vitest adds as
  * it starts are dropped (`dropSignalListeners`), and once the run is
  * interrupted the pool stops its workers and starts none
  * (`MootantForksPool.interrupt`), so an interrupted run closes Vitest, which
@@ -114,6 +118,10 @@ export async function startVitestSession(
   )
   let { onOutput } = context
   let instance: Vitest | null = null
+  process.env['TEST'] = 'true'
+  process.env['VITEST'] = 'true'
+  process.env['NODE_ENV'] ??= 'test'
+  let nodeEnvironment = process.env['NODE_ENV']
   let vitest = await dropSignalListeners(() =>
     vitestNode.createVitest(
       {
@@ -206,7 +214,9 @@ export async function startVitestSession(
       return [...files]
     },
     cacheInputs: () =>
-      Promise.resolve(getCacheInputs(vitest, state.environment)),
+      Promise.resolve(
+        getCacheInputs(vitest, state.environment, nodeEnvironment),
+      ),
     close: () => {
       closed ??= closeVitest()
       return closed

@@ -30,6 +30,16 @@ import { vitestAdapter } from '../../../adapters/vitest/index'
 import { runMutants } from '../../../core/run-mutants'
 
 /**
+ * The sessions run in this process, for coverage and speed; the contract and
+ * environment tests run them in processes of their own.
+ */
+vi.mock(import('../../../adapters/vitest/start-vitest-host'), async () => {
+  let { startVitestSession } =
+    await import('../../../adapters/vitest/start-vitest-session')
+  return { startVitestHost: startVitestSession }
+})
+
+/**
  * Fixture project: `src/size.ts` is covered by both test files, `src/limit.ts`
  * only by `test/limit.test.ts`; `test/size.test.ts` has a snapshot file.
  */

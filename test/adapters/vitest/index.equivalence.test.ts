@@ -28,6 +28,16 @@ vi.mock(import('../../../adapters/shared/read-prefork-switch'), () => ({
   readPreforkSwitch: vi.fn(() => true),
 }))
 
+/**
+ * The sessions run in this process, for coverage and speed; the contract and
+ * environment tests run them in processes of their own.
+ */
+vi.mock(import('../../../adapters/vitest/start-vitest-host'), async () => {
+  let { startVitestSession } =
+    await import('../../../adapters/vitest/start-vitest-session')
+  return { startVitestHost: startVitestSession }
+})
+
 vi.mock(
   import('../../../adapters/vitest/create-forks-pool'),
   async importOriginal => {
