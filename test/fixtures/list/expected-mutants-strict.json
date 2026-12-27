@@ -5,8 +5,8 @@
   "since": null,
   "summary": {
     "totalFiles": 15,
-    "totalMutants": 547,
-    "totalPending": 520,
+    "totalMutants": 548,
+    "totalPending": 521,
     "totalIgnored": 27,
     "totalErrors": 0,
     "totalWarnings": 3
@@ -74,9 +74,9 @@
     },
     {
       "id": "method-call",
-      "description": "Swaps a method with its opposite (startsWith/endsWith, min/max, ...) or removes a transforming call (trim, filter, sort, ...).",
+      "description": "Swaps a method with a related one (startsWith/endsWith, round/floor, ...), removes a transforming call (trim, filter, sort, ...) or replaces a Math call with one of its arguments (min, max, abs, trunc).",
       "url": "https://mootant.org/mutators/method-call",
-      "mutants": 21
+      "mutants": 22
     },
     {
       "id": "missing-await",
@@ -154,7 +154,7 @@
     {
       "file": "test/fixtures/list/source/catalog.ts",
       "parsed": true,
-      "mutants": 262
+      "mutants": 263
     },
     {
       "file": "test/fixtures/list/source/component.tsx",
@@ -3430,7 +3430,7 @@
       "ignoredBy": null
     },
     {
-      "id": "0s3seshmpa9f",
+      "id": "tzt7p1v83hgq",
       "mutator": "method-call",
       "file": "test/fixtures/list/source/catalog.ts",
       "line": 86,
@@ -3442,11 +3442,35 @@
       "scope": "methods",
       "kind": "expression",
       "original": "Math.max(items.length, 1)",
-      "replacement": "Math.min(items.length, 1)",
+      "replacement": "items.length",
       "before": [
-        "  let biggest = Math.max(items.length, 1) // max becomes min"
+        "  let biggest = Math.max(items.length, 1) // either argument"
       ],
-      "after": ["  let biggest = Math.min(items.length, 1) // max becomes min"],
+      "after": ["  let biggest = items.length // either argument"],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "p8hkqzewcjma",
+      "mutator": "method-call",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 86,
+      "column": 17,
+      "endLine": 86,
+      "endColumn": 42,
+      "start": 4370,
+      "end": 4395,
+      "scope": "methods",
+      "kind": "expression",
+      "original": "Math.max(items.length, 1)",
+      "replacement": "1",
+      "before": [
+        "  let biggest = Math.max(items.length, 1) // either argument"
+      ],
+      "after": ["  let biggest = 1 // either argument"],
       "cutStart": 0,
       "cutEnd": 0,
       "status": "Pending",
@@ -3468,9 +3492,9 @@
       "original": "1",
       "replacement": "2",
       "before": [
-        "  let biggest = Math.max(items.length, 1) // max becomes min"
+        "  let biggest = Math.max(items.length, 1) // either argument"
       ],
-      "after": ["  let biggest = Math.max(items.length, 2) // max becomes min"],
+      "after": ["  let biggest = Math.max(items.length, 2) // either argument"],
       "cutStart": 0,
       "cutEnd": 0,
       "status": "Pending",

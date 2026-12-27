@@ -93,6 +93,18 @@ let rules = new Map<string, MethodRule>([
 ])
 
 /**
+ * Methods of the global `Math` that limit or round a value, with the number of
+ * arguments a call must have to lose the limit or the rounding.
+ */
+let argumentCounts = new Map([
+  ['round', 1],
+  ['trunc', 1],
+  ['abs', 1],
+  ['max', 2],
+  ['min', 2],
+])
+
+/**
  * Methods whose swap keeps the truthiness and the length of the result: the pad
  * swaps. A case swap can change the length (`'ß'.toUpperCase()` is `'SS'`).
  */
@@ -139,18 +151,20 @@ let equalityOperators = new Set(['===', '!==', '==', '!='])
 let identityMethods = new Set(['substring', 'substr', 'slice'])
 
 /**
- * Swaps a method with its opposite (startsWith/endsWith, min/max, ...) or
+ * Swaps a method with its opposite (startsWith/endsWith, floor/ceil, ...) or
  * removes a transforming call (trim, filter, sort, ...), as catalog 4.9 states:
  * the receiver gate, the equivalent case, pad and trim swaps, the identities of
  * `slice`, `substring` and `substr`, and the case swaps decided by a literal
- * (O17). A call that an optional link at or below it can skip is replaced
- * through its chain root, with the change as edits inside the root's text
- * (T10). Skipped mutants follow as skipped replacements.
+ * (O17). A call of the global `Math` that limits or rounds a value gets other
+ * mutants, such as one of its arguments in its place (see `getMathEdits`). A
+ * call that an optional link at or below it can skip is replaced through its
+ * chain root, with the change as edits inside the root's text (T10). Skipped
+ * mutants follow as skipped replacements.
  */
 export let methodCall: Mutator<MethodCallOptions> = {
   meta: {
     description:
-      'Swaps a method with its opposite (startsWith/endsWith, min/max, ...) or removes a transforming call (trim, filter, sort, ...).',
+      'Swaps a method with a related one (startsWith/endsWith, round/floor, ...), removes a transforming call (trim, filter, sort, ...) or replaces a Math call with one of its arguments (min, max, abs, trunc).',
     url: 'https://mootant.org/mutators/method-call',
     defaultOptions: { anyReceiver: false },
   },
@@ -362,71 +376,103 @@ function isIdentityCall(call: MethodCall, context: MutatorContext): boolean {
 }
 
 /**
- * Builds the mutant of a method call: the rename to the partner or the removal
- * of the call. A mutant that the receiver gate or a skip of catalog 4.9 rules
- * out, or whose node the mutant switch cannot wrap, follows as a skipped
- * replacement.
+ * Builds the edits of a call of the global `Math` that limits or rounds a
+ * value, one edit per mutant. `min` and `max` of two arguments, `abs` and
+ * `trunc` give way to each of their arguments, as if the code forgot the call,
+ * and `round` becomes `floor`. The mutants of `min` and `max` take the place of
+ * the swap, which a test kills with two different arguments, whether or not it
+ * checks a value past the limit. The collection puts an argument in parentheses
+ * where the place of the call needs them; inside a longer optional chain, it
+ * gets them here.
  *
  * @param call - Method call.
  * @param context - Mutator context of the file.
- * @returns The replacement, or none for a name outside the table.
+ * @returns The edits, or none for a call that keeps the rule of its method,
+ *   such as `max` of a spread or a call on another receiver.
+ */
+function getMathEdits(call: MethodCall, context: MutatorContext): TextEdit[] {
+  let { sourceCode, syntax } = context
+  let { arguments: values, callee, start, end } = call
+  let { property, object } = callee
+  if (
+    !isGlobalMath(object, context) ||
+    values.length !== argumentCounts.get(property.name) ||
+    values.some(value => value.type === 'SpreadElement')
+  ) {
+    return []
+  }
+  if (property.name === 'round') {
+    return [{ start: property.start, end: property.end, text: 'floor' }]
+  }
+  let isWhole = getCallTarget(call, context).end === end
+  return values.map(value => {
+    let text = sourceCode.getText(syntax.unwrapParentheses(value))
+    return { text: isWhole ? text : `(${text})`, start, end }
+  })
+}
+
+/**
+ * Builds the mutants of a method call: the changes of a limit or rounding of
+ * the global `Math`, or else the rename to the partner or the removal of the
+ * call. A mutant that the receiver gate or a skip of catalog 4.9 rules out, or
+ * whose node the mutant switch cannot wrap, follows as a skipped replacement.
+ *
+ * @param call - Method call.
+ * @param context - Mutator context of the file.
+ * @returns The replacements, or none for a name outside the tables.
  */
 function getReplacements(
   call: MethodCall,
   context: MutatorContext<MethodCallOptions>,
 ): readonly Replacement[] {
-  let rule = rules.get(call.callee.property.name)
+  let mathEdits = getMathEdits(call, context)
+  if (mathEdits.length > 0) {
+    return mathEdits.map(edit =>
+      createReplacement(call, { edits: [edit], skip: null }, context),
+    )
+  }
+  let { property } = call.callee
+  let rule = rules.get(property.name)
   if (!rule) {
     return []
   }
-  let target = getCallTarget(call, context)
-  let wrapped = context.syntax.isValuePosition(target)
-  let { property } = call.callee
   let edits =
     rule.partner === null ?
       getRemovalEdits(call, context)
     : [{ start: property.start, text: rule.partner, end: property.end }]
-  let text = context.sourceCode.editText(target, edits)
+  let skip = getSkip(call, rule, context)
+  return [createReplacement(call, { edits, skip }, context)]
+}
+
+/**
+ * Writes the edits of a call into the node that its mutant replaces. A mutant
+ * whose node the mutant switch cannot wrap is skipped for that reason, whatever
+ * other skip it has.
+ *
+ * @param call - Method call.
+ * @param change - What the mutant does to the call.
+ * @param change.edits - Edits inside the call.
+ * @param change.skip - Skip of the mutant, or null when it is emitted.
+ * @param context - Mutator context of the file.
+ * @returns The node with its new text, and the skip if one applies.
+ */
+function createReplacement(
+  call: MethodCall,
+  change: { skip: CoreNote | null; edits: TextEdit[] },
+  context: MutatorContext,
+): Replacement {
+  let { sourceCode, syntax } = context
+  let node = getCallTarget(call, context)
+  let text = sourceCode.editText(node, change.edits)
   let skip: CoreNote | null =
-    wrapped ?
-      getSkip(call, rule, context)
+    syntax.isValuePosition(node) ?
+      change.skip
     : {
         reason:
           'Mootant cannot switch a mutant on for the call in this position',
         rule: 'invalid-target',
       }
-  return [skip ? { node: target, text, skip } : { node: target, text }]
-}
-
-/**
- * Tells whether the receiver of a call passes the gate of its rule (catalog
- * 4.9): the global `Math` for the `Math` methods, otherwise a receiver of the
- * rule's type or of unknown type. With `anyReceiver` every receiver passes.
- *
- * @param call - Method call.
- * @param rule - Rule of the method name.
- * @param context - Mutator context of the file.
- * @returns Whether the call is mutated.
- */
-function acceptsReceiver(
-  call: MethodCall,
-  rule: MethodRule,
-  context: MutatorContext<MethodCallOptions>,
-): boolean {
-  let { options, syntax, hints } = context
-  if (options.anyReceiver) {
-    return true
-  }
-  let receiver = call.callee.object
-  if (rule.receivers === null) {
-    return isGlobalIdentifier(
-      syntax.unwrapParentheses(receiver),
-      'Math',
-      context,
-    )
-  }
-  let { type } = getTypeView(hints.getType(receiver))
-  return type === 'unknown' || rule.receivers.includes(type)
+  return skip ? { node, text, skip } : { node, text }
 }
 
 /**
@@ -453,6 +499,33 @@ function getSkip(
     }
   }
   return getEquivalentSkip(call, rule, context)
+}
+
+/**
+ * Tells whether the receiver of a call passes the gate of its rule (catalog
+ * 4.9): the global `Math` for the `Math` methods, otherwise a receiver of the
+ * rule's type or of unknown type. With `anyReceiver` every receiver passes.
+ *
+ * @param call - Method call.
+ * @param rule - Rule of the method name.
+ * @param context - Mutator context of the file.
+ * @returns Whether the call is mutated.
+ */
+function acceptsReceiver(
+  call: MethodCall,
+  rule: MethodRule,
+  context: MutatorContext<MethodCallOptions>,
+): boolean {
+  let { options, hints } = context
+  if (options.anyReceiver) {
+    return true
+  }
+  let receiver = call.callee.object
+  if (rule.receivers === null) {
+    return isGlobalMath(receiver, context)
+  }
+  let { type } = getTypeView(hints.getType(receiver))
+  return type === 'unknown' || rule.receivers.includes(type)
 }
 
 /**
@@ -501,5 +574,22 @@ function isCaseless(node: Node, lower: boolean): boolean {
   return (
     typeof value === 'string' &&
     (lower ? value.toLowerCase() : value.toUpperCase()) === value
+  )
+}
+
+/**
+ * Tells whether the receiver of a call is the global `Math`, through
+ * parentheses.
+ *
+ * @param receiver - Object of the callee.
+ * @param context - Mutator context of the file.
+ * @returns Whether the receiver is the global, which no name of the file
+ *   shadows.
+ */
+function isGlobalMath(receiver: Node, context: MutatorContext): boolean {
+  return isGlobalIdentifier(
+    context.syntax.unwrapParentheses(receiver),
+    'Math',
+    context,
   )
 }

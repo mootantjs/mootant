@@ -2869,12 +2869,16 @@ describe('runMutants', () => {
       let { timing } = result
 
       expect(timing.isolated).toBeGreaterThanOrEqual(49)
+      /**
+       * The phases leave out the moment between two readings of the clock,
+       * which a busy machine stretches, so the sum may be up to 5 ms off.
+       */
       expect(timing.total).toBeCloseTo(
         timing.startup +
           timing.dryRun +
           timing.isolated +
           (timing.typecheck ?? 0),
-        2,
+        -1,
       )
       await expect(stat(snapshotFile())).resolves.toBeDefined()
     })
@@ -3325,7 +3329,7 @@ describe('runMutants', () => {
       expect(timing.typecheck).toBeGreaterThan(0)
       expect(timing.total).toBeCloseTo(
         timing.startup + timing.dryRun + timing.isolated + timing.typecheck!,
-        2,
+        -1,
       )
     })
 

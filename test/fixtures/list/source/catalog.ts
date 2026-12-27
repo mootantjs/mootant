@@ -83,7 +83,7 @@ export function methods(name: string, items: number[], query: Query, text: strin
   let lower = name.trim().toLowerCase() // toUpperCase, and trim removed
   let evens = items.filter(isEven).sort() // sort removed, and filter removed
   let found = query.filter(isEven) // Query is not an array: no mutant
-  let biggest = Math.max(items.length, 1) // max becomes min
+  let biggest = Math.max(items.length, 1) // either argument
   let width = name.padStart(8).length // only the length is observed: no swap
   if (text.startsWith('#')) run() // startsWith becomes endsWith; the needle is owned by the test
 }

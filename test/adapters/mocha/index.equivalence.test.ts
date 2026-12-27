@@ -138,7 +138,7 @@ const FLAGGED_ROWS: {
     theme: 'forbid',
   },
   {
-    references: ['killed', 'killed', 'killed'],
+    references: ['killed', 'survived', 'killed', 'killed', 'killed'],
     majors: [12, 11, 10],
     flags: '--ui=tdd',
     theme: 'tdd',

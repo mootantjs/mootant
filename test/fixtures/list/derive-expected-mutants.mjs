@@ -78,7 +78,7 @@ const DESCRIPTIONS = {
   'logical-operator':
     'Drops one operand of &&, || or ??, swaps ?? and || where falsy values differ, or makes a whole condition constant.',
   'method-call':
-    'Swaps a method with its opposite (startsWith/endsWith, min/max, ...) or removes a transforming call (trim, filter, sort, ...).',
+    'Swaps a method with a related one (startsWith/endsWith, round/floor, ...), removes a transforming call (trim, filter, sort, ...) or replaces a Math call with one of its arguments (min, max, abs, trunc).',
   'missing-await': 'Removes an await, as if the promise was not awaited.',
   'number-literal': 'Adds one to a numeric constant.',
   'object-property': 'Removes one property or spread from an object literal.',

@@ -430,7 +430,7 @@ describe('jestAdapter', { timeout: 300_000 }, () => {
       status: 'Killed',
       cached: false,
     })
-    expect(findReplaced(result, 'Math.max(value, 100)')).toMatchObject({
+    expect(findReplaced(result, 'value')).toMatchObject({
       status: 'Killed',
       cached: true,
     })

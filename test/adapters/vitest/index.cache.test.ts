@@ -583,9 +583,7 @@ describe('vitestAdapter', () => {
       result.results.find(entry => entry.mutant.replacement === 'value / 2'),
     ).toMatchObject({ status: 'Killed', cached: false })
     expect(
-      result.results.find(
-        entry => entry.mutant.replacement === 'Math.max(value, 100)',
-      ),
+      result.results.find(entry => entry.mutant.replacement === 'value'),
     ).toMatchObject({ status: 'Killed', cached: true })
   }, 60_000)
 

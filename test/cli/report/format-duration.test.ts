@@ -4,7 +4,7 @@ import { formatDuration } from '../../../cli/report/format-duration'
 
 describe('formatDuration', () => {
   it.each([
-    [-5, '0.0s'],
+    [-100, '0.0s'],
     [0, '0.0s'],
     [449, '0.4s'],
     [41_249, '41.2s'],

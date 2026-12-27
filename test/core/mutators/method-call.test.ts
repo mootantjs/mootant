@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { evaluateExpression } from '../../helpers/evaluate-expression'
 import { listMutantTexts } from '../../helpers/list-mutant-texts'
+import { listMutants } from '../../../core/testing/list-mutants'
 import { listSkipped } from '../../helpers/list-skipped'
+import { getKillSet } from '../../helpers/get-kill-set'
 
 /**
  * Declarations of the catalog's examples for method-call.
@@ -13,6 +16,106 @@ const DECLARATIONS = [
   'declare let items: number[]',
   'declare let query: Query',
   'declare function isEven(n: number): boolean',
+]
+
+/**
+ * Function with one limit or rounding, and the inputs of two tests.
+ */
+interface LimitCase {
+  /**
+   * Inputs that the function limits or rounds.
+   */
+  beyond: unknown[][]
+
+  /**
+   * Inputs whose result is the same without the limit or the rounding.
+   */
+  usual: unknown[][]
+
+  /**
+   * Mutant that drops the limit or the rounding.
+   */
+  dropped: string
+
+  /**
+   * Text of the function. Dates are read and written in UTC, so its results do
+   * not depend on the time zone of the run.
+   */
+  code: string
+
+  /**
+   * What the function returns.
+   */
+  name: string
+}
+
+/**
+ * Functions whose limit or rounding a test of usual values does not check.
+ */
+let limitCases: LimitCase[] = [
+  {
+    code: `function addMonths(time, count) {
+      let date = new Date(time)
+      let year = date.getUTCFullYear()
+      let end = new Date(Date.UTC(year, date.getUTCMonth() + count + 1, 0))
+      return end.setUTCDate(Math.min(date.getUTCDate(), end.getUTCDate()))
+    }`,
+    dropped:
+      'Math.min(date.getUTCDate(), end.getUTCDate()) -> date.getUTCDate()',
+    name: 'the same day of a later month',
+    beyond: [[Date.UTC(2026, 0, 31), 1]],
+    usual: [[Date.UTC(2026, 0, 15), 1]],
+  },
+  {
+    code: 'function getLeft(total, used) { return Math.max(total - used, 0) }',
+    dropped: 'Math.max(total - used, 0) -> total - used',
+    name: 'what is left of a total',
+    beyond: [[10, 12]],
+    usual: [[10, 3]],
+  },
+  {
+    code: `function getPages(count, size) {
+      return Math.min(Math.ceil(count / size), 50)
+    }`,
+    dropped: 'Math.min(Math.ceil(count / size), 50) -> Math.ceil(count / size)',
+    name: 'a limited number of pages',
+    beyond: [[1000, 10]],
+    usual: [[95, 10]],
+  },
+  {
+    code: `function getPercent(part, whole) {
+      return Math.round((part / whole) * 100)
+    }`,
+    dropped:
+      'Math.round((part / whole) * 100) -> Math.floor((part / whole) * 100)',
+    name: 'a percentage',
+    beyond: [[2, 3]],
+    usual: [[1, 4]],
+  },
+  {
+    code: 'function getDifference(a, b) { return Math.abs(a - b) }',
+    dropped: 'Math.abs(a - b) -> a - b',
+    name: 'a difference',
+    beyond: [[3, 5]],
+    usual: [[5, 3]],
+  },
+  {
+    code: 'function getHours(minutes) { return Math.trunc(minutes / 60) }',
+    dropped: 'Math.trunc(minutes / 60) -> minutes / 60',
+    name: 'whole hours',
+    beyond: [[90]],
+    usual: [[120]],
+  },
+  {
+    code: `function getNights(from, to) {
+      return Math.round((to - from) / 86_400_000)
+    }`,
+    dropped:
+      'Math.round((to - from) / 86_400_000) -> Math.floor((to - from) / 86_400_000)',
+    beyond: [[Date.UTC(2026, 2, 27, 23), Date.UTC(2026, 2, 30, 22)]],
+    usual: [[Date.UTC(2026, 2, 28), Date.UTC(2026, 2, 31)]],
+    name: 'nights over a change to summer time',
+  },
 ]
 
 describe('methodCall', () => {
@@ -33,7 +136,10 @@ describe('methodCall', () => {
     },
     { code: 'let a = query.filter(isEven)', expected: [] },
     {
-      expected: ['Math.max(items.length, 1) -> Math.min(items.length, 1)'],
+      expected: [
+        'Math.max(items.length, 1) -> items.length',
+        'Math.max(items.length, 1) -> 1',
+      ],
       code: 'let a = Math.max(items.length, 1)',
     },
     {
@@ -371,15 +477,18 @@ describe('methodCall', () => {
 
   it.each([
     {
-      expected: ['Math.min(1, 2) -> Math.max(1, 2)'],
-      code: 'let a = Math.min(1, 2)',
-    },
-    {
       expected: ['(Math).floor(x) -> (Math).ceil(x)'],
       code: 'let a = (Math).floor(x)',
     },
+    {
+      expected: ['(Math).min(x, y) -> x', '(Math).min(x, y) -> y'],
+      code: 'let a = (Math).min(x, y)',
+    },
     { code: 'let a = Math.max(1, 2); function Math() {}', expected: [] },
+    { code: 'let a = Math.abs(x); function Math() {}', expected: [] },
     { code: 'let a = numbers.max(1, 2)', expected: [] },
+    { code: 'let a = numbers.round(x)', expected: [] },
+    { code: 'let a = numbers.trunc(x)', expected: [] },
     { code: "let a = 'x'.every(f)", expected: [] },
     { code: 'let a = items.trim()', expected: [] },
     {
@@ -398,6 +507,185 @@ describe('methodCall', () => {
         mutators: { 'method-call': ['on', { anyReceiver: true }] },
       }),
     ).toStrictEqual(['numbers.max(x, y) -> numbers.min(x, y)'])
+  })
+
+  it.each<[string, string[]]>([
+    ['let a = dayjs.max(b, c)', ['dayjs.max(b, c) -> dayjs.min(b, c)']],
+    ['let a = _.max(list)', ['_.max(list) -> _.min(list)']],
+    ['let a = _.round(b, 2)', []],
+    ['let a = numbers.abs(b)', []],
+    ['let a = numbers.trunc(b)', []],
+    [
+      'let Math = load(); let a = Math.max(b, c)',
+      ['Math.max(b, c) -> Math.min(b, c)'],
+    ],
+    ['let Math = load(); let a = Math.abs(b)', []],
+  ])('only swaps methods outside the global Math in %s', (code, expected) => {
+    expect(
+      listMutantTexts('method-call', [code], { preset: 'strict' }),
+    ).toStrictEqual(expected)
+  })
+
+  describe.each(['example.js', 'example.ts'])('Math in %s', file => {
+    it.each<[string, string[]]>([
+      ['Math.min(day, max)', ['day', 'max']],
+      ['Math.max(total, 0)', ['total', '0']],
+      ['Math.abs(a - b)', ['a - b']],
+      ['Math.trunc(x / 60)', ['x / 60']],
+      ['Math.round(share)', ['Math.floor(share)']],
+      ['Math.max(...list)', ['Math.min(...list)']],
+      ['Math.max(0, ...list)', ['Math.min(0, ...list)']],
+      ['Math.min(a, b, c)', ['Math.max(a, b, c)']],
+      ['Math.floor(x)', ['Math.ceil(x)']],
+      ['Math.ceil(x)', ['Math.floor(x)']],
+      ['Math.abs(...list)', []],
+      ['Math.round()', []],
+    ])('replaces %s', (call, expected) => {
+      expect(
+        listMutantTexts('method-call', [`let result = ${call}`], { file }),
+      ).toStrictEqual(expected.map(text => `${call} -> ${text}`))
+    })
+
+    it('replaces each of two nested limits', () => {
+      expect(
+        listMutantTexts(
+          'method-call',
+          ['let share = Math.min(Math.max(x, 0), 100)'],
+          { file },
+        ),
+      ).toStrictEqual([
+        'Math.min(Math.max(x, 0), 100) -> Math.max(x, 0)',
+        'Math.min(Math.max(x, 0), 100) -> 100',
+        'Math.max(x, 0) -> x',
+        'Math.max(x, 0) -> 0',
+      ])
+    })
+  })
+
+  it.each<[string, string[]]>([
+    ['let x = Math.abs(a - b) * 2', ['let x = (a - b) * 2']],
+    ['let x = -Math.abs(-a)', ['let x = -(-a)']],
+    [
+      'let x = a ?? Math.max(b || c, 0)',
+      ['let x = a ?? (b || c)', 'let x = a ?? 0'],
+    ],
+    ['let x = Math.abs((a - b))', ['let x = a - b']],
+    ['let x = Math.max((0), a)', ['let x = 0', 'let x = a']],
+    ['let x = f(Math.abs((a, b)))', ['let x = f((a, b))']],
+    ['let x = Math.max(a, a)', ['let x = a']],
+    ['let x = Math.max?.(a, b)', ['let x = a', 'let x = b']],
+    [
+      'let x = Math?.max(a - b, 0).toFixed(2)',
+      ['let x = (a - b).toFixed(2)', 'let x = (0).toFixed(2)'],
+    ],
+  ])('writes an argument of %s as the call reads', async (code, expected) => {
+    let { mutants } = await listMutants({
+      mutators: { 'method-call': 'on' },
+      code,
+    })
+
+    expect(mutants.map(mutant => mutant.code)).toStrictEqual(expected)
+  })
+
+  it('leaves the 0 of a returned limit to one mutant', () => {
+    let code = 'function getLeft(total) { return Math.max(total, 0) }'
+    let texts = ['Math.max(total, 0) -> total', 'Math.max(total, 0) -> 0']
+
+    expect(listMutantTexts('method-call', [code])).toStrictEqual(texts)
+    expect(listSkipped('return-value', code)).toStrictEqual([
+      'Math.max(total, 0) -> 0 (subsumed solitary)',
+    ])
+    expect(
+      listMutantTexts('method-call', [code], { preset: 'strict' }),
+    ).toStrictEqual(texts)
+    expect(
+      listSkipped('return-value', code, { preset: 'strict' }),
+    ).toStrictEqual(['Math.max(total, 0) -> 0 (duplicate duplicate)'])
+  })
+
+  it('leaves out both sides of a limit that advances a loop without timeouts', () => {
+    let code = 'while (i < end) { i = Math.min(i + size, end) }'
+    let texts = [
+      'Math.min(i + size, end) -> i + size',
+      'Math.min(i + size, end) -> end',
+    ]
+
+    expect(listMutantTexts('method-call', [code])).toStrictEqual([])
+    expect(listSkipped('method-call', code)).toStrictEqual(
+      texts.map(text => `${text} (timeout loop-advance)`),
+    )
+    expect(
+      listMutantTexts('method-call', [code], { preset: 'strict' }),
+    ).toStrictEqual(texts)
+  })
+
+  it.each(['recommended', 'strict'])(
+    'gives no two mutants with the same file in %s',
+    async preset => {
+      let { mutants } = await listMutants({
+        code: [
+          ...limitCases.map(({ code }) => code),
+          'function clamp(x) { return Math.min(Math.max(x, 0), 100) }',
+          'const same = x => Math.max(x, x)',
+          'const zero = x => Math.max((0), x)',
+          'const none = x => Math.min(0, x)',
+        ].join('\n'),
+        filename: 'example.js',
+        extends: [preset],
+      })
+      let files = mutants.map(mutant => mutant.code)
+
+      expect(files.length).toBeGreaterThan(limitCases.length)
+      expect(files).toStrictEqual([...new Set(files)])
+    },
+  )
+
+  describe('tests of a limit or a rounding', () => {
+    /**
+     * Calls the function of a snippet with the inputs of a test.
+     *
+     * @param code - Text of the function.
+     * @param inputs - Arguments of each call.
+     * @returns Result of each call as text.
+     */
+    function runCode(code: string, inputs: unknown[][]): string[] {
+      return evaluateExpression(
+        `(${code})(...values)`,
+        ['values'],
+        inputs.map(input => [input]),
+      ).map(String)
+    }
+
+    it.each(limitCases)(
+      'need an input beyond the usual ones for $name',
+      async ({ dropped, beyond, usual, code }) => {
+        let { mutants } = await listMutants({
+          mutators: { 'arithmetic-operator': 'on', 'method-call': 'on' },
+          filename: 'example.js',
+          code,
+        })
+
+        /**
+         * Lists the mutants that give the results of the function.
+         *
+         * @param inputs - Arguments of each call of the test.
+         * @returns Mutants that the test does not kill.
+         */
+        function listSurvivors(inputs: unknown[][]): string[] {
+          let results = runCode(code, inputs)
+          return mutants
+            .filter(
+              mutant =>
+                getKillSet(results, runCode(mutant.code, inputs)).size === 0,
+            )
+            .map(mutant => `${mutant.original} -> ${mutant.replacement}`)
+        }
+
+        expect(mutants.length).toBeGreaterThan(1)
+        expect(listSurvivors(usual)).toStrictEqual([dropped])
+        expect(listSurvivors([...usual, ...beyond])).toStrictEqual([])
+      },
+    )
   })
 
   it.each([

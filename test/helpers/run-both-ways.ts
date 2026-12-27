@@ -1,4 +1,5 @@
 import type { TestAdapter } from '../../types/adapter/test-adapter'
+import type { MutantResult } from '../../types/run/mutant-result'
 import type { RunEvent } from '../../types/run/run-event'
 import type { Mutant } from '../../types/mutant/mutant'
 import type { runReference } from './run-reference'
@@ -66,7 +67,7 @@ export async function runBothWays(
   })
   let reference =
     typeof options.reference === 'function' ?
-      await options.reference(result.results.map(entry => entry.mutant))
+      await getReference(options.reference, result.results)
     : options.reference
   return {
     rows: result.results.map(entry => ({
@@ -78,4 +79,32 @@ export async function runBothWays(
     reference,
     result,
   }
+}
+
+/**
+ * Gets the verdicts by hand of the mutants of mootant's run. A plain run can
+ * fail by chance, so a kill by hand that mootant's run does not share counts
+ * only once a second plain run fails too, as mootant confirms its own kills. A
+ * mutant that mootant wrongly lets survive fails that run as well.
+ *
+ * @param run - Gets the verdicts by hand of mutants.
+ * @param results - Verdicts of mootant's run.
+ * @returns A verdict by hand per mutant, and whether the copy without a mutant
+ *   passed.
+ */
+async function getReference(
+  run: (mutants: Mutant[]) => Promise<Reference>,
+  results: MutantResult[],
+): Promise<Reference> {
+  let { original, verdicts } = await run(results.map(entry => entry.mutant))
+  let doubted = results.filter(
+    entry =>
+      verdicts.get(entry.mutant.id) === 'killed' &&
+      classifyVerdict(entry) !== 'killed',
+  )
+  if (doubted.length === 0) {
+    return { original, verdicts }
+  }
+  let second = await run(doubted.map(entry => entry.mutant))
+  return { verdicts: new Map([...verdicts, ...second.verdicts]), original }
 }
