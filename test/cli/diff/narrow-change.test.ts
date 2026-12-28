@@ -34,6 +34,33 @@ describe('narrowChange', () => {
     expect(narrow(original, replacement)).toStrictEqual(expected)
   })
 
+  it.each([
+    ['isBefore(a, b)', '!isBefore(b, a)', 'isBefore(a, b)', '!isBefore(b, a)'],
+    ['f(g(a)) + 1', 'h(k(b)) + 1', 'f(g(a))', 'h(k(b))'],
+    ['f({ a }) + 1', 'g({ b }) + 1', 'f({ a })', 'g({ b })'],
+    ['f([a, b])', 'g([b, a])', 'f([a, b])', 'g([b, a])'],
+    ['f(g(a))', 'h(b)', 'f(g(a))', 'h(b)'],
+  ])(
+    'adds the closing brackets of %s -> %s whose opening ones differ',
+    (original, replacement, ...expected) => {
+      expect(narrow(original, replacement)).toStrictEqual(expected)
+    },
+  )
+
+  it.each([
+    ['date.setHours(0, 0)', 'date.setHours(0)', ', 0', ''],
+    ['a.isBefore(b)', '!a.isAfter(b)', 'a.isBefore', '!a.isAfter'],
+    ['f(a, c)', 'g(b, c)', 'f(a', 'g(b'],
+    ['[f(a)]', '[g(b)]', 'f(a)', 'g(b)'],
+    ['f(a)', 'b)', 'f(a', 'b'],
+    ["'[]'", "'(]'", '[', '('],
+  ])(
+    'leaves out the other closing brackets of %s -> %s',
+    (original, replacement, ...expected) => {
+      expect(narrow(original, replacement)).toStrictEqual(expected)
+    },
+  )
+
   it('slides removed text to start and end between tokens', () => {
     expect(narrow('{ a: 1, b: 2, c: 3 }', '{ a: 1, c: 3 }')).toStrictEqual([
       'b: 2, ',

@@ -1,6 +1,15 @@
 import { isJoined } from './is-joined'
 
 /**
+ * Closing bracket of each opening one.
+ */
+const CLOSING_BRACKETS = new Map([
+  ['(', ')'],
+  ['[', ']'],
+  ['{', '}'],
+])
+
+/**
  * Where the changed part of two texts lies, in graphemes.
  */
 export interface ChangedPart {
@@ -27,8 +36,11 @@ export interface ChangedPart {
  * and `10` and `11` differ as whole numbers. Text only one side has is first
  * slid to start and end between tokens, if it can be, and to start or end with
  * the range there, so `a === 'x' || a === 'y'` and `a === 'y'` differ in `a ===
- * 'x' || ` rather than in `x' || a === '`. Only the given range may differ; the
- * shared text outside it may widen the part too.
+ * 'x' || ` rather than in `x' || a === '`. Closing brackets right after the
+ * part belong to it when both sides open them inside it, so `isBefore(a, b)`
+ * and `!isBefore(b, a)` differ as whole calls, while `f(a, b)` and `f(a)`
+ * differ in `, b`. Only the given range may differ; the shared text outside it
+ * may widen the part too.
  *
  * @param original - Graphemes of the text before the change.
  * @param replacement - Graphemes of the text after the change.
@@ -100,7 +112,15 @@ export function narrowChange(
     originalEnd++
     replacementEnd++
   }
-  return { replacementEnd, originalEnd, start }
+  let closingLength = getClosingLength(original.slice(originalEnd), [
+    getOpenBrackets(original.slice(start, originalEnd)),
+    getOpenBrackets(replacement.slice(start, replacementEnd)),
+  ])
+  return {
+    replacementEnd: replacementEnd + closingLength,
+    originalEnd: originalEnd + closingLength,
+    start,
+  }
 }
 
 /**
@@ -141,4 +161,48 @@ function slideToBoundaries(
       return between
     }
   }
+}
+
+/**
+ * Measures the brackets at the start of the text after a change that close the
+ * ones both sides open inside it, with the whitespace before each of them.
+ *
+ * @param text - Graphemes both sides share after the change.
+ * @param sides - Closing brackets each side waits for, the outermost first.
+ * @returns Number of graphemes up to the last such bracket.
+ */
+function getClosingLength(
+  text: readonly string[],
+  sides: readonly string[][],
+): number {
+  let length = 0
+  for (let [index, grapheme] of text.entries()) {
+    if (grapheme.trim() === '') {
+      continue
+    }
+    if (sides.some(closing => closing.pop() !== grapheme)) {
+      break
+    }
+    length = index + 1
+  }
+  return length
+}
+
+/**
+ * Finds the brackets that a text opens and does not close.
+ *
+ * @param text - Graphemes of the text.
+ * @returns Their closing brackets, the outermost first.
+ */
+function getOpenBrackets(text: readonly string[]): string[] {
+  let closing: string[] = []
+  for (let grapheme of text) {
+    let bracket = CLOSING_BRACKETS.get(grapheme)
+    if (bracket) {
+      closing.push(bracket)
+    } else if (grapheme === closing.at(-1)) {
+      closing.pop()
+    }
+  }
+  return closing
 }
