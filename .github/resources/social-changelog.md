@@ -18,13 +18,16 @@ that it makes. An adapter connects it to a test runner. Plugins add mutators.
   users. A new rule for how adapters or plugins must work goes.
 - Of the rest, consider new behavior under "Breaking Changes" first: it appears
   nowhere else in the notes. Then consider features, then performance
-  improvements, then bug fixes.
+  improvements, then bug fixes. This is the order for selecting changes, not
+  their order in the post.
 - Prefer changes with the broadest impact on users: code that Mootant can now
   mutate, test runners, reports, commands, and speed.
 - Prefer performance entries that name what gets faster or is reused for the
   user over those that describe how it works inside.
-- Put the most important change first. It must make sense on its own, since the
-  picture of the post shows it as the headline.
+- Put the most important change first, whichever section it comes from. If the
+  release adds an adapter for a test runner, that change is always first. The
+  first change must make sense on its own, since the picture of the post shows
+  it as the headline.
 - Mention each change only once.
 
 ## Requirements
