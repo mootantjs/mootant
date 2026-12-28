@@ -1,5 +1,71 @@
 # Changelog
 
+## v0.7.0
+
+[compare changes](https://github.com/mootantjs/mootant/compare/v0.6.0...v0.7.0)
+
+### 🚀 Features
+
+- Add bun adapter
+  ([58d4ceb9](https://github.com/mootantjs/mootant/commit/58d4ceb9))
+- Let plugins find imports of type names
+  ([6c3de863](https://github.com/mootantjs/mootant/commit/6c3de863))
+- Tell dates, maps and sets apart in type hints
+  ([745f79fc](https://github.com/mootantjs/mootant/commit/745f79fc))
+- Replace results with null or a date by type
+  ([91e19a53](https://github.com/mootantjs/mootant/commit/91e19a53))
+- Remove copies of dates, maps and sets
+  ([9736c00a](https://github.com/mootantjs/mootant/commit/9736c00a))
+- ⚠️ Remove math limits and rounding in mutants
+  ([e287afe6](https://github.com/mootantjs/mootant/commit/e287afe6))
+
+### 🏎 Performance Improvements
+
+- Group report files without copying lists
+  ([0ca6226b](https://github.com/mootantjs/mootant/commit/0ca6226b))
+- Read changed lines from git in parallel
+  ([62c5dc34](https://github.com/mootantjs/mootant/commit/62c5dc34))
+- Exit as soon as the last test process closes
+  ([6973e56e](https://github.com/mootantjs/mootant/commit/6973e56e))
+
+### 🐞 Bug Fixes
+
+- Mutate files that declare ambient constants
+  ([1285cb36](https://github.com/mootantjs/mootant/commit/1285cb36))
+- Tell ended tests from hung ones
+  ([e3bbdd41](https://github.com/mootantjs/mootant/commit/e3bbdd41))
+- Keep the killing test field in full reports
+  ([9ed9af5e](https://github.com/mootantjs/mootant/commit/9ed9af5e))
+- ⚠️ Reject ambiguous results of isolated runs
+  ([2e750159](https://github.com/mootantjs/mootant/commit/2e750159))
+- ⚠️ Pick node test files as node does
+  ([b08bc2b0](https://github.com/mootantjs/mootant/commit/b08bc2b0))
+- Keep file list scroll when switching files
+  ([e104d876](https://github.com/mootantjs/mootant/commit/e104d876))
+- ⚠️ Call methods on their object in mutants
+  ([460bbf04](https://github.com/mootantjs/mootant/commit/460bbf04))
+- ⚠️ Run vitest in a process of its own
+  ([df54b03d](https://github.com/mootantjs/mootant/commit/df54b03d))
+- Mark closing brackets of changed calls
+  ([8cfec5ea](https://github.com/mootantjs/mootant/commit/8cfec5ea))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️ Remove math limits and rounding in mutants
+  ([e287afe6](https://github.com/mootantjs/mootant/commit/e287afe6))
+- ⚠️ Reject ambiguous results of isolated runs
+  ([2e750159](https://github.com/mootantjs/mootant/commit/2e750159))
+- ⚠️ Pick node test files as node does
+  ([b08bc2b0](https://github.com/mootantjs/mootant/commit/b08bc2b0))
+- ⚠️ Call methods on their object in mutants
+  ([460bbf04](https://github.com/mootantjs/mootant/commit/460bbf04))
+- ⚠️ Run vitest in a process of its own
+  ([df54b03d](https://github.com/mootantjs/mootant/commit/df54b03d))
+
+### ❤️ Contributors
+
+- Azat S. ([@azat-io](https://github.com/azat-io))
+
 ## v0.6.0
 
 [compare changes](https://github.com/mootantjs/mootant/compare/v0.5.0...v0.6.0)
