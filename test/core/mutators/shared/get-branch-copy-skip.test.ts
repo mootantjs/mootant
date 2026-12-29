@@ -295,6 +295,18 @@ describe('getBranchCopySkip', () => {
       value: '',
     },
     {
+      source: "x = cursor.ready ? 'on' : ''",
+      heuristic: true,
+      text: "'on'",
+      value: '',
+    },
+    {
+      source: 'function f(ok) { if (ok ? cursor.ready : false) {} }',
+      heuristic: true,
+      text: 'false',
+      value: true,
+    },
+    {
       source: "x = seen.has(key) ? 'seen' : ''",
       heuristic: true,
       text: "'seen'",
@@ -332,7 +344,7 @@ describe('getBranchCopySkip', () => {
       value: true,
     },
   ])(
-    'marks the skip in $source as a guess only when it rests on a method name',
+    'marks the skip in $source as a guess only when it rests on a read',
     ({ heuristic, source, value, text }) => {
       let { context, find } = createTestContext(source)
 
@@ -343,6 +355,69 @@ describe('getBranchCopySkip', () => {
           createRunContext(context),
         )?.heuristic ?? false,
       ).toBe(heuristic)
+    },
+  )
+
+  it.each<{
+    expected: SkipRuleId | null
+    value: LiteralValue
+    source: string
+    text: string
+  }>([
+    {
+      source: "x = cursor.ready ? 'on' : ''",
+      expected: null,
+      text: "'on'",
+      value: '',
+    },
+    {
+      source: "x = seen.has(key) ? 'seen' : ''",
+      expected: null,
+      text: "'seen'",
+      value: '',
+    },
+    {
+      source: 'function f(a) { if (cursor.ready ? a : false) {} }',
+      expected: null,
+      text: 'false',
+      value: true,
+    },
+    {
+      source: 'function f(ok) { if (ok ? cursor.ready : false) {} }',
+      expected: null,
+      text: 'false',
+      value: true,
+    },
+    {
+      source: 'function f(ok) { if (ok ? seen.has(key) : false) {} }',
+      expected: null,
+      text: 'false',
+      value: true,
+    },
+    {
+      source: 'function f(ok, a) { if (ok ? a : false) {} }',
+      expected: 'R5',
+      text: 'false',
+      value: true,
+    },
+    {
+      source: "x = active ? 'on' : ''",
+      expected: 'O19',
+      text: "'on'",
+      value: '',
+    },
+  ])(
+    'skips $text in $source with coarse mutants only without a guess',
+    ({ expected, source, value, text }) => {
+      let { context, find } = createTestContext(source, { coarseMutants: true })
+
+      expect(
+        getBranchCopySkip(
+          find('Literal', text),
+          { value },
+          createRunContext(context),
+        )?.rule ?? null,
+      ).toBe(expected)
     },
   )
 

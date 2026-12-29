@@ -5,8 +5,8 @@
   "since": null,
   "summary": {
     "totalFiles": 15,
-    "totalMutants": 550,
-    "totalPending": 523,
+    "totalMutants": 555,
+    "totalPending": 528,
     "totalIgnored": 27,
     "totalErrors": 0,
     "totalWarnings": 3
@@ -52,7 +52,7 @@
       "id": "boolean-literal",
       "description": "Inverts a boolean literal.",
       "url": "https://mootant.org/mutators/boolean-literal",
-      "mutants": 7
+      "mutants": 9
     },
     {
       "id": "comparison-operator",
@@ -136,7 +136,7 @@
       "id": "statement-removal",
       "description": "Removes one statement with an effect: a call, assignment, delete, throw, early return or case break.",
       "url": "https://mootant.org/mutators/statement-removal",
-      "mutants": 59
+      "mutants": 62
     },
     {
       "id": "string-literal",
@@ -166,7 +166,7 @@
     {
       "file": "test/fixtures/list/source/catalog.ts",
       "parsed": true,
-      "mutants": 263
+      "mutants": 268
     },
     {
       "file": "test/fixtures/list/source/component.tsx",
@@ -3618,6 +3618,32 @@
       "ignoredBy": null
     },
     {
+      "id": "njv1mtw0fb8w",
+      "mutator": "statement-removal",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 88,
+      "column": 29,
+      "endLine": 88,
+      "endColumn": 34,
+      "start": 4521,
+      "end": 4526,
+      "scope": "methods",
+      "kind": "block",
+      "original": "run()",
+      "replacement": ";",
+      "before": [
+        "  if (text.startsWith('#')) run() // startsWith becomes endsWith; the needle is owned by the test"
+      ],
+      "after": [
+        "  if (text.startsWith('#')) ; // startsWith becomes endsWith; the needle is owned by the test"
+      ],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
       "id": "377yhp438bzz",
       "mutator": "missing-await",
       "file": "test/fixtures/list/source/catalog.ts",
@@ -4969,6 +4995,32 @@
         "  if (map.has('key')) run() // lookup key in a test: no string mutant"
       ],
       "after": ["  if (false) run() // lookup key in a test: no string mutant"],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "7yjtrdv41yqq",
+      "mutator": "statement-removal",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 169,
+      "column": 23,
+      "endLine": 169,
+      "endColumn": 28,
+      "start": 7215,
+      "end": 7220,
+      "scope": "strings",
+      "kind": "block",
+      "original": "run()",
+      "replacement": ";",
+      "before": [
+        "  if (map.has('key')) run() // lookup key in a test: no string mutant"
+      ],
+      "after": [
+        "  if (map.has('key')) ; // lookup key in a test: no string mutant"
+      ],
       "cutStart": 0,
       "cutEnd": 0,
       "status": "Pending",
@@ -6747,6 +6799,80 @@
       ],
       "cutStart": 0,
       "cutEnd": 3,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "razd2k9zrsz2",
+      "mutator": "statement-removal",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 240,
+      "column": 21,
+      "endLine": 240,
+      "endColumn": 32,
+      "start": 10311,
+      "end": 10322,
+      "scope": "canEdit",
+      "kind": "block",
+      "original": "return true",
+      "replacement": ";",
+      "before": [
+        "  if (user.isAdmin) return true // a flipped literal is the test forced to a constant: only condition"
+      ],
+      "after": [
+        "  if (user.isAdmin) ; // a flipped literal is the test forced to a constant: only condition"
+      ],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "v65d6dq5wqkq",
+      "mutator": "boolean-literal",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 240,
+      "column": 28,
+      "endLine": 240,
+      "endColumn": 32,
+      "start": 10318,
+      "end": 10322,
+      "scope": "canEdit",
+      "kind": "expression",
+      "original": "true",
+      "replacement": "false",
+      "before": [
+        "  if (user.isAdmin) return true // a flipped literal is the test forced to a constant: only condition"
+      ],
+      "after": [
+        "  if (user.isAdmin) return false // a flipped literal is the test forced to a constant: only condition"
+      ],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "afkx2v6bkgpq",
+      "mutator": "boolean-literal",
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 241,
+      "column": 10,
+      "endLine": 241,
+      "endColumn": 15,
+      "start": 10402,
+      "end": 10407,
+      "scope": "canEdit",
+      "kind": "expression",
+      "original": "false",
+      "replacement": "true",
+      "before": ["  return false"],
+      "after": ["  return true"],
+      "cutStart": 0,
+      "cutEnd": 0,
       "status": "Pending",
       "reason": null,
       "ignoredBy": null

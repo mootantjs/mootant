@@ -113,6 +113,31 @@ describe('booleanLiteral', () => {
     expect(runMutator('boolean-literal', source)).toMatchObject(expected)
   })
 
+  it.each<[string, { replacement: string; original: string }[]]>([
+    [
+      'x = cursor.ready ? true : false',
+      [
+        { replacement: 'false', original: 'true' },
+        { replacement: 'true', original: 'false' },
+      ],
+    ],
+    [
+      'function f(ok) { if (ok ? cursor.ready : false) {} }',
+      [{ replacement: 'true', original: 'false' }],
+    ],
+    ['x = ready ? true : false', []],
+  ])(
+    'flips a branch of %s only in strict, where a read may change state',
+    (source, expected) => {
+      expect(runMutator('boolean-literal', source)).toStrictEqual([])
+      expect(
+        runMutator('boolean-literal', source, { preset: 'strict' }).map(
+          ({ replacement, original }) => ({ replacement, original }),
+        ),
+      ).toStrictEqual(expected)
+    },
+  )
+
   it.each<{ setup: MutatorSetup }>([
     { setup: { settings: { timeouts: true } } },
     { setup: { preset: 'strict' } },

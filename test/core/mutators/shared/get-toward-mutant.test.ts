@@ -6,7 +6,9 @@ import type { TestContextSetup } from '../../../helpers/create-test-context'
 
 import { createRunContext } from '../../../../core/mutators/shared/create-run-context'
 import { getTowardMutant } from '../../../../core/mutators/shared/get-toward-mutant'
+import { isAccessorFree } from '../../../../core/syntax/is-accessor-free'
 import { createTestContext } from '../../../helpers/create-test-context'
+import { isEffectFree } from '../../../../core/syntax/is-effect-free'
 
 describe('getTowardMutant', () => {
   it.each<{
@@ -357,7 +359,37 @@ describe('getTowardMutant', () => {
           decision,
         },
         createRunContext(context),
-        true,
+        isEffectFree,
+      )
+
+      expect(
+        site && `${site.mutator} ${context.sourceCode.getText(site.node)}`,
+      ).toBe(expected)
+    },
+  )
+
+  it.each<[string, string | null]>([
+    ['if (enabled) f()', 'condition enabled'],
+    ['if (cursor.ready) f()', null],
+    ['if (cursor.left > limit) f()', null],
+    ['if (cursor.left > 1) f()', 'comparison-operator cursor.left > 1'],
+    ['if (cursor.ready && x > 1) f()', 'comparison-operator x > 1'],
+    ['if (x > 1 && cursor.ready) f()', null],
+  ])(
+    'moves %s toward false while it keeps every property read: %s',
+    (source, expected) => {
+      let { context, find } = createTestContext(source)
+      let site = getTowardMutant(
+        {
+          candidate: {
+            node: find('ExpressionStatement'),
+            mutator: 'statement-removal',
+          },
+          decision: find('IfStatement').test,
+          value: false,
+        },
+        createRunContext(context),
+        isAccessorFree,
       )
 
       expect(

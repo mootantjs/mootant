@@ -327,6 +327,23 @@ describe('stringLiteral', () => {
     },
   )
 
+  it.each<[string, string[]]>([
+    ["x = cursor.ready ? 'on' : ''", ["'on' -> ''"]],
+    ["x = cache.has(key) ? 'on' : ''", ["'on' -> ''"]],
+    ["x = active ? 'on' : ''", []],
+  ])(
+    'empties a branch into a copy of the other one in %s only in strict: %j',
+    (source, copies) => {
+      let others = ["'' -> 'mootant'"]
+
+      expect(mutate(source)).toStrictEqual(others)
+      expect(mutate(source, { preset: 'strict' })).toStrictEqual([
+        ...copies,
+        ...others,
+      ])
+    },
+  )
+
   it.each<{ setup: MutatorSetup }>([
     { setup: { mutators: { 'string-literal': ['on', { caseTests: true }] } } },
     { setup: { preset: 'strict' } },

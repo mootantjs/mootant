@@ -260,7 +260,14 @@ describe('statementRemoval', () => {
   })
 
   it.each<[string, string, boolean]>([
-    ['if (order.coupon) applyCoupon(order)', 'O19', false],
+    ['if (enabled) applyCoupon(order)', 'O19', false],
+    ['if (x as { [Symbol.iterator]: 1 } | null) use(x)', 'O19', false],
+    ['if (order.coupon) applyCoupon(order)', 'O19', true],
+    ['if (order.total > limit) applyCoupon(order)', 'O19', true],
+    ['if (order.total > 100) applyCoupon(order)', 'R4', false],
+    ['if (order.coupon && x > 1) applyCoupon(order)', 'R4', false],
+    ['if (x > 1 && order.coupon) applyCoupon(order)', 'R4', true],
+    ['if (map.delete(x) && (a.b ? y : false)) applyCoupon(order)', 'R4', true],
     ['if (seen.has(order.id)) applyCoupon(order)', 'O19', true],
     ['if (items.some(item => item.sale)) applyCoupon(order)', 'O19', true],
     ['if (/^vip/u.test(order.code)) applyCoupon(order)', 'O19', true],
@@ -281,6 +288,47 @@ describe('statementRemoval', () => {
             rule: candidate.rule,
           })),
       ).toStrictEqual([{ heuristic, rule }])
+    },
+  )
+
+  it.each<[string, boolean]>([
+    ['if (cursor.ready) run()', true],
+    ['if (!cursor.ready) run()', true],
+    ['if (cursor.left > limit) run()', true],
+    ['if (x > 1 && cursor.ready) run()', true],
+    ['if (map.delete(key) && (cursor.ready ? x : false)) run()', true],
+    ['if (cache.has(key)) run()', true],
+    ['if (cursor.left > 1) run()', false],
+    ['if (cursor.ready && x > 1) run()', false],
+    ['if (cache.has(key) && x > 1) run()', false],
+    ['if (enabled) run()', false],
+    ['if (x as { [Symbol.iterator]: 1 } | null) run()', false],
+    ['if (x > 1) run()', false],
+  ])(
+    'keeps the then-branch of %s with coarse mutants, unlike without them: %s',
+    (source, kept) => {
+      let removals = ['run() -> ;']
+
+      expect(listMutantTexts('statement-removal', [source])).toStrictEqual([])
+      expect(
+        listMutantTexts('statement-removal', [source], {
+          settings: { coarseMutants: true },
+        }),
+      ).toStrictEqual(kept ? removals : [])
+      expect(
+        listMutantTexts('statement-removal', [source], { preset: 'strict' }),
+      ).toStrictEqual(kept ? removals : [])
+    },
+  )
+
+  it.each(['recommended', 'strict'] as const)(
+    'removes the then-branch of a test that deletes a key in %s',
+    preset => {
+      expect(
+        listMutantTexts('statement-removal', ['if (map.delete(key)) run()'], {
+          preset,
+        }),
+      ).toStrictEqual(['run() -> ;'])
     },
   )
 

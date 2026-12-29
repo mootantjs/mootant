@@ -15,6 +15,11 @@ import { createTestFile } from './create-test-file'
  */
 export interface TestContextSetup {
   /**
+   * Whether the `coarseMutants` setting is on; off when omitted.
+   */
+  coarseMutants?: boolean
+
+  /**
    * Ids of core mutators the preset turns off.
    */
   disabled?: string[]
@@ -52,7 +57,8 @@ export interface TestContext {
  * directives of the snippet read first, so `isActive` answers as in a run.
  *
  * @param source - Text of the snippet.
- * @param setup - Disabled mutators, the timeouts setting and the file name.
+ * @param setup - Disabled mutators, the timeouts and coarse mutants settings
+ *   and the file name.
  * @returns The context and a node finder.
  * @throws Error - When the snippet has a parse error.
  */
@@ -79,9 +85,9 @@ export function createTestContext(
         )
       },
       settings: {
+        coarseMutants: setup.coarseMutants ?? false,
         timeouts: setup.timeouts ?? false,
         loggers: DEFAULT_LOGGERS,
-        coarseMutants: false,
         templates: true,
       },
       isEnabled(id: string): boolean {

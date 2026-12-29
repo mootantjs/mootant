@@ -1426,26 +1426,6 @@
       "end": 4518
     },
     {
-      "by": {
-        "column": 7,
-        "line": 88,
-        "mutator": "condition",
-        "id": null
-      },
-      "original": "run()",
-      "replacement": ";",
-      "heuristic": true,
-      "category": "owned",
-      "mutator": "statement-removal",
-      "reason": "removing the whole then-branch forces the test to false, as condition does",
-      "column": 29,
-      "start": 4521,
-      "file": "test/fixtures/list/source/catalog.ts",
-      "rule": "O19",
-      "line": 88,
-      "end": 4526
-    },
-    {
       "by": null,
       "original": "await fetchName(user)",
       "replacement": "fetchName(user)",
@@ -1659,26 +1639,6 @@
       "rule": "O8",
       "line": 169,
       "end": 7212
-    },
-    {
-      "by": {
-        "column": 7,
-        "line": 169,
-        "mutator": "condition",
-        "id": null
-      },
-      "original": "run()",
-      "replacement": ";",
-      "heuristic": true,
-      "category": "owned",
-      "mutator": "statement-removal",
-      "reason": "removing the whole then-branch forces the test to false, as condition does",
-      "column": 23,
-      "start": 7215,
-      "file": "test/fixtures/list/source/catalog.ts",
-      "rule": "O19",
-      "line": 169,
-      "end": 7220
     },
     {
       "by": null,
@@ -2456,46 +2416,6 @@
       "end": 10160
     },
     {
-      "by": {
-        "column": 7,
-        "line": 240,
-        "mutator": "condition",
-        "id": null
-      },
-      "original": "return true",
-      "replacement": ";",
-      "heuristic": false,
-      "category": "owned",
-      "mutator": "statement-removal",
-      "reason": "removing the whole then-branch forces the test to false, as condition does",
-      "column": 21,
-      "start": 10311,
-      "file": "test/fixtures/list/source/catalog.ts",
-      "rule": "O19",
-      "line": 240,
-      "end": 10322
-    },
-    {
-      "by": {
-        "column": 7,
-        "line": 240,
-        "mutator": "condition",
-        "id": null
-      },
-      "original": "true",
-      "replacement": "false",
-      "heuristic": false,
-      "category": "owned",
-      "mutator": "boolean-literal",
-      "reason": "it copies the other branch, which is the test forced to false, as condition does",
-      "column": 28,
-      "start": 10318,
-      "file": "test/fixtures/list/source/catalog.ts",
-      "rule": "O19",
-      "line": 240,
-      "end": 10322
-    },
-    {
       "by": null,
       "original": "return false",
       "replacement": ";",
@@ -2507,26 +2427,6 @@
       "start": 10395,
       "file": "test/fixtures/list/source/catalog.ts",
       "rule": "tail-return-false",
-      "line": 241,
-      "end": 10407
-    },
-    {
-      "by": {
-        "column": 7,
-        "line": 240,
-        "mutator": "condition",
-        "id": null
-      },
-      "original": "false",
-      "replacement": "true",
-      "heuristic": false,
-      "category": "owned",
-      "mutator": "boolean-literal",
-      "reason": "it copies the other branch, which is the test forced to true, as condition does",
-      "column": 10,
-      "start": 10402,
-      "file": "test/fixtures/list/source/catalog.ts",
-      "rule": "O19",
       "line": 241,
       "end": 10407
     },
@@ -3832,11 +3732,11 @@
       "equivalent": 49,
       "noise": 24,
       "timeout": 0,
-      "owned": 69,
+      "owned": 64,
       "subsumed": 66,
       "duplicate": 1,
       "invalid": 5
     },
-    "totalSkipped": 214
+    "totalSkipped": 209
   }
 }

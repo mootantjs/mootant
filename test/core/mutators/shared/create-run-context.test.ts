@@ -79,6 +79,15 @@ describe('createRunContext', () => {
     ).toBe(true)
   })
 
+  it('gives a context the same result each time', () => {
+    let { context } = createTestContext('x = 1')
+
+    expect(createRunContext(context)).toBe(createRunContext(context))
+    expect(createRunContext(context)).not.toBe(
+      createRunContext(createTestContext('x = 1').context),
+    )
+  })
+
   it('keeps the members of the context', () => {
     let { context } = createTestContext('x = 1')
     let runContext = createRunContext(context)

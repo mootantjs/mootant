@@ -1376,6 +1376,19 @@
     },
     {
       "file": "test/fixtures/list/source/catalog.ts",
+      "line": 88,
+      "original": "run()",
+      "mutator": "statement-removal",
+      "replacement": ";",
+      "kind": "block",
+      "scope": "methods",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null,
+      "presets": ["strict"]
+    },
+    {
+      "file": "test/fixtures/list/source/catalog.ts",
       "line": 92,
       "original": "await load(id)",
       "mutator": "missing-await",
@@ -2016,6 +2029,19 @@
       "status": "Pending",
       "reason": null,
       "ignoredBy": null
+    },
+    {
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 169,
+      "original": "run()",
+      "mutator": "statement-removal",
+      "replacement": ";",
+      "kind": "block",
+      "scope": "strings",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null,
+      "presets": ["strict"]
     },
     {
       "file": "test/fixtures/list/source/catalog.ts",
@@ -2841,6 +2867,45 @@
       "status": "Pending",
       "reason": null,
       "ignoredBy": null
+    },
+    {
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 240,
+      "original": "return true",
+      "mutator": "statement-removal",
+      "replacement": ";",
+      "kind": "block",
+      "scope": "canEdit",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null,
+      "presets": ["strict"]
+    },
+    {
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 240,
+      "original": "true",
+      "mutator": "boolean-literal",
+      "replacement": "false",
+      "kind": "expression",
+      "scope": "canEdit",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null,
+      "presets": ["strict"]
+    },
+    {
+      "file": "test/fixtures/list/source/catalog.ts",
+      "line": 241,
+      "original": "false",
+      "mutator": "boolean-literal",
+      "replacement": "true",
+      "kind": "expression",
+      "scope": "canEdit",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null,
+      "presets": ["strict"]
     },
     {
       "file": "test/fixtures/list/source/catalog.ts",

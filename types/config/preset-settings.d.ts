@@ -23,8 +23,11 @@ export interface PresetSettings {
    * Whether coarse mutants, such as a removed statement, are kept when a finer
    * mutant lies inside them. A finer mutant does not prove that a test sees
    * what the coarse one erases: with `state` already false, a test kills the
-   * flip of `setEnabled(state, false)` but not the removed call. False unless a
-   * preset turns it on, and then the solitary rule drops such coarse mutants.
+   * flip of `setEnabled(state, false)` but not the removed call. The removal of
+   * the only statement of an `if` and a change that makes both branches alike
+   * are kept too when only a guess tells that the test has no effects: a getter
+   * such as `cursor.ready` or a method such as `cache.has` may change state.
+   * False, which drops such mutants, unless a preset turns it on.
    */
   coarseMutants: boolean
 

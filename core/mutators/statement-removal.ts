@@ -74,9 +74,10 @@ let loopTypes = new Set<Node['type'] | undefined>([
  * solitary (2.6), except for a plain assignment; it is skipped for the body of
  * a label, for the whole then-branch of an `if` whose test its owner forces to
  * `false` while the test has no effect (O19), or a mutant moves toward `false`
- * while keeping every effect of the test (R4), for a statement that advances a
- * loop while timeouts are off, and for a statement that only waits for a
- * promise timer. Skipped mutants follow as skipped replacements.
+ * while keeping every effect of the test (R4), unless that rests on a guess and
+ * `coarseMutants` is on (see `getForcedTestJustifier`), for a statement that
+ * advances a loop while timeouts are off, and for a statement that only waits
+ * for a promise timer. Skipped mutants follow as skipped replacements.
  */
 export let statementRemoval: Mutator<StatementRemovalOptions> = {
   create(context) {

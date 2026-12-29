@@ -7,7 +7,6 @@ import { getConditionConstants } from './get-condition-constants'
 import { unwrapParentheses } from '../../tree/unwrap-parentheses'
 import { getNullishDirections } from './get-nullish-directions'
 import { unwrapExpression } from '../../tree/unwrap-expression'
-import { isEffectFree } from '../../syntax/is-effect-free'
 import { getComparisonPlan } from './get-comparison-plan'
 import { getLiteralMutator } from './get-literal-mutator'
 import { getGroupConstant } from './get-group-constant'
@@ -20,14 +19,17 @@ import { getInnermost } from './get-innermost'
 import { isAndOr } from './is-and-or'
 
 /**
- * Asking candidate and context of a walk, and whether it keeps effects.
+ * Asking candidate and context of a walk, and the parts it may skip.
  */
 interface TowardSearch {
   /**
-   * Whether the mutant must evaluate every part of the decision that has an
-   * effect as the decision does.
+   * Tells whether the mutant may skip a part of the decision on some inputs or
+   * run it where the decision does not.
+   *
+   * @param part - Part of the decision that the mutant skips or newly runs.
+   * @returns Whether the mutant may change where the part runs.
    */
-  keepsEffects: boolean
+  mayChangeRun(part: Node): boolean
 
   /**
    * Candidate, decision and forced value.
@@ -50,26 +52,26 @@ interface TowardSearch {
  * where forcing it changes it, and to the same value, so it subsumes the
  * candidate. A candidate that still evaluates the whole decision, such as the
  * removal of a then-branch, is subsumed only by a mutant that also evaluates
- * every part of the decision with an effect (see `isEffectFree`) as the
- * decision does: with `keepsEffects`, the walk passes over a constant that
- * replaces such a part, a mutant that skips it or runs it on more inputs, and a
- * mutant of an operand that decides whether it runs, and looks further.
+ * every part of the decision with an effect as the decision does: with
+ * `mayChangeRun`, such as `isEffectFree`, the walk passes over a constant that
+ * replaces a part it rejects, a mutant that skips it or runs it on more inputs,
+ * and a mutant of an operand that decides whether it runs, and looks further.
  *
  * @param query - Candidate, decision and forced value.
  * @param context - Mutator context with the test of mutants that will run.
- * @param keepsEffects - Whether the mutant must evaluate every part of the
- *   decision with an effect as the decision does, for a candidate that keeps
- *   the whole decision.
+ * @param mayChangeRun - Tells whether the mutant may skip a part of the
+ *   decision or run it on more inputs, for a candidate that keeps the whole
+ *   decision; any part when omitted.
  * @returns The first such mutant in walk order, or null when the candidate is
  *   not redundant.
  */
 export function getTowardMutant(
   query: DirectionQuery,
   context: RunContext,
-  keepsEffects = false,
+  mayChangeRun: (part: Node) => boolean = () => true,
 ): MutantSite | null {
   return walkToward(query.decision, query.value, {
-    keepsEffects,
+    mayChangeRun,
     context,
     query,
   })
@@ -84,7 +86,7 @@ export function getTowardMutant(
  *
  * @param node - Node of the decision.
  * @param wantedAbove - Truth value sought at the node.
- * @param search - Asking candidate, context and whether effects are kept.
+ * @param search - Asking candidate, context and the parts that may be skipped.
  * @returns The mutant, or null when none will run.
  */
 function walkToward(
@@ -98,7 +100,7 @@ function walkToward(
   let outer = unwrapExpression(node)
   let part = (target === outer ? [target] : [target, outer]).find(
     item =>
-      mayChangeRun(item, search) &&
+      search.mayChangeRun(item) &&
       getConditionConstants(item, context).values.includes(wantedAbove) &&
       context.runs({ mutator: 'condition', node: item }, candidate),
   )
@@ -117,7 +119,7 @@ function walkToward(
           getComparisonPlan(inner, context).entries.some(
             entry =>
               entry.value === wanted &&
-              (entry.kind !== 'constant' || mayChangeRun(inner, search)),
+              (entry.kind !== 'constant' || search.mayChangeRun(inner)),
           )
       ) ?
         owner
@@ -127,7 +129,7 @@ function walkToward(
     return (
       getNullishDirections(inner, candidate, context).find(
         direction =>
-          direction.value === wanted && mayChangeRun(inner.right, search),
+          direction.value === wanted && search.mayChangeRun(inner.right),
       )?.by ?? null
     )
   }
@@ -151,7 +153,7 @@ function walkToward(
  *
  * @param node - `&&` or `||` of the decision.
  * @param wanted - Truth value sought at the expression.
- * @param search - Asking candidate, context and whether effects are kept.
+ * @param search - Asking candidate, context and the parts that may be skipped.
  * @returns The mutant, or null when none will run.
  */
 function walkAndOr(
@@ -166,22 +168,22 @@ function walkAndOr(
     if (identity === wanted && isBooleanMode(node, context)) {
       let drops = getLogicalDrops(node, context, 'distinguishing')
       if (
-        (drops.dropLeft && mayChangeRun(node, search)) ||
-        (drops.dropRight && mayChangeRun(node.right, search))
+        (drops.dropLeft && search.mayChangeRun(node)) ||
+        (drops.dropRight && search.mayChangeRun(node.right))
       ) {
         return owner
       }
     }
     if (
       identity !== wanted &&
-      mayChangeRun(node, search) &&
+      search.mayChangeRun(node) &&
       getGroupConstant(node, context).emitted
     ) {
       return owner
     }
   }
   return (
-    (mayChangeRun(node.right, search) ?
+    (search.mayChangeRun(node.right) ?
       walkToward(node.left, wanted, search)
     : null) ?? walkToward(node.right, wanted, search)
   )
@@ -195,7 +197,7 @@ function walkAndOr(
  *
  * @param node - Conditional of the decision.
  * @param wanted - Truth value sought at the conditional.
- * @param search - Asking candidate, context and whether effects are kept.
+ * @param search - Asking candidate, context and the parts that may be skipped.
  * @returns The mutant, or null when none will run.
  */
 function walkConditional(
@@ -206,8 +208,7 @@ function walkConditional(
   let consequent = getLiteralTruth(node.consequent, search.context)
   let alternate = getLiteralTruth(node.alternate, search.context)
   let switches =
-    mayChangeRun(node.consequent, search) &&
-    mayChangeRun(node.alternate, search)
+    search.mayChangeRun(node.consequent) && search.mayChangeRun(node.alternate)
   return (
     (switches && (consequent === wanted || alternate === !wanted) ?
       walkToward(node.test, true, search)
@@ -218,17 +219,4 @@ function walkConditional(
     walkToward(node.consequent, wanted, search) ??
     walkToward(node.alternate, wanted, search)
   )
-}
-
-/**
- * Tells whether the walk accepts a mutant that skips a part of the decision on
- * some inputs or runs it where the decision does not: always, unless the walk
- * keeps effects and the part has one.
- *
- * @param part - Part of the decision that the mutant skips or newly runs.
- * @param search - Asking candidate, context and whether effects are kept.
- * @returns Whether the mutant may change where the part runs.
- */
-function mayChangeRun(part: Node, search: TowardSearch): boolean {
-  return !search.keepsEffects || isEffectFree(part)
 }

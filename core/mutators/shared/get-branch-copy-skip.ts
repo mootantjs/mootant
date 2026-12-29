@@ -5,7 +5,7 @@ import type { CoreNote } from '../../../types/mutant/core-note'
 import type { RunContext } from './create-run-context'
 
 import { getForcedTestJustifier } from './get-forced-test-justifier'
-import { isEffectFree } from '../../syntax/is-effect-free'
+import { isAccessorFree } from '../../syntax/is-accessor-free'
 import { isExpectedBoolean } from './is-expected-boolean'
 import { getLiteralMutator } from './get-literal-mutator'
 import { isBooleanResult } from './is-boolean-result'
@@ -26,9 +26,10 @@ import { isReadOnly } from './is-read-only'
  * boolean-valued branch (or any branch of a pair in a boolean context or a
  * boolean result) is subsumed the same way by a mutant that moves the test
  * toward the other branch, which then runs where the candidate gives the
- * flipped value, so that branch must have no effect; when its only effects are
- * calls of well-known read-only methods (see `isReadOnly`), the skip rests on
- * that guess. In the statement forms the boolean result is judged on the other
+ * flipped value, so that branch must have no effect; when it reads a property
+ * or calls a well-known read-only method (see `isReadOnly`), the skip rests on
+ * the guess that this changes nothing, and with `coarseMutants` the mutant is
+ * emitted. In the statement forms the boolean result is judged on the other
  * branch, whose kind the literal itself cannot decide. A skipped mutant comes
  * with its rule.
  *
@@ -86,9 +87,12 @@ export function getBranchCopySkip(
   if (!booleanOther) {
     return null
   }
-  let otherFree = isEffectFree(other)
+  let otherFree = isAccessorFree(other)
   let found =
-    otherFree || isReadOnly(other, context) ?
+    (
+      otherFree ||
+      (!context.settings.coarseMutants && isReadOnly(other, context))
+    ) ?
       getForcedTestJustifier(query, context, false)
     : null
   return (

@@ -37,25 +37,37 @@ export interface MutantSite {
 }
 
 /**
+ * Context with the test of each mutator context, created once.
+ */
+let runContexts = new WeakMap<MutatorContext, RunContext>()
+
+/**
  * Adds the test of the redundancy rules to a mutator context (catalog 2.7): a
  * justifying mutant counts when it will run, or when its mutator is enabled and
  * the candidate itself is ignored, so that an ignore comment never adds or
  * removes an ignored entry. A justifying mutant that only changes a log message
- * never counts, since it is skipped (see `isLogMessage`).
+ * never counts, since it is skipped (see `isLogMessage`). A mutator context
+ * always gets the same context back, so that what the rules remember for it
+ * (see `getLiteralFlip`) serves every node of the file.
  *
  * @param context - Mutator context of the file.
  * @returns The context with the test of mutants that will run.
  */
 export function createRunContext(context: MutatorContext): RunContext {
-  return {
-    ...context,
-    runs(justifier: MutantSite, candidate: MutantSite): boolean {
-      return (
-        !context.syntax.isLogMessage(justifier.node) &&
-        (context.isActive(justifier.mutator, justifier.node) ||
-          (context.isEnabled(justifier.mutator) &&
-            !context.isActive(candidate.mutator, candidate.node)))
-      )
-    },
+  let runContext = runContexts.get(context)
+  if (!runContext) {
+    runContext = {
+      ...context,
+      runs(justifier: MutantSite, candidate: MutantSite): boolean {
+        return (
+          !context.syntax.isLogMessage(justifier.node) &&
+          (context.isActive(justifier.mutator, justifier.node) ||
+            (context.isEnabled(justifier.mutator) &&
+              !context.isActive(candidate.mutator, candidate.node)))
+        )
+      },
+    }
+    runContexts.set(context, runContext)
   }
+  return runContext
 }

@@ -20,4 +20,12 @@ describe('createStaticRunContext', () => {
     ).toBe(true)
     expect(runContext.hints).toBe(context.hints)
   })
+
+  it('gives a context and the context made from it the same result', () => {
+    let { context } = createTestContext('x = 1')
+    let runContext = createStaticRunContext(context)
+
+    expect(createStaticRunContext(context)).toBe(runContext)
+    expect(createStaticRunContext(runContext)).toBe(runContext)
+  })
 })
