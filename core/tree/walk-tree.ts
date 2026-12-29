@@ -4,6 +4,8 @@ import { visitorKeys } from 'oxc-parser'
 
 import type { NodeSlot } from '../../types/syntax/node-slot'
 
+import { isNode } from './is-node'
+
 /**
  * Node waiting on the walk stack, with the slot it was found in.
  */
@@ -63,19 +65,4 @@ export function walkTree(
     }
     pending = stack.pop()
   }
-}
-
-/**
- * Tells whether a value read from a node property is itself a node.
- *
- * @param value - Property value of a node.
- * @returns Whether the value is an object with a string `type`.
- */
-function isNode(value: unknown): value is Node {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'type' in value &&
-    typeof value.type === 'string'
-  )
 }

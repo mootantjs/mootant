@@ -14,6 +14,7 @@ import { booleanLiteral } from '../mutators/boolean-literal'
 import { unaryOperator } from '../mutators/unary-operator'
 import { stringLiteral } from '../mutators/string-literal'
 import { numberLiteral } from '../mutators/number-literal'
+import { argumentSwap } from '../mutators/argument-swap'
 import { missingAwait } from '../mutators/missing-await'
 import { arrayElement } from '../mutators/array-element'
 import { regexPattern } from '../mutators/regex-pattern'
@@ -46,6 +47,7 @@ export let corePlugin: Plugin = {
     'number-literal': numberLiteral,
     'string-literal': stringLiteral,
     'unary-operator': unaryOperator,
+    'argument-swap': argumentSwap,
     'array-element': arrayElement,
     'missing-await': missingAwait,
     'regex-pattern': regexPattern,

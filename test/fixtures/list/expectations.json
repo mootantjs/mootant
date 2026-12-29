@@ -4811,6 +4811,19 @@
       "ignoredBy": null
     },
     {
+      "file": "test/fixtures/list/source/typed.ts",
+      "line": 141,
+      "original": "wrappers(LIMIT, six, undefined, LIMIT, undefined)",
+      "focus": "LIMIT, six",
+      "focusReplacement": "six, LIMIT",
+      "mutator": "argument-swap",
+      "kind": "expression",
+      "scope": "wrapped",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
       "file": "test/fixtures/list/source/component.vue",
       "line": 2,
       "original": "'!'",

@@ -10,9 +10,12 @@ import type { MutatorContext } from '../../types/mutator/mutator-context'
 import type { CoreNote } from '../../types/mutant/core-note'
 import type { Mutator } from '../../types/mutator/mutator'
 
+import { isOptionalParameter } from './shared/is-optional-parameter'
 import { isGlobalIdentifier } from './shared/is-global-identifier'
 import { getCalledFunction } from './shared/get-called-function'
 import { getLiteralValue } from './shared/get-literal-value'
+import { isOverridable } from './shared/is-overridable'
+import { getParameters } from './shared/get-parameters'
 
 /**
  * Removes the last argument of a call when its parameter is optional, as if it
@@ -123,37 +126,8 @@ function getOptionalParameter(
   called: ArrowFunctionExpression | FunctionNode,
   index: number,
 ): AssignmentPattern | BindingIdentifier | null {
-  let parameter = called.params.filter(
-    item => item.type !== 'Identifier' || item.name !== 'this',
-  )[index]
-  return (
-      parameter?.type === 'AssignmentPattern' ||
-        (parameter?.type === 'Identifier' &&
-          (parameter as { optional?: boolean }).optional)
-    ) ?
-      parameter
-    : null
-}
-
-/**
- * Tells whether a subclass may run in place of a function: a method that is
- * neither `private` nor `#private`. The parameters of the subclass may have
- * other default values.
- *
- * @param called - Called function.
- * @param context - Mutator context of the file.
- * @returns Whether the function is a method that a subclass can override.
- */
-function isOverridable(
-  called: ArrowFunctionExpression | FunctionNode,
-  context: MutatorContext,
-): boolean {
-  let parent = context.sourceCode.getParent(called)
-  return (
-    parent?.type === 'MethodDefinition' &&
-    parent.accessibility !== 'private' &&
-    parent.key.type !== 'PrivateIdentifier'
-  )
+  let parameter = getParameters(called)[index]
+  return parameter && isOptionalParameter(parameter) ? parameter : null
 }
 
 /**

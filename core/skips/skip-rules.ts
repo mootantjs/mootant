@@ -25,6 +25,10 @@ export let skipRules = {
     category: 'equivalent',
     heuristic: false,
   },
+  'symmetric-function': {
+    category: 'equivalent',
+    heuristic: true,
+  },
   'awaited-by-caller': {
     category: 'equivalent',
     heuristic: false,

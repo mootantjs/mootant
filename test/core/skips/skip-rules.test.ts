@@ -20,6 +20,7 @@ describe('skipRules', () => {
     ['joined-array', { category: 'equivalent', heuristic: false }],
     ['unused-repeat', { category: 'equivalent', heuristic: false }],
     ['anchored-global', { category: 'equivalent', heuristic: true }],
+    ['symmetric-function', { category: 'equivalent', heuristic: true }],
   ])('registers %s as %o', (id, expected) => {
     expect(skipRules[id]).toStrictEqual(expected)
   })

@@ -378,6 +378,13 @@ describe('findCompilerPins', () => {
       ['defineProps({ a: Number })', 'defineProps({ a: Number })'],
       ['{ a: Number }', '{ a: Number }'],
     ])
+    expect(
+      pin("defineProps((['a', ('b')] as const))", 'Card.vue').slice(1),
+    ).toStrictEqual([
+      ["['a', ('b')]", "(['a', ('b')] as const)"],
+      ["'a'", "'a'"],
+      ["'b'", "('b')"],
+    ])
     expect(reasons('defineProps([])', 'Card.vue')[1]).toBe(
       'the Vue compiler reads the props that defineProps declares as written, so the code that switches mutants on would hide them from it',
     )

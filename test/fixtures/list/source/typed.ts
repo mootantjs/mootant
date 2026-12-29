@@ -137,3 +137,5 @@ export default { label: 'default' + LIMIT }
 export function load(limit?: number) {}
 
 export let loaded = load(LIMIT)
+
+export let wrapped = wrappers(LIMIT, six, undefined, LIMIT, undefined)

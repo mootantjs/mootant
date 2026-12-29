@@ -5,8 +5,8 @@
   "since": null,
   "summary": {
     "totalFiles": 15,
-    "totalMutants": 463,
-    "totalPending": 437,
+    "totalMutants": 464,
+    "totalPending": 438,
     "totalIgnored": 26,
     "totalErrors": 0,
     "totalWarnings": 3
@@ -16,6 +16,12 @@
       "id": "argument-removal",
       "description": "Removes the last argument of a call when its parameter is optional.",
       "url": "https://mootant.org/mutators/argument-removal",
+      "mutants": 1
+    },
+    {
+      "id": "argument-swap",
+      "description": "Swaps two neighboring arguments whose parameters have the same type.",
+      "url": "https://mootant.org/mutators/argument-swap",
       "mutants": 1
     },
     {
@@ -220,7 +226,7 @@
     {
       "file": "test/fixtures/list/source/typed.ts",
       "parsed": true,
-      "mutants": 61
+      "mutants": 62
     },
     {
       "file": "test/fixtures/list/source/widget.svelte",
@@ -11336,6 +11342,40 @@
         "line": 139,
         "start": 3344,
         "end": 3349
+      },
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "4dxehtk0y36y",
+      "mutator": "argument-swap",
+      "file": "test/fixtures/list/source/typed.ts",
+      "line": 141,
+      "column": 22,
+      "endLine": 141,
+      "endColumn": 71,
+      "start": 3373,
+      "end": 3422,
+      "scope": "wrapped",
+      "kind": "expression",
+      "original": "wrappers(LIMIT, six, undefined, LIMIT, undefined)",
+      "replacement": "wrappers(six, LIMIT, undefined, LIMIT, undefined)",
+      "before": [
+        "export let wrapped = wrappers(LIMIT, six, undefined, LIMIT, undefined)"
+      ],
+      "after": [
+        "export let wrapped = wrappers(six, LIMIT, undefined, LIMIT, undefined)"
+      ],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "focus": {
+        "original": "LIMIT, six",
+        "replacement": "six, LIMIT",
+        "column": 31,
+        "line": 141,
+        "start": 3382,
+        "end": 3392
       },
       "status": "Pending",
       "reason": null,

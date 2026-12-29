@@ -23,6 +23,7 @@ export let recommended: Preset = {
     'number-literal': 'on',
     'string-literal': 'on',
     'unary-operator': 'on',
+    'argument-swap': 'on',
     'array-element': 'on',
     'missing-await': 'on',
     'regex-pattern': 'on',
