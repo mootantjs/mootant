@@ -55,8 +55,16 @@ describe('missingAwait', () => {
     'async function* f(ids) { for (const id of ids) yield await load(id) }',
     'async function* f() { try { yield await load() } catch { g() } }',
     'async function* f() { yield (await load()) as T }',
+    'async function f(o) { for (const k in o) return await load(k) }',
+    'async function f() { for (const r of open()) use(r); return await load() }',
+    'async function f() { for (const r of open()) use(async () => { return await load() }) }',
+    'async function* f() { for (const r of open()) return await load() }',
+    'async function* f() { for await (const r of open()) { const u = await load(); return u } }',
   ])('skips an await the caller does the same in %s', code => {
     expect(listMutantTexts('missing-await', [code])).toStrictEqual([])
+    expect(
+      listMutantTexts('missing-await', [code], { preset: 'strict' }),
+    ).toStrictEqual([])
   })
 
   it.each([
@@ -69,10 +77,21 @@ describe('missingAwait', () => {
     'async function f(rs) { for (using r of rs) return await load() }',
     'async function f(r0) { for (using r = r0; ; ) { return await load() } }',
     'async function f(rs) { for (await using r of rs) { const u = await load(); return u } }',
+    'async function f(rs) { for (const r of rs) return await load() }',
+    'async function f(rs) { for await (const r of rs) { if (r) { return await load() } } }',
+    'async function f(rs) { for (const r of rs) { const u = await load(); return u } }',
+    'async function f(rs) { for await (const r of rs) { const u = await load(); return u } }',
+    'async function f(rs) { for (const r of rs) for (const s of [r]) return await load() }',
+    'async function f(rs: R[]) { for (const r of rs) return await load() }',
+    "async function f(s) { const rs = s.split(','); for (const r of rs) return await load() }",
+    'async function f(g) { const rs = []; rs[Symbol.asyncIterator] = g; for await (const r of rs) { const u = await load(); return u } }',
   ])('keeps an await that settles before the exit in %s', code => {
     expect(listMutantTexts('missing-await', [code])).toStrictEqual([
       'await load() -> load()',
     ])
+    expect(
+      listMutantTexts('missing-await', [code], { preset: 'strict' }),
+    ).toStrictEqual(['await load() -> load()'])
   })
 
   it.each([

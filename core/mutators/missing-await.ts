@@ -261,9 +261,11 @@ function getNestedAwaitSkip(
 /**
  * Tells whether a promise that is not awaited would settle after code that the
  * `return` runs on the way out: the `return` lies in a `try` block, in a
- * `catch` block whose `try` has a `finally` block, or after a `using` or `await
+ * `catch` block whose `try` has a `finally` block, after a `using` or `await
  * using` declaration of an enclosing block or in the head of an enclosing
- * `for`, `for...in` or `for...of` loop, within the same function.
+ * `for`, `for...in` or `for...of` loop, or in a `for...of` loop, whose iterator
+ * may close a resource, within the same function. An async generator awaits the
+ * returned value itself, before it leaves such a loop.
  *
  * @param statement - Return statement.
  * @param context - Mutator context of the file.
@@ -274,6 +276,7 @@ function isAwaitObserved(statement: Node, context: MutatorContext): boolean {
   if (syntax.isInsideTryBlock(statement)) {
     return true
   }
+  let closesIterator = false
   let current = statement
   while (!isFunction(current)) {
     let list = syntax.getStatementList(current) ?? []
@@ -283,9 +286,10 @@ function isAwaitObserved(statement: Node, context: MutatorContext): boolean {
     ) {
       return true
     }
+    closesIterator ||= current.type === 'ForOfStatement'
     current = sourceCode.getParent(current)!
   }
-  return false
+  return closesIterator && !current.generator
 }
 
 /**
