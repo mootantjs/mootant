@@ -4798,6 +4798,19 @@
       "presets": ["strict"]
     },
     {
+      "file": "test/fixtures/list/source/typed.ts",
+      "line": 139,
+      "original": "load(LIMIT)",
+      "focus": "LIMIT",
+      "focusReplacement": "",
+      "mutator": "argument-removal",
+      "kind": "expression",
+      "scope": "loaded",
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
       "file": "test/fixtures/list/source/component.vue",
       "line": 2,
       "original": "'!'",

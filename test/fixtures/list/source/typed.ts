@@ -133,3 +133,7 @@ export let malformed = LIMIT + Level.Low
 export let formatted = 'formatted'
 
 export default { label: 'default' + LIMIT }
+
+export function load(limit?: number) {}
+
+export let loaded = load(LIMIT)

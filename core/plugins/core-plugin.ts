@@ -5,6 +5,7 @@ import { assignmentOperator } from '../mutators/assignment-operator'
 import { arithmeticOperator } from '../mutators/arithmetic-operator'
 import { statementRemoval } from '../mutators/statement-removal'
 import { optionalChaining } from '../mutators/optional-chaining'
+import { argumentRemoval } from '../mutators/argument-removal'
 import { logicalOperator } from '../mutators/logical-operator'
 import { bitwiseOperator } from '../mutators/bitwise-operator'
 import { objectProperty } from '../mutators/object-property'
@@ -36,6 +37,7 @@ export let corePlugin: Plugin = {
     'comparison-operator': comparisonOperator,
     'optional-chaining': optionalChaining,
     'statement-removal': statementRemoval,
+    'argument-removal': argumentRemoval,
     'bitwise-operator': bitwiseOperator,
     'logical-operator': logicalOperator,
     'boolean-literal': booleanLiteral,

@@ -18,7 +18,10 @@
  * and the text written in its place as `focusReplacement`, without a
  * replacement: the oracle writes the element with the focus replaced. A mutant
  * with a focus is identified by its focus, and when its replacement amounts to
- * the focus, its source lines are those of the focus.
+ * the focus, its source lines are those of the focus. The removal of an
+ * argument is written the same way, with the call in place of the element, the
+ * argument as `focus` and an empty `focusReplacement`; the oracle does not
+ * remove a comma next to it, so the call must have one argument.
  *
  * It never imports the implementation; which mutants exist is decided by the
  * expectations alone. Run it by hand from any directory, as `node
@@ -58,6 +61,8 @@ const OUTPUT_FILES = {
  * (sections 0.1 and 4).
  */
 const DESCRIPTIONS = {
+  'argument-removal':
+    'Removes the last argument of a call when its parameter is optional.',
   'arithmetic-operator':
     'Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric.',
   'array-element':
@@ -103,6 +108,7 @@ const DESCRIPTIONS = {
  * The core mutator ids, copied from the catalog (section 0.1).
  */
 const CORE_MUTATOR_IDS = [
+  'argument-removal',
   'arithmetic-operator',
   'array-element',
   'assignment-operator',

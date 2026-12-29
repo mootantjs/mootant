@@ -113,12 +113,12 @@ describe('corePlugin', () => {
     ).toStrictEqual([])
   })
 
-  it('lets optional-chaining and copy-removal stay out of the solitary rule', () => {
+  it('lets optional-chaining, argument-removal and copy-removal stay out of the solitary rule', () => {
     expect(
       Object.entries(corePlugin.mutators)
         .filter(([, mutator]) => mutator.meta.countsForSolitary === false)
         .map(([name]) => name),
-    ).toStrictEqual(['optional-chaining', 'copy-removal'])
+    ).toStrictEqual(['optional-chaining', 'argument-removal', 'copy-removal'])
   })
 
   it('turns on every built-in mutator with its default options in recommended', () => {

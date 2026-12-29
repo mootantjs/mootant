@@ -5,13 +5,19 @@
   "since": null,
   "summary": {
     "totalFiles": 15,
-    "totalMutants": 462,
-    "totalPending": 436,
+    "totalMutants": 463,
+    "totalPending": 437,
     "totalIgnored": 26,
     "totalErrors": 0,
     "totalWarnings": 3
   },
   "mutators": [
+    {
+      "id": "argument-removal",
+      "description": "Removes the last argument of a call when its parameter is optional.",
+      "url": "https://mootant.org/mutators/argument-removal",
+      "mutants": 1
+    },
     {
       "id": "arithmetic-operator",
       "description": "Swaps an arithmetic operator, or drops the right operand of a + that is not known to be numeric.",
@@ -214,7 +220,7 @@
     {
       "file": "test/fixtures/list/source/typed.ts",
       "parsed": true,
-      "mutants": 60
+      "mutants": 61
     },
     {
       "file": "test/fixtures/list/source/widget.svelte",
@@ -11301,6 +11307,36 @@
       "after": ["export default { label: '' + LIMIT }"],
       "cutStart": 0,
       "cutEnd": 0,
+      "status": "Pending",
+      "reason": null,
+      "ignoredBy": null
+    },
+    {
+      "id": "r7zkfcdm6v61",
+      "mutator": "argument-removal",
+      "file": "test/fixtures/list/source/typed.ts",
+      "line": 139,
+      "column": 21,
+      "endLine": 139,
+      "endColumn": 32,
+      "start": 3339,
+      "end": 3350,
+      "scope": "loaded",
+      "kind": "expression",
+      "original": "load(LIMIT)",
+      "replacement": "load()",
+      "before": ["export let loaded = load(LIMIT)"],
+      "after": ["export let loaded = load()"],
+      "cutStart": 0,
+      "cutEnd": 0,
+      "focus": {
+        "original": "LIMIT",
+        "replacement": "",
+        "column": 26,
+        "line": 139,
+        "start": 3344,
+        "end": 3349
+      },
       "status": "Pending",
       "reason": null,
       "ignoredBy": null

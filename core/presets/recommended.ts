@@ -14,6 +14,7 @@ export let recommended: Preset = {
     'comparison-operator': 'on',
     'optional-chaining': 'on',
     'statement-removal': 'on',
+    'argument-removal': 'on',
     'bitwise-operator': 'on',
     'logical-operator': 'on',
     'boolean-literal': 'on',
