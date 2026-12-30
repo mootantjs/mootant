@@ -3,11 +3,14 @@ import { readFile } from 'node:fs/promises'
 import type { PresetSettings } from '../../types/config/preset-settings'
 import type { ActiveMutator } from '../../types/mutator/active-mutator'
 import type { FileMutants } from '../../types/mutant/file-mutants'
+import type { ChangedLines } from '../../types/git/changed-lines'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
 
 import { loadTemplateCompilers } from '../parser/load-template-compilers'
+import { getComponentFramework } from '../parser/get-component-framework'
 import { generateFileMutants } from '../generate/generate-file-mutants'
 import { assertUniqueIds } from '../identity/assert-unique-ids'
+import { isPluginMutator } from '../plugins/is-plugin-mutator'
 import { expandPaths } from './expand-paths'
 
 /**
@@ -18,6 +21,13 @@ interface ListFileMutantsOptions {
    * Settings merged through the presets and the configuration.
    */
   settings: Readonly<PresetSettings>
+
+  /**
+   * Changed files by real absolute path, for a list with `--since`, which needs
+   * no other file. Every file is listed when omitted, as a run needs, with
+   * `--since` too.
+   */
+  changed?: ChangedLines['files']
 
   /**
    * Ids of every registered mutator, for the ignore comments.
@@ -76,22 +86,46 @@ interface ListedFileMutants {
  * Expands the paths of a run, reads every file and generates its mutants one
  * file at a time. A file that cannot be read is reported and the others are
  * still listed. The compilers of the templates of the listed components are
- * loaded first (see `loadTemplateCompilers`).
+ * loaded first (see `loadTemplateCompilers`). When the changed files are given,
+ * every path is still expanded, but the unchanged files are not read, so an id
+ * that one of them shares with a changed file is not noticed. They are listed
+ * all the same when the paths hold a component or two files with one display
+ * path, or when a mutator of a plugin is on.
  *
- * @param options - Paths, working directory, root and mutators of the run.
- * @returns Mutants of every file and warnings about skipped paths.
+ * @param options - Paths, working directory, root, mutators and changed files
+ *   of the run.
+ * @returns Mutants of every file read and warnings about skipped paths.
  * @throws Error - When paths are missing or hold no source file, or when two
- *   mutants share an id.
+ *   mutants of the files read share an id.
  */
 export async function listFileMutants(
   options: ListFileMutantsOptions,
 ): Promise<ListedFileMutants> {
-  let { knownMutatorIds, mutators, settings, skipped, regions } = options
-  let { diagnostics, files } = await expandPaths(
+  let { knownMutatorIds, mutators, settings, changed, skipped, regions } =
+    options
+  let { files: expanded, diagnostics } = await expandPaths(
     options.paths,
     options.cwd,
     options.root,
   )
+  let files = expanded
+  /*
+   * Compilers and mutators of plugins are not Mootant's code and may depend on
+   * the files they saw before. Files whose names differ only in Unicode form
+   * share a display path, and so mutant ids, which only a listing of both
+   * notices.
+   */
+  if (
+    changed !== undefined &&
+    mutators.every(mutator => !isPluginMutator(mutator.id)) &&
+    expanded.every(
+      (listed, index) =>
+        getComponentFramework(listed.file) === null &&
+        listed.file !== expanded[index - 1]?.file,
+    )
+  ) {
+    files = expanded.filter(listed => changed.has(listed.absolute))
+  }
 
   let sources = await Promise.allSettled(
     files.map(listed => readFile(listed.absolute, 'utf8')),

@@ -332,6 +332,68 @@ describe('listMutants', () => {
         'Mutant id w7019f5axk5g is shared by a.ts:1:5 and b.ts:1:5. This is a hash collision; please report it.',
       )
     })
+
+    it('rejects two mutants of changed files that share an id', async () => {
+      installFakeFileSystem({
+        '/repo/a.ts': 'x = 1',
+        '/repo/b.ts': 'y = 3',
+        '/repo/c.ts': 'z = 5',
+      })
+      // spell-checker: disable-next-line
+      vi.mocked(createMutantId).mockReturnValue('w7019f5axk5g')
+      vi.mocked(readChangedLines).mockResolvedValue({
+        files: new Map([
+          ['/repo/b.ts', new Set([1])],
+          ['/repo/c.ts', new Set([1])],
+        ]),
+        base: 'abc123',
+      })
+
+      await expect(
+        listMutants({ since: 'main', cwd: '/repo', paths: ['.'] }),
+      ).rejects.toThrow(
+        // spell-checker: disable-next-line
+        'Mutant id w7019f5axk5g is shared by b.ts:1:5 and c.ts:1:5. This is a hash collision; please report it.',
+      )
+    })
+
+    it('rejects a changed file whose name differs from that of an unchanged one only in Unicode form', async () => {
+      let composed = 'é.ts'.normalize('NFC')
+      let decomposed = composed.normalize('NFD')
+      installFakeFileSystem({
+        [`/repo/${decomposed}`]: 'x = 1',
+        [`/repo/${composed}`]: 'x = 1',
+      })
+      vi.mocked(readChangedLines).mockResolvedValue({
+        files: new Map([[`/repo/${decomposed}`, new Set([1])]]),
+        base: 'abc123',
+      })
+
+      await expect(
+        listMutants({ since: 'main', cwd: '/repo', paths: ['.'] }),
+      ).rejects.toThrow(
+        `is shared by ${composed}:1:5 and ${composed}:1:5. This is a hash collision`,
+      )
+    })
+
+    it('does not notice an id that a changed file shares with an unchanged one', async () => {
+      installFakeFileSystem({ '/repo/a.ts': 'x = 1', '/repo/b.ts': 'y = 3' })
+      // spell-checker: disable-next-line
+      vi.mocked(createMutantId).mockReturnValue('w7019f5axk5g')
+      vi.mocked(readChangedLines).mockResolvedValue({
+        files: new Map([['/repo/b.ts', new Set([1])]]),
+        base: 'abc123',
+      })
+
+      let { files } = await listMutants({
+        since: 'main',
+        cwd: '/repo',
+        paths: ['.'],
+      })
+
+      expect(files.map(file => file.file)).toStrictEqual(['b.ts'])
+      expect(files[0]!.mutants).toHaveLength(1)
+    })
   })
 
   describe('with the loggers setting', () => {

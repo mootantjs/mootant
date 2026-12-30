@@ -56,15 +56,16 @@ interface ListMutantsOptions {
  * `--since`, only the mutants and skipped candidates on lines changed since the
  * merge base of the revision and `HEAD` are listed, with the mutants that those
  * skipped candidates are left to, and only the changed files (see
- * `selectChangedMutants`).
+ * `selectChangedMutants`). The unchanged files are then mostly not even read
+ * (see `listFileMutants`).
  *
  * @param options - Paths, configuration, preset and working directory of the
  *   run.
  * @returns Result of the run, before it is formatted.
  * @throws Error - When the configuration or a plugin cannot be loaded or is
  *   invalid, when a preset or mutator is unknown, when paths are missing or
- *   hold no source file, when two mutants share an id, or when the changed
- *   lines cannot be read from git.
+ *   hold no source file, when two mutants of the files read share an id, or
+ *   when the changed lines cannot be read from git.
  */
 export async function listMutants(
   options: ListMutantsOptions,
@@ -78,6 +79,7 @@ export async function listMutants(
     : await readChangedLines(root, options.since)
   let { diagnostics, files } = await listFileMutants({
     skipped: skipped || changes !== null,
+    changed: changes?.files,
     paths: options.paths,
     cwd: options.cwd,
     knownMutatorIds,
