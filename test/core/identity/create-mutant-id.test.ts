@@ -57,9 +57,57 @@ describe('createMutantId', () => {
       // spell-checker: disable-next-line
       'd24a492ytpkz',
     ],
+    [
+      'texts outside ASCII',
+      { replacement: "'é'", original: "'💚'" },
+      // spell-checker: disable-next-line
+      'twajtmjymazy',
+    ],
+    [
+      'a long replacement',
+      { replacement: 'a - b'.repeat(20_000) },
+      // spell-checker: disable-next-line
+      'yfd9vwaff0nb',
+    ],
   ])('reproduces the vector of %s', (_name, changes, id) => {
     expect(createMutantId({ ...BASE, ...changes })).toBe(id)
   })
+
+  it.each([
+    // spell-checker: disable-next-line
+    [0, 'rkergjmgbaenf33yy1fzsysqdpsk6v3w'],
+    // spell-checker: disable-next-line
+    [1, 'x9c2tf6ygaj3bp9c28hxbjyksr551p9x'],
+    // spell-checker: disable-next-line
+    [2, 'e9cy6bthcs5ysgqxv69h11fej3qgq40r'],
+    // spell-checker: disable-next-line
+    [3, 'f15fzy94gdvkgddg9nx7r1jvj84vbxwr'],
+    // spell-checker: disable-next-line
+    [4, '00e1zjycwxfjc876nhp2h7vrydq5dam6'],
+    // spell-checker: disable-next-line
+    [5, '4a0rkwge60z3cmmgn885qgqm9jdvkeec'],
+    // spell-checker: disable-next-line
+    [6, 'ckqnxfp36w03w5gp3z96ja1e7m0ne977'],
+    // spell-checker: disable-next-line
+    [7, 'ny6rrep96s7kw4fw0048kkaxvms0ff0c'],
+    // spell-checker: disable-next-line
+    [8, 'hrjmn69xrvrkg2ag83bep5ez78mxm0ea'],
+    // spell-checker: disable-next-line
+    [9, 'ted4kbfcrkc6ev7bbj6xxygz798f31nh'],
+    // spell-checker: disable-next-line
+    [10, 'rmf0sgv6kd6a67gxz4cq0nyy2bmz058c'],
+    // spell-checker: disable-next-line
+    [11, '7ped62g65p8rr1wfq5t2rnyh45eqr8zc'],
+  ])(
+    'reproduces character %i of the first 32 occurrences',
+    (position, characters) => {
+      let ids = Array.from({ length: 32 }, (_, occurrence) =>
+        createMutantId({ ...BASE, occurrence }),
+      )
+
+      expect(ids.map(id => id[position]).join('')).toBe(characters)
+    },
+  )
 
   it('produces 12 characters without i, l, o and u', () => {
     let ids = Array.from({ length: 200 }, (_, occurrence) =>

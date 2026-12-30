@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { hash } from 'node:crypto'
 
 /**
  * Texts that identify a mutant within a run.
@@ -72,24 +72,27 @@ export function createMutantId(identity: MutantIdentity): string {
     replacement,
     occurrence,
   ])
-  return encodeBase32(createHash('sha256').update(input, 'utf8').digest(), 12)
+  return encodeBase32(hash('sha256', input, 'binary'), 12)
 }
 
 /**
  * Encodes the leading bits of a digest in base32, most significant bit first, 5
  * bits per character.
  *
- * @param bytes - Digest with more bits than the characters need.
+ * @param digest - Digest with more bits than the characters need, as a string
+ *   in Node's `binary` encoding: one character per byte, whose code from 0 to
+ *   255 is the value of the byte.
  * @param length - Number of characters to produce.
  * @returns The first characters of the encoding.
  */
-function encodeBase32(bytes: Uint8Array, length: number): string {
+function encodeBase32(digest: string, length: number): string {
   let characters = ''
   for (let index = 0; index < length; index++) {
     let bit = index * 5
-    let byteIndex = Math.floor(bit / 8)
-    let pair = bytes[byteIndex]! * 256 + bytes[byteIndex + 1]!
-    let value = Math.floor(pair / 2 ** (11 - (bit % 8))) % 32
+    let byteIndex = bit >>> 3
+    let pair =
+      digest.charCodeAt(byteIndex) * 256 + digest.charCodeAt(byteIndex + 1)
+    let value = (pair >>> (11 - (bit % 8))) & 31
     characters += BASE32_ALPHABET[value]
   }
   return characters
