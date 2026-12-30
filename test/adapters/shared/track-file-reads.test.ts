@@ -112,9 +112,22 @@ function createTree(name: string): string {
   return tree
 }
 
+/**
+ * Takes the prototype of a function away, so that turning it into a number
+ * throws.
+ *
+ * @param callback - Function to change.
+ * @returns The same function.
+ */
+function withoutPrototype(callback: () => void): () => void {
+  Object.setPrototypeOf(callback, null)
+  return callback
+}
+
 describe('trackFileReads', () => {
   beforeAll(async () => {
     directory = await mkdtemp(path.join(tmpdir(), 'mootant-reads-'))
+    writeFileSync(path.join(directory, 'a.json'), '{}')
   })
 
   afterAll(async () => {
@@ -124,7 +137,6 @@ describe('trackFileReads', () => {
 
   it('reports files read through every form of node:fs', async () => {
     let paths = record()
-    writeFileSync(path.join(directory, 'a.json'), '{}')
 
     expect(readFileSync(path.join(directory, 'a.json'), 'utf8')).toBe('{}')
     await expect(
@@ -188,19 +200,13 @@ describe('trackFileReads', () => {
     ])
     expect(paths.changed).toStrictEqual([
       'a.json',
-      'a.json',
       'w.json',
       'n.json',
       's.json',
       's.json',
       'c.json',
     ])
-    expect(paths.written).toStrictEqual([
-      'a.json',
-      'w.json',
-      's.json',
-      'c.json',
-    ])
+    expect(paths.written).toStrictEqual(['w.json', 's.json', 'c.json'])
   })
 
   it.each<[number | string, string, string]>([
@@ -208,22 +214,23 @@ describe('trackFileReads', () => {
     ['rs+', 'read changed', 'read changed'],
     ['w', 'changed written', 'changed written'],
     ['w+', 'changed written', 'changed written'],
-    ['wx', 'changed', 'changed written'],
+    ['wx', 'read changed', 'read changed'],
     ['a', 'changed', 'changed'],
     ['a+', 'read changed', 'read changed'],
-    ['ax+', 'changed', 'changed written'],
+    ['wx+', 'read changed', 'read changed'],
+    ['ax+', 'read changed', 'read changed'],
     [fs.constants.O_RDONLY, 'read', 'read'],
-    [fs.constants.O_WRONLY, 'changed', 'changed'],
+    [fs.constants.O_WRONLY, 'read changed', 'read changed'],
     [fs.constants.O_RDWR, 'read changed', 'read changed'],
     [
       fs.constants.O_WRONLY | fs.constants.O_TRUNC,
-      'changed written',
-      'changed',
+      'read changed',
+      'read changed',
     ],
     [
       fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL,
-      'changed',
-      'changed written',
+      'read changed',
+      'read changed',
     ],
     [fs.constants.O_RDWR | fs.constants.O_EXCL, 'read changed', 'read changed'],
     [
@@ -232,9 +239,18 @@ describe('trackFileReads', () => {
       'read changed',
     ],
     [fs.constants.O_WRONLY | fs.constants.O_CREAT, 'changed', 'changed'],
-    [fs.constants.O_TRUNC, 'changed written', 'changed'],
+    [fs.constants.O_TRUNC, 'read changed', 'read changed'],
+    [
+      fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC,
+      'changed written',
+      'changed written',
+    ],
     [fs.constants.O_CREAT, 'read changed', 'read changed'],
-    [fs.constants.O_CREAT | fs.constants.O_EXCL, 'changed', 'changed written'],
+    [
+      fs.constants.O_CREAT | fs.constants.O_EXCL,
+      'read changed',
+      'read changed',
+    ],
   ])(
     'reports a file that a call opens with the flags %s as %s when it is there, else as %s',
     async (flags, there, missing) => {
@@ -272,6 +288,7 @@ describe('trackFileReads', () => {
     ['a+', 'changed written'],
     [fs.constants.O_RDWR | fs.constants.O_CREAT, 'changed written'],
     [fs.constants.O_CREAT, 'changed written'],
+    [fs.constants.O_CREAT | fs.constants.O_EXCL, 'changed written'],
   ])(
     'reports a missing file in a directory of its own that a call opens with the flags %s as %s',
     async (flags, use) => {
@@ -302,14 +319,14 @@ describe('trackFileReads', () => {
         writeFileSync(file, 'new', { flag: 'wx' })
       },
       what: 'a text for a file that must be missing',
-      missing: 'changed written',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => fs.promises.writeFile(file, 'new', { flag: 'wx' }),
       what: 'the same through a promise',
-      missing: 'changed written',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file =>
@@ -318,8 +335,8 @@ describe('trackFileReads', () => {
           fs.writeFile(file, 'new', { flag: 'wx' }, resolve)
         }),
       what: 'the same with a callback',
-      missing: 'changed written',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
@@ -419,8 +436,8 @@ describe('trackFileReads', () => {
             .end(resolve)
         }),
       what: 'a stream into a file that must be missing',
-      missing: 'changed written',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file =>
@@ -446,22 +463,22 @@ describe('trackFileReads', () => {
         fs.truncateSync(file, 1)
       },
       what: 'a shorter length',
-      missing: 'changed',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
         fs.truncateSync(file)
       },
-      there: 'changed written',
-      missing: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
       what: 'no length',
     },
     {
       use: file => fs.promises.truncate(file, 0),
-      there: 'changed written',
+      missing: 'read changed',
       what: 'a length of 0',
-      missing: 'changed',
+      there: 'read changed',
     },
     {
       use: file =>
@@ -470,15 +487,15 @@ describe('trackFileReads', () => {
           fs.truncate(file, resolve)
         }),
       what: 'no length, with a callback',
-      there: 'changed written',
-      missing: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
         fs.chownSync(file, process.getuid!(), process.getgid!())
       },
-      missing: 'changed',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
       what: 'an owner',
     },
     {
@@ -486,30 +503,30 @@ describe('trackFileReads', () => {
         fs.lchownSync(file, process.getuid!(), process.getgid!())
       },
       what: 'an owner, when it is a link',
-      missing: 'changed',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
         fs.lutimesSync(file, 1, 1)
       },
       what: 'other times, when it is a link',
-      missing: 'changed',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
         fs.chmodSync(file, 0o600)
       },
+      missing: 'read changed',
+      there: 'read changed',
       what: 'other rights',
-      missing: 'changed',
-      there: 'changed',
     },
     {
       use: file => fs.promises.utimes(file, 1, 1),
+      missing: 'read changed',
+      there: 'read changed',
       what: 'other times',
-      missing: 'changed',
-      there: 'changed',
     },
     {
       use: file => {
@@ -548,24 +565,54 @@ describe('trackFileReads', () => {
         fs.copyFileSync(import.meta.filename, file, fs.constants.COPYFILE_EXCL)
       },
       what: 'a copy over a missing file',
+      missing: 'read changed',
+      there: 'read changed',
+    },
+    {
+      use: file =>
+        new Promise<void>(resolve => {
+          // eslint-disable-next-line node/prefer-promises/fs -- The callback form is under test.
+          fs.copyFile(
+            import.meta.filename,
+            file,
+            withoutPrototype(() => {
+              resolve()
+            }),
+          )
+        }),
+      what: 'a copy with a callback that is no number',
       missing: 'changed written',
-      there: 'changed',
+      there: 'changed written',
+    },
+    {
+      use: file => fs.promises.copyFile(import.meta.filename, file),
+      what: 'a copy over what may be there',
+      missing: 'changed written',
+      there: 'changed written',
+    },
+    {
+      use: file => {
+        linkSync(path.join(directory, 'a.json'), file)
+      },
+      what: 'another name of a file',
+      missing: 'read changed',
+      there: 'read changed',
     },
     {
       use: file => {
         symlinkSync('a.json', file)
       },
-      missing: 'changed written',
-      there: 'changed',
+      missing: 'read changed',
+      there: 'read changed',
       what: 'a link',
     },
     {
       use: file => {
         mkdirSync(file)
       },
-      missing: 'changed written',
+      missing: 'read changed',
       what: 'a directory',
-      there: '',
+      there: 'read',
     },
     {
       use: file => {
@@ -614,6 +661,30 @@ describe('trackFileReads', () => {
       'a copied directory',
       file => {
         cpSync(createTree('tree-to-copy'), file, { recursive: true })
+      },
+    ],
+    [
+      'a directory',
+      file => {
+        mkdirSync(file)
+      },
+    ],
+    [
+      'a copy over a missing file',
+      file => {
+        fs.copyFileSync(import.meta.filename, file, fs.constants.COPYFILE_EXCL)
+      },
+    ],
+    [
+      'a link',
+      file => {
+        symlinkSync('a.json', file)
+      },
+    ],
+    [
+      'another name of a file',
+      file => {
+        linkSync(path.join(directory, 'a.json'), file)
       },
     ],
   ])(
@@ -685,8 +756,11 @@ describe('trackFileReads', () => {
       'source/deep/n.txt',
       'one.txt',
       'two.txt',
+      'link.txt',
       'two.txt',
+      'link-b.txt',
       'two.txt',
+      'hard.txt',
       'gone',
     ])
     expect(paths.written).toStrictEqual([
@@ -696,9 +770,6 @@ describe('trackFileReads', () => {
       'one.txt',
       'one.txt',
       'two.txt',
-      'link.txt',
-      'link-b.txt',
-      'hard.txt',
       'hard.txt',
       'copy',
       'made/inner',
@@ -806,7 +877,33 @@ describe('trackFileReads', () => {
     )
   })
 
-  it('reports the copies of cp once it succeeded, and none that a filter, force: false or verbatimSymlinks may make other than its source', async () => {
+  it('reports every file of a copy with errorOnExist that has more of them than a call takes arguments', () => {
+    let source = path.join(directory, 'many')
+    let shared = path.join(directory, 'many-shared')
+    let names = Array.from({ length: 400 }, (_value, index) => `${index}`)
+    mkdirSync(source)
+    mkdirSync(shared)
+    for (let name of names) {
+      writeFileSync(path.join(shared, name), '')
+      symlinkSync(shared, path.join(source, name))
+    }
+    let paths = record()
+
+    expect(() => {
+      cpSync(source, path.join(directory, 'a.json'), {
+        errorOnExist: true,
+        dereference: true,
+        recursive: true,
+        force: false,
+      })
+    }).toThrow('directory')
+    expect(
+      paths.read.filter(file => file.startsWith(`many${path.sep}`)),
+    ).toHaveLength(names.length + names.length ** 2)
+    expect(paths.read).toContain(path.join('a.json', '399', '399'))
+  })
+
+  it('reports the copies of cp once it succeeded, and none that a filter, force: false or verbatimSymlinks may make other than its source, but as read with errorOnExist', async () => {
     let source = path.join(directory, 'copied')
     mkdirSync(path.join(source, 'deep'), { recursive: true })
     writeFileSync(path.join(source, 'deep', 'n.txt'), '1')
@@ -836,6 +933,7 @@ describe('trackFileReads', () => {
         force: false,
       })
     }).toThrow()
+    let looked = paths.read.filter(file => file.startsWith('kept'))
     let skipped = [...paths.written]
     await fs.promises.cp(source, path.join(directory, 'promised'), {
       recursive: true,
@@ -856,6 +954,7 @@ describe('trackFileReads', () => {
       )
     })
 
+    expect(looked).toStrictEqual(['kept', 'kept/deep', 'kept/deep/n.txt'])
     expect(skipped).toStrictEqual([])
     expect(paths.written.slice(skipped.length)).toStrictEqual([
       'promised/deep/n.txt',
@@ -982,11 +1081,14 @@ describe('trackFileReads', () => {
       cpSync(null as never, path.join(directory, 'copied'))
     }).toThrow('null')
     expect(() => {
+      cpSync(path.join(directory, 'a.json'), null as never)
+    }).toThrow('null')
+    expect(() => {
       fs.unlinkSync(null as never)
     }).toThrow('null')
     expect(paths.changed).toStrictEqual(['moved.json', 'copied'])
     expect(paths.written).toStrictEqual([])
-    expect(paths.read).toStrictEqual([])
+    expect(paths.read).toStrictEqual(['a.json'])
   })
 
   it('stops reporting without a receiver and ignores descriptors', () => {

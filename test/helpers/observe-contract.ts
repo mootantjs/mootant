@@ -140,6 +140,17 @@ interface ContractObservations {
   }>
 
   /**
+   * Statuses of the mutants of `src/price.js`, by replacement, one of which
+   * makes a test write a file that must be missing, take it away again, and
+   * read the one that is there only when the write failed: of a run with the
+   * cache and one without it, in one copy, for the file missing, there with
+   * another text than the test wants, and then with the text it wants.
+   */
+  'refused-write'(): Promise<
+    Record<'cached' | 'fresh', Record<string, string>>[]
+  >
+
+  /**
    * Verdicts of runs on a test file whose last test removes a file, one that a
    * suite hook made and one that only a mutant makes, next to those by hand,
    * and whether the file is left; with a batch mode, of runs in fast mode too.
@@ -405,6 +416,27 @@ export function observeContract(
   }
 
   /**
+   * Runs the mutants of `src/price.js` in a copy with a new adapter.
+   *
+   * @param root - Root of the copy.
+   * @param cache - Whether the run uses the cache.
+   * @returns Status of each mutant, by replacement.
+   */
+  async function readStatuses(
+    root: string,
+    cache: boolean,
+  ): Promise<Record<string, string>> {
+    let { result } = await run(
+      root,
+      { paths: ['src/price.js'], cache },
+      recordAdapter(setup.createAdapter()),
+    )
+    return Object.fromEntries(
+      result.results.map(({ mutant, status }) => [mutant.replacement, status]),
+    )
+  }
+
+  /**
    * Runs mutants of a copy by hand.
    *
    * @param root - Root of the copy.
@@ -580,38 +612,6 @@ export function observeContract(
         cause,
       }
     }),
-    'missing-file': once(async () => {
-      let root = await copy(['journal'])
-      let folder = path.join(root, 'data')
-      await mkdir(folder)
-      /**
-       * What was modified in the millisecond a run starts counts as changed
-       * during it.
-       */
-      await setTimeout(5)
-      /**
-       * Runs the mutants with a new adapter.
-       *
-       * @param cache - Whether the run uses the cache.
-       * @returns Status of each mutant.
-       */
-      async function look(cache: boolean): Promise<Record<string, string>> {
-        let { result } = await run(
-          root,
-          { paths: ['src/price.js'], cache },
-          recordAdapter(setup.createAdapter()),
-        )
-        return Object.fromEntries(
-          result.results.map(({ mutant, status }) => [
-            mutant.replacement,
-            status,
-          ]),
-        )
-      }
-      let missing = await look(true)
-      await writeFile(path.join(folder, 'journal'), 'bread')
-      return { fresh: await look(false), there: await look(true), missing }
-    }),
     'read-lists': once(async () => {
       let { record } = await main()
       let [dry] = record.dryRuns
@@ -637,6 +637,30 @@ export function observeContract(
         shared: given.filter(({ file, list }) => list === known.get(file))
           .length,
       }
+    }),
+    'refused-write': once(async () => {
+      let root = await copy(['settings'])
+      let folder = path.join(root, 'data')
+      await mkdir(folder)
+      /**
+       * Runs the mutants with the cache, then without it.
+       *
+       * @returns Statuses of both runs.
+       */
+      async function look(): Promise<
+        Record<'cached' | 'fresh', Record<string, string>>
+      > {
+        await setTimeout(5)
+        return {
+          cached: await readStatuses(root, true),
+          fresh: await readStatuses(root, false),
+        }
+      }
+      let missing = await look()
+      await writeFile(path.join(folder, 'settings'), 'dark')
+      let other = await look()
+      await writeFile(path.join(folder, 'settings'), 'light')
+      return [missing, other, await look()]
     }),
     'renamed-tests': once(async () => {
       let { result } = await run(
@@ -694,6 +718,23 @@ export function observeContract(
         files: parts
           .flatMap(part => part.files)
           .toSorted((left, right) => compareCodeUnits(left.file, right.file)),
+      }
+    }),
+    'missing-file': once(async () => {
+      let root = await copy(['journal'])
+      let folder = path.join(root, 'data')
+      await mkdir(folder)
+      /**
+       * What was modified in the millisecond a run starts counts as changed
+       * during it.
+       */
+      await setTimeout(5)
+      let missing = await readStatuses(root, true)
+      await writeFile(path.join(folder, 'journal'), 'bread')
+      return {
+        fresh: await readStatuses(root, false),
+        there: await readStatuses(root, true),
+        missing,
       }
     }),
     hang: once(async () => {

@@ -323,6 +323,26 @@ let scenarios = [
   }),
 
   /**
+   * `RunInputs.dependencies`: so is one that a call wants missing, though the
+   * code reads it only when that call failed, as whether it fails tells whether
+   * the file is there (BUG-981).
+   */
+  defineScenario('refused-write', {
+    check: looks => {
+      expect(looks.map(({ fresh }) => fresh['price < 0'])).toStrictEqual([
+        'Survived',
+        'Killed',
+        'Survived',
+      ])
+      expect(looks.map(({ cached }) => cached)).toStrictEqual(
+        looks.map(({ fresh }) => fresh),
+      )
+    },
+    title:
+      'runs a mutant again once a file comes or changes that a write of only the mutant wants missing (BUG-981)',
+  }),
+
+  /**
    * `TryFacts.test`: a mutant can change the name of a test, and an adapter
    * that makes ids of names then gives one that no test of the dry run has. The
    * full report names no test for it, and leaves no field out.

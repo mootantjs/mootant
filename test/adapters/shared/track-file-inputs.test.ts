@@ -1,19 +1,25 @@
 import {
   appendFileSync,
   writeFileSync,
-  readFileSync,
+  truncateSync,
   realpathSync,
+  readFileSync,
+  copyFileSync,
+  symlinkSync,
   readdirSync,
   mkdtempSync,
-  symlinkSync,
   existsSync,
   mkdirSync,
+  lstatSync,
+  constants,
   closeSync,
+  chmodSync,
   openSync,
+  linkSync,
   cpSync,
 } from 'node:fs'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -48,6 +54,16 @@ describe('trackFileInputs', () => {
    */
   function accept(read: string): boolean {
     return read.startsWith(directory + path.sep)
+  }
+
+  /**
+   * Tells whether a path is the source that the tests link to.
+   *
+   * @param read - Absolute path read.
+   * @returns Whether it is.
+   */
+  function isSource(read: string): boolean {
+    return read === file('source')
   }
 
   it('counts the reads the filter accepts, a missing file included', () => {
@@ -90,12 +106,46 @@ describe('trackFileInputs', () => {
     })
   })
 
-  it('leaves out a path the code wrote before it read it', () => {
+  it('leaves out a path the code wrote before it read it, but not one it only read', () => {
+    writeFileSync(file('own.json'), 'old')
+    writeFileSync(file('input.json'), 'old')
     let tracking = trackFileInputs(accept)
-    writeFileSync(file('own.json'), '{}')
+    writeFileSync(file('own.json'), 'new')
     readFileSync(file('own.json'))
+    readFileSync(file('input.json'))
 
-    expect(tracking.stop()).toStrictEqual({ modified: [], files: [] })
+    expect(tracking.owns(file('own.json'))).toBe(true)
+    expect(tracking.owns(file('input.json'))).toBe(false)
+    expect(tracking.stop()).toStrictEqual({
+      files: [file('input.json')],
+      modified: [],
+    })
+  })
+
+  it('leaves out a path the code wrote, also after a later write of it failed', async () => {
+    writeFileSync(file('input.json'), 'old')
+    let tracking = trackFileInputs(accept)
+    writeFileSync(file('own.json'), 'new')
+    let outcomes = await Promise.allSettled(
+      ['own.json', 'input.json', 'other.json'].map(name =>
+        writeFile(file(name), 'late', {
+          flag: name === 'other.json' ? 'w' : 'wx',
+        }),
+      ),
+    )
+    for (let name of ['own.json', 'input.json', 'other.json']) {
+      readFileSync(file(name))
+    }
+
+    expect(outcomes.map(({ status }) => status)).toStrictEqual([
+      'rejected',
+      'rejected',
+      'fulfilled',
+    ])
+    expect(tracking.stop()).toStrictEqual({
+      modified: [file('input.json')],
+      files: [file('input.json')],
+    })
   })
 
   it.each<[string, (name: string) => void]>([
@@ -156,6 +206,27 @@ describe('trackFileInputs', () => {
       },
     ],
     [
+      'a directory that must be missing',
+      place => {
+        mkdirSync(place)
+        readdirSync(place)
+      },
+    ],
+    [
+      'a write that wants it missing',
+      place => {
+        writeFileSync(place, 'x', { flag: 'wx' })
+        readFileSync(place)
+      },
+    ],
+    [
+      'a link',
+      place => {
+        symlinkSync(import.meta.filename, place)
+        lstatSync(place)
+      },
+    ],
+    [
       'a copy of a directory',
       place => {
         cpSync(import.meta.dirname, place, { recursive: true })
@@ -176,6 +247,105 @@ describe('trackFileInputs', () => {
         modified: [file('made')],
         files: [file('made')],
       })
+    },
+  )
+
+  it.each<[string, (place: string) => void]>([
+    [
+      'a write',
+      place => {
+        writeFileSync(place, 'x', { flag: 'wx' })
+      },
+    ],
+    [
+      'a copy',
+      place => {
+        copyFileSync(import.meta.filename, place, constants.COPYFILE_EXCL)
+      },
+    ],
+    [
+      'a copy of cp',
+      place => {
+        cpSync(import.meta.filename, place, {
+          errorOnExist: true,
+          force: false,
+        })
+      },
+    ],
+    [
+      'a directory',
+      place => {
+        mkdirSync(place)
+      },
+    ],
+    [
+      'a link',
+      place => {
+        symlinkSync(import.meta.filename, place)
+      },
+    ],
+    [
+      'another name of a file',
+      place => {
+        linkSync(file('source'), place)
+      },
+    ],
+  ])(
+    'counts the path of %s that must be missing, there or not, by its outcome alone, but none in a directory mkdtemp made',
+    (_what, use) => {
+      writeFileSync(file('source'), '')
+      writeFileSync(file('there'), 'old')
+      let tracking = trackFileInputs(read => accept(read) && !isSource(read))
+      let temporary = mkdtempSync(file('temp-'))
+      use(path.join(temporary, 'made'))
+      let own = [...tracking.files]
+      use(file('made'))
+
+      expect(() => {
+        use(file('there'))
+      }).toThrow('exist')
+      expect(own).toStrictEqual([])
+      expect(tracking.stop().files).toStrictEqual([file('made'), file('there')])
+    },
+  )
+
+  it.each<[string, (place: string) => void]>([
+    [
+      'a length',
+      place => {
+        truncateSync(place)
+      },
+    ],
+    [
+      'other rights',
+      place => {
+        chmodSync(place, 0o600)
+      },
+    ],
+    [
+      'an open that empties it',
+      place => {
+        closeSync(openSync(place, constants.O_WRONLY | constants.O_TRUNC))
+      },
+    ],
+  ])(
+    'counts the path of a file that gets %s and must be there, by its outcome alone, but none that the code wrote',
+    (_what, use) => {
+      writeFileSync(file('there'), 'old')
+      let tracking = trackFileInputs(accept)
+      writeFileSync(file('own'), 'new')
+      use(file('own'))
+      let own = [...tracking.files]
+      use(file('there'))
+
+      expect(() => {
+        use(file('missing'))
+      }).toThrow('ENOENT')
+      expect(own).toStrictEqual([])
+      expect(tracking.stop().files).toStrictEqual([
+        file('missing'),
+        file('there'),
+      ])
     },
   )
 
@@ -206,6 +376,8 @@ describe('trackFileInputs', () => {
         file('beside.json'),
         file('fixture.json'),
         file('kept/other.json'),
+        file('made'),
+        file('made/link'),
         file('made/link/data.json'),
         file('shared'),
         path.join(temporary, 'missing.json'),

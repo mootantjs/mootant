@@ -32,11 +32,11 @@ let getRealPath = realpathSync
  * path is in. A read counts unless the code wrote that path as a whole earlier,
  * since then it reads its own output and not an input, as with a directory
  * `mkdtemp` made or a copy `cp` wrote; after a write that failed, or that kept
- * what was there or would have, it still counts. Anything else in a directory
- * the code made counts, as it may come from what no read names, such as a child
- * process or a link. A path is taken as given and by the real path of its
- * directory, so a read or a module that names it by that path, as `require`
- * does, is the same.
+ * what was there or would have, be it by failing, it still counts. Anything
+ * else in a directory the code made counts, as it may come from what no read
+ * names, such as a child process or a link. A path is taken as given and by the
+ * real path of its directory, so a read or a module that names it by that path,
+ * as `require` does, is the same.
  *
  * @param accept - Tells whether a path counts when it is read.
  * @param added - Receives each path that counts as it is first read, if given.

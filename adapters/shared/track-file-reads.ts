@@ -68,16 +68,20 @@ const WRITERS: Record<string, number[]> = {
 }
 
 /**
- * Functions of `node:fs` that leave what is in a file as it is; `truncate`
- * leaves a part of it with a length above 0.
+ * Functions of `node:fs` whose success always tells whether something is at the
+ * path they change: a link wants it missing, while `truncate` and new times or
+ * rights want it there.
  */
-const KEEPERS = new Set([
+const TELLERS = new Set([
+  'truncate',
   'lutimes',
+  'symlink',
   'lchmod',
   'lchown',
   'utimes',
   'chmod',
   'chown',
+  'link',
 ])
 
 /**
@@ -119,6 +123,11 @@ const FILTERED_SKIPPED = new Set([...SKIPPED, 'node_modules'])
  * Bits of the numeric flags of `open`.
  */
 const { O_WRONLY, O_CREAT, O_TRUNC, O_RDWR, O_EXCL } = fs.constants
+
+/**
+ * Bit of the mode of `copyFile` that makes it fail when a file is there.
+ */
+const { COPYFILE_EXCL } = fs.constants
 
 /**
  * Bits by the letters that stand for them in the flags of `open`.
@@ -203,8 +212,8 @@ export interface FileAccessReceiver {
   /**
    * Receives the absolute path of a file or directory that a call made, moved,
    * removed or gave another content as a whole, once it did, but not of one
-   * that the call would have kept if it had been there, unless it lies in a
-   * directory that `create` got.
+   * that the call would have kept if it had been there, be it by failing,
+   * unless it lies in a directory that `create` got.
    */
   write(file: string): void
 
@@ -299,27 +308,32 @@ interface FileFunction {
  * `process`, which reads past them, gets a wrapper too. A path read or changed
  * is reported before the call, so a missing file and a call that fails count
  * too; a path is written once the call succeeded, and only when nothing of what
- * was there could stay: `w` empties a file and `wx` wants it missing, but `r+`,
- * an append, `truncate` to a length, a recursive `mkdir` and new times or
- * rights keep it. An append and a recursive `mkdir` keep a missing path too, as
- * another run may find something there, but in a directory that `mkdtemp` made.
- * Flags with which a call can read what was in the file, such as `r+` and `a+`,
- * read it. The source of a copy, a move or a link is read, and so is every file
- * and directory in a directory `cp` copies, outside `.git`, and outside
- * `node_modules` too with a `filter`; it writes the copies of the files unless
- * a `filter`, `force: false` or `verbatimSymlinks` may make a copy other than
- * its source (`getCopyAccess`), and `mkdir` changes only the directories that
- * did not exist. `mkdtemp` and `mkdtempDisposable` create the directory they
- * made once they give it. A recursive `readdir` or `opendir` reads the
- * directory and every directory in it, each listed by its own names, so adding
- * a file anywhere in the tree changes what was read; `readdir` also reads the
- * directories behind the links it follows. `glob` reads the same of the
- * directory where each pattern's fixed part ends. Calls of `node:fs` that a
- * wrapped function makes while it runs report nothing, and neither do those of
- * the asynchronous work of `glob`, `cp`, `rm` and `rmdir`, but those of their
- * callbacks do. Descriptors and file handles are not paths and are not
- * reported, nor is the path that a stream over a descriptor is given, which it
- * never opens.
+ * was there could stay or was needed: `w` empties a file or makes one, but
+ * `r+`, an append, a recursive `mkdir` and new times or rights keep what was
+ * there, `truncate` cuts only a file that is there, and a call that wants the
+ * path missing, such as `wx`, `COPYFILE_EXCL`, `mkdir` or a link, fails when
+ * something is there. None of these writes a missing path either, as another
+ * run may find something there, but in a directory that `mkdtemp` made. A call
+ * that fails by whether something is at the path reads it too, as its outcome
+ * tells that: one that wants the path missing, or one that wants it there, such
+ * as `truncate`, new times and rights or an open that makes no file; but only
+ * an open reads a missing path in such a directory. Flags with which a call can
+ * read what was in the file, such as `a+`, read it. The source of a copy, a
+ * move or a link is read, and so is every file and directory in a directory
+ * `cp` copies, outside `.git`, and outside `node_modules` too with a `filter`;
+ * it writes the copies of the files unless a `filter`, `force: false` or
+ * `verbatimSymlinks` may make a copy other than its source (`getCopyAccess`),
+ * and `mkdir` changes only the directories that did not exist. `mkdtemp` and
+ * `mkdtempDisposable` create the directory they made once they give it. A
+ * recursive `readdir` or `opendir` reads the directory and every directory in
+ * it, each listed by its own names, so adding a file anywhere in the tree
+ * changes what was read; `readdir` also reads the directories behind the links
+ * it follows. `glob` reads the same of the directory where each pattern's fixed
+ * part ends. Calls of `node:fs` that a wrapped function makes while it runs
+ * report nothing, and neither do those of the asynchronous work of `glob`,
+ * `cp`, `rm` and `rmdir`, but those of their callbacks do. Descriptors and file
+ * handles are not paths and are not reported, nor is the path that a stream
+ * over a descriptor is given, which it never opens.
  *
  * @param receiver - Receives the paths while it is the current receiver; the
  *   next call replaces it, and null stops recording.
@@ -555,14 +569,20 @@ function getAccess(
   if (base === 'cp') {
     return { ...getCopyAccess(parameters, slot), changed }
   }
-  let keeps =
-    base === 'truncate' ? Number(parameters[1]) > 0 : KEEPERS.has(base)
-  let options = parameters[1] as { recursive?: unknown } | undefined | null
-  let written = changed
-  if (keeps || (base === 'mkdir' && options?.recursive === true)) {
-    written = changed.filter(file => isVacant(file, slot))
+  let isTelling = tellsPresence(base, parameters)
+  let read = listSourceReads(base, parameters)
+  let target = isTelling ? toPath(parameters[WRITERS[base]![0]!]) : null
+  if (target !== null && !isVacant(target, slot)) {
+    read.push(target)
   }
-  return { read: listSourceReads(base, parameters), changed, written }
+  return {
+    written:
+      isTelling || base === 'mkdir' ?
+        changed.filter(file => isVacant(file, slot))
+      : changed,
+    changed,
+    read,
+  }
 }
 
 /**
@@ -573,7 +593,9 @@ function getAccess(
  * It writes none with a `filter`, with `force: false`, which keeps a file that
  * is there, or with `verbatimSymlinks`, which keeps a relative link as it is,
  * so a copy of it may lead elsewhere than the link it copies: what such a call
- * may make other than its source stays an input.
+ * may make other than its source stays an input. With `errorOnExist` besides
+ * `force: false` it reads each path under the destination too, as it fails when
+ * a file is there.
  *
  * @param parameters - Arguments of the call.
  * @param slot - Tracking state of the process, with the functions as Node made
@@ -591,23 +613,33 @@ function getCopyAccess(
   let destination = toPath(parameters[1])
   let options = (parameters[2] ?? {}) as {
     verbatimSymlinks?: unknown
+    errorOnExist?: unknown
     dereference?: unknown
     filter?: unknown
     force?: unknown
   }
   let { folders, read } = walk(source, slot, options)
+  if (destination === null) {
+    return { written: [], read }
+  }
+  let copies = read.map(file => `${destination}${file.slice(source.length)}`)
+  if (options.force === false && options.errorOnExist === true) {
+    for (let copy of copies) {
+      if (!isVacant(copy, slot)) {
+        read.push(copy)
+      }
+    }
+  }
   if (
-    destination === null ||
     options.filter !== undefined ||
     options.force === false ||
     options.verbatimSymlinks === true
   ) {
     return { written: [], read }
   }
-  let written = read.flatMap(file => {
-    let copy = `${destination}${file.slice(source.length)}`
-    return folders.has(file) && !isVacant(copy, slot) ? [] : [copy]
-  })
+  let written = copies.filter(
+    (copy, index) => !folders.has(read[index]!) || isVacant(copy, slot),
+  )
   return { written, read }
 }
 
@@ -686,11 +718,13 @@ function readOpenFlags(base: string, parameters: unknown[]): number {
 
 /**
  * Finds what a call of a function of `node:fs` that opens a path by flags does
- * with it. A file that the call empties or wants missing holds only what the
- * code writes from then on. So does a missing one that the call makes in a
- * directory of the code's own; elsewhere another run may find a file there,
- * which such a call would keep. A stream opens its file only after the call, by
- * `open`, which then tells what the stream wrote.
+ * with it. A file that the call empties, or makes when none is there, holds
+ * only what the code writes from then on. So does a missing one that the call
+ * makes in a directory of the code's own; elsewhere another run may find a file
+ * there, which such a call would keep, by failing when it wants the file
+ * missing. Such a call reads the path, and so does one that makes no file, as
+ * whether it fails tells whether a file is there. A stream opens its file only
+ * after the call, by `open`, which then tells what the stream wrote.
  *
  * @param base - Name of the function without `Sync`, such as `writeFile`.
  * @param parameters - Arguments of the call.
@@ -709,10 +743,12 @@ function getOpenAccess(
     return { changed: [], written: [], read: [] }
   }
   let bits = readOpenFlags(base, parameters)
+  let creates = (bits & O_CREAT) !== 0
+  let refuses = creates && (bits & O_EXCL) !== 0
   let owned =
-    (bits & O_TRUNC) !== 0 ||
-    ((bits & O_CREAT) !== 0 && ((bits & O_EXCL) !== 0 || isVacant(file, slot)))
-  let reads = !owned && (bits & (O_RDWR | O_WRONLY)) !== O_WRONLY
+    creates && (((bits & O_TRUNC) !== 0 && !refuses) || isVacant(file, slot))
+  let reads =
+    !owned && (!creates || refuses || (bits & (O_RDWR | O_WRONLY)) !== O_WRONLY)
   return {
     written: owned && base !== 'createWriteStream' ? [file] : [],
     changed: (bits & CHANGE_BITS) === 0 ? [] : [file],
@@ -839,6 +875,30 @@ function listSourceReads(base: string, parameters: unknown[]): string[] {
     ]
   }
   return [first]
+}
+
+/**
+ * Tells whether the success of a call of a function of `node:fs` that opens no
+ * path by flags tells the code whether something was at the path it changes: a
+ * link, a copy with `COPYFILE_EXCL` and a `mkdir` that is not recursive fail
+ * when something is there, and `truncate` and new times or rights when nothing
+ * is.
+ *
+ * @param base - Name of the function without `Sync`, such as `link`.
+ * @param parameters - Arguments of the call; the callback may stand where an
+ *   option does, and is never turned into a number, which would call its code.
+ * @returns Whether it does.
+ */
+function tellsPresence(base: string, parameters: unknown[]): boolean {
+  let [, options, mode] = parameters
+  if (base === 'copyFile') {
+    return typeof mode === 'number' && (mode & COPYFILE_EXCL) !== 0
+  }
+  if (base === 'mkdir') {
+    let given = options as { recursive?: unknown } | undefined | null
+    return given?.recursive !== true
+  }
+  return TELLERS.has(base)
 }
 
 /**
