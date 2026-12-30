@@ -134,6 +134,8 @@ mootant/
 │   ├── testing/       # mootant/testing: mutants of a snippet, for mutator tests
 │   ├── text/          # Source text helpers: positions, operators, edits
 │   └── tree/          # Runtime tree: parents, slots, parentheses
+├── scripts/           # Development scripts
+│   └── bench/         # Speed and results of two commits, side by side
 ├── test/              # Tests (Vitest), at the path of the file under test
 │   ├── fixtures/      # Acceptance fixtures of the list and run commands
 │   └── helpers/       # Test helpers
@@ -172,6 +174,9 @@ pnpm test:format    # Prettier formatting check
 pnpm test:spelling  # Spell check (cspell)
 pnpm test:usage     # Unused files/exports/deps (knip)
 pnpm test:packages  # Dependency dedupe check
+
+# Speed and results of two commits
+pnpm bench <base> [head]
 
 # Local CLI run (after build)
 node bin/mootant.js --help
@@ -304,6 +309,39 @@ To add an adapter:
    `PER_MOCHA_VERSION` in `vitest.config.ts`.
 
 Keep the scenarios few: each one runs a real test runner.
+
+### Bench
+
+`pnpm bench <base> [head]` builds two commits and compares their speed and
+results. It takes about a minute and a half. Both builds get the same commands:
+a short and a long `list`, a cold and a warm run in a project of 1,000 files,
+and a run of three mutants on Jest, Mocha, Node Test and Vitest.
+
+```bash
+pnpm bench v0.7.0                     # A release against HEAD
+pnpm bench HEAD "$(git stash create)" # HEAD against your uncommitted changes
+```
+
+`git stash create` leaves out untracked files, so `git add` new ones first.
+
+- **Speed**: each command runs once to warm up and then in seven pairs, one run
+  of each build. The bench warns when the median pair is more than 5% and more
+  than 10 ms slower and at least six pairs are slower. A warning does not fail
+  the bench. Close other programs, never run two benches at once, and repeat the
+  bench on the same machine before you act on a few percent.
+- **Results**: other mutants, verdicts, causes or numbers of test runs fail the
+  bench unless `scripts/bench/expected.json` lists them. When your change means
+  them, add the differences from the report to that file. Entries of changes
+  that are already on main can go.
+
+A command that one of the builds cannot run, as an old release without the
+adapter, is named in the report and fails the bench. The others are still
+compared.
+
+CI runs the bench on pushes to main and on pull requests, apart from the tests,
+so a release does not wait for it. To compare any two commits there, run the
+Bench workflow by hand. Such a run stays green whatever it finds, so read its
+report.
 
 ## Code Style
 

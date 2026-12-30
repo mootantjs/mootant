@@ -422,6 +422,71 @@ function listSkipped(selection: Selection, file: string): SkippedMutant[] {
 }
 
 /**
+ * Runs the active mutators over one program.
+ *
+ * @param input - File, active mutators and preset settings of the run.
+ * @param program - Program with its tree and scopes.
+ * @param rules - Ignore rules that cover the program.
+ * @returns Candidates of the program and the errors of failing mutators.
+ */
+function collectProgramCandidates(
+  input: GenerateFileInput,
+  program: PreparedProgram,
+  rules: readonly IgnoreRule[],
+): ReturnType<typeof collectCandidates> {
+  let { settings, mutators } = input
+  let { sharedImports, handlers, parsed, scopes, tree } = program
+  let activeIds = new Set(mutators.map(active => active.id))
+  return collectCandidates({
+    services: {
+      syntax: createSyntaxHelpers(tree, scopes, {
+        sharedScopes: getSharedScopes(
+          input.file,
+          parsed.program,
+          program.expressions,
+        ),
+        loggingCalls: program.loggingCalls,
+        loggers: settings.loggers,
+        fileText: input.source,
+        discarded: handlers,
+      }),
+      isActive(id: string, range: SourceRange): boolean {
+        return (
+          activeIds.has(id) &&
+          findIgnoreRule(rules, {
+            line: getSourcePosition(parsed.lineStarts, range.start).line,
+            start: range.start,
+            mutator: id,
+          }) === null
+        )
+      },
+      hints: createTypeHints(
+        createSyntacticTypeProvider(parsed, tree, {
+          trustsMethodNames: true,
+          scopes,
+        }),
+        createSyntacticTypeProvider(parsed, tree, {
+          trustsMethodNames: false,
+          scopes,
+        }),
+      ),
+      isEnabled(id: string): boolean {
+        return activeIds.has(id)
+      },
+      sourceCode: createSourceCode(parsed, tree, { sharedImports, scopes }),
+      settings,
+    },
+    expressions: program.expressions,
+    skipped: input.skipped ?? false,
+    hosts: program.hosts,
+    mutators,
+    parsed,
+    rules,
+    tree,
+  })
+}
+
+/**
  * Parses the whole text of a JavaScript or TypeScript file, or each script
  * block of a component, and, with the compiler of its framework and the
  * `templates` setting on, the template of a Svelte or Vue component. Each
@@ -475,62 +540,6 @@ function prepareFilePrograms(input: GenerateFileInput): FilePrograms {
     }
   }
   return { templateDiagnostics, parseDiagnostics, programs }
-}
-
-/**
- * Runs the active mutators over one program.
- *
- * @param input - File, active mutators and preset settings of the run.
- * @param program - Program with its tree and scopes.
- * @param rules - Ignore rules that cover the program.
- * @returns Candidates of the program and the errors of failing mutators.
- */
-function collectProgramCandidates(
-  input: GenerateFileInput,
-  program: PreparedProgram,
-  rules: readonly IgnoreRule[],
-): ReturnType<typeof collectCandidates> {
-  let { settings, mutators } = input
-  let { sharedImports, handlers, parsed, scopes, tree } = program
-  let activeIds = new Set(mutators.map(active => active.id))
-  return collectCandidates({
-    services: {
-      syntax: createSyntaxHelpers(tree, scopes, {
-        sharedScopes: getSharedScopes(
-          input.file,
-          parsed.program,
-          program.expressions,
-        ),
-        loggingCalls: program.loggingCalls,
-        loggers: settings.loggers,
-        fileText: input.source,
-        discarded: handlers,
-      }),
-      isActive(id: string, range: SourceRange): boolean {
-        return (
-          activeIds.has(id) &&
-          findIgnoreRule(rules, {
-            line: getSourcePosition(parsed.lineStarts, range.start).line,
-            start: range.start,
-            mutator: id,
-          }) === null
-        )
-      },
-      hints: createTypeHints(createSyntacticTypeProvider(parsed, tree, scopes)),
-      isEnabled(id: string): boolean {
-        return activeIds.has(id)
-      },
-      sourceCode: createSourceCode(parsed, tree, { sharedImports, scopes }),
-      settings,
-    },
-    expressions: program.expressions,
-    skipped: input.skipped ?? false,
-    hosts: program.hosts,
-    mutators,
-    parsed,
-    rules,
-    tree,
-  })
 }
 
 /**

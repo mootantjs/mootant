@@ -115,11 +115,20 @@ export function createTestFile(source: string, file = 'example.ts'): TestFile {
       }
       return match
     },
+    hints: createTypeHints(
+      createSyntacticTypeProvider(parsed, tree, {
+        trustsMethodNames: true,
+        scopes,
+      }),
+      createSyntacticTypeProvider(parsed, tree, {
+        trustsMethodNames: false,
+        scopes,
+      }),
+    ),
     syntax: createSyntaxHelpers(tree, scopes, {
       loggingCalls: findLoggingCalls(tree, scopes, DEFAULT_LOGGERS),
       loggers: DEFAULT_LOGGERS,
     }),
-    hints: createTypeHints(createSyntacticTypeProvider(parsed, tree, scopes)),
     sourceCode: createSourceCode(parsed, tree, { scopes }),
     parsed,
     scopes,

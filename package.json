@@ -67,6 +67,7 @@
     "./skills"
   ],
   "scripts": {
+    "bench": "node scripts/bench/index.ts",
     "build": "vite build",
     "ci:card": "node scripts/render-release-card.ts",
     "ci:changelog": "changelogithub",

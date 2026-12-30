@@ -40,7 +40,10 @@ export function createInferenceSnippet(
   file = 'example.ts',
 ): InferenceSnippet {
   let { parsed, scopes, tree } = createTestFile(source, file)
-  let provider = createSyntacticTypeProvider(parsed, tree, scopes)
+  let provider = createSyntacticTypeProvider(parsed, tree, {
+    trustsMethodNames: true,
+    scopes,
+  })
   let nodes: Node[] = []
   walkTree(parsed.program, node => {
     nodes.push(node)
@@ -63,6 +66,7 @@ export function createInferenceSnippet(
     inference: {
       infer: node => provider.getType(node),
       language: parsed.language,
+      trustsMethodNames: true,
       scopes,
       tree,
     },

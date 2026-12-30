@@ -10,9 +10,14 @@ import type { ValueKind } from '../../types/hints/value-kind'
  * silently means safe.
  *
  * @param provider - Source of type knowledge for one file.
+ * @param confirmed - Source for the same file that does not guess a type by the
+ *   name of a method.
  * @returns The type hints of the file.
  */
-export function createTypeHints(provider: TypeHintProvider): TypeHints {
+export function createTypeHints(
+  provider: TypeHintProvider,
+  confirmed: TypeHintProvider,
+): TypeHints {
   return {
     isOnly(node: Node, kinds: readonly ValueKind[]): boolean {
       let known = provider.getType(node).kinds
@@ -27,6 +32,9 @@ export function createTypeHints(provider: TypeHintProvider): TypeHints {
     },
     getAnnotationType(typeNode: Node) {
       return provider.getAnnotationType(typeNode)
+    },
+    getConfirmedType(node: Node) {
+      return confirmed.getType(node)
     },
     getType(node: Node) {
       return provider.getType(node)

@@ -30,6 +30,14 @@ export interface TypeHints {
   canBe(node: Node, kind: ValueKind): boolean
 
   /**
+   * Type of the expression without guesses by the name of a method, also in the
+   * values it comes from: after `let hits = client.search(query)`, both the
+   * call and `hits` are unknown here, while `getType` reads `search` as the
+   * method of a string that returns a number.
+   */
+  getConfirmedType(node: Node): InferredType
+
+  /**
    * Type of the expression.
    */
   getType(node: Node): InferredType

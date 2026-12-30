@@ -41,12 +41,21 @@ interface ProvidedSnippet {
  *
  * @param source - Text of the snippet.
  * @param file - Name of the file, which selects the language.
+ * @param trustsMethodNames - Whether the name of a method alone gives its
+ *   result.
  * @returns The provider and a lookup by text.
  */
-function provide(source: string, file = 'example.ts'): ProvidedSnippet {
+function provide(
+  source: string,
+  file = 'example.ts',
+  trustsMethodNames = true,
+): ProvidedSnippet {
   let { parsed, scopes, find, tree } = createTestFile(source, file)
   return {
-    provider: createSyntacticTypeProvider(parsed, tree, scopes),
+    provider: createSyntacticTypeProvider(parsed, tree, {
+      trustsMethodNames,
+      scopes,
+    }),
     find: (text, type) => find(type as Node['type'], text),
   }
 }
@@ -162,4 +171,85 @@ describe('createSyntacticTypeProvider', () => {
     let reference = find('a', 'Identifier')
     expect(provider.getType(reference)).toStrictEqual({ kinds: expected })
   })
+
+  it.each([
+    ['client.search(query)', 'number'],
+    ['client?.search(query)', 'number'],
+    ['(client.search as any)(query)', 'number'],
+    ['cache.has(key)', 'boolean'],
+    ['tx.join()', 'string'],
+    ['list.split(x).includes(1)', 'boolean'],
+    ['list.split(x).map(f)', 'array'],
+    ['Object.freeze(list.split(x))', 'array'],
+    ['(x ? cache.has(key) : true)', 'boolean'],
+    ['(cache.has(key) ?? true)', 'boolean'],
+    ['(f(), cache.has(key))', 'boolean'],
+    ['(x = cache.has(key))', 'boolean'],
+  ])('trusts the method name in %s only when asked to', (text, kind) => {
+    let source = `let a = ${text}; let b = a; b`
+    let trusting = provide(source, 'example.ts', true)
+    let confirmed = provide(source, 'example.ts', false)
+    expect(
+      trusting.provider.getType(trusting.find('b', 'Identifier')).kinds,
+    ).toContain(kind)
+    expect(
+      confirmed.provider.getType(confirmed.find('b', 'Identifier')).kinds,
+    ).toBeNull()
+  })
+
+  it.each([
+    {
+      source: 'declare let s: string; s.trim()',
+      kinds: ['string'],
+      text: 's.trim()',
+    },
+    {
+      source: 'declare let s: string | null; s.trim()',
+      kinds: ['string'],
+      text: 's.trim()',
+    },
+    {
+      source: 'let list = [1]; list.includes(1)',
+      text: 'list.includes(1)',
+      kinds: ['boolean'],
+    },
+    {
+      source: "'a,b'.split(',').join()",
+      text: "'a,b'.split(',').join()",
+      kinds: ['string'],
+    },
+    {
+      source: 'Array.isArray(y)',
+      text: 'Array.isArray(y)',
+      kinds: ['boolean'],
+    },
+    {
+      source: 'let Object = f(); Object.hasOwn(y, 1)',
+      text: 'Object.hasOwn(y, 1)',
+      kinds: null,
+    },
+    {
+      source: 'class A { async has() {} m() { this.has() } }',
+      text: 'this.has()',
+      kinds: ['promise'],
+    },
+    {
+      source: '!cache.has(key)',
+      text: '!cache.has(key)',
+      type: 'UnaryExpression',
+      kinds: ['boolean'],
+    },
+    {
+      source: '[cache.has(key)]',
+      text: '[cache.has(key)]',
+      type: 'ArrayExpression',
+      kinds: ['array'],
+    },
+  ])(
+    'confirms the type in $source without method names',
+    ({ type = 'CallExpression', source, kinds, text }) => {
+      let { provider, find } = provide(source, 'example.ts', false)
+      expect(provider.getType(find(text, type))).toStrictEqual({ kinds })
+    },
+  )
 })

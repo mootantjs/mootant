@@ -22,10 +22,8 @@ let node = { type: 'Identifier', name: 'x', start: 0, end: 1 } as Node
  */
 function createHints(kinds: readonly ValueKind[] | null): TypeHints {
   let type: InferredType = { kinds }
-  return createTypeHints({
-    getAnnotationType: () => type,
-    getType: () => type,
-  })
+  let provider = { getAnnotationType: () => type, getType: () => type }
+  return createTypeHints(provider, provider)
 }
 
 /**
@@ -79,14 +77,19 @@ describe('createTypeHints', () => {
     expect(createHints(kinds).isOnly(node, allowed)).toBe(expected)
   })
 
-  it('delegates getType and getAnnotationType to the provider', () => {
+  it('delegates the types to the providers', () => {
     let type: InferredType = { kinds: ['string'] }
+    let confirmedType: InferredType = { kinds: null }
     let annotationType: InferredType = { kinds: ['number'] }
-    let hints = createTypeHints({
-      getAnnotationType: () => annotationType,
-      getType: () => type,
-    })
+    let hints = createTypeHints(
+      { getAnnotationType: () => annotationType, getType: () => type },
+      {
+        getAnnotationType: () => confirmedType,
+        getType: () => confirmedType,
+      },
+    )
     expect(hints.getType(node)).toBe(type)
+    expect(hints.getConfirmedType(node)).toBe(confirmedType)
     expect(hints.getAnnotationType(node)).toBe(annotationType)
   })
 })

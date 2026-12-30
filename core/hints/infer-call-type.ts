@@ -21,6 +21,7 @@ import { getMemberPath } from '../syntax/get-member-path'
 import { getMemberRoot } from '../syntax/get-member-root'
 import { WELL_KNOWN_CALLS } from './well-known-calls'
 import { findThisClass } from './find-this-class'
+import { removeNullish } from './remove-nullish'
 
 /**
  * Methods that give an array when called on an array.
@@ -47,6 +48,17 @@ let stringMethods = new Map<string, readonly ValueKind[]>([
   ['at', ['string', 'undefined']],
   ['concat', ['string']],
   ['slice', ['string']],
+])
+
+/**
+ * Kinds of receivers that confirm the result a method name suggests.
+ */
+let confirmingKinds = new Set<ValueKind>([
+  'boolean',
+  'string',
+  'number',
+  'bigint',
+  'array',
 ])
 
 /**
@@ -130,7 +142,8 @@ function inferMethodResult(
     return createInferredType(null)
   }
   let { name } = property
-  let receiver = inference.infer(object).kinds
+  let type = inference.infer(object)
+  let receiver = type.kinds
   if (receiver?.length === 1) {
     let [kind] = receiver
     if (kind === 'array' && arrayMethods.has(name)) {
@@ -142,7 +155,7 @@ function inferMethodResult(
     }
   }
   let kinds = WELL_KNOWN_CALLS.get(`.${name}`)
-  if (kinds) {
+  if (kinds && (inference.trustsMethodNames || confirmsMethodNames(type))) {
     return createInferredType(kinds)
   }
   if (unwrapParentheses(object).type !== 'ThisExpression') {
@@ -343,4 +356,17 @@ function getDeclaredFunctions(binding: undefined | Binding): Node[] {
     default:
       return []
   }
+}
+
+/**
+ * Tells whether a receiver has the methods whose names the hints know: its only
+ * kind besides `null` and `undefined` is a string, number, BigInt, boolean or
+ * array.
+ *
+ * @param receiver - Type of the object whose method is called.
+ * @returns Whether the name of the method gives its result.
+ */
+function confirmsMethodNames(receiver: InferredType): boolean {
+  let { kinds } = removeNullish(receiver)
+  return kinds?.length === 1 && confirmingKinds.has(kinds[0]!)
 }

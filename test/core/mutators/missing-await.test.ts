@@ -285,6 +285,7 @@ describe('missingAwait', () => {
   it.each([
     ['declare let s: string', 'let a = await s.trim()'].join('\n'),
     ['declare let items: number[]', 'let a = await items'].join('\n'),
+    ['let s = `a,b`', 'let p = s.split(`,`)', 'let a = await p'].join('\n'),
     'let a = await (() => 1)',
     'let a = await null',
   ])('skips an await on a value that is not a promise in %s', code => {
@@ -328,11 +329,31 @@ describe('missingAwait', () => {
     ).toStrictEqual(['await x -> x'])
   })
 
-  it('keeps an await on a call typed only by its method name', () => {
-    expect(
-      listMutantTexts('missing-await', ['let a = await cache.has(key)']),
-    ).toStrictEqual(['await cache.has(key) -> cache.has(key)'])
-  })
+  it.each([
+    ['let a = await cache.has(key)', 'cache.has(key)'],
+    ['let p = client.search(q); g(q); let a = await p', 'p'],
+    ['const p = cache.has(key); const r = p; g(await r)', 'r'],
+    ['let p = 1; p = client.search(q); g(await p)', 'p'],
+    ['g(await query.join(t).includes(q))', 'query.join(t).includes(q)'],
+    [
+      'async function f(x) { g(await (x ? a.has(k) : b.has(k))) }',
+      '(x ? a.has(k) : b.has(k))',
+    ],
+  ])(
+    'keeps an await on a value typed only by a method name in %s',
+    (code, value) => {
+      let expected = [`await ${value} -> ${value}`]
+      expect(
+        listMutantTexts('missing-await', [code], { file: 'example.js' }),
+      ).toStrictEqual(expected)
+      expect(
+        listMutantTexts('missing-await', [code], {
+          file: 'example.js',
+          preset: 'strict',
+        }),
+      ).toStrictEqual(expected)
+    },
+  )
 
   it('keeps an await whose result advances a loop to the timeouts setting', () => {
     let lines = [

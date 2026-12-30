@@ -19,6 +19,14 @@ export interface TypeInference {
   infer(node: Node): InferredType
 
   /**
+   * Whether the name of a method alone gives its result, as in
+   * `client.search(query)`. When false, only a method of a string, number,
+   * BigInt, boolean or array does, and any other call by such a name is
+   * unknown.
+   */
+  trustsMethodNames: boolean
+
+  /**
    * Names and types declared in the file.
    */
   scopes: ScopeAnalysis

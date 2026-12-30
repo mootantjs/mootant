@@ -294,7 +294,7 @@ jobs:
         include:
           - name: Core
             report: core
-            filter: --project unit test/core test/cli
+            filter: --project unit test/core test/cli test/scripts
           - name: Adapters
             report: adapters
             filter: --project unit test/adapters/shared

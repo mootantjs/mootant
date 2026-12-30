@@ -1,0 +1,78 @@
+name: Bench
+
+on:
+  push:
+    branches:
+      - 'main'
+    paths: &paths
+      - '.github/workflows/bench.yml'
+      - 'adapters/**'
+      - 'bin/**'
+      - 'cli/**'
+      - 'core/**'
+      - 'scripts/bench/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Tag or commit to compare with
+        required: true
+      head:
+        description:
+          Tag or commit to check, the latest one of the branch when empty
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: Bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443 github.com:443 registry.npmjs.org:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Tools
+        uses: ./.github/actions/install-tools
+
+      - name: Install Dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Compare Builds
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          # A force push leaves the commit it replaced outside every branch.
+          git cat-file -e "$BASE^{commit}" || git fetch --no-tags origin "$BASE"
+          pnpm --silent bench "$BASE" "$HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          BASE: >-
+            ${{ inputs.base || github.event_name == 'push' &&
+            github.event.before || 'HEAD^' }}
+          HEAD: ${{ inputs.head || 'HEAD' }}
+          TMPDIR: ${{ runner.temp }}
+
+      - name: Upload Reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-reports
+          path: ${{ runner.temp }}/mootant-bench-*/reports
+          retention-days: 7

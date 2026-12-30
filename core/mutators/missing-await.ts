@@ -10,7 +10,6 @@ import type { CoreNote } from '../../types/mutant/core-note'
 import type { Mutator } from '../../types/mutator/mutator'
 
 import { isBooleanModeOperand } from './shared/is-boolean-mode-operand'
-import { isTypedByMethodName } from './shared/is-typed-by-method-name'
 import { createRunContext } from './shared/create-run-context'
 import { getNegationTop } from './shared/get-negation-top'
 import { isNumberType } from './shared/is-number-type'
@@ -347,17 +346,17 @@ function getLoopHead(node: Node): Node | null {
 
 /**
  * Tells whether the awaited value is not a promise by its type (EQ): a string,
- * number, BigInt, boolean, array, nullish value or function. A call typed only
- * by its method name on a receiver that does not confirm it counts as unknown.
+ * number, BigInt, boolean, array, nullish value or function. A type guessed by
+ * the name of a method counts as unknown, since an `await` is evidence of a
+ * promise.
  *
  * @param node - Await expression.
  * @param context - Mutator context of the file.
  * @returns Whether awaiting the value only changes timing.
  */
 function isSettled(node: AwaitExpression, context: MutatorContext): boolean {
-  return (
-    !isTypedByMethodName(node.argument, context) &&
-    settledTypes.has(getTypeView(context.hints.getType(node.argument)).type)
+  return settledTypes.has(
+    getTypeView(context.hints.getConfirmedType(node.argument)).type,
   )
 }
 

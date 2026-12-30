@@ -12,6 +12,21 @@ import { inferExpressionType } from './infer-expression-type'
 import { createInferredType } from './create-inferred-type'
 
 /**
+ * What the syntactic provider reads besides the tree of the file.
+ */
+interface SyntacticTypeSetup {
+  /**
+   * Whether the name of a method alone gives its result.
+   */
+  trustsMethodNames: boolean
+
+  /**
+   * Scope analysis of the file.
+   */
+  scopes: ScopeAnalysis
+}
+
+/**
  * Node whose inference is under way on the explicit stack of `getType`.
  */
 interface InferenceFrame {
@@ -36,15 +51,17 @@ interface InferenceFrame {
  *
  * @param parsed - Parsed file, for its language.
  * @param tree - Runtime tree of the file.
- * @param scopes - Scope analysis of the file.
+ * @param setup - Scope analysis of the file and whether to trust the names of
+ *   methods.
  * @returns A provider that never throws: nodes outside the runtime tree, and
  *   nodes it does not understand, are unknown.
  */
 export function createSyntacticTypeProvider(
   parsed: ParsedFile,
   tree: TreeIndex,
-  scopes: ScopeAnalysis,
+  setup: SyntacticTypeSetup,
 ): TypeHintProvider {
+  let { trustsMethodNames, scopes } = setup
   let annotationTypes = new WeakMap<Node, InferredType>()
   let types = new WeakMap<Node, InferredType>()
   let pending = new Set<Node>()
@@ -103,6 +120,7 @@ export function createSyntacticTypeProvider(
 
   let inference: TypeInference = {
     language: parsed.language,
+    trustsMethodNames,
     infer: getType,
     scopes,
     tree,
