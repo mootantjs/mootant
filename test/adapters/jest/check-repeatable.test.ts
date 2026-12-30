@@ -59,6 +59,50 @@ let slot: WorkerSlot = { worker: null, busy: true, index: 3 }
 let slots: WorkerSlot[] = []
 
 /**
+ * Creates a session handle, with one nameless project.
+ *
+ * @param fields - Fields that differ.
+ * @returns Handle with a dry run behind it.
+ */
+function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
+  return {
+    state: {
+      timeouts: { file: 1000, test: 100 },
+      plan: '/w/plans/1/plan.json',
+      lateTransforms: new Set(),
+      dependencies: new Map(),
+      transforms: new Set(),
+      noFacts: new Set(),
+      outside: new Set(),
+      alone: new Set(),
+      reads: new Map(),
+      plans: 1,
+      units: 4,
+    },
+    context: {
+      workDirectory: path.dirname(directory),
+      concurrency: null,
+      root: '/p',
+      files: [],
+    },
+    consoles: new Map([
+      ['unit', 'stream'],
+      ['lint', 'none'],
+      ['', 'buffer'],
+    ]),
+    heap: createHeapCap({ nodeFlags: [], env: {} }),
+    projects: [createProject('')],
+    pool: {} as WorkerPool,
+    parallelUnits: false,
+    freshWorkers: false,
+    root: '/p',
+    tests: [],
+    directory,
+    ...fields,
+  }
+}
+
+/**
  * Builds what an attempt left behind.
  *
  * @param finish - Fields of `finish` that differ.
@@ -103,48 +147,6 @@ function createOutcome(
     done: true,
     startup: 0,
     code: null,
-  }
-}
-
-/**
- * Creates a session handle, with one nameless project.
- *
- * @param fields - Fields that differ.
- * @returns Handle with a dry run behind it.
- */
-function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
-  return {
-    state: {
-      timeouts: { file: 1000, test: 100 },
-      plan: '/w/plans/1/plan.json',
-      lateTransforms: new Set(),
-      dependencies: new Map(),
-      transforms: new Set(),
-      noFacts: new Set(),
-      outside: new Set(),
-      reads: new Map(),
-      plans: 1,
-      units: 4,
-    },
-    context: {
-      workDirectory: path.dirname(directory),
-      concurrency: null,
-      root: '/p',
-      files: [],
-    },
-    consoles: new Map([
-      ['unit', 'stream'],
-      ['lint', 'none'],
-      ['', 'buffer'],
-    ]),
-    heap: createHeapCap({ nodeFlags: [], env: {} }),
-    projects: [createProject('')],
-    pool: {} as WorkerPool,
-    freshWorkers: false,
-    root: '/p',
-    tests: [],
-    directory,
-    ...fields,
   }
 }
 
@@ -470,6 +472,22 @@ describe('checkRepeatable', () => {
         ]),
       ).resolves.toStrictEqual(new Set([file]))
       expect(sent.map(entry => entry.clean)).toStrictEqual([true, true])
+    })
+
+    it('says with parallel units that the file also ran several times at once', async () => {
+      attempts.set('id-', [createFailedTest('wrong')])
+
+      await expect(
+        checkRepeatable(
+          createHandle({ parallelUnits: true, freshWorkers: true }),
+          slot,
+          [{ project: '', file }],
+        ),
+      ).rejects.toThrow(
+        new Error(
+          `test/a.test.js fails when it runs again without mutants: wrong; ${FIX} With parallel units a test file also runs several times at once, so its tests must share no fixed file, port or database; --no-parallel-units turns them off.`,
+        ),
+      )
     })
   })
 

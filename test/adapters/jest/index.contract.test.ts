@@ -74,6 +74,7 @@ describe('jestAdapter', () => {
           jestAdapter({
             command: `NODE_OPTIONS=--experimental-vm-modules jest test/${name}.test.js`,
           }),
+        createParallelAdapter: () => jestAdapter({ freshWorkers: true }),
         packages: { jest: major === 30 ? 'jest' : 'jest-29' },
         createAdapter: () => jestAdapter(),
         variant: 'jest',

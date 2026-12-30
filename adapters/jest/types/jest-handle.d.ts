@@ -70,6 +70,13 @@ export interface JestHandle {
     plan: string | null
 
     /**
+     * Test files, by absolute path, that failed a check without mutants and
+     * then passed it while their units ran at once; their later units run one
+     * after another.
+     */
+    alone: Set<string>
+
+    /**
      * Switch plans written so far, which numbers their directories.
      */
     plans: number
@@ -100,6 +107,12 @@ export interface JestHandle {
    * What the core gave the adapter.
    */
   context: AdapterContext
+
+  /**
+   * Whether units of one test file run at once: when the context allows it,
+   * every attempt is a clean one and the pool has more than one slot.
+   */
+  parallelUnits: boolean
 
   /**
    * Whether every attempt is a clean one, so no worker runs a second unit.

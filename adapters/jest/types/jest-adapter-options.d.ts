@@ -10,6 +10,8 @@ export interface JestAdapterOptions {
   /**
    * Replaces the worker after every unit: slower, and nothing stays in a worker
    * between units; what global setup started and what is on disk stay shared.
+   * Only with it may a test file run for several mutants at once
+   * (`run.parallelUnits`).
    */
   freshWorkers?: boolean
 

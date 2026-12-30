@@ -404,7 +404,7 @@ export async function runMutants(
   let parallelUnits = requestedParallel && adapter.parallelUnits === true
   if (requestedParallel && !parallelUnits) {
     report({
-      message: `${adapter.name} has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.`,
+      message: `${adapter.name} as configured has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.`,
       kind: 'note',
     })
   }

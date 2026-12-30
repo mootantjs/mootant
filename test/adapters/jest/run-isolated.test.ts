@@ -140,6 +140,7 @@ function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
       plan: '/w/plan.json',
       noFacts: new Set(),
       outside: new Set(),
+      alone: new Set(),
       reads: new Map(),
       plans: 1,
       units: 4,
@@ -157,6 +158,7 @@ function createHandle(fields: Partial<JestHandle> = {}): JestHandle {
     ]),
     heap: createHeapCap({ nodeFlags: [], env: {} }),
     projects: [createProject('')],
+    parallelUnits: false,
     freshWorkers: false,
     pool: createPool(),
     root: '/p',
@@ -1059,6 +1061,210 @@ describe('runIsolated', () => {
           units: [createUnit()],
         }),
       ).resolves.toMatchObject({ units: [{ hookError: 'outside' }] })
+    })
+  })
+
+  describe('with parallel units', () => {
+    /**
+     * Files that run now, and the most runs of one file seen at once.
+     */
+    let running: string[] = []
+    let most = new Map<string, number>()
+
+    /**
+     * Creates a handle whose units of one test file run at once.
+     *
+     * @param size - Number of slots.
+     * @returns The handle, with two projects.
+     */
+    function createParallelHandle(size = 2): JestHandle {
+      return createHandle({
+        projects: [createProject(''), createProject('lint')],
+        pool: createPool(size),
+        parallelUnits: true,
+        freshWorkers: true,
+      })
+    }
+
+    /**
+     * Lists what ran on a slot, in order.
+     *
+     * @param slot - Number of the slot.
+     * @returns Mutants of the units, and project ids with files of the checks.
+     */
+    function listSlot(slot: number): string[] {
+      return sent
+        .filter(entry => entry.slot === slot)
+        .map(({ unit }) => unit.mutant ?? `${unit.project} ${unit.file}`)
+    }
+
+    beforeEach(() => {
+      running = []
+      most = new Map()
+      let run = vi.mocked(runOnWorker).getMockImplementation()!
+      vi.mocked(runOnWorker).mockImplementation(async (pool, slot, input) => {
+        let { file: testFile } = input.unit
+        running.push(testFile)
+        most.set(
+          testFile,
+          Math.max(
+            most.get(testFile) ?? 0,
+            running.filter(entry => entry === testFile).length,
+          ),
+        )
+        let outcome = await run(pool, slot, input)
+        await new Promise(resolve => {
+          setImmediate(resolve)
+        })
+        running.splice(running.indexOf(testFile), 1)
+        return outcome
+      })
+    })
+
+    it('run the units of one file on every slot, each on a new worker, with the index they have in the plan', async () => {
+      attempts.set('m2', [createKill()])
+      let result = await runIsolated(createParallelHandle(), {
+        units: ['m1', 'm2', 'm3', 'm4', 'm5'].map(mutant =>
+          createUnit({ mutant }),
+        ),
+      })
+
+      expect(most.get(file)).toBe(2)
+      expect(sent.every(({ clean }) => clean)).toBe(true)
+      expect(
+        result.units
+          .filter(({ tests }) => tests.some(({ failed }) => failed))
+          .map(({ unit }) => unit),
+      ).toStrictEqual([1])
+      expect(
+        result.units.map(({ unit }) => unit).toSorted((a, b) => a - b),
+      ).toStrictEqual([0, 1, 2, 3, 4])
+    })
+
+    it('check every file and project a slot ran on that slot, passes too', async () => {
+      await runIsolated(createParallelHandle(), {
+        units: [
+          createUnit(),
+          createUnit({ project: 'lint', mutant: 'm2' }),
+          createUnit({ mutant: 'm3', file: other }),
+          createUnit({ mutant: 'm4', file: other }),
+          createUnit({ mutant: 'm5', file: other }),
+          createUnit({ mutant: 'm6', file: other }),
+        ],
+      })
+
+      expect(listSlot(1)).toStrictEqual([
+        'm1',
+        'm2',
+        'm5',
+        `id- ${file}`,
+        `id-lint ${file}`,
+        `id- ${other}`,
+      ])
+      expect(listSlot(2)).toStrictEqual(['m3', 'm4', 'm6', `id- ${other}`])
+    })
+
+    it('take back the facts of a file on every slot and in every project once its check fails on one and then passes, and keep other files', async () => {
+      let handle = createParallelHandle()
+      checks.set(file, [createKill('a clash'), createPass()])
+      let units = [
+        createUnit(),
+        createUnit({ project: 'lint', mutant: 'm2' }),
+        createUnit({ mutant: 'm3' }),
+        createUnit({ mutant: 'm4', file: other }),
+      ]
+      let result = await runIsolated(handle, { units })
+
+      expect(result.units.map(({ unit }) => unit)).toStrictEqual([3])
+      expect(handle.state.noFacts).toStrictEqual(
+        new Set([
+          createKey({ project: 'lint', mutant: 'm2' }),
+          createKey({ mutant: 'm3' }),
+          createKey(),
+        ]),
+      )
+    })
+
+    it('run a file whose facts they took back one unit after another from then on, beside the others', async () => {
+      let handle = createParallelHandle(3)
+      checks.set(file, [createKill('a clash'), createPass()])
+      let plan = {
+        units: [
+          createUnit(),
+          createUnit({ mutant: 'm2' }),
+          createUnit({ mutant: 'm3', file: other }),
+          createUnit({ mutant: 'm4', file: other }),
+        ],
+      }
+      await runIsolated(handle, plan)
+      most.clear()
+      let result = await runIsolated(handle, plan)
+
+      expect(most).toStrictEqual(
+        new Map([
+          [other, 2],
+          [file, 1],
+        ]),
+      )
+      expect(
+        result.units.map(({ unit }) => unit).toSorted((a, b) => a - b),
+      ).toStrictEqual([0, 1, 2, 3])
+    })
+
+    it('stop the run at a file that fails its check twice', async () => {
+      checks.set(file, [createKill('wrong')])
+      let handle = createParallelHandle()
+
+      await expect(
+        runIsolated(handle, { units: [createUnit()] }),
+      ).rejects.toThrow(/^a\.test\.js fails when it runs again/u)
+      expect(handle.pool.take().index).toBe(1)
+    })
+
+    it('start no other unit once one cannot run', async () => {
+      let run = vi.mocked(runOnWorker).getMockImplementation()!
+      vi.mocked(runOnWorker).mockImplementation((pool, slot, input) =>
+        input.unit.mutant === 'm2' ?
+          Promise.reject(new Error('no process'))
+        : run(pool, slot, input),
+      )
+
+      await expect(
+        runIsolated(createParallelHandle(), {
+          units: ['m1', 'm2', 'm3', 'm4'].map(mutant => createUnit({ mutant })),
+        }),
+      ).rejects.toThrow('no process')
+      expect(log).toStrictEqual(['drain', 'm1', file])
+    })
+
+    it('run a unit that had no facts once more after the others, with no other run of its file', async () => {
+      let handle = createParallelHandle()
+      attempts.set('m1', [createExit()])
+      attempts.set('m2', [createExit()])
+      let units = ['m1', 'm2', 'm3', 'm4'].map(mutant => createUnit({ mutant }))
+      let first = await runIsolated(handle, { units })
+      log = []
+      let second = await runIsolated(handle, { units })
+      let retried = log.slice(-3)
+      most.clear()
+      await runIsolated(handle, { units: units.slice(0, 2) })
+
+      expect(
+        first.units.map(({ unit }) => unit).toSorted((a, b) => a - b),
+      ).toStrictEqual([2, 3])
+      expect(retried).toStrictEqual(['m1', 'm2', file])
+      expect(
+        second.units
+          .filter(({ incomplete }) => incomplete === 'crash')
+          .map(({ unit }) => unit),
+      ).toStrictEqual([0, 1])
+      expect(most.get(file)).toBe(1)
+    })
+
+    it('hold no slot they have no unit for', async () => {
+      await runIsolated(createParallelHandle(4), { units: [createUnit()] })
+
+      expect(sent.map(({ slot }) => slot)).toStrictEqual([1, 1])
     })
   })
 

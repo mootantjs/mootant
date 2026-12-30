@@ -164,6 +164,7 @@ export async function startJestSession(
     nodeFlags: command.nodeFlags,
     env: host.ready.env,
   })
+  let freshWorkers = options.freshWorkers ?? false
   let pool = createWorkerPool({
     start: (slot, uncapped) =>
       startWorker({
@@ -194,6 +195,7 @@ export async function startJestSession(
       transforms: new Set(),
       outside: new Set(),
       noFacts: new Set(),
+      alone: new Set(),
       reads: new Map(),
       timeouts: null,
       plan: null,
@@ -210,10 +212,12 @@ export async function startJestSession(
         }),
       ]),
     ),
-    freshWorkers: options.freshWorkers ?? false,
+    parallelUnits:
+      context.parallelUnits === true && freshWorkers && pool.size > 1,
     directory: files.directory,
     tests: host.ready.tests,
     root: realRoot,
+    freshWorkers,
     projects,
     context,
     heap,

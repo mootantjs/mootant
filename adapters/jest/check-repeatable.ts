@@ -13,6 +13,13 @@ import { buildDryFile } from './build-dry-file'
 import { runOnWorker } from './run-on-worker'
 
 /**
+ * What a failed check adds with parallel units, as the test file may fail only
+ * because it runs at the same time on another slot.
+ */
+const PARALLEL_HINT =
+  ' With parallel units a test file also runs several times at once, so its tests must share no fixed file, port or database; --no-parallel-units turns them off.'
+
+/**
  * What an attempt of a test file gave.
  */
 interface RepeatAttempt {
@@ -146,7 +153,7 @@ async function checkTarget(
   slot: WorkerSlot,
   target: RepeatTarget,
 ): Promise<boolean> {
-  let { freshWorkers, context, root } = handle
+  let { parallelUnits, freshWorkers, context, root } = handle
   let first = await runAttempt(handle, slot, { clean: freshWorkers, target })
   if (first.failure === null) {
     return false
@@ -159,7 +166,7 @@ async function checkTarget(
     context.onOutput?.(text, target.file)
   }
   throw new Error(
-    `${getDisplayPath(target.file, root)} fails when it runs again without mutants: ${last.failure.replace(/\.$/u, '')}; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment.`,
+    `${getDisplayPath(target.file, root)} fails when it runs again without mutants: ${last.failure.replace(/\.$/u, '')}; mootant runs a test file many times in one session, against one global setup, so its tests must not be flaky and must reset what they depend on before they run. A mutant may also have changed or deleted files its tests depend on, such as build output; restore them and keep the code that did it out of runs with an ignore comment.${parallelUnits ? PARALLEL_HINT : ''}`,
   )
 }
 

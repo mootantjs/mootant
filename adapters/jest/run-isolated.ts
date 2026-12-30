@@ -12,6 +12,7 @@ import type {
 import type { TryLimits } from '../../types/adapter/try-limits'
 import type { WorkerSlot } from './types/worker-slot'
 import type { JestHandle } from './types/jest-handle'
+import type { UnitQueue } from './types/unit-queue'
 
 import { collectJestDependencies } from './collect-jest-dependencies'
 import { getTestFileKey } from '../../core/run/get-test-file-key'
@@ -21,6 +22,7 @@ import { listTellingTries } from '../shared/list-telling-tries'
 import { keepLateTransforms } from './keep-late-transforms'
 import { buildIsolatedFacts } from './build-isolated-facts'
 import { getUnitDeadline } from './get-unit-deadline'
+import { createUnitQueue } from './create-unit-queue'
 import { checkRepeatable } from './check-repeatable'
 import { runInPool } from '../shared/run-in-pool'
 import { runOnWorker } from './run-on-worker'
@@ -80,8 +82,11 @@ interface RanUnit extends UnitAttempt {
  * of its test file with its mutant active. Every plan starts on a drained pool,
  * so that no warm state crosses plans. The units of a test file run as one
  * chain, in plan order, holding one slot, and chains of one file never overlap,
- * whatever project they are in. The limits of a unit reach the worker as they
- * are, and a test's own timeout stays: a clamp that fires before the reach
+ * whatever project they are in, unless the session has parallel units
+ * (`runAtOnce`). Even then a unit that had no facts waits for all others and
+ * runs in a chain, as another run of its test file may have failed it before it
+ * reached its mutant, and would again. The limits of a unit reach the worker as
+ * they are, and a test's own timeout stays: a clamp that fires before the reach
  * would read as not covered. The facts of a unit keep only the tries that can
  * change its verdict (`listTellingTries`). Once every chain ended, each unit
  * with inputs also depends on what the transformers, the test environments, the
@@ -106,17 +111,21 @@ export async function runIsolated(
   let { directory, state, pool } = handle
   mkdirSync(path.join(directory, 'out'), { recursive: true })
   await pool.discardAll()
+  let spread = new Map<string, PlannedUnit[]>()
   let chains = new Map<string, PlannedUnit[]>()
   for (let [index, unit] of plan.units.entries()) {
-    let chain = chains.get(unit.file) ?? []
-    chain.push({
-      key: [unit.mutant, unit.file, unit.project].join('\0'),
-      index,
-      unit,
-    })
-    chains.set(unit.file, chain)
+    let key = [unit.mutant, unit.file, unit.project].join('\0')
+    let mayMeet =
+      handle.parallelUnits &&
+      !state.alone.has(unit.file) &&
+      !state.noFacts.has(key)
+    let files = mayMeet ? spread : chains
+    let units = files.get(unit.file) ?? []
+    units.push({ index, unit, key })
+    files.set(unit.file, units)
   }
-  let facts = await runInPool(
+  let atOnce = await runAtOnce(handle, spread)
+  let inChains = await runInPool(
     [...chains].map(([file, chain]) => ({
       run: () => runChain(handle, chain),
       key: file,
@@ -125,7 +134,7 @@ export async function runIsolated(
   )
   let late = [...state.lateTransforms]
   let lists = new Map<string[], string[]>()
-  let units = facts.flat()
+  let units = [...atOnce, ...inChains.flat()]
   for (let { inputs } of units) {
     if (inputs && late.length > 0) {
       let { dependencies } = inputs
@@ -259,7 +268,10 @@ async function runChain(
       })),
       1,
     )
-    let warm = await checkRepeatable(handle, slot, listEvidence(ran))
+    let evidence = ran.filter(
+      ({ planned, facts }) => !isCleanPass(facts, planned.unit.limits),
+    )
+    let warm = await checkRepeatable(handle, slot, listTargets(evidence))
     let takenBack = warm.size > 0 ? ran.filter(({ clean }) => !clean) : []
     for (let { planned } of takenBack) {
       state.noFacts.add(planned.key)
@@ -273,26 +285,86 @@ async function runChain(
 }
 
 /**
- * Lists the test files with a unit that was not a clean pass, each once per
- * project.
+ * Runs units from the queue on one slot until none waits, then checks every
+ * test file the slot ran. A file whose check fails first and then passes joins
+ * `state.alone`.
  *
- * @param ran - Units of a chain that ran.
- * @returns The files in the order of those units.
+ * @param handle - Live session with parallel units.
+ * @param queue - Units that wait, which all slots share.
+ * @returns The units the slot ran.
+ * @throws {Error} When a unit cannot run, or a test file fails when it runs
+ *   again without mutants.
  */
-function listEvidence(
-  ran: readonly RanUnit[],
-): { project: string; file: string }[] {
-  let files = new Map(
-    ran
-      .filter(
-        ({ planned: { unit }, facts }) => !isCleanPass(facts, unit.limits),
-      )
-      .map(({ planned: { unit } }) => {
-        let { project, file } = unit
-        return [getTestFileKey({ project, file }), { project, file }]
-      }),
+async function runSlot(
+  handle: JestHandle,
+  queue: UnitQueue<PlannedUnit>,
+): Promise<RanUnit[]> {
+  let { state, pool } = handle
+  let slot = pool.take()
+  let ran: RanUnit[] = []
+  try {
+    for (let planned of queue.take()) {
+      let attempt = { retrying: false, clean: true, planned }
+      // eslint-disable-next-line no-await-in-loop -- A slot runs one unit at a time, and takes the next once it is free.
+      ran.push(await runIsolatedUnit(handle, slot, attempt))
+    }
+    let targets = listTargets(ran)
+    let failed = await checkRepeatable(handle, slot, targets)
+    for (let target of targets) {
+      if (failed.has(getTestFileKey(target))) {
+        state.alone.add(target.file)
+      }
+    }
+    return ran
+  } catch (error) {
+    queue.stop()
+    throw error
+  } finally {
+    pool.release(slot)
+  }
+}
+
+/**
+ * Runs the units of test files that may run several times at once, on every
+ * slot of the session, each unit on a new worker. What a mutant leaves in a
+ * process so reaches no other unit, but units of one file that share a fixed
+ * file, port or database may still disturb each other. So every slot ends with
+ * a check of all it ran, by project and file, passes too, while other slots may
+ * still run the same files. A file that fails its check on one slot and then
+ * passes there loses the facts of its units on every slot, in every project:
+ * the core plans them once more, and from then on the units of that file run as
+ * a chain, one after another.
+ *
+ * @param handle - Live session with parallel units.
+ * @param files - Units of each test file, in plan order, by its path.
+ * @returns Facts of the units that have them and that the checks left.
+ * @throws {Error} When a unit cannot run, in which case no other unit starts,
+ *   or a test file fails when it runs again without mutants.
+ */
+async function runAtOnce(
+  handle: JestHandle,
+  files: ReadonlyMap<string, readonly PlannedUnit[]>,
+): Promise<IsolatedFacts[]> {
+  let { state, pool } = handle
+  let units = [...files.values()].flat()
+  let queue = createUnitQueue(files)
+  let slots = await runInPool(
+    Array.from({ length: Math.min(pool.size, units.length) }, (_, index) => ({
+      run: () => runSlot(handle, queue),
+      key: String(index),
+    })),
+    pool.size,
   )
-  return [...files.values()]
+  let ran = slots.flat()
+  let takenBack = ran.filter(({ planned: { unit } }) =>
+    state.alone.has(unit.file),
+  )
+  for (let unit of takenBack) {
+    state.noFacts.add(unit.planned.key)
+  }
+  return ran
+    .filter(unit => !takenBack.includes(unit))
+    .flatMap(({ facts }) => facts ?? [])
 }
 
 /**
@@ -312,4 +384,22 @@ function isCleanPass(facts: IsolatedFacts | null, limits: TryLimits): boolean {
     facts.hits <= limits.hitLimit &&
     facts.tests.every(test => !test.failed && !test.timedOut)
   )
+}
+
+/**
+ * Lists the test files of units, each once per project.
+ *
+ * @param ran - Units that ran.
+ * @returns The files in the order of their first units.
+ */
+function listTargets(
+  ran: readonly RanUnit[],
+): { project: string; file: string }[] {
+  let files = new Map(
+    ran.map(({ planned: { unit } }) => {
+      let { project, file } = unit
+      return [getTestFileKey({ project, file }), { project, file }]
+    }),
+  )
+  return [...files.values()]
 }

@@ -45,11 +45,12 @@ export interface RunConfig {
 
   /**
    * Parallel units: run one test file for several mutants at once, each run in
-   * a process of its own, with Bun, Vitest, Mocha and Node Test; faster when a
-   * few test files cover most mutants, but runs of one test file that share
-   * something outside their processes, such as a fixed file, port or database,
-   * may give false verdicts. False when omitted, so a test file runs for one
-   * mutant at a time, as a plain run never runs a test file twice at once.
+   * a process of its own, with Bun, Vitest, Mocha and Node Test, and with Jest
+   * once its adapter has `freshWorkers`; faster when a few test files cover
+   * most mutants, but runs of one test file that share something outside their
+   * processes, such as a fixed file, port or database, may give false verdicts.
+   * False when omitted, so a test file runs for one mutant at a time, as a
+   * plain run never runs a test file twice at once.
    */
   parallelUnits?: boolean
 

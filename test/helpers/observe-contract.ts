@@ -232,6 +232,12 @@ interface ContractSetup {
   createFileAdapter(name: string): TestAdapter
 
   /**
+   * Creates the adapter of the run with parallel units, for an adapter that has
+   * them only with some options; `createAdapter` when omitted.
+   */
+  createParallelAdapter?(): TestAdapter
+
+  /**
    * Packages of the copies, as `copyContractFixture` takes them.
    */
   packages?: Record<string, string>
@@ -814,7 +820,7 @@ export function observeContract(
     'parallel-units': once(async () => {
       let { reference } = await main()
       return runBothWays(await copy(MAIN_TESTS), {
-        adapter: setup.createAdapter(),
+        adapter: (setup.createParallelAdapter ?? setup.createAdapter)(),
         paths: MAIN_SOURCES,
         parallelUnits: true,
         reference,

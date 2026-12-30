@@ -19,12 +19,12 @@ interface Scenario<Key extends keyof Observations> {
   check(observation: Observation<Key>): void
 
   /**
-   * Whether the scenario applies to an adapter; it applies to all when omitted.
+   * Whether the scenario applies to a suite; it applies to all when omitted.
    *
-   * @param adapter - Adapter of the suite.
+   * @param suite - The suite, with its adapters.
    * @returns True when the adapter declares what the scenario needs.
    */
-  applies?(adapter: TestAdapter): boolean
+  applies?(suite: Suite): boolean
 
   /**
    * Title of the test.
@@ -60,6 +60,11 @@ interface Divergence<Key extends keyof Observations> {
  * The suite of one adapter, as scenarios register their tests in it.
  */
 interface Suite {
+  /**
+   * Adapter of the run with parallel units.
+   */
+  parallelAdapter: TestAdapter
+
   /**
    * What each scenario looks at.
    */
@@ -227,7 +232,7 @@ let scenarios = [
       checkAgreement(observation)
     },
     title: 'agrees with mutants applied by hand in fast mode',
-    applies: adapter => adapter.batch,
+    applies: ({ adapter }) => adapter.batch,
   }),
 
   defineScenario('parallel-units', {
@@ -235,8 +240,8 @@ let scenarios = [
       expect(observation.result.parallelUnits).toBe(true)
       checkAgreement(observation)
     },
+    applies: ({ parallelAdapter }) => parallelAdapter.parallelUnits === true,
     title: 'agrees with mutants applied by hand with parallel units',
-    applies: adapter => adapter.parallelUnits === true,
   }),
 
   /**
@@ -558,7 +563,12 @@ export function describeAdapterContract(
     await observations.cleanUp()
   })
 
-  let suite = { adapter: setup.createAdapter(), observations, divergences }
+  let suite = {
+    parallelAdapter: (setup.createParallelAdapter ?? setup.createAdapter)(),
+    adapter: setup.createAdapter(),
+    observations,
+    divergences,
+  }
   for (let register of scenarios) {
     register(suite)
   }
@@ -577,7 +587,7 @@ function defineScenario<Key extends keyof Observations>(
   scenario: Scenario<Key>,
 ): (suite: Suite) => void {
   return suite => {
-    if (scenario.applies && !scenario.applies(suite.adapter)) {
+    if (scenario.applies && !scenario.applies(suite)) {
       return
     }
     let observe = suite.observations[key] as () => Promise<Observation<Key>>

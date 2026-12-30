@@ -149,10 +149,17 @@ describe('jestAdapter', { timeout: 60_000 }, () => {
 
   afterEach(cleanUp)
 
-  it("creates an adapter with mootant's version, no batch mode and no parallel units", () => {
+  it("creates an adapter with mootant's version and no batch mode", () => {
     expect(jestAdapter()).toMatchObject({ name: 'jest', batch: false, version })
-    expect(jestAdapter()).not.toHaveProperty('parallelUnits')
     expectTypeOf(jestAdapter).returns.toEqualTypeOf<IsolatedAdapter>()
+  })
+
+  it('has parallel units only with a new worker for every unit', () => {
+    expect(jestAdapter()).not.toHaveProperty('parallelUnits')
+    expect(jestAdapter({ freshWorkers: false })).not.toHaveProperty(
+      'parallelUnits',
+    )
+    expect(jestAdapter({ freshWorkers: true }).parallelUnits).toBe(true)
   })
 
   it('gives a saved dry run another key with any other option', () => {
@@ -569,7 +576,7 @@ describe('jestAdapter', { timeout: 60_000 }, () => {
       )
     })
 
-    it('runs a test file for one mutant at a time with parallel units, with a note', async () => {
+    it('runs a test file for one mutant at a time on warm workers when asked for parallel units, with a note', async () => {
       let events: RunEvent[] = []
       let { original, result, rows } = await runJestBothWays(
         await createProject('shared'),
@@ -585,7 +592,7 @@ describe('jestAdapter', { timeout: 60_000 }, () => {
       expect(events.filter(event => event.kind === 'note')).toStrictEqual([
         {
           message:
-            'jest has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.',
+            'jest as configured has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.',
           kind: 'note',
         },
       ])

@@ -796,7 +796,7 @@ describe('runMutants', () => {
     useRunConfig({ parallelUnits: true })
     await expect(runFlag(undefined, {})).resolves.toStrictEqual({
       notes: [
-        'fake has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.',
+        'fake as configured has no parallel units, so each test file runs for one mutant at a time, as a run without --parallel-units does.',
       ],
       chains: [[0, 0]],
       context: false,
