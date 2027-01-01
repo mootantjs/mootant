@@ -55,11 +55,13 @@ import { runInPool } from '../shared/run-in-pool'
  *
  * @param handle - Live session.
  * @param plan - Units to run.
+ * @param onUnitFacts - Takes the final facts of a unit as it ends, if given.
  * @returns Facts of the units that have them.
  */
 export async function runIsolated(
   handle: NodeTestHandle,
   plan: IsolatedPlan,
+  onUnitFacts?: (facts: IsolatedFacts) => void,
 ): Promise<IsolatedResult> {
   let { context, state } = handle
   let switchPlan =
@@ -158,6 +160,7 @@ export async function runIsolated(
                 environment: end.environment,
               }
           context.onUnitEnd?.({ unit: index, facts })
+          onUnitFacts?.(facts)
           return facts
         },
         key: keys[index]!,

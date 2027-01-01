@@ -10,7 +10,8 @@ const SIGNALS: NodeJS.Signals[] = ['SIGHUP', 'SIGINT', 'SIGTERM']
 
 /**
  * Milliseconds an interrupted run gets to stop its test processes, close the
- * test runner and remove its files before the process ends anyway.
+ * test runner, remove its files and, last, save the verdicts it has before the
+ * process ends anyway.
  */
 const CLEANUP_LIMIT = 5000
 
@@ -42,16 +43,17 @@ interface Interrupts {
  * the exit code a shell gives for it, 128 plus its number, and aborts the
  * returned signal; later ones are ignored while the run cleans up, since npm
  * and other wrappers send the terminal's SIGINT a second time. The cleanup gets
- * 5 seconds: past them, such as when a global teardown hangs, the work
- * directories of the run are removed at once (`removeLiveWorkDirectories`) and
- * the process ends by the signal anyway. They are removed too when something
- * else ends the process meanwhile, such as a listener of the project's code
- * that exits. The listeners stay until the process ends, as a listener that
- * removed itself would let other listeners raise the signal again before the
- * cleanup. SIGQUIT, the quit key, keeps ending the process at once. Errors of
- * writes to standard error are ignored from the start: after a terminal closed
- * a write fails with EIO, which would otherwise end the process before the run
- * cleaned up.
+ * 5 seconds, the save of the verdicts that comes last included: past them, such
+ * as when a global teardown hangs, the work directories of the run are removed
+ * at once (`removeLiveWorkDirectories`) and the process ends by the signal
+ * anyway, which leaves the cache file as it was. They are removed too when
+ * something else ends the process meanwhile, such as a listener of the
+ * project's code that exits. The listeners stay until the process ends, as a
+ * listener that removed itself would let other listeners raise the signal again
+ * before the cleanup. SIGQUIT, the quit key, keeps ending the process at once.
+ * Errors of writes to standard error are ignored from the start: after a
+ * terminal closed a write fails with EIO, which would otherwise end the process
+ * before the run cleaned up.
  *
  * @returns The watch, with the signal to pass to the run.
  */

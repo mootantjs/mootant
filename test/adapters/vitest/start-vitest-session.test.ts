@@ -209,8 +209,9 @@ describe('startVitestSession', () => {
       files: null,
     }
     await session.dryRun(request)
-    await session.runBatch({ units: [] })
-    await session.runIsolated({ units: [] })
+    let onUnitFacts = vi.fn<() => void>()
+    await session.runBatch({ units: [] }, onUnitFacts)
+    await session.runIsolated({ units: [] }, onUnitFacts)
     await expect(session.cacheInputs!()).resolves.toStrictEqual({
       settings: null,
       files: [],
@@ -228,8 +229,8 @@ describe('startVitestSession', () => {
       { moduleId: '/test/a.test.ts' },
     ])
     expect(handle.state.computedImports).toBe(computed)
-    expect(runBatch).toHaveBeenCalledWith(handle, { units: [] })
-    expect(runIsolated).toHaveBeenCalledWith(handle, { units: [] })
+    expect(runBatch).toHaveBeenCalledWith(handle, { units: [] }, onUnitFacts)
+    expect(runIsolated).toHaveBeenCalledWith(handle, { units: [] }, onUnitFacts)
     expect(getCacheInputs).toHaveBeenCalledWith(
       vitest,
       handle.state.environment,

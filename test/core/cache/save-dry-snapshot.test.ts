@@ -1,7 +1,6 @@
 import type * as FileSystem from 'node:fs/promises'
 
 import {
-  writeFile,
   realpath,
   readFile,
   readdir,
@@ -22,7 +21,11 @@ import { hashFiles } from '../../../core/cache/hash-files'
 
 vi.mock(import('node:fs/promises'), async importOriginal => {
   let actual = await importOriginal()
-  return { ...actual, rename: vi.fn(actual.rename) }
+  return {
+    ...actual,
+    writeFile: vi.fn(actual.writeFile),
+    rename: vi.fn(actual.rename),
+  }
 })
 
 vi.mock(
@@ -33,13 +36,18 @@ vi.mock(
   },
 )
 
-let { rename } = await import('node:fs/promises')
+let { writeFile, rename } = await import('node:fs/promises')
 let actual = await vi.importActual<typeof FileSystem>('node:fs/promises')
 
 /**
  * Real path of the temporary project of a test.
  */
 let root = ''
+
+/**
+ * Interrupts the run of a test.
+ */
+let controller = new AbortController()
 
 /**
  * Builds a saved dry run of the project as it is now, with the tree it was
@@ -78,6 +86,7 @@ function save(
   return saveDrySnapshot({
     file: path.join(root, 'node_modules/.cache/mootant/dry.json'),
     outputs: [path.join(root, 'report.html')],
+    signal: controller.signal,
     snapshot,
     tree,
     root,
@@ -124,6 +133,8 @@ describe('saveDrySnapshot', () => {
   beforeEach(async () => {
     vi.mocked(rename).mockReset()
     vi.mocked(rename).mockImplementation(actual.rename)
+    vi.mocked(writeFile).mockImplementation(actual.writeFile)
+    controller = new AbortController()
     root = await realpath(await mkdtemp(path.join(tmpdir(), 'mootant-save-')))
     await writeFile(path.join(root, 'a.test.ts'), 'test')
     await writeFile(path.join(root, 'notes.txt'), 'notes')
@@ -218,6 +229,60 @@ describe('saveDrySnapshot', () => {
 
     await expect(save(snapshot, null)).resolves.toBeNull()
     await expect(readKey()).resolves.toBeNull()
+  })
+
+  it.each<[string, () => void]>([
+    [
+      'before it starts',
+      () => {
+        controller.abort()
+      },
+    ],
+    [
+      'while the tree is hashed',
+      () => {
+        vi.mocked(hashProjectTree).mockImplementationOnce(() => {
+          controller.abort()
+          return Promise.resolve(null)
+        })
+      },
+    ],
+    [
+      'while the temporary file is written',
+      () => {
+        vi.mocked(writeFile).mockImplementationOnce(async (...input) => {
+          await actual.writeFile(...input)
+          setImmediate(() => {
+            controller.abort()
+          })
+        })
+      },
+    ],
+  ])(
+    'leaves the saved one as it was and no other file when the signal comes %s',
+    async (_name, prepare) => {
+      await saveOld()
+      let { snapshot, tree } = await createSnapshot()
+      vi.mocked(rename).mockClear()
+      prepare()
+
+      await expect(save(snapshot, tree)).resolves.toBeNull()
+      await expect(readKey()).resolves.toBe('old')
+      await expect(
+        readdir(path.join(root, 'node_modules/.cache/mootant')),
+      ).resolves.toStrictEqual(['dry.json'])
+      expect(rename).not.toHaveBeenCalled()
+    },
+  )
+
+  it('leaves the saved one as it was when a file changed and the signal came', async () => {
+    await saveOld()
+    let { snapshot, tree } = await createSnapshot()
+    await writeFile(path.join(root, 'a.test.ts'), 'x')
+    controller.abort()
+
+    await expect(save(snapshot, tree)).resolves.toBeNull()
+    await expect(readKey()).resolves.toBe('old')
   })
 
   it('leaves no file behind and throws nothing when the file cannot be written', async () => {

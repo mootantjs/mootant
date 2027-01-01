@@ -11,6 +11,7 @@ import path from 'node:path'
 import type { JestProject } from '../../../adapters/jest/types/jest-project'
 import type { JestHost } from '../../../adapters/jest/types/jest-host'
 
+import { stopLiveProcessGroups } from '../../../adapters/shared/stop-live-process-groups'
 import { LIVE_PROCESS_GROUPS } from '../../../adapters/shared/live-process-groups'
 import { startJestHost } from '../../../adapters/jest/start-jest-host'
 
@@ -245,6 +246,7 @@ describe('startJestHost', { timeout: 30_000 }, () => {
 
     await expect(host.close()).resolves.toStrictEqual({
       how: 'exited with code 0',
+      interrupted: false,
       finished: false,
       stopped: false,
       obsolete: [],
@@ -341,6 +343,7 @@ describe('startJestHost', { timeout: 30_000 }, () => {
     await expect(host.close()).resolves.toStrictEqual({
       output: 'teardown broke\n',
       how: 'exited with code 1',
+      interrupted: false,
       finished: false,
       stopped: false,
       obsolete: [],
@@ -460,8 +463,56 @@ describe('startJestHost', { timeout: 30_000 }, () => {
 
       await expect(host.close()).resolves.toMatchObject({
         how: 'was stopped by SIGKILL',
+        interrupted: false,
         stopped: false,
         early: true,
+      })
+    },
+  )
+
+  it.each([
+    {
+      prepare: (controller: AbortController) => {
+        controller.abort()
+      },
+      name: 'that was interrupted',
+      interrupted: true,
+    },
+    { name: 'that goes on', interrupted: false, prepare: () => {} },
+  ])(
+    'tells whether mootant stopped the host on a signal in a run $name',
+    async ({ interrupted, prepare }) => {
+      let controller = new AbortController()
+      let host = await start(readyScript, { signal: controller.signal })
+      prepare(controller)
+      stopLiveProcessGroups()
+      await host.died
+
+      await expect(host.close()).resolves.toMatchObject({
+        early: true,
+        interrupted,
+      })
+    },
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'does not blame the interrupt when the host of an interrupted run ends by a signal of its own as it closes',
+    async () => {
+      let controller = new AbortController()
+      let host = await start(
+        `process.send({ type: 'ready', tests: [{ project: 'kept', path: '/a' }] })
+        process.on('message', () => {
+          process.kill(process.pid, 'SIGTERM')
+        })`,
+        { signal: controller.signal },
+      )
+      controller.abort()
+
+      await expect(host.close()).resolves.toMatchObject({
+        how: 'was stopped by SIGTERM',
+        interrupted: false,
+        finished: false,
+        early: false,
       })
     },
   )

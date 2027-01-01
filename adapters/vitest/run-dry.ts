@@ -79,6 +79,7 @@ export async function runDry(
     let { onUnitEnd } = context
     let ends = watchUnitEnds(
       context.workDirectory,
+      state.pool,
       onUnitEnd === undefined ? undefined : (
         () => {
           onUnitEnd()

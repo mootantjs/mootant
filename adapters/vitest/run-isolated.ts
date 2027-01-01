@@ -8,7 +8,7 @@ import type { UnitRecords } from './types/unit-outcome'
 
 import { listTellingTries } from '../shared/list-telling-tries'
 import { buildIsolatedFacts } from './build-isolated-facts'
-import { readUnitInputs } from './read-unit-inputs'
+import { createInputsReader } from './create-inputs-reader'
 import { runInPool } from '../shared/run-in-pool'
 import { runPlan } from './run-plan'
 
@@ -23,16 +23,20 @@ const READ_LIMIT = 16
  * gets its facts from what its worker left (`buildIsolatedFacts`), with the
  * tries that can change its verdict (`listTellingTries`), as the unit ends too,
  * for the context's `onUnitEnd`. A unit that ended reports what it read
- * (`readUnitInputs`).
+ * (`createInputsReader`); with `onUnitFacts` its facts are handed on right
+ * then.
  *
  * @param handle - Live Vitest instance of the session.
  * @param plan - Units to run.
+ * @param onUnitFacts - Takes the final facts of a unit that ended, if given.
  * @returns Facts of the units that ran.
  */
 export async function runIsolated(
   handle: VitestHandle,
   plan: IsolatedPlan,
+  onUnitFacts?: (facts: IsolatedFacts) => void,
 ): Promise<IsolatedResult> {
+  let readInputs = createInputsReader(handle, plan.units)
   /**
    * Builds the facts of a claimed unit, but what it read.
    *
@@ -45,12 +49,17 @@ export async function runIsolated(
     facts.tests = listTellingTries(facts)
     return facts
   }
-  let outcome = await runPlan(handle, {
-    describe: describeUnit,
+  let outcome = await runPlan<{ facts: IsolatedFacts; unit: number }>(handle, {
+    ...(onUnitFacts !== undefined && {
+      settle: async ({ facts, unit }, records) => {
+        let end = records.find(record => record.kind === 'end')
+        onUnitFacts({ ...facts, inputs: await readInputs(unit, end) })
+      },
+    }),
+    describe: (unit, ended) => ({ facts: describeUnit(unit, ended), unit }),
     units: plan.units,
     mode: 'isolated',
   })
-  let tsconfigs = new Map<string, string[]>()
   let units = await runInPool(
     outcome.units.map(({ readRecords, claimed, hung, pid }, unit) => ({
       run: async (): Promise<IsolatedFacts[]> => {
@@ -61,11 +70,7 @@ export async function runIsolated(
         let facts = describeUnit(unit, { records, hung, pid })
         let end = records.find(record => record.kind === 'end')
         if (end !== undefined) {
-          facts.inputs = await readUnitInputs(
-            handle,
-            { ...plan.units[unit]!, tsconfigs },
-            end,
-          )
+          facts.inputs = await readInputs(unit, end)
         }
         return [facts]
       },

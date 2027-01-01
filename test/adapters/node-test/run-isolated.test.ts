@@ -7,6 +7,7 @@ import path from 'node:path'
 import type { NodeTestHandle } from '../../../adapters/node-test/types/node-test-handle'
 import type { NodeTestRecord } from '../../../adapters/node-test/types/node-test-record'
 import type { NodeTestUnit } from '../../../adapters/node-test/types/node-test-unit'
+import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { UnitEnd } from '../../../types/adapter/unit-end'
 
 import { createSpareProcesses } from '../../../adapters/shared/create-spare-processes'
@@ -43,6 +44,7 @@ describe('runIsolated', () => {
   it('runs every unit with its mutant and reports facts and inputs', async () => {
     directory = await mkdtemp(path.join(tmpdir(), 'mootant-isolated-'))
     let onUnitEnd = vi.fn<(end?: UnitEnd) => void>()
+    let final: IsolatedFacts[] = []
     let plain = path.join(directory, 'a.test.js')
     let todo = path.join(directory, 'b.test.js')
     await writeFile(plain, 'test("a", () => {})')
@@ -89,13 +91,19 @@ describe('runIsolated', () => {
     )
     let limits = { hitLimit: 10, timeout: 500 }
 
-    let result = await runIsolated(handle, {
-      units: [
-        { mutant: 'm1', project: '', file: plain, limits },
-        { mutant: 'm2', project: '', file: todo, limits },
-        { mutant: 'm3', project: '', file: plain, limits },
-      ],
-    })
+    let result = await runIsolated(
+      handle,
+      {
+        units: [
+          { mutant: 'm1', project: '', file: plain, limits },
+          { mutant: 'm2', project: '', file: todo, limits },
+          { mutant: 'm3', project: '', file: plain, limits },
+        ],
+      },
+      facts => {
+        final.push(structuredClone(facts))
+      },
+    )
 
     expect(
       result.units.map(unit => [unit.unit, unit.reached, unit.inputs]),
@@ -126,6 +134,9 @@ describe('runIsolated', () => {
       ],
       [2, false, null],
     ])
+    expect(
+      final.toSorted((left, right) => left.unit - right.unit),
+    ).toStrictEqual(result.units)
     expect(
       onUnitEnd.mock.calls
         .map(([end]) => end!)

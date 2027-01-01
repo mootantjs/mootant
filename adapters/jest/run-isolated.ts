@@ -16,16 +16,38 @@ import type { UnitQueue } from './types/unit-queue'
 
 import { collectJestDependencies } from './collect-jest-dependencies'
 import { getTestFileKey } from '../../core/run/get-test-file-key'
-import { compareCodeUnits } from '../../core/compare-code-units'
 import { shareDependencies } from '../shared/share-dependencies'
 import { listTellingTries } from '../shared/list-telling-tries'
 import { keepLateTransforms } from './keep-late-transforms'
 import { buildIsolatedFacts } from './build-isolated-facts'
+import { addLateTransforms } from './add-late-transforms'
 import { getUnitDeadline } from './get-unit-deadline'
 import { createUnitQueue } from './create-unit-queue'
 import { checkRepeatable } from './check-repeatable'
 import { runInPool } from '../shared/run-in-pool'
 import { runOnWorker } from './run-on-worker'
+
+/**
+ * Completes the facts of units whose chain is over and hands them on.
+ */
+interface FactsReport {
+  /**
+   * Completes the facts the checks left, once what runs now has ended, and
+   * hands them on.
+   *
+   * @param units - Facts of the units of a chain or of all slots.
+   * @returns The final facts.
+   */
+  finish(units: readonly IsolatedFacts[]): Promise<IsolatedFacts[]>
+
+  /**
+   * Runs a unit or a check, which counts as running until it ends.
+   *
+   * @param run - Starts it.
+   * @returns What it gives.
+   */
+  track<Result>(run: () => Promise<Result>): Promise<Result>
+}
 
 /**
  * A unit of a plan with what its run needs of it.
@@ -94,10 +116,14 @@ interface RanUnit extends UnitAttempt {
  * and checks but in no dry run (`state.lateTransforms`), as for a module only
  * mutants load: a warm worker transforms the module once, so a later unit that
  * loads it reads none of that, and on another worker Jest's disk cache may
- * spare `process`.
+ * spare `process`. `onUnitFacts` gets the facts of a chain as it ends, with
+ * what was read until then, which is all they can depend on
+ * (`createFactsReport`); those of units that run at once when all of them
+ * ended.
  *
  * @param handle - Live session.
  * @param plan - Units to run.
+ * @param onUnitFacts - Takes the final facts of a unit, if given.
  * @returns Facts of the units that have them; the core plans the others once
  *   more.
  * @throws {Error} When the pool is closed, a worker cannot start, an out file
@@ -107,6 +133,7 @@ interface RanUnit extends UnitAttempt {
 export async function runIsolated(
   handle: JestHandle,
   plan: IsolatedPlan,
+  onUnitFacts?: (facts: IsolatedFacts) => void,
 ): Promise<IsolatedResult> {
   let { directory, state, pool } = handle
   mkdirSync(path.join(directory, 'out'), { recursive: true })
@@ -124,28 +151,28 @@ export async function runIsolated(
     units.push({ index, unit, key })
     files.set(unit.file, units)
   }
-  let atOnce = await runAtOnce(handle, spread)
+  let report = createFactsReport(state, onUnitFacts)
+  let atOnce = await report.finish(await runAtOnce(handle, spread))
   let inChains = await runInPool(
     [...chains].map(([file, chain]) => ({
-      run: () => runChain(handle, chain),
+      run: async () => {
+        let facts = await runChain(handle, chain, report)
+        /**
+         * Not awaited here, as the slot is free for the next chain.
+         */
+        return { finished: report.finish(facts) }
+      },
       key: file,
     })),
     pool.size,
   )
-  let late = [...state.lateTransforms]
-  let lists = new Map<string[], string[]>()
-  let units = [...atOnce, ...inChains.flat()]
-  for (let { inputs } of units) {
-    if (inputs && late.length > 0) {
-      let { dependencies } = inputs
-      let list =
-        lists.get(dependencies) ??
-        [...new Set([...dependencies, ...late])].toSorted(compareCodeUnits)
-      lists.set(dependencies, list)
-      inputs.dependencies = list
-    }
+  let finished = await Promise.all(inChains.map(chain => chain.finished))
+  return {
+    units: addLateTransforms(
+      [...atOnce, ...finished.flat()],
+      state.lateTransforms,
+    ),
   }
-  return { units }
 }
 
 /**
@@ -242,6 +269,7 @@ async function runIsolatedUnit(
  *
  * @param handle - Live session.
  * @param chain - Units of the test file, in plan order.
+ * @param report - Report that tracks what runs.
  * @returns Facts of the units that have them and that the check left.
  * @throws {Error} When a unit cannot run, or the test file fails when it runs
  *   again without mutants.
@@ -249,6 +277,7 @@ async function runIsolatedUnit(
 async function runChain(
   handle: JestHandle,
   chain: readonly PlannedUnit[],
+  report: FactsReport,
 ): Promise<IsolatedFacts[]> {
   let { freshWorkers, state, pool } = handle
   let attempts: UnitAttempt[] = [
@@ -263,7 +292,7 @@ async function runChain(
   try {
     let ran = await runInPool(
       attempts.map(attempt => ({
-        run: () => runIsolatedUnit(handle, slot, attempt),
+        run: () => report.track(() => runIsolatedUnit(handle, slot, attempt)),
         key: attempt.planned.key,
       })),
       1,
@@ -271,7 +300,9 @@ async function runChain(
     let evidence = ran.filter(
       ({ planned, facts }) => !isCleanPass(facts, planned.unit.limits),
     )
-    let warm = await checkRepeatable(handle, slot, listTargets(evidence))
+    let warm = await report.track(() =>
+      checkRepeatable(handle, slot, listTargets(evidence)),
+    )
     let takenBack = warm.size > 0 ? ran.filter(({ clean }) => !clean) : []
     for (let { planned } of takenBack) {
       state.noFacts.add(planned.key)
@@ -365,6 +396,43 @@ async function runAtOnce(
   return ran
     .filter(unit => !takenBack.includes(unit))
     .flatMap(({ facts }) => facts ?? [])
+}
+
+/**
+ * Creates the report of the facts of a plan. Facts are final once the check of
+ * their chain left them and what was running then ended too: a unit may have
+ * got a module from Jest's disk cache that a unit or check still running on
+ * another worker had transformed, and what that transform read is known only
+ * when it ends (`state.lateTransforms`). What starts later cannot matter.
+ *
+ * @param state - State of the session, whose late transforms grow meanwhile.
+ * @param onUnitFacts - Takes the facts of a unit, if given.
+ * @returns Functions that note what runs and complete facts.
+ */
+function createFactsReport(
+  state: Pick<JestHandle['state'], 'lateTransforms'>,
+  onUnitFacts: ((facts: IsolatedFacts) => void) | undefined,
+): FactsReport {
+  let running = new Set<Promise<unknown>>()
+  return {
+    finish: async units => {
+      await Promise.allSettled(running)
+      let finished = addLateTransforms(units, state.lateTransforms)
+      for (let facts of finished) {
+        onUnitFacts?.(facts)
+      }
+      return finished
+    },
+    track: async run => {
+      let job = run()
+      running.add(job)
+      try {
+        return await job
+      } finally {
+        running.delete(job)
+      }
+    },
+  }
 }
 
 /**

@@ -146,6 +146,7 @@ describe('runIsolated', () => {
   it('runs every unit with its mutant, the file of the mutant, its hit limit and a bail, and reports the facts of the units that have them', async () => {
     let handle = await createHandle()
     let onUnitEnd = vi.fn<(end?: UnitEnd) => void>()
+    let final: IsolatedFacts[] = []
     handle.context.onUnitEnd = onUnitEnd
     vi.mocked(runBunFile).mockImplementation((_, { mutant }) =>
       Promise.resolve(
@@ -155,13 +156,19 @@ describe('runIsolated', () => {
       ),
     )
 
-    let result = await runIsolated(handle, {
-      units: createUnits([
-        [SECOND, '/p/a.test.ts'],
-        [FIRST, '/p/b.test.ts'],
-        [OTHER, '/p/a.test.ts'],
-      ]),
-    })
+    let result = await runIsolated(
+      handle,
+      {
+        units: createUnits([
+          [SECOND, '/p/a.test.ts'],
+          [FIRST, '/p/b.test.ts'],
+          [OTHER, '/p/a.test.ts'],
+        ]),
+      },
+      facts => {
+        final.push(structuredClone(facts))
+      },
+    )
 
     expect(
       result.units.map(facts => [facts.unit, facts.startup, facts.duration]),
@@ -172,6 +179,9 @@ describe('runIsolated', () => {
     expect(result.units[0]!.tests).toMatchObject([
       { mutant: SECOND, failed: false, reached: true },
     ])
+    expect(
+      final.toSorted((left, right) => left.unit - right.unit),
+    ).toStrictEqual(result.units)
     expect(
       onUnitEnd.mock.calls
         .map(([end]) => end!)

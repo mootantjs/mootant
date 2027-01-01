@@ -1,106 +1,89 @@
 import type { BatchResult } from '../../types/adapter/batch-result'
 import type { VitestHandle } from './types/vitest-session-state'
 import type { BatchPlan } from '../../types/adapter/batch-plan'
-import type { VitestOutRecord } from './types/vitest-worker'
+import type { RunInputs } from '../../types/adapter/run-inputs'
+import type { UnitEnd } from '../../types/adapter/unit-end'
 
-import { readUnitInputs } from './read-unit-inputs'
+import { joinBatchResults } from '../../core/run/join-batch-results'
+import { createInputsReader } from './create-inputs-reader'
+import { buildBatchFacts } from './build-batch-facts'
 import { runPlan } from './run-plan'
 
 /**
- * Executes a batch plan in one Vitest run. A unit whose worker the watchdog
- * stopped is `hang`, and its last mutant try is reported as timed out; a unit
- * without an end record is `crash`; a unit the worker stopped after a timed-out
- * try is `abandoned`. Tries it did not run are missing. A unit whose suite hook
- * or worker teardown failed reports that error. A unit that ended reports what
- * it read (`readUnitInputs`), unless its worker could not tell.
+ * Executes a batch plan in one Vitest run. Each unit gets its facts from what
+ * its worker left (`buildBatchFacts`). A unit that ended reports what it read
+ * (`createInputsReader`), unless its worker could not tell; with `onUnitFacts`
+ * its facts are handed on right then.
  *
  * @param handle - Live Vitest instance of the session.
  * @param plan - Units to run.
+ * @param onUnitFacts - Takes the facts of a unit that ended, if given.
  * @returns Tries, late errors and incomplete units.
  */
 export async function runBatch(
   handle: VitestHandle,
   plan: BatchPlan,
+  onUnitFacts?: (facts: BatchResult) => void,
 ): Promise<BatchResult> {
+  let readInputs = createInputsReader(handle, plan.units)
+  /**
+   * Builds the facts of a unit with what it read, if it ended. Its records, far
+   * larger than what stays of them, are free before that is known.
+   *
+   * @param unit - Index of the unit in the plan.
+   * @param ended - Records of the unit, how its worker ended and the first
+   *   unhandled error of the run, or null.
+   * @returns The facts of the unit.
+   */
+  function describeUnit(
+    unit: number,
+    ended: Parameters<typeof buildBatchFacts>[1],
+  ): Promise<BatchResult> {
+    let facts = buildBatchFacts(unit, ended)
+    let end = ended.records.find(record => record.kind === 'end')
+    return addInputs(facts, unit, readInputs(unit, end))
+  }
   let outcome = await runPlan(handle, {
+    ...(onUnitFacts !== undefined && {
+      settle: async ({ unit }, records) => {
+        onUnitFacts(
+          await describeUnit(unit, { error: null, hung: null, records }),
+        )
+      },
+    }),
+    describe: (unit, { records }): UnitEnd => {
+      let end = records.find(record => record.kind === 'end')
+      return end === undefined ? { unit } : { duration: end.duration, unit }
+    },
     concurrency: plan.concurrency,
     units: plan.units,
     mode: 'batch',
   })
-  let result: BatchResult = {
-    hookErrors: [],
-    incomplete: [],
-    tries: [],
-    late: [],
-  }
-  let ends: [number, Extract<VitestOutRecord, { kind: 'end' }>][] = []
-  for (let [unit, { readRecords, hung }] of outcome.units.entries()) {
-    let ended = false
-    let abandoned = false
-    for (let record of readRecords()) {
-      if (record.kind === 'test') {
-        result.tries.push(...record.tries.map(facts => ({ ...facts, unit })))
-      } else if (record.kind === 'late') {
-        let { message, mutant, test } = record
-        result.late.push({ message, mutant, test })
-      } else {
-        ended = true
-        ;({ abandoned } = record)
-        ends.push([unit, record])
-        if (record.hookError !== null) {
-          result.hookErrors.push({ message: record.hookError, unit })
-        }
-      }
-    }
-    if (hung !== null && !ended) {
-      result.incomplete.push({
-        message: 'The worker ran past its time budget and was stopped.',
-        reason: 'hang',
-        unit,
-      })
-      if (hung.mutant !== null && hung.test !== null) {
-        result.tries.push({
-          message:
-            'This try ran past its time budget, and its worker was stopped.',
-          duration: hung.budget,
-          mutant: hung.mutant,
-          test: hung.test,
-          skipped: false,
-          timedOut: true,
-          failed: false,
-          reached: true,
-          covers: null,
-          strays: [],
-          hits: 0,
-          unit,
-        })
-      }
-    } else if (!ended) {
-      result.incomplete.push({
-        message: outcome.error ?? 'The worker stopped without reporting.',
-        reason: 'crash',
-        unit,
-      })
-    } else if (abandoned) {
-      result.incomplete.push({
-        message:
-          'The worker skipped the rest of the unit after a test ran out of time.',
-        reason: 'abandoned',
-        unit,
-      })
-    }
-  }
-  let tsconfigs = new Map<string, string[]>()
-  let inputs = await Promise.all(
-    ends.map(async ([unit, record]) => {
-      let read = await readUnitInputs(
-        handle,
-        { ...plan.units[unit]!, tsconfigs },
-        record,
-      )
-      return read === null ? [] : [{ ...read, unit }]
-    }),
+  let parts = await Promise.all(
+    outcome.units.map(({ readRecords, hung }, unit) =>
+      describeUnit(unit, {
+        records: readRecords(),
+        error: outcome.error,
+        hung,
+      }),
+    ),
   )
-  result.inputs = inputs.flat()
-  return result
+  return joinBatchResults(parts)
+}
+
+/**
+ * Adds what a unit read to its facts.
+ *
+ * @param facts - Facts of the unit, but what it read.
+ * @param unit - Index of the unit in the plan.
+ * @param reading - What the unit read, or null when it is not known.
+ * @returns The facts of the unit.
+ */
+async function addInputs(
+  facts: BatchResult,
+  unit: number,
+  reading: Promise<RunInputs | null>,
+): Promise<BatchResult> {
+  let inputs = await reading
+  return inputs === null ? facts : { ...facts, inputs: [{ ...inputs, unit }] }
 }

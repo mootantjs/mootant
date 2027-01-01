@@ -6,7 +6,7 @@ import {
   mkdir,
   rm,
 } from 'node:fs/promises'
-import { beforeAll, afterAll, describe, expect, it } from 'vitest'
+import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -15,6 +15,11 @@ import type { CacheEntry } from '../../../types/cache/cache-entry'
 
 import { writeRunCache } from '../../../core/cache/write-run-cache'
 import { CACHE_VERSION } from '../../../core/cache/cache-version'
+
+vi.mock(import('node:fs/promises'), async importOriginal => {
+  let actual = await importOriginal()
+  return { ...actual, writeFile: vi.fn(actual.writeFile) }
+})
 
 /**
  * Directory with the cache files of the tests.
@@ -71,7 +76,7 @@ describe('writeRunCache', () => {
           ['s3', createEntry('d', 10, 'i2')],
         ]),
       },
-      10,
+      { now: 10 },
     )
     await writeRunCache(
       file,
@@ -82,7 +87,7 @@ describe('writeRunCache', () => {
         ]),
         inputs: new Map(),
       },
-      20,
+      { now: 20 },
     )
 
     expect(JSON.parse(await readFile(file, 'utf8'))).toStrictEqual({
@@ -104,7 +109,7 @@ describe('writeRunCache', () => {
     await writeRunCache(
       file,
       { entries: new Map([['s1', createEntry('a', 0)]]), inputs: new Map() },
-      0,
+      { now: 0 },
     )
     await writeRunCache(
       file,
@@ -112,7 +117,7 @@ describe('writeRunCache', () => {
         entries: new Map([['s2', createEntry('b', 40 * 24 * 60 * 60 * 1000)]]),
         inputs: new Map(),
       },
-      40 * 24 * 60 * 60 * 1000,
+      { now: 40 * 24 * 60 * 60 * 1000 },
     )
 
     expect(
@@ -121,6 +126,38 @@ describe('writeRunCache', () => {
       ),
     ).toStrictEqual(['s2'])
   })
+
+  it.skipIf(process.platform === 'win32')(
+    'leaves the cache file as it was on a signal that comes once the temporary file is written',
+    async () => {
+      let file = path.join(directory, 'stopped/run-v1.json')
+      let run = {
+        entries: new Map([['s1', createEntry('a', 1)]]),
+        inputs: new Map(),
+      }
+      await writeRunCache(file, run, { now: 1 })
+      let before = await readFile(file, 'utf8')
+      let controller = new AbortController()
+      process.once('SIGHUP', () => {
+        controller.abort()
+      })
+      vi.mocked(writeFile).mockImplementationOnce(async (...write) => {
+        await writeFile(...write)
+        process.kill(process.pid, 'SIGHUP')
+      })
+      await writeRunCache(
+        file,
+        { ...run, entries: new Map([['s2', createEntry('b', 1)]]) },
+        { signal: controller.signal, now: 1 },
+      )
+
+      expect(controller.signal.aborted).toBe(true)
+      await expect(readFile(file, 'utf8')).resolves.toBe(before)
+      await expect(readdir(path.dirname(file))).resolves.toStrictEqual([
+        'run-v1.json',
+      ])
+    },
+  )
 
   it('removes the temporary file when the cache file cannot be replaced', async () => {
     let file = path.join(directory, 'blocked/run-v1.json')
@@ -131,7 +168,7 @@ describe('writeRunCache', () => {
       writeRunCache(
         file,
         { entries: new Map([['s1', createEntry('a', 1)]]), inputs: new Map() },
-        1,
+        { now: 1 },
       ),
     ).rejects.toThrow()
     await expect(readdir(path.dirname(file))).resolves.toStrictEqual([

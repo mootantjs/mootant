@@ -8,7 +8,9 @@ import type {
   HostCall,
 } from './types/vitest-host'
 import type { AdapterContext } from '../../types/adapter/adapter-context'
+import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { BatchSession } from '../../types/adapter/adapter-session'
+import type { BatchResult } from '../../types/adapter/batch-result'
 
 import { startVitestSession } from './start-vitest-session'
 import { createListWriter } from './create-list-writer'
@@ -110,9 +112,28 @@ export function serveVitestHost(): void {
   async function call(
     request: HostCall,
   ): Promise<Pick<HostAnswer, 'paths' | 'value'>> {
-    let { method, files, value } = request
+    let { unitFacts, method, files, value, id } = request
     context.files = files ?? context.files
-    let result = await session[method]!(value as never)
+    /**
+     * Sends the facts of a unit.
+     *
+     * @param facts - Facts of an isolated unit, or the part of the result of a
+     *   batch run that tells of a unit.
+     */
+    function sendFacts(facts: IsolatedFacts | BatchResult): void {
+      void send({
+        facts: mapReadLists(
+          'tries' in facts ? facts : { units: [facts] },
+          writer.write,
+        ),
+        paths: writer.takePaths(),
+        kind: 'unit-facts',
+        id,
+      })
+    }
+    let result = await (unitFacts === true ?
+      session[method]!(value as never, sendFacts)
+    : session[method]!(value as never))
     return (
         method === 'dryRun' || method === 'runIsolated' || method === 'runBatch'
       ) ?

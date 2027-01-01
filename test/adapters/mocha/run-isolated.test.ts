@@ -6,6 +6,7 @@ import path from 'node:path'
 import type { TestProcessOutcome } from '../../../adapters/shared/types/test-process-outcome'
 import type { MochaTimedRecord } from '../../../adapters/mocha/types/mocha-timed-record'
 import type { MochaHandle } from '../../../adapters/mocha/types/mocha-handle'
+import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { MochaUnit } from '../../../adapters/mocha/types/mocha-unit'
 import type { IsolatedUnit } from '../../../types/adapter/isolated-plan'
 import type { UnitEnd } from '../../../types/adapter/unit-end'
@@ -137,6 +138,7 @@ describe('runIsolated', () => {
     let handle = await createHandle()
     let output: [string, string | null][] = []
     let onUnitEnd = vi.fn<(end?: UnitEnd) => void>()
+    let final: IsolatedFacts[] = []
     handle.context.onOutput = (text, file) => {
       output.push([text, file])
     }
@@ -171,14 +173,23 @@ describe('runIsolated', () => {
       m3: [[START, { kind: 'reached', time: 120, hits: 1 }], { code: 1 }],
     })
 
-    let result = await runIsolated(handle, {
-      units: createUnits([
-        ['m1', '/p/a.test.js'],
-        ['m2', '/p/b.test.js'],
-        ['m3', '/p/a.test.js'],
-      ]),
-    })
+    let result = await runIsolated(
+      handle,
+      {
+        units: createUnits([
+          ['m1', '/p/a.test.js'],
+          ['m2', '/p/b.test.js'],
+          ['m3', '/p/a.test.js'],
+        ]),
+      },
+      facts => {
+        final.push(structuredClone(facts))
+      },
+    )
 
+    expect(
+      final.toSorted((left, right) => left.unit - right.unit),
+    ).toStrictEqual(result.units)
     expect(
       result.units.map(facts => [facts.unit, facts.incomplete, facts.inputs]),
     ).toStrictEqual([

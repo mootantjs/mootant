@@ -41,6 +41,7 @@ const FORCE_EXIT_LINE = /^.*Force exiting Jest.*(?:\n|$)/gmu
  *
  * @param input - How to run Jest.
  * @param input.onOutput - Receives the output of the host.
+ * @param input.signal - Signal that interrupts the run, if given.
  * @param input.projects - Kept projects.
  * @param input.nodeFlags - Node flags of the command.
  * @param input.env - Environment of the host.
@@ -59,6 +60,7 @@ export function startJestHost(input: {
   args: readonly string[]
   base: readonly string[]
   env: NodeJS.ProcessEnv
+  signal?: AbortSignal
   nodeFlags: string[]
   files: WorkerFiles
   root: string
@@ -123,13 +125,22 @@ export function startJestHost(input: {
           stopProcessGroup(child.pid!)
         }
       }, CLOSE_LIMIT)
-      let { code, how } = await exited
+      let { interrupted, code, how } = await exited
       clearTimeout(timer)
       let mark = path.join(input.files.directory, RESULTS_MARK)
       let finished = existsSync(mark)
       let obsolete =
         finished ? (JSON.parse(readFileSync(mark, 'utf8')) as string[]) : []
-      return { obsolete, finished, stopped, output, early, code, how }
+      return {
+        interrupted: interrupted && input.signal?.aborted === true,
+        obsolete,
+        finished,
+        stopped,
+        output,
+        early,
+        code,
+        how,
+      }
     })()
     return closing
   }

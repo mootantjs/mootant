@@ -1,5 +1,3 @@
-import type { IsolatedPlan } from '../adapter/isolated-plan'
-import type { IsolatedRequest } from './run-state'
 import type { MutantState } from './mutant-state'
 import type { RunStatus } from './run-status'
 
@@ -7,12 +5,6 @@ import type { RunStatus } from './run-status'
  * Counts of decided mutants that the live progress of a run shows.
  */
 export interface LiveVerdicts {
-  /**
-   * Isolated run in progress, with its requests and plan, so the facts of its
-   * units count as they end; null between runs and during batch runs.
-   */
-  running: { requests: readonly IsolatedRequest[]; plan: IsolatedPlan } | null
-
   /**
    * Counts of the decided mutants by final status, kept with `statuses`.
    */

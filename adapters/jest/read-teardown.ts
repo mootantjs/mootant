@@ -17,7 +17,9 @@ import { compareCodeUnits } from '../../core/compare-code-units'
  * had exited before `close` asked, when no run was going on to fail, never ran
  * global teardown, and what global setup started went with it, except on
  * Windows (`stopGroupLeftovers`). A teardown that did not end in time was
- * stopped, where a plain run of Jest would wait for it.
+ * stopped, where a plain run of Jest would wait for it. A host that mootant
+ * stopped on the signal that interrupted the run tells nothing: that is how
+ * such a run ends, and the verdicts it reached before stand.
  *
  * @param ended - How the host ended.
  * @param root - Real path of the project root, which display paths are relative
@@ -25,6 +27,9 @@ import { compareCodeUnits } from '../../core/compare-code-units'
  * @returns An error that fails the run, a warning, or nothing.
  */
 export function readTeardown(ended: JestHostEnd, root: string): Diagnostic[] {
+  if (ended.interrupted) {
+    return []
+  }
   if (ended.early) {
     let gone =
       process.platform === 'win32' ?

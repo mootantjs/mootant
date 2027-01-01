@@ -1,13 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { IsolatedUnit } from '../../types/adapter/isolated-plan'
 import type { UnitOutcome, UnitRecords } from './types/unit-outcome'
 import type { VitestHandle } from './types/vitest-session-state'
 import type { BatchUnit } from '../../types/adapter/batch-plan'
 import type { StrayDecisions } from './types/stray-decisions'
 import type { VitestHeartbeat } from './types/vitest-worker'
+import type { UnitEnd } from '../../types/adapter/unit-end'
 
 import { resetRunDirectory } from './reset-run-directory'
 import { runSpecifications } from './run-specifications'
@@ -29,10 +29,11 @@ import { watchUnitEnds } from './watch-unit-ends'
  * once the run is over, when a worker claimed it and died or was stopped before
  * it could, so the progress reaches the number of units that ran. The context's
  * `onUnitEnd` gets the index of each finished unit and, for a unit its worker
- * marked done, its facts with `describe`, else how long it ran, from its
- * records. The read as a unit ends and those after the run share their
- * decisions of the unhandled errors, so each error is decided once
- * (`StrayDecisions`).
+ * marked done, what `describe` tells of it. `settle` gets that too, with the
+ * records, and ends before the run does; its error is left to the read after
+ * the run, which meets it again. The read as a unit ends and those after the
+ * run share their decisions of the unhandled errors, so each error is decided
+ * once (`StrayDecisions`).
  *
  * @param handle - Live Vitest instance of the session.
  * @param plan - Kind of the run, units in plan order and the most units at
@@ -41,15 +42,16 @@ import { watchUnitEnds } from './watch-unit-ends'
  * @param plan.units - Units in plan order.
  * @param plan.concurrency - Most units at once, or undefined to keep the
  *   setting.
- * @param plan.describe - Builds the facts of a unit its worker marked done, if
- *   given.
+ * @param plan.describe - Tells of a unit its worker marked done.
+ * @param plan.settle - Takes that with the records of the unit, if given.
  * @returns What each unit left behind, in plan order, and the first unhandled
  *   error of the run, or null.
  */
-export async function runPlan(
+export async function runPlan<End extends UnitEnd>(
   handle: VitestHandle,
   plan: {
-    describe?(unit: number, ended: UnitRecords): IsolatedFacts
+    settle?(end: End, records: UnitRecords['records']): Promise<void>
+    describe(unit: number, ended: UnitRecords): End
     units: readonly (IsolatedUnit | BatchUnit)[]
     mode: 'isolated' | 'batch'
     concurrency?: number
@@ -80,36 +82,45 @@ export async function runPlan(
   let { onUnitEnd } = handle.context
   let decisions: StrayDecisions = new Map()
   let indexes = new Map(names.map((name, index) => [name, index]))
+  let settling: Promise<void>[] = []
+  /**
+   * Hands a unit its worker marked done to `settle`.
+   *
+   * @param end - What `describe` told of the unit.
+   * @param records - Records of the unit.
+   */
+  async function settle(
+    end: End,
+    records: UnitRecords['records'],
+  ): Promise<void> {
+    try {
+      await plan.settle?.(end, records)
+    } catch {}
+  }
   let ends = watchUnitEnds(
     directory,
-    onUnitEnd === undefined ? undefined : (
-      name => {
+    handle.state.pool,
+    onUnitEnd === undefined && plan.settle === undefined ?
+      undefined
+    : name => {
         let unit = indexes.get(name)!
         let records = readOutRecords(
           vitest,
           path.join(directory, 'out', `${name}.jsonl`),
           decisions,
         )
-        if (plan.describe === undefined) {
-          let end = records.find(record => record.kind === 'end')
-          onUnitEnd(
-            end === undefined ? { unit } : { duration: end.duration, unit },
-          )
-          return
-        }
-        onUnitEnd({
-          facts: plan.describe(unit, {
-            pid: Number(
-              readFileSync(path.join(directory, 'claim', name), 'utf8'),
-            ),
-            hung: null,
-            records,
-          }),
-          unit,
+        let end = plan.describe(unit, {
+          pid: Number(
+            readFileSync(path.join(directory, 'claim', name), 'utf8'),
+          ),
+          hung: null,
+          records,
         })
-      }
-    ),
+        onUnitEnd?.(end)
+        settling.push(settle(end, records))
+      },
   )
+  let done: ReadonlySet<string>
   let error: string | null
   try {
     error = await runSpecifications(
@@ -118,15 +129,15 @@ export async function runPlan(
       specifications,
     )
   } finally {
-    ends.stop()
+    done = ends.stop()
     await watch.stop()
+    await Promise.all(settling)
     for (let [index, config] of settings.entries()) {
       config.maxWorkers = maxWorkers[index]!
     }
   }
   let written = new Set(readdirSync(path.join(directory, 'out')))
   let claims = new Set(readdirSync(path.join(directory, 'claim')))
-  let done = new Set(readdirSync(path.join(directory, 'done')))
   for (let [unit, name] of names.entries()) {
     if (claims.has(name) && !done.has(name)) {
       onUnitEnd?.({ unit })

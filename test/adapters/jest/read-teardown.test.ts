@@ -19,6 +19,7 @@ describe('readTeardown', () => {
       readTeardown(
         {
           how: `exited with code ${code}`,
+          interrupted: false,
           stopped: false,
           obsolete: [],
           early: false,
@@ -31,6 +32,27 @@ describe('readTeardown', () => {
     ).toStrictEqual([])
   })
 
+  it.each([true, false])(
+    'tells nothing of a host that the interrupt of the run stopped (before close asked: %s), which is no failure of global teardown',
+    early => {
+      expect(
+        readTeardown(
+          {
+            how: 'was stopped by SIGKILL',
+            interrupted: true,
+            finished: false,
+            stopped: false,
+            obsolete: [],
+            output: '',
+            code: null,
+            early,
+          },
+          '/p',
+        ),
+      ).toStrictEqual([])
+    },
+  )
+
   it('fails the run on the snapshot files whose test file is gone, which fail a plain run of Jest too, and names each once, sorted, though Jest lists one per project', () => {
     expect(
       readTeardown(
@@ -41,6 +63,7 @@ describe('readTeardown', () => {
             '/p/test/__snapshots__/b.test.js.snap',
           ],
           how: 'exited with code 1',
+          interrupted: false,
           finished: true,
           stopped: false,
           early: false,
@@ -68,6 +91,7 @@ describe('readTeardown', () => {
         {
           output: 'Error: the database is gone\n',
           how: 'exited with code 1',
+          interrupted: false,
           finished: false,
           stopped: false,
           obsolete: [],
@@ -97,6 +121,7 @@ describe('readTeardown', () => {
         {
           output: 'Error: the server is gone\n',
           how: 'exited with code 1',
+          interrupted: false,
           finished: false,
           stopped: false,
           obsolete: [],
@@ -126,6 +151,7 @@ describe('readTeardown', () => {
         {
           output: 'Error: the server is gone\n',
           how: 'exited with code 1',
+          interrupted: false,
           finished: false,
           stopped: false,
           obsolete: [],
@@ -144,6 +170,7 @@ describe('readTeardown', () => {
       readTeardown(
         {
           how: 'was stopped by SIGKILL',
+          interrupted: false,
           finished: false,
           stopped: true,
           obsolete: [],

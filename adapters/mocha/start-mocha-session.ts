@@ -225,8 +225,8 @@ export async function startMochaSession(
       handle.groups.clear()
       return Promise.resolve([...handle.state.teardownErrors.values()])
     },
+    runIsolated: (plan, onUnitFacts) => runIsolated(handle, plan, onUnitFacts),
     diagnostics: [...command.diagnostics, ...warnings, ...unit.diagnostics],
-    runIsolated: plan => runIsolated(handle, plan),
     dryRun: request => runDry(handle, request),
     workers: handle.workers,
     version: mocha.version,

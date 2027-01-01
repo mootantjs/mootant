@@ -93,13 +93,23 @@ describe('serveVitestHost', () => {
     host = new HostProcess()
     vi.stubGlobal('process', host)
     session = {
-      runIsolated: vi.fn(() =>
-        Promise.resolve({ units: [{ inputs: { dependencies: read } }] }),
+      runBatch: vi.fn(
+        (_plan: unknown, onUnitFacts?: (facts: unknown) => void) => {
+          let facts = { inputs: [{ dependencies: read, unit: 0 }], tries: [] }
+          onUnitFacts?.(facts)
+          return Promise.resolve(facts)
+        },
+      ),
+      runIsolated: vi.fn(
+        (_plan: unknown, onUnitFacts?: (facts: unknown) => void) => {
+          let facts = { inputs: { dependencies: read } }
+          onUnitFacts?.(facts)
+          return Promise.resolve({ units: [facts] })
+        },
       ),
       dryRun: vi.fn(() => Promise.resolve({ files: [{ dependencies: read }] })),
       cacheInputs: vi.fn(() => Promise.resolve({ files: read })),
       close: vi.fn(() => Promise.resolve()),
-      runBatch: vi.fn(),
       version: '5.0.4',
       diagnostics: [],
       workers: 2,
@@ -164,6 +174,65 @@ describe('serveVitestHost', () => {
     })
     expect(context.files).toBe(files)
     expect(host.disconnect).not.toHaveBeenCalled()
+  })
+
+  it('sends the facts of the units of an isolated run before its result when they are wanted, with their lists written', async () => {
+    await ask(START)
+    await ask({
+      method: 'runIsolated',
+      value: { units: [] },
+      unitFacts: true,
+      kind: 'call',
+      id: 2,
+    })
+
+    expect(session.runIsolated.mock.calls).toStrictEqual([
+      [{ units: [] }, expect.any(Function)],
+    ])
+    expect(host.messages.slice(1)).toStrictEqual([
+      {
+        facts: {
+          units: [{ inputs: { dependencies: [0, 1] } }],
+        },
+        kind: 'unit-facts',
+        paths: read,
+        id: 2,
+      },
+      {
+        value: {
+          units: [{ inputs: { dependencies: 0 } }],
+        },
+        kind: 'answer',
+        paths: [],
+        id: 2,
+      },
+    ])
+  })
+
+  it('sends the facts of the units of a batch run before its result when they are wanted, with their lists written', async () => {
+    await ask(START)
+    await ask({
+      value: { units: [] },
+      method: 'runBatch',
+      unitFacts: true,
+      kind: 'call',
+      id: 2,
+    })
+
+    expect(host.messages.slice(1)).toStrictEqual([
+      {
+        facts: { inputs: [{ dependencies: [0, 1], unit: 0 }], tries: [] },
+        kind: 'unit-facts',
+        paths: read,
+        id: 2,
+      },
+      {
+        value: { inputs: [{ dependencies: 0, unit: 0 }], tries: [] },
+        kind: 'answer',
+        paths: [],
+        id: 2,
+      },
+    ])
   })
 
   it('hands on the callbacks the context has', async () => {

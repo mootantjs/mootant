@@ -1,5 +1,8 @@
+import type {
+  IsolatedResult,
+  IsolatedFacts,
+} from '../../types/adapter/isolated-result'
 import type { AdapterSession } from '../../types/adapter/adapter-session'
-import type { IsolatedResult } from '../../types/adapter/isolated-result'
 import type { AdapterContext } from '../../types/adapter/adapter-context'
 import type { DryRunRequest } from '../../types/adapter/dry-run-request'
 import type { DryRunResult } from '../../types/adapter/dry-run-result'
@@ -15,14 +18,29 @@ import type { BatchPlan } from '../../types/adapter/batch-plan'
  */
 interface AdapterRecord {
   /**
+   * Plans and results of the isolated runs, in call order, with the facts that
+   * came while each run went on, as they were then.
+   */
+  isolated: {
+    finished: IsolatedFacts[]
+    result: IsolatedResult
+    plan: IsolatedPlan
+  }[]
+
+  /**
+   * Plans and results of the batch runs, in call order, with the facts that
+   * came while each run went on, as they were then.
+   */
+  batches: {
+    finished: BatchResult[]
+    result: BatchResult
+    plan: BatchPlan
+  }[]
+
+  /**
    * Requests and results of the dry runs, in call order.
    */
   dryRuns: { request: DryRunRequest; result: DryRunResult }[]
-
-  /**
-   * Plans and results of the isolated runs, in call order.
-   */
-  isolated: { result: IsolatedResult; plan: IsolatedPlan }[]
 
   /**
    * Context the last session started with, or null before a session started.
@@ -55,6 +73,7 @@ export function recordAdapter(
     context: null,
     isolated: [],
     listed: null,
+    batches: [],
     dryRuns: [],
   }
   return {
@@ -63,16 +82,27 @@ export function recordAdapter(
         record.context = context
         let session = await adapter.start(context)
         return {
-          get runBatch():
-            ((plan: BatchPlan) => Promise<BatchResult>) | undefined {
+          get runBatch(): AdapterSession['runBatch'] {
             return session.runBatch === undefined ?
                 undefined
-              : plan => session.runBatch!(plan)
+              : async (plan, onUnitFacts) => {
+                  let finished: BatchResult[] = []
+                  let result = await session.runBatch!(plan, facts => {
+                    finished.push(structuredClone(facts))
+                    onUnitFacts?.(facts)
+                  })
+                  record.batches.push({ finished, result, plan })
+                  return result
+                }
           },
-          runIsolated: async plan => {
+          runIsolated: async (plan, onUnitFacts) => {
             await onIsolated?.(plan)
-            let result = await session.runIsolated(plan)
-            record.isolated.push({ result, plan })
+            let finished: IsolatedFacts[] = []
+            let result = await session.runIsolated(plan, facts => {
+              finished.push(structuredClone(facts))
+              onUnitFacts?.(facts)
+            })
+            record.isolated.push({ finished, result, plan })
             return result
           },
           get cacheInputs(): (() => Promise<CacheInputs>) | undefined {

@@ -5,6 +5,14 @@ import type { JestReady } from './jest-ready'
  */
 export interface JestHostEnd {
   /**
+   * Whether mootant stopped the group of the host on the signal that
+   * interrupted the run (`trackProcessGroup`), so global teardown did not run
+   * or did not end. Not when something else ended the host of an interrupted
+   * run.
+   */
+  interrupted: boolean
+
+  /**
    * Exit code, or null when a signal ended it.
    */
   code: number | null

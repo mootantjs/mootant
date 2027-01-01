@@ -14,6 +14,16 @@ export interface MootantForksPool extends PoolRunnerInitializer {
   prepare(specifications: readonly TestSpecification[]): void
 
   /**
+   * Calls back each time a worker answered a request of Vitest, such as once it
+   * ran its test file and once it stopped, so what it left can be read at
+   * once.
+   *
+   * @param listener - Called on every answer.
+   * @returns Function that ends the calls.
+   */
+  onAnswer(listener: () => void): () => void
+
+  /**
    * Stops the process of a worker or spare the pool started that still runs,
    * with `SIGKILL` through the process itself, which cannot stand for another
    * process before it ended.

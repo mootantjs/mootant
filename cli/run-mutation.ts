@@ -55,16 +55,16 @@ import { runMutants } from '../core/run-mutants'
  * working directory where the run started, so code of the project that changes
  * it during the run does not move them. SIGHUP, SIGINT or SIGTERM during the
  * run (`watchInterrupts`) ends the progress at once, without the line of the
- * running phase, and interrupts the run, which stops its test processes and
- * removes its files; then nothing is printed and the process ends by that
- * signal, after 5 seconds even when the cleanup did not end. With any format
- * but text, what the project's code writes to stdout during the run, such as a
- * configuration's `console.log`, goes to stderr (`redirectStdout`), so stdout
- * holds only the report, with `--format github` the workflow commands too. With
- * `--ui`, nothing runs at first: the browser shows the files of the paths,
- * listed as `mootant list` lists them, and the command runs what the page asks
- * for, each run printed as above, until Ctrl+C (`startUi`); a list or a page
- * that fails is an error.
+ * running phase, and interrupts the run, which stops its test processes,
+ * removes its files and saves the verdicts it has to the cache; then nothing is
+ * printed and the process ends by that signal, after 5 seconds even when the
+ * cleanup did not end. With any format but text, what the project's code writes
+ * to stdout during the run, such as a configuration's `console.log`, goes to
+ * stderr (`redirectStdout`), so stdout holds only the report, with `--format
+ * github` the workflow commands too. With `--ui`, nothing runs at first: the
+ * browser shows the files of the paths, listed as `mootant list` lists them,
+ * and the command runs what the page asks for, each run printed as above, until
+ * Ctrl+C (`startUi`); a list or a page that fails is an error.
  *
  * @param options - Options of the run command.
  */

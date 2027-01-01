@@ -84,7 +84,8 @@ interface Spare {
  * process of its first worker, every task starts its own worker.
  *
  * The pool notes when each task got its worker process, so the cost of a unit
- * can include the start of its process.
+ * can include the start of its process, and tells when a worker answered Vitest
+ * (`onAnswer`).
  *
  * Every worker and spare gets the files of the project's Vitest that mootant's
  * runner imports, in its environment variable `MOOTANT_VITEST`, which the
@@ -119,6 +120,21 @@ export function createForksPool(
   let exposed: boolean | null = null
   let interrupted = false
   let live = new Set<ChildProcess>()
+  let watchers = new Set<() => void>()
+  /**
+   * Calls the listeners of `onAnswer` when a message of a worker is an answer
+   * and not a call to Vitest. Should Vitest change its answers, nobody is
+   * called.
+   *
+   * @param message - Message of a worker.
+   */
+  function announce(message: unknown): void {
+    if ((message as Partial<WorkerResponse> | null)?.[RESPONSE_FLAG] === true) {
+      for (let watcher of watchers) {
+        watcher()
+      }
+    }
+  }
   /**
    * Remembers the process of a worker or a spare until it ends, so that an
    * interrupted run can stop it.
@@ -290,6 +306,7 @@ export function createForksPool(
             exited = child.exitCode !== null || child.signalCode !== null
             remember(child)
           }
+          worker.on('message', announce)
           worker.on('exit', () => {
             exited = true
             if (stopping) {
@@ -349,6 +366,12 @@ export function createForksPool(
       let idle = spares
       spares = []
       await Promise.all(idle.map(spare => stopSpare(spare)))
+    },
+    onAnswer: listener => {
+      watchers.add(listener)
+      return () => {
+        watchers.delete(listener)
+      }
     },
     interrupt: () => {
       interrupted = true

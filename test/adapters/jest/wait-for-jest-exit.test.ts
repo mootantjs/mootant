@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { stopLiveProcessGroups } from '../../../adapters/shared/stop-live-process-groups'
 import { LIVE_PROCESS_GROUPS } from '../../../adapters/shared/live-process-groups'
 import { waitForJestExit } from '../../../adapters/jest/wait-for-jest-exit'
 
@@ -59,6 +60,7 @@ describe('waitForJestExit', { timeout: 30_000 }, () => {
     expect(LIVE_PROCESS_GROUPS.has(child.pid!)).toBe(true)
     await expect(exited).resolves.toStrictEqual({
       how: 'exited with code 3',
+      interrupted: false,
       signal: null,
       code: 3,
     })
@@ -70,10 +72,33 @@ describe('waitForJestExit', { timeout: 30_000 }, () => {
       waitForJestExit(start(`process.kill(process.pid, 'SIGKILL')`)),
     ).resolves.toStrictEqual({
       how: 'was stopped by SIGKILL',
+      interrupted: false,
       signal: 'SIGKILL',
       code: null,
     })
   })
+
+  it('tells that mootant stopped a process with all others, as on a signal', async () => {
+    let child = start('setTimeout(() => {}, 120_000)')
+    let exited = waitForJestExit(child)
+    stopLiveProcessGroups()
+
+    await expect(exited).resolves.toHaveProperty('interrupted', true)
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'does not take a process that another signal ended just before for one that mootant stopped',
+    async () => {
+      let child = start(`process.kill(process.pid, 'SIGTERM')`)
+      let exited = waitForJestExit(child)
+      child.prependOnceListener('exit', stopLiveProcessGroups)
+
+      await expect(exited).resolves.toMatchObject({
+        interrupted: false,
+        signal: 'SIGTERM',
+      })
+    },
+  )
 
   it.skipIf(process.platform === 'win32')(
     'stops what is left of the group when the process exits',
@@ -105,6 +130,7 @@ describe('waitForJestExit', { timeout: 30_000 }, () => {
 
     await expect(waitForJestExit(child)).resolves.toStrictEqual({
       how: 'exited with code 0',
+      interrupted: false,
       signal: null,
       code: 0,
     })

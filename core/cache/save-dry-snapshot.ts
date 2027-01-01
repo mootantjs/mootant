@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { ProjectTree } from '../../types/cache/project-tree'
 import type { DrySnapshot } from '../../types/cache/dry-snapshot'
 
+import { waitForSignals } from '../run/wait-for-signals'
 import { getDisplayPath } from '../run/get-display-path'
 import { compareCodeUnits } from '../compare-code-units'
 import { hashProjectTree } from './hash-project-tree'
@@ -19,7 +20,8 @@ import { hashFiles } from './hash-files'
  * run hashed before the test runner started. A tree that can no longer be read
  * is not saved either, with nothing to name. The file is written to a temporary
  * file and renamed, so a reader never sees half of it. Failures are ignored, as
- * a saved dry run only ever makes a run faster.
+ * a saved dry run only ever makes a run faster. A signal that comes before the
+ * rename leaves the saved one as it was.
  *
  * @param input - What to save, and where.
  * @param input.snapshot - Saved dry run of the run (`createDrySnapshot`), or
@@ -31,6 +33,7 @@ import { hashFiles } from './hash-files'
  *   left out.
  * @param input.file - Absolute path of the file (`getDrySnapshotPath`).
  * @param input.root - Project root.
+ * @param input.signal - Signal that interrupts the run.
  * @returns Null, or the end of a sentence that names a path that changed during
  *   the run, such as `logs was added during the run`.
  */
@@ -38,10 +41,11 @@ export async function saveDrySnapshot(input: {
   snapshot: DrySnapshot | null
   outputs: readonly string[]
   tree: ProjectTree | null
+  signal: AbortSignal
   file: string
   root: string
 }): Promise<string | null> {
-  let { snapshot, tree, file, root } = input
+  let { snapshot, signal, tree, file, root } = input
   if (snapshot === null || tree === null) {
     await remove(file)
     return null
@@ -51,18 +55,52 @@ export async function saveDrySnapshot(input: {
     root,
   )
   let changed = snapshot.files.find(([name, hash]) => hashes.get(name) !== hash)
-  if (changed !== undefined) {
+  if (changed !== undefined && !signal.aborted) {
     await remove(file)
     let display = getDisplayPath(changed[0], root)
     return `${display === '' ? 'the root of the project' : display} changed during the run`
   }
-  let after = await hashProjectTree(root, input.outputs)
+  let after = signal.aborted ? null : await hashProjectTree(root, input.outputs)
+  if (signal.aborted) {
+    return null
+  }
   if (after?.hash !== tree.hash) {
     await remove(file)
     return after === null ? null : describeChange(tree, after)
   }
-  await write(snapshot, file)
+  await write(snapshot, { signal, file })
   return null
+}
+
+/**
+ * Writes a saved dry run to a temporary file and renames it over the file, or
+ * removes both when that fails. An interrupt before the rename removes only the
+ * temporary file.
+ *
+ * @param snapshot - Saved dry run.
+ * @param target - Where to write it.
+ * @param target.signal - Signal that interrupts the run.
+ * @param target.file - Absolute path of the file.
+ */
+async function write(
+  snapshot: DrySnapshot,
+  target: { signal: AbortSignal; file: string },
+): Promise<void> {
+  let { signal, file } = target
+  let temporary = `${file}.${process.pid}.tmp`
+  try {
+    await mkdir(path.dirname(file), { recursive: true })
+    await writeFile(temporary, JSON.stringify(snapshot))
+    await waitForSignals()
+    if (signal.aborted) {
+      await remove(temporary)
+      return
+    }
+    await rename(temporary, file)
+  } catch {
+    await remove(temporary)
+    await remove(file)
+  }
 }
 
 /**
@@ -83,25 +121,6 @@ function describeChange(before: ProjectTree, after: ProjectTree): string {
   return after.entries.has(name) ?
       `${name} changed during the run`
     : `${name} was removed during the run`
-}
-
-/**
- * Writes a saved dry run to a temporary file and renames it over the file, or
- * removes both when that fails.
- *
- * @param snapshot - Saved dry run.
- * @param file - Absolute path of the file.
- */
-async function write(snapshot: DrySnapshot, file: string): Promise<void> {
-  let temporary = `${file}.${process.pid}.tmp`
-  try {
-    await mkdir(path.dirname(file), { recursive: true })
-    await writeFile(temporary, JSON.stringify(snapshot))
-    await rename(temporary, file)
-  } catch {
-    await remove(temporary)
-    await remove(file)
-  }
 }
 
 /**

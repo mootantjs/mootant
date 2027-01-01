@@ -354,6 +354,34 @@ describe('saveRunCache', () => {
     })
   })
 
+  it('saves nothing once the signal aborted, and a later call saves the same cache', async () => {
+    let controller = new AbortController()
+    let file = path.join(root, 'cache', 'run-v1.json')
+    let future = new Date(Date.now() + 10_000_000)
+    await rm(file, { force: true })
+    await utimes(path.join(root, 'b.test.ts'), 1, 1)
+    await utimes(path.join(root, 'extra.json'), future, future)
+    let input = {
+      started: Date.now() + 1,
+      cache: createCache(),
+      failed: false,
+      now: 2,
+      file,
+      root,
+    }
+    controller.abort()
+
+    await expect(
+      saveRunCache({ ...input, signal: controller.signal }),
+    ).resolves.toBeNull()
+    await expect(readFile(file, 'utf8')).rejects.toThrow('ENOENT')
+
+    await expect(saveRunCache(input)).resolves.toBeNull()
+    let { entries } = JSON.parse(await readFile(file, 'utf8')) as RunCacheFile
+
+    expect(Object.keys(entries)).toStrictEqual(['slot-a', 'slot-b'])
+  })
+
   it('saves nothing after errors or a change of the environment', async () => {
     await expect(save(Number.POSITIVE_INFINITY, true)).resolves.toStrictEqual({
       warning: expect.objectContaining({

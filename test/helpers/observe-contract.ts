@@ -140,6 +140,14 @@ interface ContractObservations {
   }>
 
   /**
+   * Facts of the units of each isolated run that came while it went on, in plan
+   * order, and those of its result.
+   */
+  'unit-facts'(): Promise<
+    { finished: IsolatedFacts[]; result: IsolatedFacts[] }[]
+  >
+
+  /**
    * Statuses of the mutants of `src/price.js`, by replacement, one of which
    * makes a test write a file that must be missing, take it away again, and
    * read the one that is there only when the write failed: of a run with the
@@ -170,6 +178,12 @@ interface ContractObservations {
    * lock in each run besides its dry run, which takes it once.
    */
   'file-lock'(): Promise<{ overlaps: string[]; held: boolean }>
+
+  /**
+   * Plan and result of each batch run, with the facts of its units that came
+   * while it went on.
+   */
+  'batch-facts'(): Promise<RecordedRun['record']['batches']>
 
   /**
    * How a run aborted while a unit loops forever ended and what it left.
@@ -481,13 +495,14 @@ export function observeContract(
   let fast = once(async () => {
     let { reference } = await main()
     let root = await copy(MAIN_TESTS)
+    let { adapter, record } = recordAdapter(setup.createAdapter())
     let both = await runBothWays(root, {
-      adapter: setup.createAdapter(),
       paths: MAIN_SOURCES,
       fast: true,
       reference,
+      adapter,
     })
-    return { ...both, root }
+    return { ...both, record, root }
   })
   let hang = once(async () =>
     run(
@@ -817,6 +832,13 @@ export function observeContract(
         root,
       })
     }),
+    'unit-facts': once(async () => {
+      let { record } = await main()
+      return record.isolated.map(({ finished, result }) => ({
+        result: result.units.toSorted((left, right) => left.unit - right.unit),
+        finished: finished.toSorted((left, right) => left.unit - right.unit),
+      }))
+    }),
     'parallel-units': once(async () => {
       let { reference } = await main()
       return runBothWays(await copy(MAIN_TESTS), {
@@ -839,6 +861,10 @@ export function observeContract(
     'hook-timeout': once(async () =>
       readHookFacts(await hooks(), 'src/delay.js | condition | false'),
     ),
+    'batch-facts': once(async () => {
+      let { record } = await fast()
+      return record.batches
+    }),
     verdicts: main,
     fast,
   }

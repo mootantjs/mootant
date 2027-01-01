@@ -50,7 +50,7 @@ describe('previewIsolatedUnit', () => {
       'end 0',
       { kind: 'verdicts', survived: 1, timeout: 0, killed: 2, error: 0 },
     ])
-    expect(state.live!.running).toBeNull()
+    expect(state.running).toBeNull()
     expect(state.live!.preview.size).toBe(0)
   })
 
@@ -167,7 +167,7 @@ describe('previewIsolatedUnit', () => {
     }
 
     previewIsolatedUnit(state, { unit: 0, facts })
-    state.live!.running = {
+    state.running = {
       requests: [
         {
           file: '/t/a.test.ts',
@@ -179,6 +179,7 @@ describe('previewIsolatedUnit', () => {
         },
       ],
       plan: { units: [] },
+      finished: [],
     }
     previewIsolatedUnit(state, { unit: 0 })
 

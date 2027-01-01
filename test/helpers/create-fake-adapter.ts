@@ -16,6 +16,8 @@ import type { BatchPlan } from '../../types/adapter/batch-plan'
 import type { TryFacts } from '../../types/adapter/try-facts'
 import type { DryFile } from '../../types/adapter/dry-file'
 
+import { splitBatchResult } from './split-batch-result'
+
 /**
  * Simulated project behind a fake adapter.
  */
@@ -38,6 +40,30 @@ export interface FakeWorld {
    * Changes what a dry run reports.
    */
   onDry?(result: DryRunResult, request: DryRunRequest): DryRunResult
+
+  /**
+   * Tells whether the unit of a test file in a batch run reports its final
+   * facts before the run ends; every unit does when omitted.
+   */
+  finishesBatch?(file: string, call: number): boolean
+
+  /**
+   * Called once the units of a batch run reported their final facts, before the
+   * run gives its result.
+   */
+  onBatchFacts?(call: number): Promise<void> | void
+
+  /**
+   * Called once the units of an isolated run reported their final facts, before
+   * the run gives its result.
+   */
+  onUnitFacts?(call: number): Promise<void> | void
+
+  /**
+   * Tells whether a unit of an isolated run reports its final facts before the
+   * run ends; every unit does when omitted.
+   */
+  finishes?(mutant: string, call: number): boolean
 
   /**
    * Texts the tests print in every dry run, each with the absolute path of its
@@ -106,6 +132,11 @@ export interface FakeWorld {
    * Tests in file order.
    */
   tests: FakeTest[]
+
+  /**
+   * Called as the session closes.
+   */
+  onClose?(): void
 
   /**
    * Test files the session runs at once; not reported when omitted.
@@ -415,8 +446,9 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
       }
       return Promise.resolve(world.onDry?.(result, request) ?? result)
     },
-    runBatch: plan => {
+    runBatch: async (plan, onUnitFacts) => {
       fake.calls.batch.push(plan)
+      let call = fake.calls.batch.length
       let result: BatchResult = {
         ...(world.cacheInputs && { inputs: [] }),
         hookErrors: [],
@@ -468,26 +500,48 @@ export function createFakeAdapter(world: FakeWorld): FakeAdapter {
           }
         }
       }
-      return Promise.resolve(
-        world.onBatch?.(result, plan, fake.calls.batch.length) ?? result,
+      let reported = world.onBatch?.(result, plan, call) ?? result
+      let parts = splitBatchResult(reported, plan.units.length)
+      let owners = new Map(
+        plan.units.flatMap((unit, index) =>
+          unit.tests.map(test => [test.id, parts[index]!] as const),
+        ),
       )
+      for (let late of reported.late) {
+        owners.get(late.test)?.late.push(late)
+      }
+      for (let [index, unit] of plan.units.entries()) {
+        if (world.finishesBatch?.(unit.file, call) !== false) {
+          onUnitFacts?.(parts[index]!)
+        }
+      }
+      await world.onBatchFacts?.(call)
+      return reported
     },
-    runIsolated: plan => {
+    runIsolated: async (plan, onUnitFacts) => {
       fake.calls.isolated.push(plan)
+      let call = fake.calls.isolated.length
       let result = { units: plan.units.map(runIsolatedUnit) }
-      let reported =
-        world.onIsolated?.(result, plan, fake.calls.isolated.length) ?? result
+      let reported = world.onIsolated?.(result, plan, call) ?? result
       let byUnit = new Map(reported.units.map(entry => [entry.unit, entry]))
       for (let unit of plan.units.keys()) {
         let facts = byUnit.get(unit)
         fake.context!.onUnitEnd?.(
           facts === undefined ? { unit } : { facts, unit },
         )
+        if (
+          facts !== undefined &&
+          world.finishes?.(plan.units[unit]!.mutant, call) !== false
+        ) {
+          onUnitFacts?.(facts)
+        }
       }
-      return Promise.resolve(reported)
+      await world.onUnitFacts?.(call)
+      return reported
     },
     close: () => {
       fake.closed += 1
+      world.onClose?.()
       if (world.closeError !== undefined) {
         return Promise.reject<Diagnostic[]>(world.closeError)
       }

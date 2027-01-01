@@ -17,11 +17,11 @@ import { countVerdicts } from './count-verdicts'
  * @param end - The unit that ended.
  */
 export function previewIsolatedUnit(state: RunState, end: UnitEnd): void {
-  let running = state.live?.running ?? null
-  if (running === null || end.facts === undefined) {
+  let { running, live } = state
+  if (running === null || live === null || end.facts === undefined) {
     return
   }
-  let { preview } = state.live!
+  let { preview } = live
   let unit = running.plan.units[end.unit]!
   let request = running.requests[end.unit]!
   let mutant = state.mutants.get(unit.mutant)!

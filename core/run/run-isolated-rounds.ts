@@ -1,5 +1,6 @@
 import type { IsolatedRequest, RunState } from '../../types/run/run-state'
 import type { AdapterSession } from '../../types/adapter/adapter-session'
+import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 
 import { applyIsolatedResult } from './apply-isolated-result'
 import { countVerdicts } from './count-verdicts'
@@ -29,7 +30,9 @@ import { countRun } from './count-run'
  * a timeout is confirmed once, or twice when the confirmation of a timer goes
  * over the hit limit, so the rounds end. While a round runs, its units count in
  * the live verdict counts as they end (`previewIsolatedUnit`), and every mutant
- * is counted again once its result is recorded (`countVerdicts`). With parallel
+ * is counted again once its result is recorded (`countVerdicts`). With a cache
+ * the state also keeps the final facts of the units that ended
+ * (`RunState.running`), as an interrupted round has no result. With parallel
  * units (`RunState.parallelUnits`) the units of one test file form no serial
  * chain in the estimate of a round.
  *
@@ -137,14 +140,18 @@ async function runRound(
     workers: state.workers,
     mutants: mutants.size,
   })
-  if (state.live !== null) {
-    state.live.running = { requests, plan }
-  }
-  let result = await session.runIsolated(plan)
-  if (state.live !== null) {
-    state.live.running = null
-    state.live.preview.clear()
-  }
+  let finished: IsolatedFacts[] = []
+  state.running = { requests, finished, plan }
+  let result = await session.runIsolated(
+    plan,
+    state.cache === null ?
+      undefined
+    : facts => {
+        finished.push(facts)
+      },
+  )
+  state.running = null
+  state.live?.preview.clear()
   let pending = applyIsolatedResult(state, { requests, plan }, result)
   countVerdicts(state)
   return pending

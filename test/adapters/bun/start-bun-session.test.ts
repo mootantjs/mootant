@@ -482,10 +482,16 @@ describe('startBunSession', () => {
       related: [],
       files: [],
     }
+    let onUnitFacts = vi.fn<() => void>()
     await session.dryRun(request)
+    await session.runIsolated({ units: [] }, onUnitFacts)
 
     expect(runDry).toHaveBeenCalledExactlyOnceWith(handle, request)
-    expect(runIsolated).toHaveBeenCalledExactlyOnceWith(handle, { units: [] })
+    expect(runIsolated).toHaveBeenLastCalledWith(
+      handle,
+      { units: [] },
+      onUnitFacts,
+    )
     expect(handle.context.onOutput).toBe(onOutput)
     expect(session).not.toHaveProperty('runBatch')
   })

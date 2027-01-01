@@ -73,12 +73,14 @@ interface Lingering {
  *
  * @param handle - Live session.
  * @param plan - Units to run.
+ * @param onUnitFacts - Takes the final facts of a unit as it ends, if given.
  * @returns Facts of the units that have them.
  * @throws The reason of the context's signal once it aborted.
  */
 export async function runIsolated(
   handle: BunHandle,
   plan: IsolatedPlan,
+  onUnitFacts?: (facts: IsolatedFacts) => void,
 ): Promise<IsolatedResult> {
   let { context, state } = handle
   let statics = new Set(
@@ -161,6 +163,9 @@ export async function runIsolated(
             state.odd.count += 1
           }
           context.onUnitEnd?.({ unit: index, ...(facts !== null && { facts }) })
+          if (facts !== null) {
+            onUnitFacts?.(facts)
+          }
           return facts
         },
         key: keys[index]!,

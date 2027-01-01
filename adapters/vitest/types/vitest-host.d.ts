@@ -48,6 +48,11 @@ export interface HostCall {
   files?: readonly SwitchedFile[]
 
   /**
+   * Whether the call of `runIsolated` or `runBatch` has an `onUnitFacts`.
+   */
+  unitFacts?: boolean
+
+  /**
    * Method to call.
    */
   method: HostMethod
@@ -64,6 +69,33 @@ export interface HostCall {
 
   /**
    * Number of the request, which its answer repeats.
+   */
+  id: number
+}
+
+/**
+ * Final facts of a unit of a running isolated or batch run, for its
+ * `onUnitFacts`.
+ */
+export interface HostUnitFacts {
+  /**
+   * The facts, as a result that tells of this unit alone, with the list of
+   * files written (`createListWriter`).
+   */
+  facts: ReadLists<WrittenList>
+
+  /**
+   * Kind of the message.
+   */
+  kind: 'unit-facts'
+
+  /**
+   * New paths of the written list.
+   */
+  paths: string[]
+
+  /**
+   * Number of the request of the run.
    */
   id: number
 }
@@ -124,6 +156,7 @@ export type HostMessage =
   | { stack: undefined | string; message: string; kind: 'failure'; id: number }
   | { file: string | null; kind: 'output'; text: string }
   | { kind: 'unit-end'; end?: UnitEnd }
+  | HostUnitFacts
   | HostAnswer
 
 /**

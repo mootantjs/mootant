@@ -1,10 +1,13 @@
 import type { Mock } from 'vitest'
 
 import { describe, expect, it, vi } from 'vitest'
+import { stat } from 'node:fs/promises'
 
 import type { AdapterSession } from '../../../types/adapter/adapter-session'
+import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { BatchResult } from '../../../types/adapter/batch-result'
 
+import { waitForSignals } from '../../../core/run/wait-for-signals'
 import { guardSession } from '../../../core/run/guard-session'
 
 /**
@@ -76,8 +79,14 @@ describe('guardSession', () => {
       diagnostics: [],
       workers: 3,
     })
-    expect(session.runIsolated).toHaveBeenCalledExactlyOnceWith({ units: [] })
-    expect(session.runBatch).toHaveBeenCalledExactlyOnceWith({ units: [] })
+    expect(session.runIsolated).toHaveBeenCalledExactlyOnceWith(
+      { units: [] },
+      undefined,
+    )
+    expect(session.runBatch).toHaveBeenCalledExactlyOnceWith(
+      { units: [] },
+      undefined,
+    )
     expect(session.close).toHaveBeenCalledExactlyOnceWith()
   })
 
@@ -155,6 +164,91 @@ describe('guardSession', () => {
       controller.signal.reason,
     )
     expect(ended).toBe(true)
+  })
+
+  /**
+   * Windows cannot send a signal to a process that listens for it.
+   */
+  it.skipIf(process.platform === 'win32')(
+    'drops what a call and a unit gave after a signal that Node did not handle yet',
+    async () => {
+      let controller = new AbortController()
+      let onUnitFacts = vi.fn<(facts: IsolatedFacts) => void>()
+      let facts = { unit: 0 } as IsolatedFacts
+      process.once('SIGHUP', () => {
+        controller.abort()
+      })
+      let guarded = guardSession(
+        createSession({
+          runIsolated: async (_plan, report) => {
+            await stat('.')
+            process.kill(process.pid, 'SIGHUP')
+            report!(facts)
+            return { units: [facts] }
+          },
+        }),
+        controller.signal,
+      )
+
+      await expect(
+        guarded.runIsolated({ units: [] }, onUnitFacts),
+      ).rejects.toThrow('This operation was aborted')
+      expect(onUnitFacts).not.toHaveBeenCalled()
+    },
+  )
+
+  it('hands on the facts of the units that ended before the signal, and no later ones', async () => {
+    let controller = new AbortController()
+    let onUnitFacts = vi.fn<(facts: IsolatedFacts) => void>()
+    let early = { unit: 0 } as IsolatedFacts
+    let guarded = guardSession(
+      createSession({
+        runIsolated: async (_plan, report) => {
+          report!(early)
+          await waitForSignals()
+          controller.abort()
+          report!({ unit: 1 } as IsolatedFacts)
+          await waitForSignals()
+          return { units: [] }
+        },
+      }),
+      controller.signal,
+    )
+
+    await expect(
+      guarded.runIsolated({ units: [] }, onUnitFacts),
+    ).rejects.toThrow('This operation was aborted')
+    expect(onUnitFacts.mock.calls).toStrictEqual([[early]])
+  })
+
+  it('hands on the facts of the units of a batch run that ended before the signal, and no later ones', async () => {
+    let controller = new AbortController()
+    let onUnitFacts = vi.fn<(facts: BatchResult) => void>()
+    let early: BatchResult = {
+      hookErrors: [],
+      incomplete: [],
+      tries: [],
+      late: [],
+    }
+    let guarded = guardSession(
+      createSession({
+        runBatch: async (_plan, report) => {
+          report!(early)
+          await waitForSignals()
+          controller.abort()
+          report!({ ...early })
+          await waitForSignals()
+          return early
+        },
+      }),
+      controller.signal,
+    )
+
+    await expect(guarded.runBatch!({ units: [] }, onUnitFacts)).rejects.toThrow(
+      'This operation was aborted',
+    )
+    expect(onUnitFacts.mock.calls).toStrictEqual([[early]])
+    expect(onUnitFacts.mock.calls[0]![0]).toBe(early)
   })
 
   it('rejects with the reason over the error of an interrupted call', async () => {

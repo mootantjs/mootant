@@ -6,6 +6,7 @@ import type { CachedInputs } from '../../types/cache/cached-inputs'
 import type { CacheEntry } from '../../types/cache/cache-entry'
 
 import { pruneCacheEntries } from './prune-cache-entries'
+import { waitForSignals } from '../run/wait-for-signals'
 import { CACHE_VERSION } from './cache-version'
 import { readRunCache } from './read-run-cache'
 
@@ -15,13 +16,17 @@ import { readRunCache } from './read-run-cache'
  * drops old entries and the inputs no entry names any more, and writes a
  * temporary file that replaces the cache file in one rename, so a reader never
  * sees half a file. Two runs at once may lose some of each other's entries,
- * never corrupt the file.
+ * never corrupt the file. A signal that comes before the rename leaves the
+ * cache file as it was.
  *
  * @param file - Absolute path of the cache file.
  * @param run - What the run wrote or reused.
  * @param run.entries - Entries by slot.
  * @param run.inputs - Inputs those entries name, by id.
- * @param now - Current time in milliseconds since the epoch.
+ * @param moment - When the file is written.
+ * @param moment.signal - Signal that keeps the file from being replaced, if
+ *   given.
+ * @param moment.now - Current time in milliseconds since the epoch.
  * @throws Error - When the file cannot be written; the temporary file is
  *   removed first.
  */
@@ -31,7 +36,7 @@ export async function writeRunCache(
     inputs: ReadonlyMap<string, CachedInputs>
     entries: ReadonlyMap<string, CacheEntry>
   },
-  now: number,
+  moment: { signal?: AbortSignal; now: number },
 ): Promise<void> {
   let merged = await readRunCache(file)
   for (let [slot, entry] of run.entries) {
@@ -40,7 +45,7 @@ export async function writeRunCache(
   for (let [id, value] of run.inputs) {
     merged.inputs.set(id, value)
   }
-  let kept = pruneCacheEntries(merged.entries, now)
+  let kept = pruneCacheEntries(merged.entries, moment.now)
   let named = new Set([...kept.values()].map(entry => entry.inputs))
   let content: RunCacheFile = {
     inputs: Object.fromEntries(
@@ -53,7 +58,10 @@ export async function writeRunCache(
   try {
     await mkdir(path.dirname(file), { recursive: true })
     await writeFile(temporary, JSON.stringify(content))
-    await rename(temporary, file)
+    await waitForSignals()
+    await (moment.signal?.aborted === true ?
+      rm(temporary, { force: true })
+    : rename(temporary, file))
   } catch (error) {
     await rm(temporary, { force: true })
     throw error

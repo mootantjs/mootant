@@ -129,7 +129,12 @@ export async function startJestSession(
   let listed = listJestProjects({ root: realRoot, config })
   let files = await writeWorkerFiles(context.workDirectory)
   context.signal?.throwIfAborted()
-  let host = await startJestHost({ ...run, projects: listed.projects, files })
+  let host = await startJestHost({
+    projects: listed.projects,
+    signal: context.signal,
+    ...run,
+    files,
+  })
   let { globalConfig, projects } = readHostConfig({
     globalConfig: config.globalConfig,
     projects: listed.projects,
@@ -312,7 +317,8 @@ export async function startJestSession(
       })()
       return closing
     },
-    runIsolated: plan => raceDeath(runIsolated(handle, plan)),
+    runIsolated: (plan, onUnitFacts) =>
+      raceDeath(runIsolated(handle, plan, onUnitFacts)),
     dryRun: request => raceDeath(runDry(handle, request)),
     listTestFiles: () => listJestTestFiles(shared),
     workers: globalConfig.maxWorkers,

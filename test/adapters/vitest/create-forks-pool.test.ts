@@ -300,6 +300,36 @@ describe('createForksPool', () => {
     expect(workers[0]!.stop).not.toHaveBeenCalled()
   })
 
+  it('tells each time a worker answered Vitest, but not when it calls it, until the listener leaves', async () => {
+    let { workers, Worker } = createWorkerClass()
+    let pool = createForksPool(
+      { ForksPoolWorker: Worker, modules: MODULES },
+      new Map(),
+      true,
+    )
+    let listener = vi.fn<() => void>()
+    let leave = pool.onAnswer(listener)
+    pool.prepare(createSpecifications(2))
+    await startTask(pool)
+    await startTask(pool)
+    let [first, spare] = workers.map(worker => worker.child!)
+    let answer = { type: 'testfileFinished', [RESPONSE_FLAG]: true }
+    first!.emit('message', { m: 'onCollected', t: 'q' })
+    first!.emit('message', null)
+
+    expect(listener).not.toHaveBeenCalled()
+
+    first!.emit('message', answer)
+    spare!.emit('message', answer)
+
+    expect(listener).toHaveBeenCalledTimes(2)
+
+    leave()
+    first!.emit('message', { ...answer, type: 'stopped' })
+
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
+
   it('leaves an exit without a stop to Vitest', async () => {
     let { workers, Worker } = createWorkerClass()
     let worker = await startTask(

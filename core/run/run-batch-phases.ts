@@ -1,5 +1,10 @@
+import type {
+  RunningBatch,
+  PlannedTry,
+  RunState,
+} from '../../types/run/run-state'
 import type { BatchSession } from '../../types/adapter/adapter-session'
-import type { PlannedTry, RunState } from '../../types/run/run-state'
+import type { BatchResult } from '../../types/adapter/batch-result'
 import type { MutantState } from '../../types/run/mutant-state'
 import type { BatchPlan } from '../../types/adapter/batch-plan'
 import type { RunKind } from '../../types/run/run-kind'
@@ -79,12 +84,10 @@ export async function runBatchPhases(
       ...describeBatch(state, plan, 2),
       mutants: confirming.length,
     })
-    let missing = applyBatchResult(state, {
-      result: await session.runBatch(plan),
+    let { missing } = await executeBatch(session, state, {
       confirming: true,
       plan,
     })
-    countVerdicts(state)
     for (let { mutant } of missing) {
       routeIsolated(state, mutant, 'recovery')
     }
@@ -164,13 +167,45 @@ async function runBatchOnce(
     ...describeBatch(state, plan, 1),
     mutants: mutants.size,
   })
-  let result = await session.runBatch(plan)
-  for (let incomplete of result.incomplete) {
-    work.messages.set(plan.units[incomplete.unit]!.file, incomplete.message)
+  let { incomplete, missing } = await executeBatch(session, state, {
+    confirming: false,
+    plan,
+  })
+  for (let { message, unit } of incomplete) {
+    work.messages.set(plan.units[unit]!.file, message)
   }
-  let missing = applyBatchResult(state, { confirming: false, result, plan })
-  countVerdicts(state)
   return missing
+}
+
+/**
+ * Executes a batch plan, records its result and counts the verdicts. With a
+ * cache the state keeps the facts of the units that ended meanwhile
+ * (`RunState.runningBatch`), as an interrupted run has no result.
+ *
+ * @param session - Live test runner.
+ * @param state - State of the run, updated in place.
+ * @param run - Plan to execute and whether it confirms timeouts.
+ * @returns Tries that went missing and units that did not finish.
+ */
+async function executeBatch(
+  session: BatchSession,
+  state: RunState,
+  run: Pick<RunningBatch, 'confirming' | 'plan'>,
+): Promise<Pick<BatchResult, 'incomplete'> & { missing: PlannedTry[] }> {
+  let finished: BatchResult[] = []
+  state.runningBatch = { ...run, finished }
+  let result = await session.runBatch(
+    run.plan,
+    state.cache === null ?
+      undefined
+    : facts => {
+        finished.push(facts)
+      },
+  )
+  state.runningBatch = null
+  let missing = applyBatchResult(state, { ...run, result })
+  countVerdicts(state)
+  return { incomplete: result.incomplete, missing }
 }
 
 /**

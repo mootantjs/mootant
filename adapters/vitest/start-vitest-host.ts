@@ -12,6 +12,7 @@ import type {
 } from './types/vitest-host'
 import type { VitestAdapterOptions } from './types/vitest-adapter-options'
 import type { AdapterContext } from '../../types/adapter/adapter-context'
+import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { BatchSession } from '../../types/adapter/adapter-session'
 import type { SwitchedFile } from '../../types/adapter/switched-file'
 
@@ -45,6 +46,12 @@ const OUTPUT_LIMIT = 4000
  * Request that waits for its answer.
  */
 interface Waiting {
+  /**
+   * Takes the final facts of a unit, as a result that tells of this unit alone,
+   * if the core wants them.
+   */
+  onUnitFacts: ((facts: ReadLists<string[]>) => void) | undefined
+
   /**
    * Gives what the host answered.
    */
@@ -130,16 +137,20 @@ export async function startVitestHost(
    * Sends a request and waits for its answer.
    *
    * @param build - Builds the request with its number.
+   * @param onUnitFacts - Takes the result of each unit meanwhile, if given.
    * @returns What the host answered.
    */
-  function ask(build: (id: number) => HostRequest): Promise<unknown> {
+  function ask(
+    build: (id: number) => HostRequest,
+    onUnitFacts?: (facts: ReadLists<string[]>) => void,
+  ): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (failure !== null) {
         reject(new Error(failure))
         return
       }
       count += 1
-      waiting.set(count, { resolve, reject })
+      waiting.set(count, { onUnitFacts, resolve, reject })
       send(build(count))
     })
   }
@@ -148,11 +159,13 @@ export async function startVitestHost(
    *
    * @param method - Method to call.
    * @param value - Its argument.
+   * @param onUnitFacts - Takes the result of each unit meanwhile, if given.
    * @returns What the method gives.
    */
   async function call<Method extends HostMethod>(
     method: Method,
     value?: unknown,
+    onUnitFacts?: (facts: ReadLists<string[]>) => void,
   ): Promise<Awaited<ReturnType<NonNullable<BatchSession[Method]>>>> {
     let { files } = context
     let changed =
@@ -162,13 +175,17 @@ export async function startVitestHost(
     if (changed) {
       sent = [...files]
     }
-    return (await ask(id => ({
-      ...(changed && { files: sent }),
-      kind: 'call',
-      method,
-      value,
-      id,
-    }))) as Awaited<ReturnType<NonNullable<BatchSession[Method]>>>
+    return (await ask(
+      id => ({
+        ...(onUnitFacts !== undefined && { unitFacts: true }),
+        ...(changed && { files: sent }),
+        kind: 'call',
+        method,
+        value,
+        id,
+      }),
+      onUnitFacts,
+    )) as Awaited<ReturnType<NonNullable<BatchSession[Method]>>>
   }
   /**
    * Waits until the host ended, but not for something the project left running
@@ -184,6 +201,11 @@ export async function startVitestHost(
    */
   function receive(message: HostMessage | null): void {
     switch (message?.kind) {
+      case 'unit-facts': {
+        let facts = mapReadLists(message.facts, readPaths(message.paths))
+        waiting.get(message.id)?.onUnitFacts?.(facts)
+        break
+      }
       case 'unit-end':
         context.onUnitEnd?.(message.end)
         break
@@ -277,14 +299,28 @@ export async function startVitestHost(
   let closed: Promise<void> | null = null
   return {
     ...started,
+    runIsolated: (plan, onUnitFacts) =>
+      call(
+        'runIsolated',
+        plan,
+        onUnitFacts === undefined ? undefined : (
+          ({ units }) => {
+            onUnitFacts(units![0] as IsolatedFacts)
+          }
+        ),
+      ),
+    runBatch: (plan, onUnitFacts) =>
+      call(
+        'runBatch',
+        plan,
+        onUnitFacts as ((facts: ReadLists<string[]>) => void) | undefined,
+      ),
     close: () => {
       closed ??= closeHost()
       return closed
     },
-    runIsolated: plan => call('runIsolated', plan),
     dryRun: request => call('dryRun', request),
     listTestFiles: () => call('listTestFiles'),
-    runBatch: plan => call('runBatch', plan),
     cacheInputs: () => call('cacheInputs'),
   }
 }

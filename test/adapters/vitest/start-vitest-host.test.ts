@@ -15,8 +15,10 @@ import path from 'node:path'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
 import type { DryRunRequest } from '../../../types/adapter/dry-run-request'
+import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { IsolatedPlan } from '../../../types/adapter/isolated-plan'
 import type { SwitchedFile } from '../../../types/adapter/switched-file'
+import type { BatchResult } from '../../../types/adapter/batch-result'
 import type { BatchPlan } from '../../../types/adapter/batch-plan'
 import type { UnitEnd } from '../../../types/adapter/unit-end'
 
@@ -213,6 +215,61 @@ describe('startVitestHost', () => {
     expect(isolated.units[0]!.inputs!.dependencies).toBe(
       dry.files[0]!.dependencies,
     )
+  })
+
+  it('hands on the facts of the units of the running isolated run only', async () => {
+    setScript(`
+      if (request.method === 'runIsolated') {
+        let units = [{ unit: 0, inputs: { dependencies: [0] } }]
+        let message = { kind: 'unit-facts', facts: { units }, paths: ['a.ts'] }
+        process.send({ ...message, id: request.unitFacts ? request.id : 99 })
+        units = [{ unit: 0, inputs: { dependencies: 0 } }]
+        process.send({
+          kind: 'answer',
+          value: { units },
+          paths: [],
+          id: request.id,
+        })
+        return 1
+      }
+    `)
+    let final: IsolatedFacts[] = []
+    let session = await startVitestHost(createContext(), {})
+    let result = await session.runIsolated({ units: [] }, facts => {
+      final.push(facts)
+    })
+    await session.runIsolated({ units: [] })
+    await session.close()
+
+    expect(final).toStrictEqual(result.units)
+    expect(final[0]!.inputs!.dependencies).toStrictEqual(['a.ts'])
+  })
+
+  it('hands on the facts of the units of the running batch run', async () => {
+    setScript(`
+      if (request.method === 'runBatch') {
+        let message = { kind: 'unit-facts', paths: ['a.ts'], id: request.id }
+        let inputs = [{ unit: 0, dependencies: [0] }]
+        process.send({ ...message, facts: { inputs, tries: [] } })
+        inputs = [{ unit: 0, dependencies: 0 }]
+        process.send({
+          value: { inputs, tries: [] },
+          kind: 'answer',
+          id: request.id,
+          paths: [],
+        })
+        return 1
+      }
+    `)
+    let final: BatchResult[] = []
+    let session = await startVitestHost(createContext(), {})
+    let result = await session.runBatch({ units: [] }, facts => {
+      final.push(facts)
+    })
+    await session.close()
+
+    expect(final).toStrictEqual([result])
+    expect(final[0]!.inputs![0]!.dependencies).toStrictEqual(['a.ts'])
   })
 
   it('calls the callbacks of the context and ignores messages of the project', async () => {

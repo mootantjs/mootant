@@ -217,13 +217,13 @@ export async function startVitestSession(
       Promise.resolve(
         getCacheInputs(vitest, state.environment, nodeEnvironment),
       ),
+    runIsolated: (plan, onUnitFacts) => runIsolated(handle, plan, onUnitFacts),
     close: () => {
       closed ??= closeVitest()
       return closed
     },
-    runIsolated: plan => runIsolated(handle, plan),
+    runBatch: (plan, onUnitFacts) => runBatch(handle, plan, onUnitFacts),
     dryRun: request => runDry(handle, request),
-    runBatch: plan => runBatch(handle, plan),
     workers: vitest.config.maxWorkers,
     diagnostics: state.diagnostics,
     version: vitest.version,

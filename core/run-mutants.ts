@@ -29,6 +29,7 @@ import { resolveRunSettings } from './config/resolve-run-settings'
 import { getPackageDirectory } from './run/get-package-directory'
 import { createWorkDirectory } from './run/create-work-directory'
 import { previewIsolatedUnit } from './run/preview-isolated-unit'
+import { recordFinishedUnits } from './run/record-finished-units'
 import { getDrySnapshotKey } from './cache/get-dry-snapshot-key'
 import { resolveMutantIds } from './identity/resolve-mutant-ids'
 import { createDrySnapshot } from './cache/create-dry-snapshot'
@@ -60,6 +61,7 @@ import { readRunCache } from './cache/read-run-cache'
 import { getCachePath } from './cache/get-cache-path'
 import { countVerdicts } from './run/count-verdicts'
 import { decideResults } from './run/decide-results'
+import { untilAborted } from './run/until-aborted'
 import { guardSession } from './run/guard-session'
 import { getHtmlPath } from './run/get-html-path'
 import { runDryPhase } from './run/run-dry-phase'
@@ -106,12 +108,14 @@ interface RunMutantsOptions {
   /**
    * Interrupts the run once aborted, such as on a signal to the command line:
    * no further run of the test runner starts, the adapter stops the running one
-   * (`AdapterContext.signal`), what that run gave is dropped, the session
-   * closes, the work directory is removed and the run rejects with the signal's
-   * reason. A signal that comes after the last run of the test runner ended
-   * lets the run end as without it, saving its cache, unless the types of its
-   * survivors are still to be checked: the check stops and the run rejects with
-   * the signal's reason (`checkSurvivorTypes`).
+   * (`AdapterContext.signal`), what the units it stopped gave is dropped, the
+   * session closes, the work directory is removed and the run rejects with the
+   * signal's reason. Last, unless the cache is off, the verdicts that were
+   * final before are saved, so the next run tests only the rest. A signal that
+   * comes once the verdicts are saved lets the run end as without it, unless
+   * the types of its survivors are still to be checked: the check stops and the
+   * run rejects with the signal's reason (`checkSurvivorTypes`). Once aborted,
+   * the run does not save its dry run.
    */
   signal?: AbortSignal
 
@@ -241,6 +245,29 @@ interface DrySnapshots {
 }
 
 /**
+ * What the phases of a run share with the run as they go on.
+ */
+interface LivePhases {
+  /**
+   * Saves the evidence an interrupted run has, given what the close of its
+   * session told, or null before the run has a cache and without one.
+   */
+  save: ((closing: readonly Diagnostic[]) => Promise<void>) | null
+
+  /**
+   * What the close of the session of an interrupted run told, or null while no
+   * signal ended the phases and when the session failed to close.
+   */
+  closing: Diagnostic[] | null
+
+  /**
+   * State of the run once it exists, so the units that end count in the live
+   * verdict counts.
+   */
+  state: RunState | null
+}
+
+/**
  * What the phases of a run give back.
  */
 interface Executed {
@@ -286,25 +313,33 @@ interface Executed {
  * survivors in TypeScript files of a project with `tsconfig.json` are checked
  * with the project's TypeScript, and those whose mutant adds a type error end
  * with `CompileError` (`checkSurvivorTypes`), never cached, in replayed runs
- * too; its time joins the total. Unless the cache is off, in fast mode, with
- * `--since` or `--mutant`, or with an adapter that cannot tell its settings
- * before it starts (`hashAdapterSettings`), a run first tries to decide its
- * mutants from the dry run an earlier run saved and cached verdicts, without
- * starting the test runner (`replayDrySnapshot`); a run that starts it hashes
- * everything under the project root first, and once its session closed with
- * nothing to tell, saves its own dry run, leaving out its work directory, which
- * may lie in the project, or removes the saved one when it cannot be replayed
- * (`saveDrySnapshot`), with a note that names a path that changed during the
- * run; the time it takes counts in the isolated phase. With parallel units, an
- * adapter that runs them may run the isolated units of one test file at the
- * same time, and their verdicts are cached apart from those of other runs; an
- * adapter that cannot runs them one after another, with a note. Once the signal
- * of the options aborts, nothing more starts: a signal while the mutants are
- * listed or a saved dry run is checked starts no test runner, and the session
- * asks nothing more of a started one (`guardSession`), whose adapter stops what
- * runs; the session still closes and the work directory is still removed. When
- * the session fails to close, a failed run still throws its own error; any
- * other run, an interrupted one too, throws the error of the close.
+ * too; its time joins the total. The dry run is saved after that. Unless the
+ * cache is off, in fast mode, with `--since` or `--mutant`, or with an adapter
+ * that cannot tell its settings before it starts (`hashAdapterSettings`), a run
+ * first tries to decide its mutants from the dry run an earlier run saved and
+ * cached verdicts, without starting the test runner (`replayDrySnapshot`); a
+ * run that starts it hashes everything under the project root first, and once
+ * its session closed with nothing to tell, saves its own dry run, leaving out
+ * its work directory, which may lie in the project, or removes the saved one
+ * when it cannot be replayed (`saveDrySnapshot`), with a note that names a path
+ * that changed during the run; the time it takes counts in the isolated phase.
+ * With parallel units, an adapter that runs them may run the isolated units of
+ * one test file at the same time, and their verdicts are cached apart from
+ * those of other runs; an adapter that cannot runs them one after another, with
+ * a note. Once the signal of the options aborts, nothing more starts: a signal
+ * while the mutants are listed or a saved dry run is checked starts no test
+ * runner, and the session asks nothing more of a started one (`guardSession`),
+ * whose adapter stops what runs; the session still closes and the work
+ * directory is still removed. Only then, so the cleanup never waits for it, the
+ * evidence from before the signal is saved, by the checks of a run that went
+ * through (`saveRunCache`): that of the runs of the test runner that ended, and
+ * of the units of the interrupted run whose facts were final
+ * (`recordFinishedUnits`). What the interrupt stopped is never in it, nor is a
+ * kill or a timeout that waits for its confirmation (`recordIsolatedUnit`). An
+ * error that the close of the session tells counts as one of the run, which
+ * then saves nothing. When the session fails to close, a failed run still
+ * throws its own error; any other run, an interrupted one too, throws the error
+ * of the close, and an interrupted one saves nothing.
  *
  * @param options - Paths, configuration, adapters and run settings.
  * @returns Verdicts, diagnostics and timings, before they are formatted.
@@ -487,6 +522,7 @@ export async function runMutants(
     adapter,
     options,
     started,
+    signal,
     files,
     since,
     setup,
@@ -516,9 +552,9 @@ export async function runMutants(
   }
   signal.throwIfAborted()
   let work = await createWorkDirectory()
+  let live: LivePhases = { closing: null, state: null, save: null }
   try {
     let switched: SwitchedFile[] = []
-    let live: { state: RunState | null } = { state: null }
     /**
      * Asked in the same step as the start, so nothing can change the settings
      * between the two.
@@ -569,7 +605,10 @@ export async function runMutants(
       })
     } catch (error) {
       try {
-        await opened.close()
+        let closing = await closeSession(opened)
+        if (signal.aborted && error === signal.reason) {
+          live.closing = closing
+        }
       } catch (closeError) {
         if (error === signal.reason) {
           throw closeError
@@ -577,16 +616,20 @@ export async function runMutants(
       }
       throw error
     }
-    let late: unknown = await opened.close()
-    let closing = Array.isArray(late) ? (late as Diagnostic[]) : null
+    let closing = await closeSession(opened)
     let { result } = executed
-    if (snapshots !== null) {
+    result = await checkTypes({
+      ...result,
+      diagnostics: [...result.diagnostics, ...closing],
+    })
+    if (snapshots !== null && !signal.aborted) {
       let saving = performance.now()
       let change = await saveDrySnapshot({
-        snapshot: (closing?.length ?? 0) === 0 ? executed.snapshot : null,
+        snapshot: closing.length === 0 ? executed.snapshot : null,
         outputs: [...outputs, work.path],
         file: getDrySnapshotPath(root),
         tree: await snapshots.tree(),
+        signal,
         root,
       })
       let spent = performance.now() - saving
@@ -605,13 +648,10 @@ export async function runMutants(
         },
       }
     }
-    return await checkTypes(
-      closing === null ? result : (
-        { ...result, diagnostics: [...result.diagnostics, ...closing] }
-      ),
-    )
+    return result
   } finally {
     await work.remove()
+    await saveInterrupted(live)
   }
 }
 
@@ -621,6 +661,7 @@ export async function runMutants(
  * @param context - Session, switched file list, listing and settings.
  * @param context.diagnostics - Diagnostics of the listing.
  * @param context.session - Live test runner.
+ * @param context.signal - Signal that interrupts the run.
  * @param context.switched - Switched files given to the adapter, filled here.
  * @param context.adapter - Adapter of the session.
  * @param context.options - Options of the run.
@@ -643,8 +684,8 @@ export async function runMutants(
  * @param context.setup - Prepared configuration.
  * @param context.runSettings - Concurrency, threshold, try limits, incremental
  *   mode and whether the cache is on, resolved by `resolveRunSettings`.
- * @param context.live - Holder of the state of the run once it exists, so the
- *   units that end count in the live verdict counts.
+ * @param context.live - Holder of what `runMutants` needs while the phases go
+ *   on, filled here.
  * @param context.snapshots - How the run reuses and saves its dry run, or null
  *   for a run that does neither, such as one whose adapter started with other
  *   settings than it told before (`hashAdapterSettings`): the key would put its
@@ -661,7 +702,6 @@ export async function runMutants(
 async function execute(context: {
   runSettings: Omit<RunSettings, 'parallelUnits' | 'fast'>
   setup: Awaited<ReturnType<typeof prepareRun>>
-  live: { state: RunState | null }
   snapshots: DrySnapshots | null
   since: SinceRevision | null
   options: RunMutantsOptions
@@ -672,9 +712,11 @@ async function execute(context: {
   listed: FileMutants[]
   adapter: TestAdapter
   files: FileMutants[]
+  signal: AbortSignal
   html: string | null
   listedIds: string[]
   startedAt: number
+  live: LivePhases
   started: number
   fast: boolean
 }): Promise<Executed> {
@@ -839,6 +881,42 @@ async function execute(context: {
     state.live.outside = new Set(dryPhase.dry.outside)
   }
   context.live.state = state
+  let saving: Promise<Diagnostic | null> | null = null
+  /**
+   * Saves the evidence the cache of the run holds so far (`saveRunCache`),
+   * unless the run had error diagnostics by now. Only a run with a cache calls
+   * it.
+   *
+   * @param closing - What the close of the session told, if it closed.
+   * @returns The warning when nothing was saved, or null.
+   */
+  function save(
+    closing: readonly Diagnostic[] | null,
+  ): Promise<Diagnostic | null> {
+    return saveRunCache({
+      ...(closing === null && { signal: context.signal }),
+      failed: [
+        ...(closing ?? []),
+        ...diagnostics,
+        ...state.diagnostics,
+        ...context.files.flatMap(file => file.diagnostics),
+      ].some(diagnostic => diagnostic.severity === 'error'),
+      started: context.startedAt,
+      file: cachePath,
+      cache: cache!,
+      root,
+      now,
+    })
+  }
+  if (cache !== null) {
+    context.live.save = async closing => {
+      recordFinishedUnits(state)
+      await saving
+      if (cache.entries.size > 0) {
+        await save(closing)
+      }
+    }
+  }
   if (fast && analysis.unrepeatable.size > 0) {
     options.onProgress?.({ message: describeUnrepeatable(state), kind: 'note' })
   }
@@ -871,17 +949,14 @@ async function execute(context: {
   }
   let snapshot: DrySnapshot | null = null
   if (cache !== null) {
-    let skipped = await saveRunCache({
-      failed: [
-        ...diagnostics,
-        ...context.files.flatMap(file => file.diagnostics),
-      ].some(diagnostic => diagnostic.severity === 'error'),
-      started: context.startedAt,
-      file: cachePath,
-      cache,
-      root,
-      now,
-    })
+    saving = save(null)
+    /**
+     * An interrupt must not wait for the save to stop the test runner. A replay
+     * has none.
+     */
+    let skipped = await (replay === null ?
+      untilAborted(saving, context.signal)
+    : saving)
     if (skipped !== null) {
       diagnostics.push(skipped)
     } else if (
@@ -985,8 +1060,8 @@ async function replayDrySnapshot(
         }),
       },
       snapshots: { ...context.snapshots, replay: snapshot },
+      live: { closing: null, state: null, save: null },
       session: createSnapshotSession(snapshot),
-      live: { state: null },
       switched: [],
     })
     onProgress?.({
@@ -1161,4 +1236,31 @@ function reuseCachedVerdicts(state: RunState, fast: boolean): void {
       kind: 'note',
     })
   }
+}
+
+/**
+ * Closes the session of a run.
+ *
+ * @param session - Session the adapter started.
+ * @returns What the adapter tells of the stop of the test runner, if anything.
+ */
+async function closeSession(session: AdapterSession): Promise<Diagnostic[]> {
+  let told: unknown = await session.close()
+  return Array.isArray(told) ? (told as Diagnostic[]) : []
+}
+
+/**
+ * Saves the evidence of an interrupted run, if it has any. A failure, as of a
+ * check that cannot finish, saves nothing and leaves the cache file as it was:
+ * the run ends by its interrupt either way.
+ *
+ * @param live - What the phases of the run left.
+ */
+async function saveInterrupted(live: LivePhases): Promise<void> {
+  if (live.closing === null) {
+    return
+  }
+  try {
+    await live.save?.(live.closing)
+  } catch {}
 }

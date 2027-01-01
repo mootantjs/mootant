@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 
 import { stopGroupLeftovers } from '../shared/stop-group-leftovers'
+import { LIVE_PROCESS_GROUPS } from '../shared/live-process-groups'
 import { trackProcessGroup } from '../shared/track-process-group'
 
 /**
@@ -17,11 +18,14 @@ const CLOSE_GRACE = 300
  * (`stopGroupLeftovers`).
  *
  * @param child - The process, just started.
- * @returns How it ended, once its output closed or the grace passed. Never
- *   settles for a process that could not start.
+ * @returns How it ended, once its output closed or the grace passed, and
+ *   whether mootant stopped it on a signal (`stopLiveProcessGroups`), which
+ *   forgets the group and kills it. Never settles for a process that could not
+ *   start.
  */
 export function waitForJestExit(child: ChildProcess): Promise<{
   signal: NodeJS.Signals | null
+  interrupted: boolean
   code: number | null
   how: string
 }> {
@@ -30,6 +34,9 @@ export function waitForJestExit(child: ChildProcess): Promise<{
     if (pid !== undefined) {
       let untrack = trackProcessGroup(pid)
       child.once('exit', (code, signal) => {
+        let interrupted =
+          !LIVE_PROCESS_GROUPS.has(pid) &&
+          (signal === 'SIGKILL' || process.platform === 'win32')
         stopGroupLeftovers(pid)
         untrack()
         let how =
@@ -39,11 +46,11 @@ export function waitForJestExit(child: ChildProcess): Promise<{
         let grace = setTimeout(() => {
           child.stdout?.destroy()
           child.stderr?.destroy()
-          resolve({ signal, code, how })
+          resolve({ interrupted, signal, code, how })
         }, CLOSE_GRACE)
         child.once('close', () => {
           clearTimeout(grace)
-          resolve({ signal, code, how })
+          resolve({ interrupted, signal, code, how })
         })
       })
     }

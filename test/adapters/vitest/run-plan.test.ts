@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { appendFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { setImmediate } from 'node:timers/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -114,7 +115,9 @@ describe('runPlan', () => {
     ]
 
     let facts = { unit: 1 } as IsolatedFacts
-    let describeUnit = vi.fn(() => facts)
+    let end = { unit: 1, facts }
+    let describeUnit = vi.fn(() => end)
+    let settle = vi.fn<(...given: unknown[]) => Promise<void>>()
     let read = { message: 'x', kind: 'late', mutant: null, test: 't' }
 
     let readRecords = expect.any(Function) as () => []
@@ -122,6 +125,7 @@ describe('runPlan', () => {
       describe: describeUnit,
       mode: 'isolated',
       concurrency: 2,
+      settle,
       units,
     })
 
@@ -166,28 +170,24 @@ describe('runPlan', () => {
     expect(describeUnit.mock.calls).toStrictEqual([
       [1, { records: [read], hung: null, pid: 13 }],
     ])
+    expect(settle.mock.calls).toStrictEqual([[end, [read]]])
     expect(onUnhandledError).toHaveBeenCalledTimes(2)
     expect(configs).toStrictEqual([{ maxWorkers: 4 }, { maxWorkers: 1 }])
   })
 
-  it('reports how long a batch unit marked done ran, if it tells', async () => {
+  it('ends once every unit marked done is settled, whose error it leaves to the read after the run', async () => {
     let hash = getFileHash('/a.test.ts', '')
     let onUnitEnd = vi.fn()
     let handle = {
       vitest: {
         runTestSpecifications: async () => {
           await Promise.all(
-            ['{"kind":"end","duration":40,"strays":[]}\n', ''].map(
-              async (records, index) => {
-                let name = `${hash}-${index}`
-                await writeFile(
-                  path.join(directory, 'out', `${name}.jsonl`),
-                  records,
-                )
-                await writeFile(path.join(directory, 'claim', name), '12')
-                await writeFile(path.join(directory, 'done', name), '')
-              },
-            ),
+            [0, 1].map(async index => {
+              let name = `${hash}-${index}`
+              await writeFile(path.join(directory, 'out', `${name}.jsonl`), '')
+              await writeFile(path.join(directory, 'claim', name), '12')
+              await writeFile(path.join(directory, 'done', name), '')
+            }),
           )
           return { unhandledErrors: [] }
         },
@@ -209,11 +209,23 @@ describe('runPlan', () => {
       tests: [],
     }
 
-    await runPlan(handle, { units: [unit, unit] as never, mode: 'batch' })
+    let settled: number[] = []
+    let { error } = await runPlan(handle, {
+      settle: async end => {
+        await setImmediate()
+        settled.push(end.unit)
+        throw new Error('broken')
+      },
+      describe: index => ({ duration: 40, unit: index }),
+      units: [unit, unit] as never,
+      mode: 'batch',
+    })
 
+    expect(error).toBeNull()
+    expect(settled).toStrictEqual([0, 1])
     expect(onUnitEnd.mock.calls).toStrictEqual([
       [{ duration: 40, unit: 0 }],
-      [{ unit: 1 }],
+      [{ duration: 40, unit: 1 }],
     ])
   })
 
@@ -230,9 +242,9 @@ describe('runPlan', () => {
       state: createVitestSessionState(),
     } as never
 
-    await expect(runPlan(handle, { mode: 'batch', units: [] })).rejects.toThrow(
-      'broken',
-    )
+    await expect(
+      runPlan(handle, { describe: vi.fn(), mode: 'batch', units: [] }),
+    ).rejects.toThrow('broken')
     expect(stop).toHaveBeenCalledExactlyOnceWith()
   })
 })

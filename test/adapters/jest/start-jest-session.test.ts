@@ -21,6 +21,7 @@ import type { AdapterContext } from '../../../types/adapter/adapter-context'
 import type { DryRunRequest } from '../../../types/adapter/dry-run-request'
 import type { JestHost } from '../../../adapters/jest/types/jest-host'
 
+import { stopLiveProcessGroups } from '../../../adapters/shared/stop-live-process-groups'
 import { writeWorkerSession } from '../../../adapters/jest/write-worker-session'
 import { writeWorkerFiles } from '../../../adapters/jest/write-worker-files'
 import { startJestSession } from '../../../adapters/jest/start-jest-session'
@@ -281,24 +282,65 @@ describe('startJestSession', { timeout: 60_000 }, () => {
       ])
     })
 
-    it('tells as it closes that global teardown failed, with what Jest wrote', async () => {
-      let root = await createProject(major)
-      await writeFile(
-        path.join(root, 'global-teardown.js'),
-        "module.exports = () => {\n  throw new Error('the database is gone')\n}\n",
-      )
-      let session = await start(root)
+    it.each([
+      { end: () => {}, when: 'ended' },
+      {
+        end: (controller: AbortController) => {
+          controller.abort()
+        },
+        when: 'was interrupted',
+      },
+    ])(
+      'tells as it closes that global teardown failed once the run $when, with what Jest wrote',
+      async ({ end }) => {
+        let root = await createProject(major)
+        await writeFile(
+          path.join(root, 'global-teardown.js'),
+          "module.exports = () => {\n  throw new Error('the database is gone')\n}\n",
+        )
+        let controller = new AbortController()
+        let session = await start(root, {
+          context: { signal: controller.signal },
+        })
+        end(controller)
 
-      await expect(session.close()).resolves.toStrictEqual([
-        expect.objectContaining({
-          message: expect.stringMatching(
-            /^Jest exited with code 1 in global teardown or the test sequencer, which fails a plain run of Jest too; its last output:\n[\s\S]*the database is gone/u,
-          ) as string,
-          code: 'teardown-failed',
-          severity: 'error',
-        }) as object,
-      ])
-    })
+        await expect(session.close()).resolves.toStrictEqual([
+          expect.objectContaining({
+            message: expect.stringMatching(
+              /^Jest exited with code 1 in global teardown or the test sequencer, which fails a plain run of Jest too; its last output:\n[\s\S]*the database is gone/u,
+            ) as string,
+            code: 'teardown-failed',
+            severity: 'error',
+          }) as object,
+        ])
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')(
+      'tells of a global teardown that a signal of its own ended in an interrupted run',
+      async () => {
+        let root = await createProject(major)
+        await writeFile(
+          path.join(root, 'global-teardown.js'),
+          "module.exports = () => {\n  process.kill(process.pid, 'SIGTERM')\n  return new Promise(() => {})\n}\n",
+        )
+        let controller = new AbortController()
+        let session = await start(root, {
+          context: { signal: controller.signal },
+        })
+        controller.abort()
+
+        await expect(session.close()).resolves.toStrictEqual([
+          expect.objectContaining({
+            message: expect.stringMatching(
+              /^Jest was stopped by SIGTERM in global teardown/u,
+            ) as string,
+            code: 'teardown-failed',
+            severity: 'error',
+          }) as object,
+        ])
+      },
+    )
 
     it('knows what every verdict depends on beyond what a test file reads once global setup ran, and tells workers what reads count', async () => {
       let root = await createProject(major)
@@ -1081,6 +1123,11 @@ describe('startJestSession', { timeout: 60_000 }, () => {
       )
       expect(isAlive(hostPid!)).toBe(true)
       expect(fork).toHaveBeenCalledTimes(2)
+
+      stopLiveProcessGroups()
+      await expect.poll(() => isAlive(hostPid!)).toBe(false)
+
+      await expect(session.close()).resolves.toStrictEqual([])
     })
 
     it('starts no Jest once the run is interrupted', async () => {

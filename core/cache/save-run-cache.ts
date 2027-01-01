@@ -25,7 +25,10 @@ import { hashFiles } from './hash-files'
  * test file are hashed now, and evidence that shares such inputs names one
  * stored copy of them. When the test files whose dependencies changed took all
  * the evidence with them, nothing is saved either, and the warning names the
- * first dependency that took some.
+ * first dependency that took some. Once the signal aborted, the session of the
+ * run closes, which may change files that are not hashed yet or tell of an
+ * error, so nothing is saved, up to the rename of the file (`writeRunCache`); a
+ * later call may then save the same cache.
  *
  * @param input - Cache of the run, where to save it and what happened.
  * @param input.cache - Lookups, entries and watched files of the run.
@@ -35,10 +38,12 @@ import { hashFiles } from './hash-files'
  * @param input.root - Project root, for the paths of messages and the hash of
  *   its names (`hashFiles`).
  * @param input.now - Current time in milliseconds since the epoch.
+ * @param input.signal - Signal of the run, while its session is open.
  * @returns A `cache-skipped` or `cache-write-failed` warning when nothing was
  *   saved, or null.
  */
 export async function saveRunCache(input: {
+  signal?: AbortSignal
   failed: boolean
   started: number
   cache: RunCache
@@ -119,7 +124,9 @@ export async function saveRunCache(input: {
   let hashes = await hashFiles(extra, root)
   let inputs = new Map(cache.inputs)
   for (let [slot, value] of cache.pending) {
+    let entry = cache.entries.get(slot)
     if (
+      entry === undefined ||
       value.files.some(
         dependency =>
           changed.has(dependency) || hashes.get(dependency) === UNKNOWN_HASH,
@@ -137,10 +144,13 @@ export async function saveRunCache(input: {
     }
     let id = createDigest(stored).slice(0, 32)
     inputs.set(id, stored)
-    cache.entries.set(slot, { ...cache.entries.get(slot)!, inputs: id })
+    cache.entries.set(slot, { ...entry, inputs: id })
+  }
+  if (input.signal?.aborted === true) {
+    return null
   }
   try {
-    await writeRunCache(file, { entries: cache.entries, inputs }, input.now)
+    await writeRunCache(file, { entries: cache.entries, inputs }, input)
   } catch (error) {
     return warn(
       'cache-write-failed',

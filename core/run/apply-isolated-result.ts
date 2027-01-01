@@ -7,8 +7,7 @@ import type { IsolatedResult } from '../../types/adapter/isolated-result'
 import type { MutantState } from '../../types/run/mutant-state'
 
 import { indexIsolatedFacts } from './index-isolated-facts'
-import { readIsolatedUnit } from './read-isolated-unit'
-import { getUnitEvidence } from './get-unit-evidence'
+import { recordIsolatedUnit } from './record-isolated-unit'
 import { getDisplayPath } from './get-display-path'
 import { decideEvidence } from './decide-evidence'
 
@@ -89,18 +88,11 @@ export function applyIsolatedResult(
       reportHang(state, unit)
     }
     touched.add(mutant)
-    let verdict = readIsolatedUnit(state, mutant, {
+    let { evidence, verdict } = recordIsolatedUnit(state, {
       facts: found,
       request,
       unit,
     })
-    let evidence = getUnitEvidence(verdict, request)
-    if (verdict !== null && evidence !== 'confirming') {
-      state.cache?.recordUnit(mutant, request.file, {
-        inputs: found.inputs,
-        verdict,
-      })
-    }
     mutant.survived ||= verdict === 'survived'
     mutant.evidence.set(request.file, evidence)
     if (evidence === 'none') {

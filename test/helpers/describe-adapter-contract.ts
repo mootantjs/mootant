@@ -1,8 +1,11 @@
 import { afterEach, afterAll, expect, it, vi } from 'vitest'
 import { isMainThread } from 'node:worker_threads'
 
+import type { IsolatedFacts } from '../../types/adapter/isolated-result'
 import type { TestAdapter } from '../../types/adapter/test-adapter'
+import type { RunInputs } from '../../types/adapter/run-inputs'
 
+import { splitBatchResult } from './split-batch-result'
 import { observeContract } from './observe-contract'
 import { describeMutant } from './describe-mutant'
 
@@ -266,6 +269,73 @@ let scenarios = [
       expect(shared).toBeGreaterThan(0)
     },
     title: 'shares the list of what a test file read among its units',
+  }),
+
+  /**
+   * `onUnitFacts` of `AdapterSession.runIsolated`: what an interrupted run
+   * saves to the cache comes from these facts, and it never holds a unit that
+   * cannot tell what it read, as after a crash. The result may name more that a
+   * unit read, as what units after it read.
+   */
+  defineScenario('unit-facts', {
+    check: observation => {
+      expect(observation).not.toStrictEqual([])
+      for (let { finished, result } of observation) {
+        let units = finished.map(facts => facts.unit)
+        let told = result.filter(facts => facts.inputs)
+        let ended = result.filter(facts => units.includes(facts.unit))
+
+        expect(finished.map(withoutInputs)).toStrictEqual(
+          ended.map(withoutInputs),
+        )
+        expect(
+          listDropped(
+            finished.map(facts => facts.inputs),
+            ended.map(facts => facts.inputs),
+          ),
+        ).toStrictEqual([])
+        expect(units).toStrictEqual(
+          expect.arrayContaining(told.map(facts => facts.unit)),
+        )
+      }
+    },
+    title:
+      'gives the facts of every unit that tells what it read before its run ends, as the result has them',
+  }),
+
+  /**
+   * `onUnitFacts` of `BatchSession.runBatch`: as for isolated units. The result
+   * may also have more late errors.
+   */
+  defineScenario('batch-facts', {
+    check: observation => {
+      expect(observation).not.toStrictEqual([])
+      for (let { finished, result, plan } of observation) {
+        let parts = splitBatchResult(result, plan.units.length)
+        let units = finished.map(({ tries }) => tries[0]!.unit)
+        let ended = units.map(unit => parts[unit]!)
+
+        expect(
+          finished.map(facts => ({ ...facts, inputs: [], late: [] })),
+        ).toStrictEqual(ended.map(facts => ({ ...facts, inputs: [] })))
+        expect(result.late).toStrictEqual(
+          expect.arrayContaining(finished.flatMap(({ late }) => late)),
+        )
+        expect(
+          listDropped(
+            finished.map(facts => facts.inputs?.[0]),
+            ended.map(facts => facts.inputs?.[0]),
+          ),
+        ).toStrictEqual([])
+        expect(units).toStrictEqual([...new Set(units)])
+        expect(units).toStrictEqual(
+          expect.arrayContaining(result.inputs!.map(entry => entry.unit)),
+        )
+      }
+    },
+    title:
+      'gives the facts of every batch unit that tells what it read before its run ends, as the result has them',
+    applies: ({ adapter }) => adapter.batch,
   }),
 
   /**
@@ -645,4 +715,46 @@ function checkAgreement(
       .filter(entry => entry.status !== 'Killed' && entry.status !== 'Survived')
       .map(entry => `${describeMutant(entry)}: ${entry.status}`),
   ).toStrictEqual([])
+}
+
+/**
+ * Lists what units read by the facts that came before their run ended, but not
+ * by its result.
+ *
+ * @param early - Inputs of units that came before the run ended, if known.
+ * @param final - Inputs of the same units in the result.
+ * @returns Paths and names, each with the position of its unit.
+ */
+function listDropped(
+  early: readonly (RunInputs | undefined | null)[],
+  final: readonly (RunInputs | undefined | null)[],
+): string[] {
+  return early.flatMap((inputs, index) => {
+    let kept = new Set(listInputs(final[index]))
+    return listInputs(inputs)
+      .filter(name => !kept.has(name))
+      .map(name => `${index} ${name}`)
+  })
+}
+
+/**
+ * Replaces what a unit read by whether its facts tell it.
+ *
+ * @param facts - Facts of the unit.
+ * @returns The other facts as they are.
+ */
+function withoutInputs(
+  facts: IsolatedFacts,
+): Omit<IsolatedFacts, 'inputs'> & { inputs: boolean } {
+  return { ...facts, inputs: Boolean(facts.inputs) }
+}
+
+/**
+ * Lists all that a unit read.
+ *
+ * @param inputs - Inputs of the unit, if known.
+ * @returns Paths of files and names of variables and values.
+ */
+function listInputs(inputs: RunInputs | undefined | null): string[] {
+  return [...(inputs?.dependencies ?? []), ...(inputs?.environment ?? [])]
 }

@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import type {
+  VitestHeartbeat,
+  VitestOutRecord,
+} from '../../../adapters/vitest/types/vitest-worker'
 import type { VitestHandle } from '../../../adapters/vitest/types/vitest-session-state'
-import type { VitestHeartbeat } from '../../../adapters/vitest/types/vitest-worker'
+import type { BatchResult } from '../../../types/adapter/batch-result'
 
+import { readUnitInputs } from '../../../adapters/vitest/read-unit-inputs'
 import { createUnitOutcome } from '../../helpers/create-unit-outcome'
 import { createTryFacts } from '../../helpers/create-try-facts'
 import { runBatch } from '../../../adapters/vitest/run-batch'
@@ -20,11 +25,11 @@ vi.mock(import('../../../adapters/vitest/read-unit-inputs'), () => ({
       reported?: { dependencies: string[] | null; environment: string[] },
     ) =>
       Promise.resolve(
-        reported!.dependencies === null ?
+        reported === undefined || reported.dependencies === null ?
           null
         : {
-            dependencies: reported!.dependencies,
-            environment: reported!.environment,
+            dependencies: reported.dependencies,
+            environment: reported.environment,
           },
       ),
   ),
@@ -103,7 +108,12 @@ describe('runBatch', () => {
 
     expect(runPlan).toHaveBeenCalledWith(
       {},
-      { concurrency: 2, mode: 'batch', units: [] },
+      {
+        describe: expect.any(Function) as () => never,
+        concurrency: 2,
+        mode: 'batch',
+        units: [],
+      },
     )
     expect(result.tries).toStrictEqual([
       { ...tries[0], unit: 0 },
@@ -149,6 +159,57 @@ describe('runBatch', () => {
     expect(result.incomplete[3]!.message).toBe(
       'The worker stopped without reporting.',
     )
+  })
+
+  it('hands on the facts of a unit as it ends, as the result has them, and reads once what it read', async () => {
+    let tries = [
+      createTryFacts({ test: 't' }),
+      createTryFacts({ failed: true, mutant: 'm', test: 't' }),
+      createTryFacts({ test: 't' }),
+    ]
+    let records: VitestOutRecord[] = [
+      { kind: 'test', name: 't', line: 1, tries },
+      { message: 'late', kind: 'late', mutant: 'm', test: 't' },
+      { ...end, hookError: 'afterAll boom' },
+    ]
+    let handed: BatchResult[] = []
+    let described: unknown[] = []
+    vi.mocked(runPlan).mockImplementation(async (_handle, plan) => {
+      let ended = { hung: null, records, pid: 1 }
+      described.push(
+        plan.describe(1, ended),
+        plan.describe(0, { ...ended, records: [] }),
+      )
+      await plan.settle!(plan.describe(1, ended), records)
+      return {
+        units: [createUnitOutcome([]), createUnitOutcome(records)],
+        error: null,
+      }
+    })
+    vi.mocked(readUnitInputs).mockClear()
+    let result = await runBatch({} as VitestHandle, { units: [] }, facts => {
+      handed.push(facts)
+    })
+
+    expect(described).toStrictEqual([{ duration: 2, unit: 1 }, { unit: 0 }])
+    expect(handed).toStrictEqual([
+      {
+        ...result,
+        incomplete: result.incomplete.filter(({ unit }) => unit === 1),
+      },
+    ])
+    expect(handed[0]).toStrictEqual({
+      inputs: [
+        { dependencies: ['/p/a.test.ts'], environment: ['MODE'], unit: 1 },
+      ],
+      hookErrors: [{ message: 'afterAll boom', unit: 1 }],
+      late: [{ message: 'late', mutant: 'm', test: 't' }],
+      tries: tries.map(facts => ({ ...facts, unit: 1 })),
+      incomplete: [],
+    })
+    expect(
+      vi.mocked(readUnitInputs).mock.calls.filter(([, , given]) => given),
+    ).toHaveLength(1)
   })
 
   it('names the run error of a crashed unit', async () => {

@@ -285,9 +285,9 @@ export async function startNodeTestSession(
       handle.groups.clear()
       return Promise.resolve()
     },
+    runIsolated: (plan, onUnitFacts) => runIsolated(handle, plan, onUnitFacts),
     cacheInputs: () => Promise.resolve({ ...inputs, searched }),
     listTestFiles: () => Promise.resolve([...files, ...setup]),
-    runIsolated: plan => runIsolated(handle, plan),
     dryRun: request => runDry(handle, request),
     version: runtime.version.slice(1),
     workers: handle.workers,

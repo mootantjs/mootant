@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { setImmediate as nextTurn } from 'node:timers/promises'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,6 +8,7 @@ import path from 'node:path'
 import type { JestTimedRecord } from '../../../adapters/jest/types/jest-timed-record'
 import type { UnitOutcome } from '../../../adapters/jest/types/unit-outcome'
 import type { JestProject } from '../../../adapters/jest/types/jest-project'
+import type { IsolatedFacts } from '../../../types/adapter/isolated-result'
 import type { JestHandle } from '../../../adapters/jest/types/jest-handle'
 import type { WorkerPool } from '../../../adapters/jest/types/worker-pool'
 import type { WorkerSlot } from '../../../adapters/jest/types/worker-slot'
@@ -528,6 +530,21 @@ describe('runIsolated', () => {
       }
     }
 
+    /**
+     * Lists the units that depend on `/p/late/.babelrc`.
+     *
+     * @param units - Facts of the units.
+     * @returns Their indexes, sorted.
+     */
+    function listLateReaders(units: readonly IsolatedFacts[]): number[] {
+      return units
+        .filter(({ inputs }) =>
+          inputs!.dependencies.includes('/p/late/.babelrc'),
+        )
+        .map(({ unit }) => unit)
+        .toSorted((left, right) => left - right)
+    }
+
     it('join what every unit of the plan depended on, as a warm worker transforms a module once', async () => {
       let handle = createHandle()
       handle.state.transforms.add('/p/babel.config.js')
@@ -600,6 +617,50 @@ describe('runIsolated', () => {
 
       expect(result.units.map(unit => unit.unit)).toStrictEqual([1])
       expect(result.units[0]!.inputs!.dependencies).toContain('/p/lib/.babelrc')
+    })
+
+    it('are in the facts of a chain that ended, which wait for the units that ran on other workers then, but for no later ones, which only the result counts', async () => {
+      let gates = new Map(
+        ['m2', 'm3'].map(mutant => [mutant, Promise.withResolvers<null>()]),
+      )
+      let final: IsolatedFacts[] = []
+      let run = vi.mocked(runOnWorker).getMockImplementation()!
+      vi.mocked(runOnWorker).mockImplementation(async (pool, slot, input) => {
+        await gates.get(input.unit.mutant ?? '')?.promise
+        return run(pool, slot, input)
+      })
+      attempts.set('m2', [createTransformed(['/p/lib/.babelrc'])])
+      attempts.set('m3', [createTransformed(['/p/late/.babelrc'])])
+      let running = runIsolated(
+        createHandle({ pool: createPool(2) }),
+        {
+          units: [
+            createUnit(),
+            createUnit({ mutant: 'm2', file: other }),
+            createUnit({ mutant: 'm3', file: other }),
+          ],
+        },
+        facts => {
+          final.push(facts)
+        },
+      )
+      await nextTurn()
+
+      expect(log).toStrictEqual(['drain', 'm1'])
+      expect(final).toStrictEqual([])
+
+      gates.get('m2')!.resolve(null)
+      await nextTurn()
+
+      expect(log).toStrictEqual(['drain', 'm1', 'm2'])
+      expect(final.map(facts => facts.unit)).toStrictEqual([0])
+      expect(final[0]!.inputs!.dependencies).toContain('/p/lib/.babelrc')
+
+      gates.get('m3')!.resolve(null)
+      let result = await running
+
+      expect(listLateReaders(final)).toStrictEqual([1, 2])
+      expect(listLateReaders(result.units)).toStrictEqual([0, 1, 2])
     })
 
     it('give no inputs to a unit whose worker could not see every read', async () => {
@@ -819,9 +880,7 @@ describe('runIsolated', () => {
       vi.mocked(runOnWorker).mockImplementation(async () => {
         running += 1
         most = Math.max(most, running)
-        await new Promise(resolve => {
-          setImmediate(resolve)
-        })
+        await nextTurn()
         running -= 1
         return createPass()
       })
@@ -895,9 +954,7 @@ describe('runIsolated', () => {
       vi.mocked(runOnWorker).mockImplementation(async (_pool, _slot, input) => {
         overlaps += Number(running.has(input.unit.file))
         running.add(input.unit.file)
-        await new Promise(resolve => {
-          setImmediate(resolve)
-        })
+        await nextTurn()
         running.delete(input.unit.file)
         return createPass()
       })
@@ -1113,9 +1170,7 @@ describe('runIsolated', () => {
           ),
         )
         let outcome = await run(pool, slot, input)
-        await new Promise(resolve => {
-          setImmediate(resolve)
-        })
+        await nextTurn()
         running.splice(running.indexOf(testFile), 1)
         return outcome
       })
@@ -1123,11 +1178,20 @@ describe('runIsolated', () => {
 
     it('run the units of one file on every slot, each on a new worker, with the index they have in the plan', async () => {
       attempts.set('m2', [createKill()])
-      let result = await runIsolated(createParallelHandle(), {
-        units: ['m1', 'm2', 'm3', 'm4', 'm5'].map(mutant =>
-          createUnit({ mutant }),
-        ),
-      })
+      let final: IsolatedFacts[] = []
+      let result = await runIsolated(
+        createParallelHandle(),
+        {
+          units: ['m1', 'm2', 'm3', 'm4', 'm5'].map(mutant =>
+            createUnit({ mutant }),
+          ),
+        },
+        facts => {
+          final.push(facts)
+        },
+      )
+
+      expect(final).toStrictEqual(result.units)
 
       expect(most.get(file)).toBe(2)
       expect(sent.every(({ clean }) => clean)).toBe(true)
@@ -1522,14 +1586,25 @@ describe('runIsolated', () => {
       attempts.set('killed', [createKill()])
       attempts.set('elsewhere', [createKill()])
       checks.set(file, [createKill('warm state'), createPass()])
-      let result = await runIsolated(handle, {
-        units: [
-          createUnit({ mutant: 'killed' }),
-          createUnit({ mutant: 'retried' }),
-          createUnit({ mutant: 'passed' }),
-          createUnit({ mutant: 'elsewhere', file: other }),
-        ],
-      })
+      let final: number[] = []
+      let result = await runIsolated(
+        handle,
+        {
+          units: [
+            createUnit({ mutant: 'killed' }),
+            createUnit({ mutant: 'retried' }),
+            createUnit({ mutant: 'passed' }),
+            createUnit({ mutant: 'elsewhere', file: other }),
+          ],
+        },
+        facts => {
+          final.push(facts.unit)
+        },
+      )
+
+      expect(final.toSorted((left, right) => left - right)).toStrictEqual([
+        1, 3,
+      ])
 
       expect(log).toStrictEqual([
         'drain',

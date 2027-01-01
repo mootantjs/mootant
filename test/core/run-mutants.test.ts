@@ -19,8 +19,8 @@ import {
   it,
   vi,
 } from 'vitest'
+import { writeFileSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -44,7 +44,9 @@ import { saveDrySnapshot } from '../../core/cache/save-dry-snapshot'
 import { hashProjectTree } from '../../core/cache/hash-project-tree'
 import { readChangedLines } from '../../core/git/read-changed-lines'
 import { createFakeAdapter } from '../helpers/create-fake-adapter'
+import { waitForSignals } from '../../core/run/wait-for-signals'
 import { locatePackage } from '../../core/files/locate-package'
+import { saveRunCache } from '../../core/cache/save-run-cache'
 import { getCachePath } from '../../core/cache/get-cache-path'
 import { createBuiltIns } from '../helpers/create-built-ins'
 import { loadConfig } from '../../core/config/load-config'
@@ -70,6 +72,11 @@ vi.mock(
 vi.mock(import('../../core/cache/save-dry-snapshot'), async importOriginal => {
   let actual = await importOriginal()
   return { saveDrySnapshot: vi.fn(actual.saveDrySnapshot) }
+})
+
+vi.mock(import('../../core/cache/save-run-cache'), async importOriginal => {
+  let actual = await importOriginal()
+  return { saveRunCache: vi.fn(actual.saveRunCache) }
 })
 
 /**
@@ -2123,20 +2130,596 @@ describe('runMutants', () => {
       )
     })
 
-    it('saves neither verdicts nor the dry run once the signal aborts during an isolated run', async () => {
-      let { controller, error, fake } = await interrupt(aborting =>
-        createWorld({
-          onIsolated: result => {
-            aborting.abort()
-            return result
-          },
-        }),
+    describe('once the signal aborts', () => {
+      /**
+       * Builds a project that takes three isolated runs: `math` kills the
+       * mutant of `src/math.ts`, `flag` loops with one mutant of `src/flag.ts`,
+       * and the other one survives four test files.
+       *
+       * @param fields - Changes to the simulated project.
+       * @returns Simulated project.
+       */
+      function createRounds(fields: Partial<FakeWorld> = {}): FakeWorld {
+        let [add] = ids['src/math.ts']!
+        let [ratio, two] = ids['src/flag.ts']!
+        return createWorld({
+          tests: [
+            {
+              file: path.join(root, 'test/math.test.ts'),
+              kills: { [add!]: 'expected 3 to be -1' },
+              covers: [add!, ratio!],
+              id: 'math',
+            },
+            {
+              file: path.join(root, 'test/flag.test.ts'),
+              covers: [ratio!, two!],
+              loops: [two!],
+              id: 'flag',
+            },
+            ...['third', 'fourth'].map(id => ({
+              file: path.join(root, `test/${id}.test.ts`),
+              covers: [ratio!],
+              id,
+            })),
+          ],
+          ...fields,
+        })
+      }
+
+      /**
+       * Interrupts the project during one of its isolated runs, as its units
+       * end.
+       *
+       * @param call - Number of the isolated run, from 1.
+       * @param changes - What differs from the project and a plain run.
+       * @param changes.options - Options of the run.
+       * @param changes.fields - Changes to the simulated project.
+       * @returns The controller, the fake adapter and the rejection.
+       */
+      function interruptRound(
+        call: number,
+        changes: {
+          options?: Partial<Parameters<typeof runMutants>[0]>
+          fields?: Partial<FakeWorld>
+        } = {},
+      ): ReturnType<typeof interrupt> {
+        return interrupt(
+          aborting =>
+            createRounds({
+              onIsolated: (result, _plan, current) => {
+                if (current === call) {
+                  aborting.abort()
+                }
+                return result
+              },
+              ...changes.fields,
+            }),
+          () => changes.options ?? {},
+        )
+      }
+
+      /**
+       * Reads the evidence in the cache file.
+       *
+       * @returns Path and status of each entry, sorted, or null without a file.
+       */
+      async function readEntries(): Promise<string[] | null> {
+        if (!existsSync(cacheFile())) {
+          return null
+        }
+        let { entries } = JSON.parse(
+          await readFile(cacheFile(), 'utf8'),
+        ) as RunCacheFile
+        return Object.values(entries)
+          .map(entry => `${entry.path} ${entry.status}`)
+          .toSorted()
+      }
+
+      /**
+       * Lists the verdicts of a run without what tells where they came from.
+       *
+       * @param ran - A run.
+       * @returns Id, status, cause, test and test file of each mutant.
+       */
+      function listVerdicts(ran: Awaited<ReturnType<typeof run>>): unknown[] {
+        return ran.result.results.map(entry => [
+          entry.mutant.id,
+          entry.status,
+          entry.cause,
+          entry.killedBy,
+          entry.killedIn,
+        ])
+      }
+
+      afterEach(() => {
+        vi.mocked(saveRunCache).mockClear()
+        vi.mocked(saveDrySnapshot).mockClear()
+      })
+
+      it('saves the verdicts of the runs that ended, and the next run tests only the rest', async () => {
+        let { controller, error, fake } = await interruptRound(3)
+
+        expect(error).toBe(controller.signal.reason)
+        expect(fake.calls.isolated).toHaveLength(3)
+        await expect(readEntries()).resolves.toStrictEqual([
+          'isolated Killed',
+          'isolated Survived',
+          'isolated Survived',
+          'isolated Timeout',
+        ])
+
+        let second = await run(createRounds())
+        let fresh = await run(createRounds(), { cache: false })
+        let [add] = ids['src/math.ts']!
+        let [ratio, two] = ids['src/flag.ts']!
+
+        expect(summarizeOne(second, add!)).toStrictEqual([
+          'Killed',
+          'assertion',
+          true,
+        ])
+        expect(summarizeOne(second, ratio!)).toStrictEqual([
+          'Survived',
+          null,
+          false,
+        ])
+        expect(
+          second.fake.calls.isolated.map(plan =>
+            plan.units.map(unit => unit.mutant),
+          ),
+        ).toStrictEqual([[ratio], [ratio]])
+        expect(summarizeOne(second, two!)).toStrictEqual([
+          'Timeout',
+          'hit-limit',
+          true,
+        ])
+        expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+      })
+
+      it.each([
+        { saved: null, call: 1 },
+        { saved: ['isolated Survived'], call: 2 },
+      ])(
+        'saves no kill and no timeout that waits for its confirmation in run $call, and the next run decides them',
+        async ({ saved, call }) => {
+          await interruptRound(call)
+
+          await expect(readEntries()).resolves.toStrictEqual(saved)
+
+          let second = await run(createRounds())
+          let fresh = await run(createRounds(), { cache: false })
+
+          expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+          expect(
+            second.result.results
+              .filter(entry => entry.cached)
+              .map(entry => entry.status),
+          ).toStrictEqual([])
+        },
       )
 
-      expect(error).toBe(controller.signal.reason)
-      expect(fake.calls.isolated).toHaveLength(1)
-      await expect(stat(cacheFile())).rejects.toThrow('ENOENT')
-      await expect(stat(snapshotFile())).rejects.toThrow('ENOENT')
+      it.each([
+        {
+          saved: ['isolated Killed', 'isolated Survived', 'isolated Survived'],
+          reused: ['Killed'],
+          call: 2,
+        },
+        { saved: ['isolated Survived'], reused: [], call: 1 },
+      ])(
+        'saves the units that ended in the interrupted run $call, but no kill and no timeout that waits for its confirmation',
+        async ({ reused, saved, call }) => {
+          let [, two] = ids['src/flag.ts']!
+          let { controller, error, fake } = await interrupt(aborting =>
+            createRounds({
+              onUnitFacts: async current => {
+                if (current === call) {
+                  await waitForSignals()
+                  aborting.abort()
+                }
+              },
+              finishes: (mutant, current) => current === 1 || mutant !== two,
+            }),
+          )
+
+          expect(error).toBe(controller.signal.reason)
+          expect(fake.calls.isolated).toHaveLength(call)
+          await expect(readEntries()).resolves.toStrictEqual(saved)
+
+          let second = await run(createRounds())
+          let fresh = await run(createRounds(), { cache: false })
+
+          expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+          expect(
+            second.result.results
+              .filter(entry => entry.cached)
+              .map(entry => entry.status),
+          ).toStrictEqual(reused)
+        },
+      )
+
+      it('saves last, once the session closed and the work directory is gone', async () => {
+        let closed = 0
+        let left: string[] = []
+        let world = createRounds()
+        let fake = createFakeAdapter(world)
+        let controller = new AbortController()
+        let reason = new Error('Interrupted.')
+        world.onIsolated = (result, _plan, call) => {
+          if (call === 2) {
+            controller.abort(reason)
+          }
+          return result
+        }
+        vi.mocked(loadConfig).mockResolvedValue(null)
+        vi.mocked(saveRunCache).mockImplementationOnce(() => {
+          ;({ closed } = fake)
+          left = [fake.context!.workDirectory].filter(file => existsSync(file))
+          return Promise.resolve(null)
+        })
+
+        await expect(
+          runMutants({
+            builtIns: createBuiltIns('fake', fake.adapter),
+            signal: controller.signal,
+            paths: ['src'],
+            cwd: root,
+          }),
+        ).rejects.toBe(reason)
+        expect(vi.mocked(saveRunCache).mock.calls).toHaveLength(1)
+        expect(closed).toBe(1)
+        expect(left).toStrictEqual([])
+      })
+
+      it.each([
+        { during: 'the second batch run', isolated: 0, batch: 2 },
+        { during: 'an isolated run', isolated: 1, batch: 2 },
+      ])(
+        'saves the evidence of the batch runs that ended before $during of fast mode',
+        async ({ isolated, batch }) => {
+          let { controller, error, fake } = await interrupt(
+            aborting =>
+              createRounds({
+                onBatch: (result, _plan, call) => {
+                  if (isolated === 0 && call === batch) {
+                    aborting.abort()
+                  }
+                  return result
+                },
+                onIsolated: result => {
+                  aborting.abort()
+                  return result
+                },
+              }),
+            () => ({ fast: true }),
+          )
+
+          expect(error).toBe(controller.signal.reason)
+          expect(fake.calls.batch).toHaveLength(batch)
+          expect(fake.calls.isolated).toHaveLength(isolated)
+          await expect(readEntries()).resolves.toStrictEqual([
+            'batch Killed',
+            ...Array.from(
+              { length: isolated === 0 ? 1 : 4 },
+              () => 'batch Survived',
+            ),
+          ])
+
+          let second = await run(createRounds(), { fast: true })
+          let fresh = await run(createRounds(), { cache: false, fast: true })
+          let [add] = ids['src/math.ts']!
+
+          expect(summarizeOne(second, add!)).toStrictEqual([
+            'Killed',
+            'assertion',
+            true,
+          ])
+          expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+        },
+      )
+
+      it.each([
+        { saved: ['batch Killed'], left: 'flag', call: 1 },
+        {
+          saved: [
+            'batch Killed',
+            'batch Survived',
+            'batch Survived',
+            'batch Survived',
+          ],
+          left: 'fourth',
+          call: 2,
+        },
+      ])(
+        'saves the units that ended in the interrupted batch run $call of fast mode, and the next run tests the rest',
+        async ({ saved, left, call }) => {
+          let { controller, error, fake } = await interrupt(
+            aborting =>
+              createRounds({
+                onBatchFacts: async current => {
+                  if (current === call) {
+                    await waitForSignals()
+                    aborting.abort()
+                  }
+                },
+                finishesBatch: (file, current) =>
+                  current < call || path.basename(file) !== `${left}.test.ts`,
+              }),
+            () => ({ fast: true }),
+          )
+
+          expect(error).toBe(controller.signal.reason)
+          expect(fake.calls.batch).toHaveLength(call)
+          await expect(readEntries()).resolves.toStrictEqual(saved)
+
+          let second = await run(createRounds(), { fast: true })
+          let fresh = await run(createRounds(), { cache: false, fast: true })
+
+          expect(
+            second.result.results
+              .filter(entry => entry.cached)
+              .map(entry => entry.status),
+          ).toStrictEqual(['Killed'])
+          expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+        },
+      )
+
+      it('takes no batch kill of an interrupted run while an earlier test of the mutant is not decided', async () => {
+        let [ratio] = ids['src/flag.ts']!
+        /**
+         * Builds a project whose mutant survives its first test and is killed
+         * by the two others.
+         *
+         * @param fields - Changes to the simulated project.
+         * @returns Simulated project.
+         */
+        function createKills(fields: Partial<FakeWorld> = {}): FakeWorld {
+          return createWorld({
+            tests: ['first', 'second', 'third'].map((id, index) => ({
+              ...(index > 0 && { kills: { [ratio!]: `${id} fails` } }),
+              file: path.join(root, `test/${id}.test.ts`),
+              covers: [ratio!],
+              id,
+            })),
+            ...fields,
+          })
+        }
+        await interrupt(
+          aborting =>
+            createKills({
+              onBatchFacts: async call => {
+                if (call === 2) {
+                  await waitForSignals()
+                  aborting.abort()
+                }
+              },
+              finishesBatch: (file, call) =>
+                call === 1 || path.basename(file) === 'third.test.ts',
+            }),
+          () => ({ fast: true }),
+        )
+
+        await expect(readEntries()).resolves.toStrictEqual([
+          'batch Killed',
+          'batch Survived',
+        ])
+
+        let second = await run(createKills(), { fast: true })
+        let fresh = await run(createKills(), { cache: false, fast: true })
+
+        expect(summarizeOne(second, ratio!)).toStrictEqual([
+          'Killed',
+          'assertion',
+          false,
+        ])
+        expect(listVerdicts(second)).toStrictEqual(listVerdicts(fresh))
+      })
+
+      it.each(['mutants', 'dry-start', 'dry-end'] as const)(
+        'leaves the saved verdicts as they were when the signal comes with %s',
+        async kind => {
+          await interruptRound(3)
+          let saved = await readFile(cacheFile(), 'utf8')
+          vi.mocked(saveRunCache).mockClear()
+          let { controller, error } = await interrupt(
+            () => createRounds(),
+            aborting => ({
+              onProgress: event => {
+                if (event.kind === kind) {
+                  aborting.abort()
+                }
+              },
+            }),
+          )
+
+          expect(error).toBe(controller.signal.reason)
+          expect(saveRunCache).not.toHaveBeenCalled()
+          await expect(readFile(cacheFile(), 'utf8')).resolves.toBe(saved)
+        },
+      )
+
+      it('saves nothing after error diagnostics', async () => {
+        let { controller, error } = await interruptRound(3, {
+          fields: {
+            diagnostics: [
+              {
+                code: 'setup-failed' as never,
+                message: 'The setup failed.',
+                severity: 'error',
+                column: null,
+                file: null,
+                line: null,
+              },
+            ],
+          },
+        })
+
+        expect(error).toBe(controller.signal.reason)
+        await expect(stat(cacheFile())).rejects.toThrow('ENOENT')
+      })
+
+      it('saves nothing when a file every verdict depends on changed during the run', async () => {
+        let setup = path.join(root, 'node_modules/setup.js')
+        await mkdir(path.dirname(setup), { recursive: true })
+        await writeBefore(setup, 'export let setup = 1\n')
+        let { controller, error } = await interrupt(aborting =>
+          createRounds({
+            onIsolated: (result, _plan, call) => {
+              if (call === 3) {
+                writeFileSync(setup, 'export let setup = 2\n')
+                aborting.abort()
+              }
+              return result
+            },
+            cacheInputs: { files: [setup], settings: null },
+          }),
+        )
+
+        expect(error).toBe(controller.signal.reason)
+        await expect(stat(cacheFile())).rejects.toThrow('ENOENT')
+      })
+
+      it('leaves out the evidence of a test file that depends on a file the interrupted tests left changed', async () => {
+        let data = path.join(root, 'node_modules/data.json')
+        await mkdir(path.dirname(data), { recursive: true })
+        await writeBefore(data, '{}\n')
+        let math = path.join(root, 'test/math.test.ts')
+        await interrupt(aborting =>
+          createRounds({
+            onIsolated: (result, _plan, call) => {
+              if (call === 3) {
+                writeFileSync(data, '{ "half": ')
+                aborting.abort()
+              }
+              return result
+            },
+            files: [{ dependencies: [math, data], file: math }],
+          }),
+        )
+        let entries = await readEntries()
+
+        expect(entries).toContain('isolated Timeout')
+        expect(entries).not.toContain('isolated Killed')
+      })
+
+      it('rejects with the reason of the signal and leaves the saved verdicts as they were when the save fails', async () => {
+        await interruptRound(2)
+        let saved = await readFile(cacheFile(), 'utf8')
+        vi.mocked(saveRunCache).mockRejectedValueOnce(
+          new Error('The disk is gone.'),
+        )
+        let { controller, error } = await interruptRound(3)
+
+        expect(error).toBe(controller.signal.reason)
+        await expect(readFile(cacheFile(), 'utf8')).resolves.toBe(saved)
+      })
+
+      it('rejects with the error of the close and saves nothing when the session fails to close', async () => {
+        let closeError = new Error('The pool is gone.')
+        let { error } = await interruptRound(3, { fields: { closeError } })
+
+        expect(error).toBe(closeError)
+        await expect(readEntries()).resolves.toBeNull()
+      })
+
+      it.each([
+        { severity: 'error' as const, saved: false },
+        { severity: 'warning' as const, saved: true },
+      ])(
+        'counts the $severity the close tells among those of the run (saved: $saved)',
+        async ({ severity, saved }) => {
+          let { controller, error } = await interruptRound(3, {
+            fields: {
+              closeDiagnostics: [
+                {
+                  message: 'The global teardown failed.',
+                  code: 'teardown-failed',
+                  column: null,
+                  file: null,
+                  line: null,
+                  severity,
+                },
+              ],
+            },
+          })
+
+          expect(error).toBe(controller.signal.reason)
+          expect(existsSync(cacheFile())).toBe(saved)
+        },
+      )
+
+      it('saves nothing when the run fails by itself', async () => {
+        await expect(
+          run(
+            createRounds({
+              onIsolated: (result, _plan, call) => {
+                if (call === 3) {
+                  throw new Error('The worker is gone.')
+                }
+                return result
+              },
+            }),
+          ),
+        ).rejects.toThrow('The worker is gone.')
+        expect(saveRunCache).not.toHaveBeenCalled()
+      })
+
+      it('saves nothing without the cache', async () => {
+        let { controller, error } = await interruptRound(3, {
+          options: { cache: false },
+        })
+
+        expect(error).toBe(controller.signal.reason)
+        expect(saveRunCache).not.toHaveBeenCalled()
+        await expect(stat(cacheFile())).rejects.toThrow('ENOENT')
+      })
+
+      it('cleans up at once when the signal comes as the verdicts of the whole run are saved, then saves them', async () => {
+        let controller = new AbortController()
+        let reason = new Error('Interrupted.')
+        let { promise, resolve } = Promise.withResolvers<null>()
+        let fake = createFakeAdapter(createRounds())
+        vi.mocked(loadConfig).mockResolvedValue(null)
+        vi.mocked(saveRunCache).mockImplementationOnce(() => {
+          controller.abort(reason)
+          return promise
+        })
+        let running = runMutants({
+          builtIns: createBuiltIns('fake', fake.adapter),
+          signal: controller.signal,
+          paths: ['src'],
+          cwd: root,
+        })
+        /**
+         * The first save hangs until the work directory is gone.
+         */
+        await vi.waitFor(() => {
+          expect(fake.closed).toBe(1)
+          expect(existsSync(fake.context!.workDirectory)).toBe(false)
+        })
+
+        expect(vi.mocked(saveRunCache).mock.calls).toHaveLength(1)
+
+        resolve(null)
+
+        await expect(running).rejects.toBe(reason)
+        expect(vi.mocked(saveRunCache).mock.calls).toHaveLength(2)
+        await expect(readEntries()).resolves.toHaveLength(6)
+        expect(saveDrySnapshot).not.toHaveBeenCalled()
+      })
+
+      it('saves no dry run when the signal comes once the verdicts of the whole run are saved', async () => {
+        let { error } = await interrupt(aborting =>
+          createRounds({
+            onClose: () => {
+              aborting.abort()
+            },
+          }),
+        )
+
+        expect(error).toBeUndefined()
+        expect(vi.mocked(saveRunCache).mock.calls).toHaveLength(1)
+        expect(saveDrySnapshot).not.toHaveBeenCalled()
+      })
     })
 
     it.each([
@@ -3349,6 +3932,32 @@ describe('runMutants', () => {
     afterAll(async () => {
       await rm(path.join(root, 'tsconfig.json'))
       await rm(path.join(root, 'typed'), { recursive: true })
+    })
+
+    it('saves the verdicts but not the dry run once the signal aborts during the check', async () => {
+      vi.mocked(saveDrySnapshot).mockClear()
+      let { controller, error } = await interrupt(
+        () => createWorld(),
+        aborting => ({
+          onProgress: event => {
+            if (event.kind === 'typecheck-start') {
+              aborting.abort()
+            }
+          },
+          paths: ['typed'],
+        }),
+      )
+
+      expect(error).toBe(controller.signal.reason)
+      expect(saveDrySnapshot).not.toHaveBeenCalled()
+
+      let { result, fake } = await run(createWorld(), { paths: ['typed'] })
+
+      expect(fake.calls.isolated).toStrictEqual([])
+      expect(result.results.every(entry => entry.cached)).toBe(true)
+      expect(result.results.map(entry => entry.status)).toContain(
+        'CompileError',
+      )
     })
 
     it('marks the survivors whose mutant does not type-check after the run', async () => {

@@ -1,4 +1,8 @@
 import type { MutantVerdict, MutantState } from './mutant-state'
+import type { IsolatedFacts } from '../adapter/isolated-result'
+import type { IsolatedPlan } from '../adapter/isolated-plan'
+import type { BatchResult } from '../adapter/batch-result'
+import type { BatchPlan } from '../adapter/batch-plan'
 import type { Diagnostic } from '../mutant/diagnostic'
 import type { LiveVerdicts } from './live-verdicts'
 import type { RunCache } from '../cache/run-cache'
@@ -34,10 +38,22 @@ export interface RunState {
   mutants: Map<string, MutantState>
 
   /**
+   * Batch run in progress, or the one that an interrupt or an error ended; null
+   * between runs and during isolated runs.
+   */
+  runningBatch: RunningBatch | null
+
+  /**
    * Receives the events of the run, such as the start of each run of the test
    * runner.
    */
   report(event: RunEvent): void
+
+  /**
+   * Isolated run in progress, or the one that an interrupt or an error ended;
+   * null between runs and during batch runs.
+   */
+  running: RunningUnits | null
 
   /**
    * Problems found while running, such as hung or crashed workers.
@@ -151,6 +167,49 @@ export interface LimitSettings {
    * more.
    */
   hitLimit: { factor: number; floor: number }
+}
+
+/**
+ * Isolated run in progress.
+ */
+export interface RunningUnits {
+  /**
+   * Mutants and files of the units, in the order of the plan.
+   */
+  requests: readonly IsolatedRequest[]
+
+  /**
+   * Final facts of the units that ended so far, for the cache of a run that is
+   * interrupted; the result of the run brings them again.
+   */
+  finished: IsolatedFacts[]
+
+  /**
+   * Plan of the run.
+   */
+  plan: IsolatedPlan
+}
+
+/**
+ * Batch run in progress.
+ */
+export interface RunningBatch {
+  /**
+   * Facts of the units that ended so far, each as a result of its own, for the
+   * cache of a run that is interrupted; the result of the run brings them
+   * again.
+   */
+  finished: BatchResult[]
+
+  /**
+   * Whether the run confirms timeouts.
+   */
+  confirming: boolean
+
+  /**
+   * Plan of the run.
+   */
+  plan: BatchPlan
 }
 
 /**
