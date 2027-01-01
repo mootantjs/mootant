@@ -1,10 +1,15 @@
 import type { MockInstance } from 'vitest'
 
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { readFile } from 'node:fs/promises'
+import { realpath, readFile, mkdtemp, rm } from 'node:fs/promises'
+import { setTimeout } from 'node:timers/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
+import type { SlimRunReportMutant } from '../../types/report/slim-run-report'
 import type { SlimListReport } from '../../types/report/slim-list-report'
 import type { ListReport } from '../../types/report/list-report'
+import type { RunReport } from '../../types/report/run-report'
 
 import expectedStrictSkipped from '../fixtures/list/expected-skipped-strict.json'
 import expectedStrictReport from '../fixtures/list/expected-mutants-strict.json'
@@ -14,8 +19,40 @@ import expectedSkipped from '../fixtures/list/expected-skipped.json'
 import expectedReport from '../fixtures/list/expected-mutants.json'
 import { slimListReport } from '../../cli/report/slim-list-report'
 import { parseFile } from '../../core/parser/parse-file'
+import { buildPreload } from '../helpers/build-preload'
+import { writePackage } from '../helpers/write-package'
 import { applyMutant } from '../helpers/apply-mutant'
 import { version } from '../../package.json'
+
+/**
+ * Path of the built node:test preload, set by the test that runs mutants.
+ */
+let preload = vi.hoisted(() => ({ path: '' }))
+
+vi.mock(import('../../adapters/node-test/get-preload-path'), () => ({
+  getPreloadPath: () => preload.path,
+}))
+
+/**
+ * Files of a node:test project whose test leaves the boundary of a comparison
+ * unchecked, so one mutant survives.
+ */
+const PRICE_FILES = {
+  'test/price.test.js': `import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { isFree } from '../src/price.js'
+
+test('waives delivery on large orders only', () => {
+  assert.equal(isFree(200), true)
+  assert.equal(isFree(99), false)
+})
+`,
+  'src/price.js': `export function isFree(price) {
+  return price >= 100
+}
+`,
+}
 
 /**
  * Spaces between the location and the mutator of a printed mutant.
@@ -79,6 +116,7 @@ describe('run', () => {
     originalArgv = process.argv
     originalExitCode = process.exitCode
     process.exitCode = undefined
+    vi.stubEnv('TERM', 'xterm-256color')
     vi.stubEnv('NO_COLOR', '1')
 
     consoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(() => {})
@@ -454,4 +492,96 @@ describe('run', () => {
     expect(rest.join('\n\n').startsWith(`${body}\n\nskipped:\n\n`)).toBe(true)
     expect(summary.split('\n', 2)[1]).toMatch(/^skipped {9}\d+: /u)
   })
+
+  it('prints re-check commands that run a mutant again when the run did not use the cache', async () => {
+    let root = await realpath(
+      await mkdtemp(path.join(tmpdir(), 'mootant-recheck-')),
+    )
+    let built = await buildPreload('node-test')
+    preload.path = built.path
+    vi.spyOn(process, 'cwd').mockReturnValue(root)
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+
+    /**
+     * Runs a command line of mootant in the project.
+     *
+     * @param command - Command line, such as `mootant run src`.
+     * @returns What it printed.
+     */
+    async function print(command: string): Promise<string> {
+      consoleInfoSpy.mockClear()
+      await runCli(...command.split(' ').slice(1))
+      return consoleInfoSpy.mock.calls[0]![0] as string
+    }
+
+    /**
+     * Runs the re-check command of the only survivor of a run.
+     *
+     * @param command - Command line of the run.
+     * @returns The re-check command, the survivor's id and, from the report of
+     *   the re-check, the id, status and source of the verdict of each mutant.
+     */
+    async function recheck(
+      command: string,
+    ): Promise<{ mutants: unknown[]; command: string; id: string }> {
+      let report = JSON.parse(await print(`${command} --json`)) as {
+        mutants: SlimRunReportMutant[]
+      }
+      let [survivor, ...others] = report.mutants
+      expect(others).toStrictEqual([])
+      let { mutants } = JSON.parse(
+        await print(`${survivor!.recheck!} --json --verbose --all`),
+      ) as RunReport
+      return {
+        mutants: mutants.map(({ cached, status, id }) => [id, status, cached]),
+        command: survivor!.recheck!,
+        id: survivor!.id,
+      }
+    }
+
+    try {
+      await writePackage(
+        root,
+        { scripts: { test: 'node --test' }, type: 'module', private: true },
+        PRICE_FILES,
+      )
+
+      /**
+       * Files modified in the millisecond a run starts count as changed during
+       * it, and their verdicts are not cached.
+       */
+      await setTimeout(5)
+      let cached = await recheck('mootant run src')
+      let { id } = cached
+
+      expect(cached).toStrictEqual({
+        command: `mootant run src --mutant ${id}`,
+        mutants: [[id, 'Survived', true]],
+        id,
+      })
+      await expect(
+        recheck('mootant run src --no-cache'),
+      ).resolves.toStrictEqual({
+        command: `mootant run src --no-cache --mutant ${id}`,
+        mutants: [[id, 'Survived', false]],
+        id,
+      })
+
+      let text = await print('mootant run src --no-cache')
+
+      expect(text).toMatch(/^● mootant run src --no-cache {2}/u)
+      expect(text).toMatch(
+        /\nre-check one: mootant run src --no-cache --mutant \w+$/u,
+      )
+      expect(id.startsWith(text.split(' ').at(-1)!)).toBe(true)
+      await expect(
+        print('mootant run src --no-cache --format agent'),
+      ).resolves.toContain(
+        '\nrecheck: mootant run src --no-cache --format agent --all --mutant <id>\n',
+      )
+    } finally {
+      await built.remove()
+      await rm(root, { recursive: true, force: true })
+    }
+  }, 60_000)
 })

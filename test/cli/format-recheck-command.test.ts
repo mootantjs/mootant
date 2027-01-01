@@ -25,7 +25,6 @@ describe('formatRecheckCommand', () => {
         threshold: 80,
         since: 'main',
         verbose: true,
-        cache: false,
         html: true,
         all: true,
         ui: true,
@@ -48,6 +47,23 @@ describe('formatRecheckCommand', () => {
       options: { typecheck: false, paths: ['src'] },
       command: 'mootant run src --no-typecheck',
     },
+    {
+      options: { mutantIds: ['survived0001'], since: 'main', cache: false },
+      command: 'mootant run src --no-cache',
+    },
+    {
+      options: {
+        parallelUnits: false,
+        incremental: false,
+        paths: ['my src'],
+        typecheck: false,
+        cache: false,
+        fast: false,
+      },
+      command:
+        "mootant run 'my src' --no-fast --no-parallel-units --no-cache --no-incremental --no-typecheck",
+    },
+    { command: 'mootant run src --cache', options: { cache: true } },
   ])('formats $command', ({ options, command }) => {
     expect(formatRecheckCommand({ ...OPTIONS, ...options })).toBe(command)
   })

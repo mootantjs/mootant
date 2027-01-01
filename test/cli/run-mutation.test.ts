@@ -1101,7 +1101,7 @@ describe('runMutation', () => {
   )
 
   it('writes the HTML report of a run of the page alone, with its own command lines', async () => {
-    let run = await startLive({ html: true })
+    let run = await startLive({ cache: false, html: true })
     let result = createPassingResult()
     result.html = '/repo/.mootant/report.html'
     vi.mocked(runMutants).mockResolvedValue(result)
@@ -1113,8 +1113,8 @@ describe('runMutation', () => {
     let [file, page] = vi.mocked(writeReportFile).mock.calls[0]!
 
     expect(file).toBe('/repo/.mootant/report.html')
-    expect(page).toContain('"command":"mootant run src/a.ts --html"')
-    expect(page).toContain('"recheck":"mootant run src/a.ts"')
+    expect(page).toContain('"command":"mootant run src/a.ts --no-cache --html"')
+    expect(page).toContain('"recheck":"mootant run src/a.ts --no-cache"')
     expect(page).not.toContain('live-data')
     expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
       `html report: ${path.relative(process.cwd(), '/repo/.mootant/report.html')}`,

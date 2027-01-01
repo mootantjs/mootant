@@ -24,6 +24,12 @@ describe('formatCommand', () => {
     expect(formatCommand('run', { incremental: false, paths: [] })).toBe(
       'mootant run --no-incremental',
     )
+    expect(formatCommand('run', { paths: ['src'], cache: false })).toBe(
+      'mootant run src --no-cache',
+    )
+    expect(
+      formatCommand('run', { incremental: true, paths: ['src'], cache: true }),
+    ).toBe('mootant run src --cache --incremental')
     expect(formatCommand('run', { fast: false, paths: [] })).toBe(
       'mootant run --no-fast',
     )

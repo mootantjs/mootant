@@ -60,6 +60,12 @@ interface CommandOptions {
   preset?: string
 
   /**
+   * Whether verdicts of earlier runs are reused, from `--cache` or
+   * `--no-cache`.
+   */
+  cache?: boolean
+
+  /**
    * Git revision, from `--since`.
    */
   since?: string
@@ -105,6 +111,9 @@ export function formatCommand(
     parts.push(
       options.parallelUnits ? '--parallel-units' : '--no-parallel-units',
     )
+  }
+  if (options.cache !== undefined) {
+    parts.push(options.cache ? '--cache' : '--no-cache')
   }
   if (options.incremental !== undefined) {
     parts.push(options.incremental ? '--incremental' : '--no-incremental')
