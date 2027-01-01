@@ -248,6 +248,12 @@ export interface RunReportSummary {
  */
 export interface RunReport {
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
    * Mutators the preset turned on.
    */
   mutators: ListReportMutator[]
@@ -296,6 +302,12 @@ export interface RunReport {
    * Mutated files.
    */
   files: ListReportFile[]
+
+  /**
+   * Version of mootant that produced the report. Verdicts of different versions
+   * are not comparable.
+   */
+  mootantVersion: string
 
   /**
    * True when isolated units of one test file ran at the same time

@@ -3,6 +3,11 @@
  */
 export interface Symbols {
   /**
+   * Separates the parts of a line, such as the notes of a header.
+   */
+  separator: string
+
+  /**
    * Ends a text cut to fit.
    */
   ellipsis: string
@@ -43,6 +48,7 @@ export interface Symbols {
 export function getSymbols(unicode: boolean): Symbols {
   return unicode ?
       {
+        separator: '·',
         ellipsis: '…',
         warning: '▲',
         cross: '✖',
@@ -52,6 +58,7 @@ export function getSymbols(unicode: boolean): Symbols {
       }
     : {
         ellipsis: '...',
+        separator: '|',
         warning: '!',
         arrow: '->',
         cross: 'x',

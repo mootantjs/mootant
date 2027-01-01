@@ -178,7 +178,7 @@ describe('formatTextReport', () => {
     )
 
     expect(format(report)).toMatchInlineSnapshot(`
-      "● mootant list src                                                                preset recommended
+      "● mootant list src                                                mootant 1.2.3 · preset recommended
 
       mutants         14 in 1 file, 5 ignored
       warnings        2
@@ -211,7 +211,7 @@ describe('formatTextReport', () => {
 
     expect(showEscapes(format(report, { colors: true })))
       .toMatchInlineSnapshot(`
-        "<92>●<39> <1>mootant list src<22>                        <90>preset recommended<39>
+        "<92>●<39> <1>mootant list src<22>        <90>mootant 1.2.3 · preset recommended<39>
 
         <90>mutants         <39>1 in 1 file
 
@@ -261,7 +261,7 @@ describe('formatTextReport', () => {
         }),
       ),
     ).toMatchInlineSnapshot(`
-      "● mootant list src                        preset recommended
+      "● mootant list src        mootant 1.2.3 · preset recommended
 
       mutants         0 in 2 files
       errors          1"
@@ -297,7 +297,7 @@ describe('formatTextReport', () => {
     ]
 
     expect(format(report)).toMatchInlineSnapshot(`
-      "● mootant list src                                         preset recommended
+      "● mootant list src                         mootant 1.2.3 · preset recommended
 
       mutants         1 in 1 file
       skipped         2: 1 equivalent, 1 owned

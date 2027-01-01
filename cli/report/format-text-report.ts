@@ -32,11 +32,11 @@ export interface ListTextOptions {
 
 /**
  * Formats a list report as text, laid out as a run report: a header with the
- * command and the preset, the counts, then the mutants grouped by file with
- * short ids, an ignored mutant with its reason. A report with skipped
- * candidates also counts them by category and gets a `skipped:` section after
- * the mutants, grouped by file, each candidate with its category, rule and
- * reason.
+ * command, the version of mootant and the preset, the counts, then the mutants
+ * grouped by file with short ids, an ignored mutant with its reason. A report
+ * with skipped candidates also counts them by category and gets a `skipped:`
+ * section after the mutants, grouped by file, each candidate with its category,
+ * rule and reason.
  *
  * @param report - Report of a list run.
  * @param options - Command and style.
@@ -103,8 +103,8 @@ export function formatTextReport(
     )
   }
   let body = sections.join('\n\n')
-  let note = `preset ${report.preset}`
-  return `${formatHeader({ command: options.command, note }, body, style)}\n\n${body}`
+  let notes = [`mootant ${report.mootantVersion}`, `preset ${report.preset}`]
+  return `${formatHeader({ command: options.command, notes }, body, style)}\n\n${body}`
 }
 
 /**

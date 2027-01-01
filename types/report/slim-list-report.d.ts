@@ -62,6 +62,12 @@ export interface SlimListReportMutant extends Pick<
  */
 export interface SlimListReport {
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it; left out without plugins.
+   */
+  plugins?: Record<string, string | null>
+
+  /**
    * Candidates that were considered and not emitted. Present only with
    * `--skipped`.
    */
@@ -81,6 +87,11 @@ export interface SlimListReport {
    * Problems sorted by file, line, column, code and message.
    */
   diagnostics: Diagnostic[]
+
+  /**
+   * Version of mootant that produced the report.
+   */
+  mootantVersion: string
 
   /**
    * Revision given with `--since` and its merge base; left out without it.

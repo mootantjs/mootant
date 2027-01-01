@@ -70,7 +70,7 @@ interface ListMutantsOptions {
 export async function listMutants(
   options: ListMutantsOptions,
 ): Promise<ListResult> {
-  let { knownMutatorIds, mutators, settings, preset, root } =
+  let { knownMutatorIds, mutators, settings, plugins, preset, root } =
     await prepareRun(options)
   let skipped = options.skipped ?? false
   let changes =
@@ -96,6 +96,7 @@ export async function listMutants(
       changes === null ? null : { ref: options.since!, base: changes.base },
     diagnostics,
     mutators,
+    plugins,
     skipped,
     preset,
   }

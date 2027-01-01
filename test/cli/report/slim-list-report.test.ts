@@ -15,6 +15,7 @@ describe('slimListReport', () => {
     expect(slimListReport(report)).toStrictEqual({
       mutants: [slimListMutant(report.mutants[0]!)],
       summary: report.summary,
+      mootantVersion: '1.2.3',
       preset: 'recommended',
       schemaVersion: 6,
       command: 'list',
@@ -26,16 +27,20 @@ describe('slimListReport', () => {
     let slim = slimListReport({
       ...report,
       since: { base: 'abc123', ref: 'main' },
+      plugins: { acme: '2.0.1', bare: null },
       skipped: [],
     })
 
+    expect(slim.plugins).toStrictEqual({ acme: '2.0.1', bare: null })
     expect(Object.keys(slim)).toStrictEqual([
+      'mootantVersion',
       'schemaVersion',
       'diagnostics',
       'command',
       'summary',
       'preset',
       'since',
+      'plugins',
       'mutants',
       'skipped',
     ])

@@ -21,6 +21,7 @@ describe('buildHtmlReport', () => {
       mode: 'fast',
       idLength: 4,
       since: null,
+      plugins: {},
     })
     expect(report.files).toStrictEqual([
       {

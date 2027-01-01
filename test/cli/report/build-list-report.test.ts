@@ -7,6 +7,7 @@ import type { Diagnostic } from '../../../types/mutant/diagnostic'
 import type { Mutant } from '../../../types/mutant/mutant'
 
 import { buildListReport } from '../../../cli/report/build-list-report'
+import { version } from '../../../package.json'
 
 /**
  * The line separator, U+2028, which ends a line of JavaScript.
@@ -53,6 +54,7 @@ function createResult(
     ],
     preset: 'recommended',
     skipped: false,
+    plugins: {},
     since: null,
     diagnostics,
     files,
@@ -323,6 +325,7 @@ describe('buildListReport', () => {
         ),
         createActiveMutator('string-literal', 'Empties a string literal.'),
       ],
+      plugins: { acme: '2.0.1', bare: null },
       diagnostics: [skippedPath],
       preset: 'strict',
       skipped: false,
@@ -407,6 +410,8 @@ describe('buildListReport', () => {
         totalFiles: 4,
       },
       diagnostics: [skippedPath, parseError, readError],
+      plugins: { acme: '2.0.1', bare: null },
+      mootantVersion: version,
       schemaVersion: 6,
       preset: 'strict',
       command: 'list',

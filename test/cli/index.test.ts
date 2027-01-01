@@ -60,14 +60,19 @@ test('waives delivery on large orders only', () => {
 const FIELD_GAP = /\s+/u
 
 /**
- * The oracle's report of the fixture with the `recommended` preset.
+ * The oracle's report of the fixture with the `recommended` preset, plus the
+ * version of mootant, which the oracle leaves out.
  */
-let expected = expectedReport as ListReport
+let expected = { ...expectedReport, mootantVersion: version } as ListReport
 
 /**
- * The oracle's report of the fixture with the `strict` preset.
+ * The oracle's report of the fixture with the `strict` preset, plus the version
+ * of mootant.
  */
-let expectedStrict = expectedStrictReport as ListReport
+let expectedStrict = {
+  ...expectedStrictReport,
+  mootantVersion: version,
+} as ListReport
 
 /**
  * Files of the oracle's report with the `recommended` preset, in its order.

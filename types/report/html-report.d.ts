@@ -286,7 +286,13 @@ export interface HtmlReport {
  */
 export interface HtmlReportMeta extends Pick<
   RunReport,
-  'parallelUnits' | 'runnerVersion' | 'runner' | 'preset' | 'since' | 'mode'
+  | 'parallelUnits'
+  | 'runnerVersion'
+  | 'plugins'
+  | 'runner'
+  | 'preset'
+  | 'since'
+  | 'mode'
 > {
   /**
    * Characters ids are cut to: the shortest that tells apart every listed

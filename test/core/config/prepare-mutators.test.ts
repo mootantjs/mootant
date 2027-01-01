@@ -181,6 +181,22 @@ describe('prepareMutators', () => {
     expect(prepared.settings.loggers).toStrictEqual(['consola'])
   })
 
+  it('names the plugins with the versions they tell, sorted by namespace', () => {
+    let { plugins } = prepareMutators(
+      {
+        plugins: { logs: { ...LOGS, version: '2.0.1' }, acme: ACME },
+        extends: [],
+      },
+      ORIGIN,
+    )
+
+    expect(Object.entries(plugins)).toStrictEqual([
+      ['acme', null],
+      ['logs', '2.0.1'],
+    ])
+    expect(prepareMutators({ extends: [] }, ORIGIN).plugins).toStrictEqual({})
+  })
+
   it('checks the shape of the plugins', () => {
     expect(() =>
       prepareMutators(

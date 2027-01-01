@@ -5,7 +5,8 @@
  * lines before and after each mutant, canonical order, ids, descriptions,
  * counts) and writes the whole expected `--json --verbose` report once per
  * preset: expected-mutants.json for `recommended` and
- * expected-mutants-strict.json for `strict`.
+ * expected-mutants-strict.json for `strict`. Only `mootantVersion` is left out:
+ * it changes with every release, so the test adds it.
  *
  * The removal of an array element or an object member (kind `element` or
  * `property`) is written as the text it deletes, the element with the comma
@@ -810,6 +811,7 @@ function buildReport(expectations, sources, preset) {
     schemaVersion: 6,
     command: 'list',
     preset,
+    plugins: {},
     since: null,
     summary: {
       totalFiles: expectations.files.length,

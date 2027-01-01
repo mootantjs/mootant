@@ -9,7 +9,7 @@ describe('formatHeader', () => {
   it('ends the note where the widest line of the body ends', () => {
     let body = `rows\n${'x'.repeat(90)}`
     let header = formatHeader(
-      { command: 'mootant run src', note: 'vitest 5.0.4' },
+      { command: 'mootant run src', notes: ['vitest 5.0.4'] },
       body,
       createTextStyle({ width: 100 }),
     )
@@ -20,7 +20,7 @@ describe('formatHeader', () => {
 
   it('handles a body of more lines than a function takes arguments', () => {
     let header = formatHeader(
-      { command: 'mootant run src', note: 'vitest 5.0.4' },
+      { command: 'mootant run src', notes: ['vitest 5.0.4'] },
       'row\n'.repeat(300_000),
       createTextStyle({ width: 100 }),
     )
@@ -33,13 +33,17 @@ describe('formatHeader', () => {
 
     expect(
       getDisplayWidth(
-        formatHeader({ command: 'mootant list src', note: 'note' }, '', style),
+        formatHeader(
+          { command: 'mootant list src', notes: ['note'] },
+          '',
+          style,
+        ),
       ),
     ).toBe(60)
     expect(
       getDisplayWidth(
         formatHeader(
-          { command: 'mootant list src', note: 'note' },
+          { command: 'mootant list src', notes: ['note'] },
           'x'.repeat(150),
           style,
         ),
@@ -49,7 +53,7 @@ describe('formatHeader', () => {
 
   it('stays within a narrow terminal', () => {
     let header = formatHeader(
-      { command: 'mootant run src', note: 'vitest 5.0.4' },
+      { command: 'mootant run src', notes: ['vitest 5.0.4'] },
       'x'.repeat(80),
       createTextStyle({ width: 40 }),
     )
@@ -57,19 +61,46 @@ describe('formatHeader', () => {
     expect(header).toBe(`● mootant run src${' '.repeat(11)}vitest 5.0.4`)
   })
 
+  it('joins the notes and leaves out the first ones while they do not fit', () => {
+    let title = {
+      notes: ['mootant 1.2.3', 'vitest 5.0.4'],
+      command: 'mootant run src',
+    }
+
+    expect(formatHeader(title, '', createTextStyle({ width: 47 }))).toBe(
+      '● mootant run src  mootant 1.2.3 · vitest 5.0.4',
+    )
+    expect(formatHeader(title, '', createTextStyle({ width: 46 }))).toBe(
+      `● mootant run src${' '.repeat(17)}vitest 5.0.4`,
+    )
+    expect(formatHeader(title, '', createTextStyle({ width: 30 }))).toBe(
+      '● mootant run src',
+    )
+  })
+
+  it('separates the notes with an ASCII mark where the terminal shows no Unicode', () => {
+    let header = formatHeader(
+      { notes: ['mootant 1.2.3', 'vitest 5.0.4'], command: 'mootant run src' },
+      '',
+      createTextStyle({ unicode: false, width: 47 }),
+    )
+
+    expect(header).toBe('* mootant run src  mootant 1.2.3 | vitest 5.0.4')
+  })
+
   it('leaves out a note that does not fit and cuts a long command', () => {
     let style = createTextStyle({ unicode: false, width: 30 })
 
     expect(
       formatHeader(
-        { command: 'mootant run src --fast', note: 'vitest 5.0.4' },
+        { command: 'mootant run src --fast', notes: ['vitest 5.0.4'] },
         '',
         style,
       ),
     ).toBe('* mootant run src --fast')
     expect(
       formatHeader(
-        { command: `mootant run ${'src/'.repeat(10)}`, note: 'vitest' },
+        { command: `mootant run ${'src/'.repeat(10)}`, notes: ['vitest'] },
         '',
         style,
       ),
@@ -80,7 +111,7 @@ describe('formatHeader', () => {
     expect(
       showEscapes(
         formatHeader(
-          { command: 'mootant run src', note: 'vitest' },
+          { command: 'mootant run src', notes: ['vitest'] },
           '',
           createTextStyle({ colors: true, width: 30 }),
         ),

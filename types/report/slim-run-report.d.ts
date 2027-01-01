@@ -63,6 +63,56 @@ export interface SlimRunReportMutant extends Omit<
 }
 
 /**
+ * Result of `mootant run` as `--json` prints it: the fields of the full report
+ * (`RunReport`) an agent needs to write killing tests, without offsets, timing,
+ * cache and routing details, mutator descriptions, files, the full lists of
+ * covering tests and fields that are null. Every field but the position of a
+ * mutant with source lines (see `SlimListReportMutant`) has the meaning it has
+ * in the full report, which `--json --verbose` prints.
+ */
+export interface SlimRunReport extends Pick<
+  RunReport,
+  'mootantVersion' | 'parallelUnits' | 'runner' | 'listed' | 'preset' | 'mode'
+> {
+  /**
+   * Mutants of the mutated files, in file and canonical order: the ones to act
+   * on, or every mutant with `--all`, killed and timed-out ones shortened.
+   */
+  mutants: (SlimRunReportMutant | SlimRunReportKill)[]
+
+  /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it; left out without plugins.
+   */
+  plugins?: Record<string, string | null>
+
+  /**
+   * Counts and scores.
+   */
+  summary: SlimRunReportSummary
+
+  /**
+   * Problems found while listing or running.
+   */
+  diagnostics: Diagnostic[]
+
+  /**
+   * Revision given with `--since` and its merge base; left out without it.
+   */
+  since?: SinceRevision
+
+  /**
+   * Version of the report shape, the same as of the full report.
+   */
+  schemaVersion: 6
+
+  /**
+   * Command that produced the report.
+   */
+  command: 'run'
+}
+
+/**
  * Counts and scores of the slim run report. Fields that are null in the full
  * summary are left out.
  */
@@ -107,50 +157,6 @@ export interface SlimRunReportSummary extends Pick<
    * Total score; left out when there is none.
    */
   score?: number
-}
-
-/**
- * Result of `mootant run` as `--json` prints it: the fields of the full report
- * (`RunReport`) an agent needs to write killing tests, without offsets, timing,
- * cache and routing details, mutator descriptions, files, the full lists of
- * covering tests and fields that are null. Every field but the position of a
- * mutant with source lines (see `SlimListReportMutant`) has the meaning it has
- * in the full report, which `--json --verbose` prints.
- */
-export interface SlimRunReport extends Pick<
-  RunReport,
-  'parallelUnits' | 'runner' | 'listed' | 'preset' | 'mode'
-> {
-  /**
-   * Mutants of the mutated files, in file and canonical order: the ones to act
-   * on, or every mutant with `--all`, killed and timed-out ones shortened.
-   */
-  mutants: (SlimRunReportMutant | SlimRunReportKill)[]
-
-  /**
-   * Counts and scores.
-   */
-  summary: SlimRunReportSummary
-
-  /**
-   * Problems found while listing or running.
-   */
-  diagnostics: Diagnostic[]
-
-  /**
-   * Revision given with `--since` and its merge base; left out without it.
-   */
-  since?: SinceRevision
-
-  /**
-   * Version of the report shape, the same as of the full report.
-   */
-  schemaVersion: 6
-
-  /**
-   * Command that produced the report.
-   */
-  command: 'run'
 }
 
 /**

@@ -1110,14 +1110,14 @@ kbd {
   padding-block-start: var(--space-m);
   border-block-start: 1px solid var(--color-border-primary);
 
-  & > :last-child {
+  & > :nth-child(n + 7) {
     grid-column: 1 / -1;
   }
 
   @container (inline-size >= 32rem) {
     grid-template-columns: repeat(4, [fact] minmax(0, 1fr));
 
-    & > :last-child {
+    & > :nth-child(7) {
       grid-column: span 2;
     }
   }

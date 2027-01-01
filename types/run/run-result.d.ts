@@ -20,6 +20,12 @@ export interface RunResult {
   runs: Partial<Record<RunKind, number>>
 
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
    * Ids of the tests whose two dry tries differed in pass/fail or had stray
    * errors, sorted; null outside fast mode, which tries each test once.
    */

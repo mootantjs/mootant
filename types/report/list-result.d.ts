@@ -8,6 +8,12 @@ import type { Diagnostic } from '../mutant/diagnostic'
  */
 export interface ListResult {
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
    * Revision of `--since` with its merge base, or null without it.
    */
   since: SinceRevision | null

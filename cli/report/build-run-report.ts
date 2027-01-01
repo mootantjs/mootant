@@ -41,15 +41,16 @@ interface RunReportOptions {
 
 /**
  * Turns the result of a run into the report that every formatter reads: the
- * list report's positions, fragments, source lines and sorted diagnostics, plus
- * each mutant's verdict, the test that kills it or, for a mutant not killed,
- * the tests that cover it with their count, its likeliest test files (at most
- * three, then the file of the first covering test when it ranks lower, with
- * their counts of covering tests) and the first covering test, the command that
- * runs it again, counts, scores and durations. Only the mutants to act on
- * (`Survived`, `NoCoverage`, `Error`) are listed unless every mutant is asked
- * for; the summary counts them all. The skipped candidates the run listed are
- * added when asked for. Paths are relative to the project root.
+ * list report's positions, fragments, source lines, sorted diagnostics and
+ * version of mootant, plus each mutant's verdict, the test that kills it or,
+ * for a mutant not killed, the tests that cover it with their count, its
+ * likeliest test files (at most three, then the file of the first covering test
+ * when it ranks lower, with their counts of covering tests) and the first
+ * covering test, the command that runs it again, counts, scores and durations.
+ * Only the mutants to act on (`Survived`, `NoCoverage`, `Error`) are listed
+ * unless every mutant is asked for; the summary counts them all. The skipped
+ * candidates the run listed are added when asked for. Paths are relative to the
+ * project root.
  *
  * @param result - Outcome of the run.
  * @param options - Command line of a re-check, whether to list every mutant and
@@ -64,6 +65,7 @@ export function buildRunReport(
     skipped: options.skipped ?? false,
     diagnostics: result.diagnostics,
     mutators: result.mutators,
+    plugins: result.plugins,
     preset: result.preset,
     since: result.since,
     files: result.files,
@@ -181,8 +183,10 @@ export function buildRunReport(
     },
     listed: options.all ? 'all' : 'actionable',
     runnerVersion: result.runnerVersion,
+    mootantVersion: list.mootantVersion,
     diagnostics: list.diagnostics,
     mutators: list.mutators,
+    plugins: list.plugins,
     runner: result.runner,
     preset: result.preset,
     since: result.since,

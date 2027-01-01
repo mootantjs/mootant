@@ -2,6 +2,7 @@
   "schemaVersion": 6,
   "command": "list",
   "preset": "recommended",
+  "plugins": {},
   "since": null,
   "summary": {
     "totalFiles": 15,

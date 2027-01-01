@@ -33,10 +33,11 @@ const LEGEND: RunStatus[] = [
  * the threshold check of the score, what else failed the run, the covered score
  * when it differs, the weakest mutators and the files with the most test time;
  * the card of the run with the bar and legend of the statuses and the facts of
- * the run, its mode with parallel units when they were on, with its phases, the
- * type check among them when it ran; the mutants to act on with a filter and
- * the command to run again; the table of files; the summary of the skipped
- * candidates; and the warnings.
+ * the run, its mode with parallel units when they were on and its plugins with
+ * their versions when it had some, with its phases, the type check among them
+ * when it ran; the mutants to act on with a filter and the command to run
+ * again; the table of files; the summary of the skipped candidates; and the
+ * warnings.
  *
  * @param index - Index of the report.
  * @returns HTML of the page.
@@ -86,6 +87,9 @@ export function renderOverview(index: ReportIndex): string {
     summary.coveredScore === summary.score ?
       ''
     : ` · covered ${formatScore(summary.coveredScore)}`
+  let plugins = Object.entries(meta.plugins).map(([namespace, version]) =>
+    version === null ? namespace : `${namespace} ${version}`,
+  )
   let facts = [
     [
       'runner',
@@ -99,6 +103,7 @@ export function renderOverview(index: ReportIndex): string {
     ['cache', meta.cache ? `on, ${summary.totalCached ?? 0} reused` : 'off'],
     ['time', formatTime(duration.total)],
     ['run', formatDate(meta.date)],
+    ...(plugins.length === 0 ? [] : [['plugins', plugins.join(', ')]]),
   ]
   let filters = (
     [

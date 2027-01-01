@@ -60,8 +60,8 @@ interface RunOptions {
  * configuration's `extends`, else `recommended`.
  *
  * @param options - Configuration path, preset and working directory.
- * @returns Active mutators, settings, known ids, presets, root, configuration
- *   file and run settings of the run.
+ * @returns Active mutators, settings, known ids, plugins, presets, root,
+ *   configuration file and run settings of the run.
  * @throws Error - When the configuration or a plugin cannot be loaded or is
  *   invalid, or a preset or mutator id is unknown.
  */

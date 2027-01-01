@@ -67,6 +67,7 @@ describe('validatePlugin', () => {
       mutators: { swap: MUTATOR },
     },
     { mutators: { swap: MUTATOR }, skipRules: {} },
+    { mutators: { swap: MUTATOR }, version: '2.0.1' },
   ])('accepts %o', plugin => {
     expect(validatePlugin(plugin, 'acme')).toBe(plugin)
   })
@@ -143,6 +144,7 @@ describe('validatePlugin', () => {
         'mutator "swap" has meta.url that is not a string',
       ],
     ),
+    [{ mutators: {}, version: 2 }, '"version" must be a string'],
     [{ skipRules: [], mutators: {} }, '"skipRules" must be an object'],
     [
       { skipRules: { 'unknown-receiver': 1 }, mutators: {} },

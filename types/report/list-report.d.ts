@@ -12,6 +12,12 @@ import type { Diagnostic } from '../mutant/diagnostic'
  */
 export interface ListReport {
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
    * Mutators the preset turned on, in canonical order.
    */
   mutators: ListReportMutator[]
@@ -48,6 +54,11 @@ export interface ListReport {
    * Listed files, sorted by path.
    */
   files: ListReportFile[]
+
+  /**
+   * Version of mootant that produced the report.
+   */
+  mootantVersion: string
 
   /**
    * Version of this schema. It changes when a field changes meaning or is

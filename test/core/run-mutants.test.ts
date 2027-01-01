@@ -913,6 +913,7 @@ describe('runMutants', () => {
             skipRules: {
               'same-sum': { category: 'equivalent', heuristic: false },
             },
+            version: '2.0.1',
           },
         },
         mutators: { 'acme/swap': 'on' },
@@ -934,6 +935,7 @@ describe('runMutants', () => {
     )
 
     expect(result.html).toBe(path.join(root, '.mootant/report.html'))
+    expect(result.plugins).toStrictEqual({ acme: '2.0.1' })
     expect(
       result.files
         .find(file => file.file === 'src/math.ts')!
@@ -1163,6 +1165,7 @@ describe('runMutants', () => {
       cache: false,
       results: [],
       since: null,
+      plugins: {},
       tests: [],
       runs: {},
     })

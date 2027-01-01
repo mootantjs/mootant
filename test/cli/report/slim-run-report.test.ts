@@ -37,6 +37,7 @@ describe('slimRunReport', () => {
         score: 50,
       },
       diagnostics: report.diagnostics,
+      mootantVersion: '1.2.3',
       preset: 'recommended',
       runner: 'vitest',
       schemaVersion: 6,
@@ -77,12 +78,27 @@ describe('slimRunReport', () => {
     expect(slimRunReport(report).parallelUnits).toBe(true)
   })
 
+  it('keeps the plugins, also those without a version, only when there are some', () => {
+    let report = createRunReport()
+
+    expect(slimRunReport(report)).not.toHaveProperty('plugins')
+
+    report.plugins = { acme: '2.0.1', bare: null }
+
+    expect(slimRunReport(report).plugins).toStrictEqual({
+      acme: '2.0.1',
+      bare: null,
+    })
+  })
+
   it('puts the mutants last, after the counts, diagnostics and settings', () => {
     let report = createRunReport()
     report.since = { base: 'abc123', ref: 'main' }
+    report.plugins = { acme: '2.0.1' }
 
     expect(Object.keys(slimRunReport(report))).toStrictEqual([
       'summary',
+      'mootantVersion',
       'schemaVersion',
       'diagnostics',
       'command',
@@ -91,6 +107,7 @@ describe('slimRunReport', () => {
       'preset',
       'mode',
       'since',
+      'plugins',
       'mutants',
     ])
   })

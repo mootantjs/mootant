@@ -5,6 +5,7 @@ import { getSymbols } from '../../../cli/terminal/get-symbols'
 describe('getSymbols', () => {
   it('picks Unicode marks where the terminal shows them', () => {
     expect(getSymbols(true)).toStrictEqual({
+      separator: '·',
       ellipsis: '…',
       warning: '▲',
       cross: '✖',
@@ -17,6 +18,7 @@ describe('getSymbols', () => {
   it('falls back to ASCII', () => {
     expect(getSymbols(false)).toStrictEqual({
       ellipsis: '...',
+      separator: '|',
       warning: '!',
       arrow: '->',
       cross: 'x',

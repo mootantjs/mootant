@@ -4,6 +4,7 @@ import { unpackRunReport } from '../../../../cli/html/client/unpack-run-report'
 import { buildRunReport } from '../../../../cli/report/build-run-report'
 import { buildHtmlReport } from '../../../../cli/html/build-html-report'
 import { createRunResult } from '../../../helpers/create-run-result'
+import { version } from '../../../../package.json'
 
 describe('unpackRunReport', () => {
   it('keeps the mark of parallel units only when they were on', () => {
@@ -42,6 +43,7 @@ describe('unpackRunReport', () => {
     survived!.scope = 'fits'
     result.results[0]!.killedIn = '/repo/test/other.test.ts'
     result.results[0]!.cached = true
+    result.plugins = { acme: '2.0.1', bare: null }
     let start = file!.source!.indexOf('size < limit')
     let end = start + 'size < limit'.length
     file!.skipped = [
@@ -99,9 +101,9 @@ describe('unpackRunReport', () => {
       command: 'mootant run src --html',
       date: '2026-10-27T10:05:00.000Z',
       recheck: 'mootant run src',
-      version: '1.2.3',
       project: 'cart',
       idLength: 4,
+      version,
     })
 
     expect(report.mutants[0]).toMatchObject({ killedBy: 1, killedIn: 1 })
@@ -122,9 +124,9 @@ describe('unpackRunReport', () => {
         command: 'mootant run src --html',
         date: '2026-10-27T10:05:00.000Z',
         recheck: 'mootant run src',
-        version: '1.2.3',
         project: 'cart',
         idLength: 4,
+        version,
       }),
     )
 
@@ -165,9 +167,9 @@ describe('unpackRunReport', () => {
         command: 'mootant run src --html',
         date: '2026-10-27T10:05:00.000Z',
         recheck: 'mootant run src',
-        version: '1.2.3',
         project: 'cart',
         idLength: 4,
+        version,
       }),
     )
 

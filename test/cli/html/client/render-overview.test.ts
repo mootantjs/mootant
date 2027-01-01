@@ -182,6 +182,20 @@ describe('renderOverview', () => {
     )
   })
 
+  it('names the plugins with the versions they tell only when there are some', () => {
+    let report = createHtmlReport()
+
+    expect(squashHtml(renderOverview(indexReport(report)))).not.toContain(
+      squashHtml('<dt>plugins</dt>'),
+    )
+
+    report.meta.plugins = { acme: '2.0.1', bare: null }
+
+    expect(squashHtml(renderOverview(indexReport(report)))).toContain(
+      squashHtml('<div><dt>plugins</dt><dd>acme 2.0.1, bare</dd></div></dl>'),
+    )
+  })
+
   it('describes only errors', () => {
     let report = createHtmlReport()
     report.mutants = report.mutants.filter(mutant => mutant.status === 'Error')

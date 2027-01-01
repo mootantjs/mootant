@@ -12,6 +12,7 @@ import { compareDiagnostics } from '../../core/compare-diagnostics'
 import { getLineStarts } from '../../core/text/get-line-starts'
 import { getDiffLines } from '../diff/get-diff-lines'
 import { getDiffEdit } from '../diff/get-diff-edit'
+import { version } from '../../package.json'
 
 /**
  * Skip categories in the order the summary counts them.
@@ -30,9 +31,10 @@ const SKIP_CATEGORIES: readonly SkipCategory[] = [
  * Turns the result of a list run into the report that every formatter reads:
  * positions, original fragments, the source lines of each mutant before and
  * after it is applied, those of its focus when the focus is the whole change
- * (see `getDiffEdit`), the mutators with their descriptions, counts and sorted
- * diagnostics. When the run collected skipped candidates, the report lists them
- * with their positions and counts them by category; otherwise it has neither.
+ * (see `getDiffEdit`), the mutators with their descriptions, counts, sorted
+ * diagnostics and the version of mootant. When the run collected skipped
+ * candidates, the report lists them with their positions and counts them by
+ * category; otherwise it has neither.
  *
  * @param result - Outcome of the list run.
  * @returns Report of the run.
@@ -126,6 +128,8 @@ export function buildListReport(result: ListResult): ListReport {
       file: fileMutants.file,
     })),
     diagnostics: sortedDiagnostics,
+    mootantVersion: version,
+    plugins: result.plugins,
     preset: result.preset,
     since: result.since,
     schemaVersion: 6,

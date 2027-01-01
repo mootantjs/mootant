@@ -69,7 +69,7 @@ function getField(text: string, label: string): undefined | string {
 describe('formatRunTextReport', () => {
   it('prints the header, the work, the counts, the mutants to act on and a hint', () => {
     expect(format(createRunReport())).toMatchInlineSnapshot(`
-      "● mootant run src                                                            vitest 5.0.4
+      "● mootant run src                                            mootant 1.2.3 · vitest 5.0.4
 
       dry run         3 tests in 0.2s
       mutants         7 in 1 file, 1 ignored, 1 compile error
@@ -116,7 +116,7 @@ describe('formatRunTextReport', () => {
 
     expect(showEscapes(format(report, { colors: true })))
       .toMatchInlineSnapshot(`
-        "<92>●<39> <1>mootant run src<22>                                                            <90>vitest 5.0.4<39>
+        "<92>●<39> <1>mootant run src<22>                                            <90>mootant 1.2.3 · vitest 5.0.4<39>
 
         <90>dry run         <39>3 tests in 0.2s
         <90>mutants         <39>7 in 1 file, 1 ignored, 1 compile error
@@ -169,7 +169,7 @@ describe('formatRunTextReport', () => {
 
     expect(format(report, { unicode: false, verbose: true }))
       .toMatchInlineSnapshot(`
-        "* mootant run src                                                            vitest 5.0.4
+        "* mootant run src                                            mootant 1.2.3 | vitest 5.0.4
 
         dry run         3 tests in 0.2s
         mutants         7 in 1 file, 1 ignored, 1 compile error
@@ -654,7 +654,7 @@ describe('formatRunTextReport', () => {
     let report = createRunReport()
     report.runnerVersion = null
 
-    expect(format(report).split('\n', 1)[0]).toMatch(/ {2}vitest$/u)
+    expect(format(report).split('\n', 1)[0]).toMatch(/ · vitest$/u)
   })
 
   it('marks the focus of a mutant that the replacement applies as it is', () => {

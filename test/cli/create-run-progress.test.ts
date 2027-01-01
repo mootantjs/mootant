@@ -103,6 +103,19 @@ describe('createRunProgress', () => {
     vi.restoreAllMocks()
   })
 
+  it('separates the parts with an ASCII mark where the terminal shows no Unicode', () => {
+    let progress = createRunProgress(createTextStyle({ unicode: false }), false)
+
+    feed(progress, [
+      [50, startRun()],
+      [1000, endUnit(0)],
+      [1000, endUnit(1)],
+    ])
+
+    expect(getText()).toBe('testing 12 mutants  2/12 test runs | 2.0s')
+    progress.finish()
+  })
+
   it('shows the phase, units, time and time left in a terminal', () => {
     let progress = createRunProgress(createTextStyle(), false)
     let texts = [getText()]

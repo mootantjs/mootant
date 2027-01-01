@@ -9,6 +9,7 @@ import type { ListOptions } from '../../cli/parse-arguments'
 import { formatAgentReport } from '../../cli/report/format-agent-report'
 import { buildListReport } from '../../cli/report/build-list-report'
 import { listMutants } from '../../core/list-mutants'
+import { version } from '../../package.json'
 import { runList } from '../../cli/run-list'
 
 vi.mock(import('../../core/list-mutants'))
@@ -96,6 +97,7 @@ function createResult(diagnostics: Diagnostic[]): ListResult {
     ],
     preset: 'recommended',
     skipped: false,
+    plugins: {},
     since: null,
     diagnostics,
   }
@@ -166,7 +168,7 @@ describe('runList', () => {
 
     expect(consoleInfoSpy).toHaveBeenCalledExactlyOnceWith(
       [
-        `● mootant list src --preset recommended${' '.repeat(3)}preset recommended`,
+        `● mootant list src --preset recommended  mootant ${version} · preset recommended`,
         '',
         'mutants         1 in 1 file',
         '',

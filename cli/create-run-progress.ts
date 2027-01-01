@@ -104,11 +104,6 @@ const OUTPUT_LIMIT = 100_000
 const ANIMATION_WIDTH = 2
 
 /**
- * Text between two parts of the line of a phase.
- */
-const SEPARATOR = ' · '
-
-/**
  * Highest rank of the parts that choose the form of the line: runs, survivors,
  * the time left and kills; parts that come and go, such as errors, never change
  * the form.
@@ -152,7 +147,7 @@ export function createRunProgress(
   verbose: boolean,
 ): RunProgress {
   let { colors } = style
-  let { ellipsis, check } = getSymbols(style.unicode)
+  let { separator, ellipsis, check } = getSymbols(style.unicode)
   let interactive = isInteractiveTerminal()
   let phase: Phase = {
     started: performance.now(),
@@ -188,6 +183,7 @@ export function createRunProgress(
     let columns =
       process.stderr.columns > 0 ? process.stderr.columns : style.width
     let width = columns - ANIMATION_WIDTH
+    let between = ` ${separator} `
     let forms = [
       { label: current.label, compact: false, words: true },
       { label: current.label, compact: false, words: false },
@@ -202,14 +198,14 @@ export function createRunProgress(
               describeParts(current, now, shape).filter(
                 part => part.rank <= CORE_RANK,
               ),
-              SEPARATOR,
+              between,
             ) <=
           width,
       ) ?? forms.at(-1)!
     let label = cutToWidth(form.label, { ellipsis, width })
     let text = fitParts(
       describeParts(current, now, form),
-      SEPARATOR,
+      between,
       width - getDisplayWidth(label) - 2,
     )
     return text === '' ? label : `${label}  ${text}`

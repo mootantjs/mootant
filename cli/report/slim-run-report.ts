@@ -5,12 +5,12 @@ import { slimRunMutant } from './slim-run-mutant'
 
 /**
  * Shapes a run report as `--json` prints it: the counts and scores with the
- * total duration, the schema version, diagnostics, command, which mutants are
- * listed, runner, preset, mode, parallel units when they were on, the `--since`
- * revision when given and, last, so that output cut short keeps the rest, the
- * mutants (`slimRunMutant`), killed and timed-out ones only with `--all`.
- * Fields that are null are left out; the full report is what `--json --verbose`
- * prints.
+ * total duration, the versions of mootant and of the schema, diagnostics,
+ * command, which mutants are listed, runner, preset, mode, parallel units when
+ * they were on, the `--since` revision when given and, last, so that output cut
+ * short keeps the rest, the mutants (`slimRunMutant`), killed and timed-out
+ * ones only with `--all`. Fields that are null are left out; the full report is
+ * what `--json --verbose` prints.
  *
  * @param report - Full report of a run.
  * @returns Report as `--json` prints it.
@@ -41,6 +41,7 @@ export function slimRunReport(report: RunReport): SlimRunReport {
       totalFiles: summary.totalFiles,
       passed: summary.passed,
     },
+    mootantVersion: report.mootantVersion,
     schemaVersion: report.schemaVersion,
     diagnostics: report.diagnostics,
     command: report.command,
@@ -50,6 +51,7 @@ export function slimRunReport(report: RunReport): SlimRunReport {
     mode: report.mode,
     ...(report.parallelUnits && { parallelUnits: true }),
     ...(report.since !== null && { since: report.since }),
+    ...(Object.keys(report.plugins).length > 0 && { plugins: report.plugins }),
     mutants,
   }
 }

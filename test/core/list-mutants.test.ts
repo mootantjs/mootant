@@ -219,6 +219,24 @@ describe('listMutants', () => {
       )
     })
 
+    it('names the plugins of the configuration with the versions they tell', async () => {
+      installFakeFileSystem({ '/repo/a.ts': 'x = 1' })
+      vi.mocked(loadConfig).mockResolvedValue({
+        config: {
+          plugins: {
+            acme: { version: '2.0.1', mutators: {} },
+            bare: { mutators: {} },
+          },
+        },
+        file: '/repo/mootant.config.ts',
+        directory: '/repo',
+      })
+
+      let result = await listMutants({ paths: ['a.ts'], cwd: '/repo' })
+
+      expect(result.plugins).toStrictEqual({ acme: '2.0.1', bare: null })
+    })
+
     it('rejects options that a plugin mutator rejects and creates no visitors', async () => {
       let create = vi.fn<Mutator['create']>(() => ({}))
       installFakeFileSystem({ '/repo/a.ts': 'x = 1' })

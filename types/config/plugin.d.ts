@@ -26,4 +26,10 @@ export interface Plugin {
    * give a preset the id `namespace/name`.
    */
   presets?: Record<string, Preset>
+
+  /**
+   * Version of the plugin, which JSON and HTML reports show next to its
+   * namespace, such as the `version` of its `package.json`.
+   */
+  version?: string
 }

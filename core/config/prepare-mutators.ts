@@ -16,6 +16,12 @@ import { corePlugin } from '../plugins/core-plugin'
  */
 export interface PreparedMutators {
   /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
    * Settings merged through the presets and the configuration, frozen.
    */
   settings: Readonly<PresetSettings>
@@ -64,7 +70,8 @@ const RUN_PRESET_ID = 'mootant:run'
  * @param config - Plugins, presets, mutator settings and settings of the run.
  * @param origin - Where the mutator settings come from, as the messages about
  *   them name it, such as the path of the configuration file.
- * @returns Active mutators, settings and known mutator ids of the run.
+ * @returns Active mutators, settings, known mutator ids and plugins with their
+ *   versions, sorted by namespace, of the run.
  * @throws Error - When a plugin is invalid, a preset or mutator id is unknown,
  *   or a mutator that is on rejects its options.
  */
@@ -111,5 +118,14 @@ export function prepareMutators(
       presetId === RUN_PRESET_ID ? origin : `preset "${presetId}"`,
     )
   }
-  return { knownMutatorIds: new Set(known), mutators, settings }
+  return {
+    plugins: Object.fromEntries(
+      Object.keys(plugins)
+        .toSorted(compareCodeUnits)
+        .map(namespace => [namespace, plugins[namespace]!.version ?? null]),
+    ),
+    knownMutatorIds: new Set(known),
+    mutators,
+    settings,
+  }
 }

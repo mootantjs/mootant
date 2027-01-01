@@ -5,12 +5,16 @@ import { createRunResult } from './create-run-result'
 
 /**
  * Builds the report of the run of `createRunResult`, its re-check commands
- * starting with `mootant run src`.
+ * starting with `mootant run src`, as version 1.2.3 of mootant, so a release
+ * does not change the texts made from it.
  *
  * @param all - Whether the report lists every mutant, as with `--all`, not only
  *   those to act on; true when omitted.
  * @returns Report of the run; a fresh object on every call.
  */
 export function createRunReport(all = true): RunReport {
-  return buildRunReport(createRunResult(), { recheck: 'mootant run src', all })
+  return {
+    ...buildRunReport(createRunResult(), { recheck: 'mootant run src', all }),
+    mootantVersion: '1.2.3',
+  }
 }

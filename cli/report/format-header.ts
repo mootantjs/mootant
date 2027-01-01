@@ -18,39 +18,44 @@ const MAX_WIDTH = 100
 
 /**
  * Formats the first line of a text report: a mark and the command on the left,
- * a note such as the test runner on the right, ending where the widest line of
+ * notes such as the test runner on the right, ending where the widest line of
  * the body ends, within 60 to 100 columns and the width of the output. The
- * command is cut when wider than the output; the note is left out when it does
- * not fit next to the command.
+ * command is cut when wider than the output; notes that do not fit next to the
+ * command are left out, the first ones first.
  *
- * @param title - Command and note of the header.
+ * @param title - Command and notes of the header.
  * @param title.command - Command as typed, such as `mootant run src --fast`.
- * @param title.note - Text on the right, such as `vitest 5.0.4`.
- * @param body - The rest of the report, which the note lines up with.
+ * @param title.notes - Texts on the right, the least important first, such as
+ *   `mootant 0.7.0` and `vitest 5.0.4`.
+ * @param body - The rest of the report, which the notes line up with.
  * @param style - Colors, width and symbols of the output.
  * @returns One line.
  */
 export function formatHeader(
-  title: { command: string; note: string },
+  title: { notes: readonly string[]; command: string },
   body: string,
   style: TextStyle,
 ): string {
-  let { command, note } = title
+  let { command, notes } = title
   let { colors } = style
-  let { ellipsis, dot } = getSymbols(style.unicode)
+  let { separator, ellipsis, dot } = getSymbols(style.unicode)
   let shown = cutToWidth(command, {
     width: style.width - getDisplayWidth(`${dot} `),
     ellipsis,
   })
   let line = `${colors.greenBright(dot)} ${colors.bold(shown)}`
+  let taken = getDisplayWidth(`${dot} ${shown}  `)
+  let note = notes
+    .map((_note, index) => notes.slice(index).join(` ${separator} `))
+    .find(text => taken + getDisplayWidth(text) <= style.width)
+  if (note === undefined) {
+    return line
+  }
   let widest = getMaxDisplayWidth(body.split('\n'))
-  let needed = getDisplayWidth(`${dot} ${shown}  ${note}`)
+  let needed = taken + getDisplayWidth(note)
   let width = Math.min(
     style.width,
     Math.max(needed, MIN_WIDTH, Math.min(MAX_WIDTH, widest)),
   )
-  if (needed > width) {
-    return line
-  }
   return `${line}${' '.repeat(width - needed + 2)}${colors.gray(note)}`
 }

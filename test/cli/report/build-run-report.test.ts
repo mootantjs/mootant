@@ -5,6 +5,7 @@ import type { RunResult } from '../../../types/run/run-result'
 
 import { buildRunReport } from '../../../cli/report/build-run-report'
 import { createRunResult } from '../../helpers/create-run-result'
+import { version } from '../../../package.json'
 
 /**
  * Builds the report of a run of `src` that lists every mutant.
@@ -233,6 +234,7 @@ describe('buildRunReport', () => {
       ],
       files: [{ file: 'src/cart.ts', parsed: true, mutants: 7 }],
       diagnostics: [{ code: 'config-overridden' }],
+      mootantVersion: version,
       runnerVersion: '5.0.4',
       preset: 'recommended',
       runner: 'vitest',
@@ -302,6 +304,16 @@ describe('buildRunReport', () => {
       false,
       false,
     ])
+  })
+
+  it('keeps the plugins with the versions they tell', () => {
+    let result = createRunResult()
+
+    expect(build(result).plugins).toStrictEqual({})
+
+    result.plugins = { acme: '2.0.1', bare: null }
+
+    expect(build(result).plugins).toStrictEqual({ acme: '2.0.1', bare: null })
   })
 
   it('keeps the revision of --since with its merge base', () => {

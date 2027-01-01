@@ -108,23 +108,23 @@ const STATIC_COST_MODULES = 3
 const STATIC_COST_TIME = 30_000
 
 /**
- * Formats a run report as text: a header with the command and the test runner;
- * the dry run, the mutants with how many were ignored, did not type-check or
- * were reused from the cache, and time, which names fast mode and parallel
- * units when they were on, with the type check when it ran; the counts by
- * status and the score; in a terminal, the files with the lowest scores below
- * 100, five at most; a section for each status to act on (`survived`, `no
- * coverage`, `errors`) with its count and its mutants grouped by file, each as
- * a diff of its source lines under a heading with the location, mutator and
- * short id, the reason of an error or the likeliest test file to extend of
- * another mutant under the diff; and a hint to re-check the first survivor,
- * else the first listed mutant. Killed, timed-out and ignored mutants and
- * compile errors are only counted. In fast mode a note tells how many verdicts
- * came from batch tries and may be false; when a run of half a minute or more
- * spent more than a quarter of its time in isolated units, the source files
- * whose mutants took the largest share of the isolated test time are named.
- * Verbose output adds the first covering test of survivors and the runs of the
- * test runner.
+ * Formats a run report as text: a header with the command, the version of
+ * mootant and the test runner; the dry run, the mutants with how many were
+ * ignored, did not type-check or were reused from the cache, and time, which
+ * names fast mode and parallel units when they were on, with the type check
+ * when it ran; the counts by status and the score; in a terminal, the files
+ * with the lowest scores below 100, five at most; a section for each status to
+ * act on (`survived`, `no coverage`, `errors`) with its count and its mutants
+ * grouped by file, each as a diff of its source lines under a heading with the
+ * location, mutator and short id, the reason of an error or the likeliest test
+ * file to extend of another mutant under the diff; and a hint to re-check the
+ * first survivor, else the first listed mutant. Killed, timed-out and ignored
+ * mutants and compile errors are only counted. In fast mode a note tells how
+ * many verdicts came from batch tries and may be false; when a run of half a
+ * minute or more spent more than a quarter of its time in isolated units, the
+ * source files whose mutants took the largest share of the isolated test time
+ * are named. Verbose output adds the first covering test of survivors and the
+ * runs of the test runner.
  *
  * @param report - Report of a run.
  * @param options - Command, hint, id length, style and verbosity.
@@ -137,10 +137,12 @@ export function formatRunTextReport(
   let { idLength, style } = options
   let { summary } = report
   let { colors } = style
-  let note =
+  let notes = [
+    `mootant ${report.mootantVersion}`,
     report.runnerVersion === null ?
       report.runner
-    : `${report.runner} ${report.runnerVersion}`
+    : `${report.runner} ${report.runnerVersion}`,
+  ]
   let sections = [
     formatFields(getRunFields(report, options.verbose), style),
     formatCounts(summary, style),
@@ -176,7 +178,7 @@ export function formatRunTextReport(
     )
   }
   let body = sections.join('\n\n')
-  return `${formatHeader({ command: options.command, note }, body, style)}\n\n${body}`
+  return `${formatHeader({ command: options.command, notes }, body, style)}\n\n${body}`
 }
 
 /**

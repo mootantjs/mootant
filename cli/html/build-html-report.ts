@@ -192,6 +192,7 @@ export function buildHtmlReport(
       command: options.command,
       project: options.project,
       version: options.version,
+      plugins: report.plugins,
       runner: report.runner,
       preset: report.preset,
       since: report.since,

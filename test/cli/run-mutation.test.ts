@@ -29,6 +29,7 @@ import { watchInterrupts } from '../../cli/watch-interrupts'
 import { runMutation } from '../../cli/run-mutation'
 import { runMutants } from '../../core/run-mutants'
 import { startUi } from '../../cli/ui/start-ui'
+import { version } from '../../package.json'
 
 vi.mock(import('../../core/run-mutants'))
 vi.mock(import('../../cli/report/format-github-summary'), { spy: true })
@@ -265,7 +266,7 @@ describe('runMutation', () => {
     let text = consoleInfoSpy.mock.calls[0]![0] as string
 
     expect(text.split('\n', 1)[0]).toBe(
-      "● mootant run src --config 'my config.ts' --preset strict --since 'HEAD~1' --fast --parallel-units --incremental --threshold 40 --mutant surv  vitest 5.0.4",
+      `● mootant run src --config 'my config.ts' --preset strict --since 'HEAD~1' --fast --parallel-units --incremental --threshold 40 --mutant surv  mootant ${version} · vitest 5.0.4`,
     )
     expect(text).toContain('  4:10  comparison-operator  survive\n')
     expect(text.split('\n').at(-1)).toBe(
@@ -1066,17 +1067,18 @@ describe('runMutation', () => {
 
   it.each([
     {
-      header: / mootant run src {2,}vitest 5\.0\.4$/u,
+      header: / mootant run src {2,}mootant \S+ · vitest 5\.0\.4$/u,
       options: {},
       scope: {},
     },
     {
-      header: / mootant run src\/a\.ts {2,}vitest 5\.0\.4$/u,
+      header: / mootant run src\/a\.ts {2,}mootant \S+ · vitest 5\.0\.4$/u,
       scope: { paths: ['src/a.ts'], mutantIds: [] },
       options: { mutantIds: ['survived0001'] },
     },
     {
-      header: / mootant run src --mutant survived0001 {2,}vitest 5\.0\.4$/u,
+      header:
+        / mootant run src --mutant survived0001 {2,}mootant \S+ · vitest 5\.0\.4$/u,
       scope: { mutantIds: ['survived0001'], since: undefined },
       options: { since: 'main' },
     },

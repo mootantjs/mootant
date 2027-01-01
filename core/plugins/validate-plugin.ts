@@ -156,6 +156,9 @@ function getPluginProblem(value: unknown): string | null {
       return `mutator "${name}" ${problem}`
     }
   }
+  if (value['version'] !== undefined && typeof value['version'] !== 'string') {
+    return '"version" must be a string'
+  }
   let rulesProblem = getSkipRulesProblem(value['skipRules'])
   if (rulesProblem !== null) {
     return rulesProblem
