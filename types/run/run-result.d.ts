@@ -98,6 +98,12 @@ export interface RunResult {
   listedIds: string[]
 
   /**
+   * Hash of the mutators that are on, their options and the settings
+   * (`getConfigHash`).
+   */
+  configHash: string
+
+  /**
    * Tests the dry run saw, or the dry run of an earlier run that the run
    * reused, in the test files that load a mutated file.
    */

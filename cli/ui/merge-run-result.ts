@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto'
+
 import type { MutantResult } from '../../types/run/mutant-result'
 import type { Diagnostic } from '../../types/mutant/diagnostic'
 import type { RunResult } from '../../types/run/run-result'
 import type { DryTest } from '../../types/adapter/dry-test'
 
 import { compareCodeUnits } from '../../core/compare-code-units'
+import { createDigest } from '../../core/cache/create-digest'
 import { isInside } from './is-inside'
 
 /**
@@ -24,7 +27,10 @@ import { isInside } from './is-inside'
  * the run had them; diagnostics of other files are kept, and diagnostics of the
  * run as a whole come from the run alone. The rest, such as the timings and the
  * runner, comes from the run, except the revision of `--since`, which belongs
- * to the session.
+ * to the session, and the hash of the configuration: when it changed and the
+ * session keeps a file or a part of one, the result is of no one configuration,
+ * and its hash is a new one that no other result has, until a run of the whole
+ * scope replaces the session.
  *
  * @param session - Result the page shows.
  * @param run - Result of the run that ended.
@@ -117,6 +123,9 @@ export function mergeRunResult(
       diagnostic,
     ]),
   )
+  let mixed =
+    session.configHash !== run.configHash &&
+    files.some(file => !run.files.includes(file))
   return {
     ...run,
     staticCost: [...costs.values()]
@@ -128,6 +137,7 @@ export function mergeRunResult(
       ),
     tests: [...renamed.tests, ...run.tests].filter(test => named.has(test.id)),
     listedIds: [...new Set([...session.listedIds, ...run.listedIds])],
+    configHash: mixed ? createDigest(randomUUID()) : run.configHash,
     diagnostics: [...diagnostics.values()],
     since: session.since,
     results,

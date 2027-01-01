@@ -317,6 +317,11 @@ export interface RunReport {
   parallelUnits?: true
 
   /**
+   * Hash of the configuration (see `ListReport.configHash`).
+   */
+  configHash: string
+
+  /**
    * Version of the report shape. It changes when a field changes meaning or is
    * removed; new fields do not change it.
    */

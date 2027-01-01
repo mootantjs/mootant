@@ -60,19 +60,25 @@ test('waives delivery on large orders only', () => {
 const FIELD_GAP = /\s+/u
 
 /**
- * The oracle's report of the fixture with the `recommended` preset, plus the
- * version of mootant, which the oracle leaves out.
+ * Fields that the oracle leaves out: the version of mootant and the hash of the
+ * configuration.
  */
-let expected = { ...expectedReport, mootantVersion: version } as ListReport
+let unlisted = {
+  configHash: expect.stringMatching(/^[\da-f]{64}$/u) as string,
+  mootantVersion: version,
+}
 
 /**
- * The oracle's report of the fixture with the `strict` preset, plus the version
- * of mootant.
+ * The oracle's report of the fixture with the `recommended` preset, plus the
+ * fields it leaves out.
  */
-let expectedStrict = {
-  ...expectedStrictReport,
-  mootantVersion: version,
-} as ListReport
+let expected = { ...expectedReport, ...unlisted } as ListReport
+
+/**
+ * The oracle's report of the fixture with the `strict` preset, plus the fields
+ * it leaves out.
+ */
+let expectedStrict = { ...expectedStrictReport, ...unlisted } as ListReport
 
 /**
  * Files of the oracle's report with the `recommended` preset, in its order.

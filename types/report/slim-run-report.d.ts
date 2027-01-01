@@ -72,7 +72,13 @@ export interface SlimRunReportMutant extends Omit<
  */
 export interface SlimRunReport extends Pick<
   RunReport,
-  'mootantVersion' | 'parallelUnits' | 'runner' | 'listed' | 'preset' | 'mode'
+  | 'mootantVersion'
+  | 'parallelUnits'
+  | 'configHash'
+  | 'runner'
+  | 'listed'
+  | 'preset'
+  | 'mode'
 > {
   /**
    * Mutants of the mutated files, in file and canonical order: the ones to act

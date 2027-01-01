@@ -4,6 +4,7 @@ import type { RunConfig } from '../../types/config/run-config'
 import type { PreparedMutators } from './prepare-mutators'
 
 import { prepareMutators } from './prepare-mutators'
+import { getConfigHash } from './get-config-hash'
 import { loadConfig } from './load-config'
 
 /**
@@ -14,6 +15,11 @@ interface RunSetup extends PreparedMutators {
    * Absolute path of the configuration file, or null without one.
    */
   file: string | null
+
+  /**
+   * Hash of the mutators and settings (`getConfigHash`).
+   */
+  configHash: string
 
   /**
    * Presets the run extends, joined for reports.
@@ -60,8 +66,8 @@ interface RunOptions {
  * configuration's `extends`, else `recommended`.
  *
  * @param options - Configuration path, preset and working directory.
- * @returns Active mutators, settings, known ids, plugins, presets, root,
- *   configuration file and run settings of the run.
+ * @returns Active mutators, settings and their hash, known ids, plugins,
+ *   presets, root, configuration file and run settings of the run.
  * @throws Error - When the configuration or a plugin cannot be loaded or is
  *   invalid, or a preset or mutator id is unknown.
  */
@@ -79,6 +85,7 @@ export async function prepareRun(options: RunOptions): Promise<RunSetup> {
   )
   return {
     ...prepared,
+    configHash: getConfigHash(prepared),
     root: loaded?.directory ?? cwd,
     preset: extended.join(', '),
     file: loaded?.file ?? null,

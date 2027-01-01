@@ -365,6 +365,47 @@ describe('mergeRunResult', () => {
     ).toStrictEqual([ofB, run.diagnostics[0], run.diagnostics[1]])
   })
 
+  it('gives a result of two configurations a hash of its own until nothing of the first one is left', () => {
+    let a = createFile('src/a.ts', ['a1', 'a2'])
+    let b = createFile('src/b.ts', ['b1'])
+    let session = createResult(
+      [a, b],
+      [createVerdict(a, 'a1'), createVerdict(a, 'a2'), createVerdict(b, 'b1')],
+      { configHash: 'before' },
+    )
+    let next = createFile('src/a.ts', ['a1', 'a2'])
+    let picked = createFile('src/a.ts', ['a2'])
+    let partial = createResult([next], [], { configHash: 'after' })
+    let single = createResult([picked], [], { configHash: 'after' })
+    let whole = createResult([next, createFile('src/b.ts', ['b1'])], [], {
+      configHash: 'after',
+    })
+
+    let hashes = [
+      mergeRunResult(session, partial, ['/repo/src/a.ts']),
+      mergeRunResult(session, partial, ['/repo/src/a.ts']),
+      mergeRunResult(session, single, null),
+    ].map(merged => merged.configHash)
+    let mixed = mergeRunResult(session, partial, ['/repo/src/a.ts'])
+
+    let known = new Set([...hashes, 'before', 'after'])
+    expect(known.size).toBe(5)
+    expect(hashes[0]).toMatch(/^[\da-f]{64}$/u)
+    expect(mergeRunResult(mixed, whole, ['/repo/src']).configHash).toBe('after')
+  })
+
+  it('keeps the hash of a configuration that did not change', () => {
+    let a = createFile('src/a.ts', ['a1'])
+    let b = createFile('src/b.ts', ['b1'])
+    let session = createResult([a, b], [], { configHash: 'same' })
+    let run = createResult([a], [], { configHash: 'same' })
+
+    expect(mergeRunResult(session, run, ['/repo/src/a.ts']).configHash).toBe(
+      'same',
+    )
+    expect(mergeRunResult(session, run, null).configHash).toBe('same')
+  })
+
   it('takes the timings and the runner from the run, the revision of --since from the session, and every listed id of both', () => {
     let a = createFile('src/a.ts', ['a1'])
     let session = createResult([a], [], {

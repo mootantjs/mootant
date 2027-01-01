@@ -236,6 +236,7 @@ describe('buildRunReport', () => {
       diagnostics: [{ code: 'config-overridden' }],
       mootantVersion: version,
       runnerVersion: '5.0.4',
+      configHash: '0123abcd',
       preset: 'recommended',
       runner: 'vitest',
       schemaVersion: 6,

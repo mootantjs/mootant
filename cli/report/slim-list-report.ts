@@ -22,6 +22,7 @@ export function slimListReport(report: ListReport): SlimListReport {
     mootantVersion: report.mootantVersion,
     schemaVersion: report.schemaVersion,
     diagnostics: report.diagnostics,
+    configHash: report.configHash,
     command: report.command,
     summary: report.summary,
     preset: report.preset,

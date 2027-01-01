@@ -184,6 +184,7 @@ export function createRunResult(): RunResult {
     runs: { isolated: 2, batch: 2, dry: 1 },
     unrepeatable: ['fits-small'],
     runnerVersion: '5.0.4',
+    configHash: '0123abcd',
     preset: 'recommended',
     parallelUnits: false,
     runner: 'vitest',

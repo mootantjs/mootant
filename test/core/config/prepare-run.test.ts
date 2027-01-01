@@ -136,6 +136,33 @@ describe('prepareRun', () => {
     expect(listIds(replaced)).not.toContain('string-literal')
   })
 
+  it('hashes the mutators and settings, whatever the root, the file and the settings of the run are', async () => {
+    useConfig({ mutators: { 'string-literal': 'off' } })
+    let { configHash } = await prepareRun({ cwd: ROOT })
+    vi.mocked(loadConfig).mockResolvedValue({
+      config: {
+        run: {
+          timeout: { factor: 3 },
+          concurrency: 2,
+          paths: ['lib'],
+          threshold: 90,
+          cache: false,
+          fast: true,
+        },
+        mutators: { 'string-literal': 'off', condition: 'on' },
+        extends: ['recommended'],
+      },
+      file: path.resolve('/other/.mootantrc.json'),
+      directory: path.resolve('/other'),
+    })
+    let moved = await prepareRun({ cwd: path.resolve('/other') })
+    let strict = await prepareRun({ preset: 'strict', cwd: ROOT })
+
+    expect(moved.root).not.toBe(ROOT)
+    expect(moved.configHash).toBe(configHash)
+    expect(strict.configHash).not.toBe(configHash)
+  })
+
   it('names the configuration file in an unknown mutator', async () => {
     useConfig({ mutators: { 'sting-literal': 'off' } })
 

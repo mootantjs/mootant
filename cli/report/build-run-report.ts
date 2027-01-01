@@ -64,6 +64,7 @@ export function buildRunReport(
   let list = buildListReport({
     skipped: options.skipped ?? false,
     diagnostics: result.diagnostics,
+    configHash: result.configHash,
     mutators: result.mutators,
     plugins: result.plugins,
     preset: result.preset,
@@ -185,6 +186,7 @@ export function buildRunReport(
     runnerVersion: result.runnerVersion,
     mootantVersion: list.mootantVersion,
     diagnostics: list.diagnostics,
+    configHash: list.configHash,
     mutators: list.mutators,
     plugins: list.plugins,
     runner: result.runner,

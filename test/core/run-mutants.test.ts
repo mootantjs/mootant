@@ -1144,6 +1144,43 @@ describe('runMutants', () => {
     },
   )
 
+  it('tells the same hash of the configuration as a list of its mutants', async () => {
+    let [add] = ids['src/math.ts']!
+    let tests = [
+      {
+        file: path.join(root, 'test/math.test.ts'),
+        covers: [add!],
+        id: 'math',
+      },
+    ]
+    vi.mocked(loadConfig).mockResolvedValue({
+      config: {
+        mutators: { 'number-literal': ['on', { caseTests: true }] },
+        run: { threshold: 50, cache: false },
+        settings: { timeouts: true },
+      },
+      file: path.join(root, 'mootant.config.js'),
+      directory: root,
+    })
+    let listed = await listMutants({ paths: ['src/math.ts'], cwd: root })
+    let strict = await listMutants({
+      preset: 'strict',
+      paths: ['src'],
+      cwd: root,
+    })
+
+    let full = await run({ tests })
+    let fast = await run({ tests }, { fast: true })
+    let stopped = await run({ tests }, { list: true })
+    let other = await run({ tests }, { preset: 'strict' })
+
+    expect(full.result.configHash).toBe(listed.configHash)
+    expect(fast.result.configHash).toBe(listed.configHash)
+    expect(stopped.result.configHash).toBe(listed.configHash)
+    expect(other.result.configHash).toBe(strict.configHash)
+    expect(strict.configHash).not.toBe(listed.configHash)
+  })
+
   it('stops once the files are listed when only a list is asked for, with their skipped candidates and no mutants, the files a run leaves out included', async () => {
     let [add] = ids['src/math.ts']!
     let tests = [

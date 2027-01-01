@@ -5,8 +5,9 @@
  * lines before and after each mutant, canonical order, ids, descriptions,
  * counts) and writes the whole expected `--json --verbose` report once per
  * preset: expected-mutants.json for `recommended` and
- * expected-mutants-strict.json for `strict`. Only `mootantVersion` is left out:
- * it changes with every release, so the test adds it.
+ * expected-mutants-strict.json for `strict`. Only `mootantVersion`, which
+ * changes with every release, and `configHash`, which only the implementation
+ * can tell, are left out, so the test adds them.
  *
  * The removal of an array element or an object member (kind `element` or
  * `property`) is written as the text it deletes, the element with the comma

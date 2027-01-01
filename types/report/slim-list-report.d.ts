@@ -4,6 +4,7 @@ import type { ListReportMutant } from './list-report-mutant'
 import type { SinceRevision } from '../git/since-revision'
 import type { ListReportFocus } from './list-report-focus'
 import type { Diagnostic } from '../mutant/diagnostic'
+import type { ListReport } from './list-report'
 
 /**
  * Mutant of the slim list report: where it is, what it changes and whether it
@@ -60,7 +61,10 @@ export interface SlimListReportMutant extends Pick<
  * the position of a mutant (see `SlimListReportMutant`) has the meaning it has
  * in the full report, which `--json --verbose` prints.
  */
-export interface SlimListReport {
+export interface SlimListReport extends Pick<
+  ListReport,
+  'mootantVersion' | 'configHash'
+> {
   /**
    * Plugins of the configuration by their namespaces, each with its version, or
    * null when the plugin does not tell it; left out without plugins.
@@ -87,11 +91,6 @@ export interface SlimListReport {
    * Problems sorted by file, line, column, code and message.
    */
   diagnostics: Diagnostic[]
-
-  /**
-   * Version of mootant that produced the report.
-   */
-  mootantVersion: string
 
   /**
    * Revision given with `--since` and its merge base; left out without it.

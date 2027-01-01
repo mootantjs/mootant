@@ -95,6 +95,7 @@ function createResult(diagnostics: Diagnostic[]): ListResult {
         rank: 0,
       },
     ],
+    configHash: '0123abcd',
     preset: 'recommended',
     skipped: false,
     plugins: {},

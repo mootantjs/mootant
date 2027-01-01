@@ -15,6 +15,31 @@ import { version } from '../../../package.json'
 const LINE_SEPARATOR = '\u{2028}'
 
 /**
+ * Creates the result of a run with one mutator and the given files.
+ *
+ * @param files - Results of the listed files.
+ * @param diagnostics - Problems of the run.
+ * @returns List result.
+ */
+function createResult(
+  files: FileMutants[],
+  diagnostics: Diagnostic[] = [],
+): ListResult {
+  return {
+    mutators: [
+      createActiveMutator('string-literal', 'Empties a string literal.'),
+    ],
+    configHash: '0123abcd',
+    preset: 'recommended',
+    skipped: false,
+    plugins: {},
+    since: null,
+    diagnostics,
+    files,
+  }
+}
+
+/**
  * Creates a pending mutant of `example.ts`.
  *
  * @param overrides - Fields that differ from the default mutant.
@@ -35,30 +60,6 @@ function createMutant(overrides: Partial<Mutant>): Mutant {
     end: 0,
     ...overrides,
   } as Mutant
-}
-
-/**
- * Creates the result of a run with one mutator and the given files.
- *
- * @param files - Results of the listed files.
- * @param diagnostics - Problems of the run.
- * @returns List result.
- */
-function createResult(
-  files: FileMutants[],
-  diagnostics: Diagnostic[] = [],
-): ListResult {
-  return {
-    mutators: [
-      createActiveMutator('string-literal', 'Empties a string literal.'),
-    ],
-    preset: 'recommended',
-    skipped: false,
-    plugins: {},
-    since: null,
-    diagnostics,
-    files,
-  }
 }
 
 /**
@@ -327,6 +328,7 @@ describe('buildListReport', () => {
       ],
       plugins: { acme: '2.0.1', bare: null },
       diagnostics: [skippedPath],
+      configHash: '0123abcd',
       preset: 'strict',
       skipped: false,
       since: null,
@@ -412,6 +414,7 @@ describe('buildListReport', () => {
       diagnostics: [skippedPath, parseError, readError],
       plugins: { acme: '2.0.1', bare: null },
       mootantVersion: version,
+      configHash: '0123abcd',
       schemaVersion: 6,
       preset: 'strict',
       command: 'list',

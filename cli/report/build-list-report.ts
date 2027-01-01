@@ -128,6 +128,7 @@ export function buildListReport(result: ListResult): ListReport {
       file: fileMutants.file,
     })),
     diagnostics: sortedDiagnostics,
+    configHash: result.configHash,
     mootantVersion: version,
     plugins: result.plugins,
     preset: result.preset,

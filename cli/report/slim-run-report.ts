@@ -44,6 +44,7 @@ export function slimRunReport(report: RunReport): SlimRunReport {
     mootantVersion: report.mootantVersion,
     schemaVersion: report.schemaVersion,
     diagnostics: report.diagnostics,
+    configHash: report.configHash,
     command: report.command,
     listed: report.listed,
     runner: report.runner,

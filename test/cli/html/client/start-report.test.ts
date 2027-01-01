@@ -297,6 +297,7 @@ describe('startReport', () => {
       'mootant-report.json',
       expect.objectContaining({
         mootantVersion: '1.2.3',
+        configHash: '0123abcd',
         schemaVersion: 6,
         command: 'run',
         listed: 'all',

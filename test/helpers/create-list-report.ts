@@ -34,6 +34,7 @@ export function createListReport(
     ],
     files: [{ file: 'example.ts', parsed: true, mutants: 1 }],
     mootantVersion: '1.2.3',
+    configHash: '0123abcd',
     preset: 'recommended',
     schemaVersion: 6,
     command: 'list',

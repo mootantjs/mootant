@@ -35,6 +35,12 @@ export interface ListResult {
   files: FileMutants[]
 
   /**
+   * Hash of the mutators that are on, their options and the settings
+   * (`getConfigHash`).
+   */
+  configHash: string
+
+  /**
    * Whether the files list their skipped candidates.
    */
   skipped: boolean

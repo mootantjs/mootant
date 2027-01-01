@@ -61,6 +61,19 @@ export interface ListReport {
   mootantVersion: string
 
   /**
+   * Hash of the configuration that decides which mutants are generated: the
+   * mutators that are on with their options, the versions of their plugins and
+   * the preset settings. `mootant list` and `mootant run` give the same one.
+   * When it or `mootantVersion` differs between two reports, a new or missing
+   * mutant may come from the configuration rather than from the code. A plugin
+   * whose version is null in `plugins` may change its mutators under the same
+   * hash. The hash equals no other when an option of a plugin cannot be
+   * compared, such as a function, and in a report of `mootant run --ui` whose
+   * files ran with different configurations.
+   */
+  configHash: string
+
+  /**
    * Version of this schema. It changes when a field changes meaning or is
    * removed; new fields do not change it.
    */
