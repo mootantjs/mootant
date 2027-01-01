@@ -464,6 +464,7 @@ export async function runMutants(
       configHash: setup.configHash,
       mutators: setup.mutators,
       plugins: setup.plugins,
+      filteredById: picked,
       runner: adapter.name,
       preset: setup.preset,
       runnerVersion: null,
@@ -522,6 +523,7 @@ export async function runMutants(
     adapter,
     options,
     started,
+    picked,
     signal,
     files,
     since,
@@ -676,6 +678,7 @@ export async function runMutants(
  *   mutants report that their mutants could not be hosted.
  * @param context.listedIds - Ids of every listed mutant of the paths.
  * @param context.since - Revision of `--since` with its merge base, or null.
+ * @param context.picked - Whether ids pick the mutants of the run.
  * @param context.html - Absolute path of the HTML report, or null.
  * @param context.fast - Whether the run is in fast mode, which needs an adapter
  *   with batch mode.
@@ -718,6 +721,7 @@ async function execute(context: {
   startedAt: number
   live: LivePhases
   started: number
+  picked: boolean
   fast: boolean
 }): Promise<Executed> {
   let { runSettings, snapshots, session, options, setup, fast } = context
@@ -998,6 +1002,7 @@ async function execute(context: {
     threshold: runSettings.threshold,
     listedIds: context.listedIds,
     runner: context.adapter.name,
+    filteredById: context.picked,
     configHash: setup.configHash,
     tests: dryPhase.dry.tests,
     mutators: setup.mutators,

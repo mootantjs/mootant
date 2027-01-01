@@ -30,7 +30,9 @@ import { isInside } from './is-inside'
  * to the session, and the hash of the configuration: when it changed and the
  * session keeps a file or a part of one, the result is of no one configuration,
  * and its hash is a new one that no other result has, until a run of the whole
- * scope replaces the session.
+ * scope replaces the session. Likewise, once ids picked the mutants of a run,
+ * the result counts as filtered by id while the session keeps a file or a part
+ * of one.
  *
  * @param session - Result the page shows.
  * @param run - Result of the run that ended.
@@ -123,9 +125,8 @@ export function mergeRunResult(
       diagnostic,
     ]),
   )
-  let mixed =
-    session.configHash !== run.configHash &&
-    files.some(file => !run.files.includes(file))
+  let combined = files.some(file => !replaced.has(file.file))
+  let mixed = combined && session.configHash !== run.configHash
   return {
     ...run,
     staticCost: [...costs.values()]
@@ -136,6 +137,7 @@ export function mergeRunResult(
           compareCodeUnits(left.file, right.file),
       ),
     tests: [...renamed.tests, ...run.tests].filter(test => named.has(test.id)),
+    filteredById: run.filteredById || (combined && session.filteredById),
     listedIds: [...new Set([...session.listedIds, ...run.listedIds])],
     configHash: mixed ? createDigest(randomUUID()) : run.configHash,
     diagnostics: [...diagnostics.values()],

@@ -1188,6 +1188,79 @@ describe('runMutants', () => {
     expect(strict.configHash).not.toBe(listed.configHash)
   })
 
+  it.each([
+    { given: 'every mutant', options: () => ({}), filtered: false },
+    {
+      options: () => ({ mutantIds: [] }),
+      given: 'an empty list of ids',
+      filtered: false,
+    },
+    {
+      options: () => ({ since: 'main' }),
+      given: 'changed lines',
+      filtered: false,
+    },
+    {
+      options: () => ({ list: true }),
+      given: 'a list of files',
+      filtered: false,
+    },
+    {
+      options: ([id]: string[]) => ({ mutantIds: [id!] }),
+      given: 'one id',
+      filtered: true,
+    },
+    {
+      options: (all: string[]) => ({ mutantIds: all.slice(0, 2) }),
+      given: 'several ids',
+      filtered: true,
+    },
+    {
+      options: ([id]: string[]) => ({ mutantIds: [id!.slice(0, 6)] }),
+      given: 'a unique prefix of an id',
+      filtered: true,
+    },
+    {
+      options: (all: string[]) => ({ mutantIds: all }),
+      given: 'the id of every mutant',
+      filtered: true,
+    },
+    {
+      options: ([id]: string[]) => ({ mutantIds: [id!], since: 'main' }),
+      given: 'an id on changed lines',
+      filtered: true,
+    },
+    {
+      options: ([id]: string[]) => ({ mutantIds: [id!], fast: true }),
+      given: 'an id in fast mode',
+      filtered: true,
+    },
+    {
+      options: ([id]: string[]) => ({ mutantIds: [id!], list: true }),
+      given: 'a list of files with an id',
+      filtered: true,
+    },
+  ])(
+    'tells whether ids limited a run of $given ($filtered)',
+    async ({ filtered, options }) => {
+      vi.mocked(readChangedLines).mockResolvedValue({
+        files: new Map([[path.join(root, 'src/math.ts'), new Set([2])]]),
+        base: 'abc123',
+      })
+      vi.mocked(loadConfig).mockResolvedValue(null)
+      let listed = await listMutants({ paths: ['src'], cwd: root })
+      let all = listed.files.flatMap(file =>
+        file.mutants.map(mutant => mutant.id),
+      )
+      let [add] = ids['src/math.ts']!
+      let order = [add!, ...all.filter(id => id !== add)]
+
+      let { result } = await run({ tests: [] }, options(order))
+
+      expect(result.filteredById).toBe(filtered)
+    },
+  )
+
   it('stops once the files are listed when only a list is asked for, with their skipped candidates and no mutants, the files a run leaves out included', async () => {
     let [add] = ids['src/math.ts']!
     let tests = [

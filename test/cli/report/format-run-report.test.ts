@@ -54,4 +54,20 @@ describe('formatRunReport', () => {
     expect(text).toBe(JSON.stringify(report))
     expect(JSON.parse(text)).toStrictEqual(report)
   })
+
+  it.each([
+    { filteredById: false, verbose: false, form: 'slim' },
+    { filteredById: true, verbose: false, form: 'slim' },
+    { filteredById: false, verbose: true, form: 'full' },
+    { filteredById: true, verbose: true, form: 'full' },
+  ])(
+    'tells in the $form JSON whether ids limited the run ($filteredById)',
+    ({ filteredById, verbose }) => {
+      let report = { ...createRunReport(), filteredById }
+
+      let text = formatRunReport(report, 'json', { ...options, verbose })
+
+      expect(JSON.parse(text)).toHaveProperty('filteredById', filteredById)
+    },
+  )
 })

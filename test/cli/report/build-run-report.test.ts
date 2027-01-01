@@ -238,6 +238,7 @@ describe('buildRunReport', () => {
       runnerVersion: '5.0.4',
       configHash: '0123abcd',
       preset: 'recommended',
+      filteredById: false,
       runner: 'vitest',
       schemaVersion: 6,
       command: 'run',

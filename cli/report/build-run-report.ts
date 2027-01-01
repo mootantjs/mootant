@@ -185,6 +185,7 @@ export function buildRunReport(
     listed: options.all ? 'all' : 'actionable',
     runnerVersion: result.runnerVersion,
     mootantVersion: list.mootantVersion,
+    filteredById: result.filteredById,
     diagnostics: list.diagnostics,
     configHash: list.configHash,
     mutators: list.mutators,

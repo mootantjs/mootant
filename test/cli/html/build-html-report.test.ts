@@ -15,6 +15,7 @@ describe('buildHtmlReport', () => {
       runnerVersion: '5.0.4',
       configHash: '0123abcd',
       preset: 'recommended',
+      filteredById: false,
       version: '1.2.3',
       runner: 'vitest',
       project: 'cart',

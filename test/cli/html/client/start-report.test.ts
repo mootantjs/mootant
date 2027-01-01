@@ -298,6 +298,7 @@ describe('startReport', () => {
       expect.objectContaining({
         mootantVersion: '1.2.3',
         configHash: '0123abcd',
+        filteredById: false,
         schemaVersion: 6,
         command: 'run',
         listed: 'all',

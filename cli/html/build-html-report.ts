@@ -187,6 +187,7 @@ export function buildHtmlReport(
   return {
     meta: {
       runnerVersion: report.runnerVersion,
+      filteredById: report.filteredById,
       configHash: report.configHash,
       idLength: options.idLength,
       recheck: options.recheck,

@@ -123,6 +123,49 @@ describe('run', () => {
     return run()
   }
 
+  /**
+   * Creates the node:test project of `PRICE_FILES` and makes it the working
+   * directory.
+   *
+   * @returns A function that runs a command line of mootant there, such as
+   *   `mootant run src`, and gives what it printed, and a function that removes
+   *   the project.
+   */
+  async function createProject(): Promise<{
+    print(command: string): Promise<string>
+    remove(): Promise<void>
+  }> {
+    let root = await realpath(
+      await mkdtemp(path.join(tmpdir(), 'mootant-price-')),
+    )
+    let built = await buildPreload('node-test')
+    preload.path = built.path
+    vi.spyOn(process, 'cwd').mockReturnValue(root)
+    vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+    await writePackage(
+      root,
+      { scripts: { test: 'node --test' }, type: 'module', private: true },
+      PRICE_FILES,
+    )
+
+    /**
+     * Files modified in the millisecond a run starts count as changed during
+     * it, and their verdicts are not cached.
+     */
+    await setTimeout(5)
+    return {
+      async print(command) {
+        consoleInfoSpy.mockClear()
+        await runCli(...command.split(' ').slice(1))
+        return consoleInfoSpy.mock.calls[0]![0] as string
+      },
+      async remove() {
+        await built.remove()
+        await rm(root, { recursive: true, force: true })
+      },
+    }
+  }
+
   beforeEach(() => {
     originalArgv = process.argv
     originalExitCode = process.exitCode
@@ -505,25 +548,7 @@ describe('run', () => {
   })
 
   it('prints re-check commands that run a mutant again when the run did not use the cache', async () => {
-    let root = await realpath(
-      await mkdtemp(path.join(tmpdir(), 'mootant-recheck-')),
-    )
-    let built = await buildPreload('node-test')
-    preload.path = built.path
-    vi.spyOn(process, 'cwd').mockReturnValue(root)
-    vi.spyOn(process.stderr, 'write').mockReturnValue(true)
-
-    /**
-     * Runs a command line of mootant in the project.
-     *
-     * @param command - Command line, such as `mootant run src`.
-     * @returns What it printed.
-     */
-    async function print(command: string): Promise<string> {
-      consoleInfoSpy.mockClear()
-      await runCli(...command.split(' ').slice(1))
-      return consoleInfoSpy.mock.calls[0]![0] as string
-    }
+    let { remove, print } = await createProject()
 
     /**
      * Runs the re-check command of the only survivor of a run.
@@ -551,17 +576,6 @@ describe('run', () => {
     }
 
     try {
-      await writePackage(
-        root,
-        { scripts: { test: 'node --test' }, type: 'module', private: true },
-        PRICE_FILES,
-      )
-
-      /**
-       * Files modified in the millisecond a run starts count as changed during
-       * it, and their verdicts are not cached.
-       */
-      await setTimeout(5)
       let cached = await recheck('mootant run src')
       let { id } = cached
 
@@ -591,8 +605,60 @@ describe('run', () => {
         '\nrecheck: mootant run src --no-cache --format agent --all --mutant <id>\n',
       )
     } finally {
-      await built.remove()
-      await rm(root, { recursive: true, force: true })
+      await remove()
+    }
+  }, 60_000)
+
+  it('tells the JSON report of a run limited by ids from that of the whole run, which it otherwise looks like', async () => {
+    let { remove, print } = await createProject()
+
+    /**
+     * Runs a command line and reads its JSON report.
+     *
+     * @param command - Command line with `--json`.
+     * @returns The report.
+     */
+    async function read(command: string): Promise<RunReport> {
+      return JSON.parse(await print(command)) as RunReport
+    }
+
+    try {
+      let whole = await read('mootant run src --json --all --verbose')
+      let all = whole.mutants.map(mutant => mutant.id)
+      let [id] = all
+      let single = await read(
+        `mootant run src --json --all --verbose --mutant ${id}`,
+      )
+
+      expect(all.length).toBeGreaterThan(1)
+      for (let report of [whole, single]) {
+        expect(report).toMatchObject({
+          configHash: whole.configHash,
+          mootantVersion: version,
+          command: 'run',
+          listed: 'all',
+          since: null,
+        })
+      }
+      expect(whole.filteredById).toBe(false)
+      expect(single.filteredById).toBe(true)
+      expect(single.mutants.map(mutant => mutant.id)).toStrictEqual([id])
+
+      let every = await read(
+        `mootant run src --json --all --verbose ${all.map(entry => `--mutant ${entry}`).join(' ')}`,
+      )
+
+      expect(every.mutants.map(mutant => mutant.id)).toStrictEqual(all)
+      expect(every.filteredById).toBe(true)
+      await expect(read('mootant run src --json')).resolves.toHaveProperty(
+        'filteredById',
+        false,
+      )
+      await expect(
+        read(`mootant run src --json --mutant ${id!.slice(0, 6)}`),
+      ).resolves.toHaveProperty('filteredById', true)
+    } finally {
+      await remove()
     }
   }, 60_000)
 })

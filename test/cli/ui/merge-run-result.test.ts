@@ -406,6 +406,33 @@ describe('mergeRunResult', () => {
     expect(mergeRunResult(session, run, null).configHash).toBe('same')
   })
 
+  it('counts as filtered by id once ids picked a run, until nothing of the earlier session is left', () => {
+    let a = createFile('src/a.ts', ['a1', 'a2'])
+    let b = createFile('src/b.ts', ['b1'])
+    let session = createResult([a, b], [])
+    let picked = createResult([createFile('src/a.ts', ['a2'])], [], {
+      filteredById: true,
+    })
+    let partial = createResult([createFile('src/a.ts', ['a1', 'a2'])], [])
+    let whole = createResult(
+      [createFile('src/a.ts', ['a1', 'a2']), createFile('src/b.ts', ['b1'])],
+      [],
+    )
+
+    let filtered = mergeRunResult(session, picked, null)
+
+    expect(filtered.filteredById).toBe(true)
+    expect(
+      mergeRunResult(filtered, partial, ['/repo/src/a.ts']).filteredById,
+    ).toBe(true)
+    expect(mergeRunResult(filtered, whole, ['/repo/src']).filteredById).toBe(
+      false,
+    )
+    expect(
+      mergeRunResult(session, partial, ['/repo/src/a.ts']).filteredById,
+    ).toBe(false)
+  })
+
   it('takes the timings and the runner from the run, the revision of --since from the session, and every listed id of both', () => {
     let a = createFile('src/a.ts', ['a1'])
     let session = createResult([a], [], {

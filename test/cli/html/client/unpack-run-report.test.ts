@@ -44,6 +44,7 @@ describe('unpackRunReport', () => {
     result.results[0]!.killedIn = '/repo/test/other.test.ts'
     result.results[0]!.cached = true
     result.plugins = { acme: '2.0.1', bare: null }
+    result.filteredById = true
     let start = file!.source!.indexOf('size < limit')
     let end = start + 'size < limit'.length
     file!.skipped = [
@@ -106,6 +107,7 @@ describe('unpackRunReport', () => {
       version,
     })
 
+    expect(report.meta.filteredById).toBe(true)
     expect(report.mutants[0]).toMatchObject({ killedBy: 1, killedIn: 1 })
     expect(unpackRunReport(report)).toStrictEqual(
       buildRunReport(result, {

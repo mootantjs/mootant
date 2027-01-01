@@ -187,6 +187,7 @@ export function createRunResult(): RunResult {
     configHash: '0123abcd',
     preset: 'recommended',
     parallelUnits: false,
+    filteredById: false,
     runner: 'vitest',
     threshold: null,
     cache: false,

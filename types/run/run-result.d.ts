@@ -76,6 +76,13 @@ export interface RunResult {
   parallelUnits: boolean
 
   /**
+   * Whether ids limited the run to the mutants they name (`--mutant`), however
+   * many that were; also true for a merged result of `mootant run --ui` that
+   * holds a part of such a run.
+   */
+  filteredById: boolean
+
+  /**
    * Durations of the phases.
    */
   timing: RunDurations
