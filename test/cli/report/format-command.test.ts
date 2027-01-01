@@ -55,6 +55,15 @@ describe('formatCommand', () => {
     expect(formatCommand('run', { typecheck: true, paths: [] })).toBe(
       'mootant run --typecheck',
     )
+    expect(
+      formatCommand('run', {
+        reports: ['mootant.json', 'my reports/mootant.html'],
+        mutantIds: ['3f2a'],
+        paths: ['src'],
+      }),
+    ).toBe(
+      "mootant run src --mutant 3f2a --report mootant.json --report 'my reports/mootant.html'",
+    )
     expect(formatCommand('list', { paths: ['src'], skipped: true })).toBe(
       'mootant list src --skipped',
     )

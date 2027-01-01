@@ -10,7 +10,7 @@ describe('unpackRunReport', () => {
   it('keeps the mark of parallel units only when they were on', () => {
     let result = createRunResult()
     let options = {
-      command: 'mootant run src --html',
+      command: 'mootant run src --report mootant.html',
       date: '2026-10-27T10:05:00.000Z',
       recheck: 'mootant run src',
       version: '1.2.3',
@@ -99,7 +99,7 @@ describe('unpackRunReport', () => {
       mutants: [],
     })
     let report = buildHtmlReport(result, {
-      command: 'mootant run src --html',
+      command: 'mootant run src --report mootant.html',
       date: '2026-10-27T10:05:00.000Z',
       recheck: 'mootant run src',
       project: 'cart',
@@ -123,7 +123,7 @@ describe('unpackRunReport', () => {
     result.results[0]!.killedBy = 'renamed'
     let unpacked = unpackRunReport(
       buildHtmlReport(result, {
-        command: 'mootant run src --html',
+        command: 'mootant run src --report mootant.html',
         date: '2026-10-27T10:05:00.000Z',
         recheck: 'mootant run src',
         project: 'cart',
@@ -166,7 +166,7 @@ describe('unpackRunReport', () => {
     })
     let unpacked = unpackRunReport(
       buildHtmlReport(result, {
-        command: 'mootant run src --html',
+        command: 'mootant run src --report mootant.html',
         date: '2026-10-27T10:05:00.000Z',
         recheck: 'mootant run src',
         project: 'cart',

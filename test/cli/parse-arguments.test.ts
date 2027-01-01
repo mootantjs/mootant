@@ -59,10 +59,12 @@ const HELP_TEXT = [
   '  --mutant <id>        run: run only this mutant, by its id or a unique prefix',
   '                       of 4 characters or more, as reports print it; repeat',
   '                       for more',
-  '  --html               run: also write an HTML report to .mootant/report.html,',
-  '                       or to the path of run.html in the configuration',
-  '  --sarif <file>       run: also write a SARIF report to the file, for GitHub',
-  '                       code scanning',
+  '  --report <file>      run: also write a report to the file, in the format of',
+  '                       its extension: .html (page to explore), .json (every',
+  '                       mutant with every field, as --json --all --verbose',
+  '                       prints) or .sarif (for GitHub code scanning); repeat',
+  '                       for more; replaces run.report of the configuration,',
+  '                       which --no-report skips',
   '  --ui                 run: show the files in the browser and run from there',
   '                       everything, a folder, a file or a mutant, with live',
   '                       progress; keeps running until Ctrl+C',
@@ -276,20 +278,29 @@ describe('parseArguments', () => {
   })
 
   it.each([
-    [['--html'], { html: true }],
-    [['--no-html'], { html: false }],
     [['--incremental'], { incremental: true }],
     [['--no-incremental'], { incremental: false }],
     [['--parallel-units'], { parallelUnits: true }],
     [['--no-parallel-units'], { parallelUnits: false }],
     [['--typecheck'], { typecheck: true }],
     [['--no-typecheck'], { typecheck: false }],
-    [['--sarif', 'mootant.sarif'], { sarif: 'mootant.sarif' }],
-    [['--sarif=reports/a b.sarif'], { sarif: 'reports/a b.sarif' }],
+    [['--report', 'mootant.json'], { reports: ['mootant.json'] }],
+    [['--report=reports/a b.sarif'], { reports: ['reports/a b.sarif'] }],
+    [
+      ['--report', 'mootant.json', '--json', '--report', '../mootant.html'],
+      { reports: ['mootant.json', '../mootant.html'], format: 'json' },
+    ],
+    [['--no-report'], { reports: [] }],
+    [['--report', 'mootant.txt', '--no-report'], { reports: [] }],
+    [
+      ['--report', 'full.json', '--no-report', '--report', 'mootant.json'],
+      { reports: ['mootant.json'] },
+    ],
+    [['--ui', '--no-report'], { reports: [], ui: true }],
     [['--format', 'github'], { format: 'github' }],
     [
-      ['--format', 'github', '--sarif', 'mootant.sarif', '--verbose'],
-      { sarif: 'mootant.sarif', format: 'github', verbose: true },
+      ['--format', 'github', '--report', 'mootant.sarif', '--verbose'],
+      { reports: ['mootant.sarif'], format: 'github', verbose: true },
     ],
     [['--ui'], { ui: true }],
     [['--no-ui'], { ui: false }],
@@ -431,32 +442,36 @@ describe('parseArguments', () => {
       argv: ['list', 'src', '--no-typecheck'],
     },
     {
-      message: '--html applies to the run command only.',
-      argv: ['list', 'src', '--html'],
-    },
-    {
       message: '--ui applies to the run command only.',
       argv: ['list', 'src', '--ui'],
     },
     {
-      message: '--sarif applies to the run command only.',
-      argv: ['list', 'src', '--sarif', 'mootant.sarif'],
+      message: '--report applies to the run command only.',
+      argv: ['list', 'src', '--report', 'mootant.json'],
+    },
+    {
+      message: '--report applies to the run command only.',
+      argv: ['list', 'src', '--no-report'],
     },
     {
       message: '--format github applies to the run command only.',
       argv: ['list', 'src', '--format', 'github'],
     },
+    ...[
+      ['--report='],
+      ['--report=-p.json'],
+      ['--report', 'mootant'],
+      ['--report', 'mootant.txt'],
+      ['--report', 'mootant.json/'],
+      ['--report', 'mootant.json', '--report', 'mootant.xml'],
+    ].map(flags => ({
+      message:
+        '--report expects a path that ends in .html, .json or .sarif, such as --report mootant.json.',
+      argv: ['run', 'src', ...flags],
+    })),
     {
-      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
-      argv: ['run', 'src', '--sarif='],
-    },
-    {
-      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
-      argv: ['run', 'src', '--sarif=-p'],
-    },
-    {
-      message: '--ui shows the report in the browser; drop --sarif.',
-      argv: ['run', 'src', '--ui', '--sarif', 'mootant.sarif'],
+      message: '--ui shows the report in the browser; drop --report.',
+      argv: ['run', 'src', '--ui', '--report', 'mootant.json'],
     },
     {
       message: '--ui shows the report in the browser; drop --format github.',

@@ -1,7 +1,9 @@
 import { appendFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import type { ReportFileContext } from './report/format-report-file'
 import type { RunReport } from '../types/report/run-report'
+import type { ReportFile } from '../types/run/report-file'
 import type { RunOutcome } from '../types/cli/run-outcome'
 import type { RunResult } from '../types/run/run-result'
 import type { TextStyle } from '../types/cli/text-style'
@@ -11,15 +13,14 @@ import type { RunOptions } from './parse-arguments'
 import { formatGithubAnnotations } from './report/format-github-annotations'
 import { formatWorkflowCommand } from './report/format-workflow-command'
 import { formatGithubSummary } from './report/format-github-summary'
-import { formatSarifReport } from './report/format-sarif-report'
 import { getShortIdLength } from './report/get-short-id-length'
 import { formatRecheckCommand } from './format-recheck-command'
+import { formatReportFile } from './report/format-report-file'
 import { createGitLocator } from './report/create-git-locator'
 import { printDiagnostics } from './report/print-diagnostics'
 import { formatRunReport } from './report/format-run-report'
 import { getBuiltInAdapters } from './get-built-in-adapters'
 import { redirectStdout } from './terminal/redirect-stdout'
-import { buildPageReport } from './html/build-page-report'
 import { buildRunReport } from './report/build-run-report'
 import { getRepositoryPath } from './get-repository-path'
 import { createRunProgress } from './create-run-progress'
@@ -29,7 +30,6 @@ import { formatCommand } from './report/format-command'
 import { writeReportFile } from './write-report-file'
 import { watchInterrupts } from './watch-interrupts'
 import { getSymbols } from './terminal/get-symbols'
-import { pluralize } from '../core/text/pluralize'
 import { runMutants } from '../core/run-mutants'
 
 /**
@@ -48,13 +48,15 @@ import { runMutants } from '../core/run-mutants'
  * commands of GitHub annotations (`formatGithubAnnotations`), and adds the job
  * summary to the file of `GITHUB_STEP_SUMMARY`, with only a warning when it
  * cannot; a run that fails before its report prints the error as an annotation
- * as well. When the run asks for an HTML report or `--sarif` for a SARIF one,
- * it is written after the report is printed and its path goes to stderr; a
- * report that cannot be written is an error. The paths of the SARIF report and
- * of the job summary are resolved, and the paths of reports printed, from the
- * working directory where the run started, so code of the project that changes
- * it during the run does not move them. SIGHUP, SIGINT or SIGTERM during the
- * run (`watchInterrupts`) ends the progress at once, without the line of the
+ * as well. The report files of `--report` or of the configuration
+ * (`formatReportFile`) are written after the report is printed, whether the run
+ * passes or not, and their paths go to stderr; one that cannot be written is an
+ * error. The paths of `--report` and of the job summary are resolved, and the
+ * paths of reports printed, from the working directory where the run started,
+ * so code of the project that changes it during the run does not move them.
+ * With `--ui` no report file is written, as a run of one file would replace the
+ * report of the whole run. SIGHUP, SIGINT or SIGTERM during the run
+ * (`watchInterrupts`) ends the progress at once, without the line of the
  * running phase, and interrupts the run, which stops its test processes,
  * removes its files and saves the verdicts it has to the cache; then nothing is
  * printed and the process ends by that signal, after 5 seconds even when the
@@ -90,11 +92,11 @@ export async function runMutation(options: RunOptions): Promise<void> {
 /**
  * Runs the mutants once, as `runMutation` describes. A run of `mootant run
  * --ui` also passes its events on and lists the skipped candidates as a run
- * with an HTML report does, for the page; its controller stops it, and the
- * watch of the signals aborts it as well. A run that the page stopped prints
- * only that it stopped and keeps the exit code, even when it ended with a
- * result anyway, so the page keeps what it showed; an error other than the stop
- * stays a failure.
+ * with an HTML report does, for the page, but writes no report file; its
+ * controller stops it, and the watch of the signals aborts it as well. A run
+ * that the page stopped prints only that it stopped and keeps the exit code,
+ * even when it ended with a result anyway, so the page keeps what it showed; an
+ * error other than the stop stays a failure.
  *
  * @param options - Options of the run command.
  * @param live - Controller and listener of a run of `--ui`, or null.
@@ -104,11 +106,11 @@ async function runOnce(
   options: RunOptions,
   live: LiveRun | null,
 ): Promise<RunOutcome> {
-  let { verbose, format, sarif, all, ui, ...settings } = options
+  let { reports, verbose, format, all, ui, ...settings } = options
+  let requested = live ? [] : reports
   let github = format === 'github'
   let text = format === 'text' || github
   let directory = process.cwd()
-  let sarifFile = sarif === undefined ? null : path.resolve(directory, sarif)
   let summary = process.env['GITHUB_STEP_SUMMARY'] ?? ''
   let summaryFile =
     github && summary !== '' ? path.resolve(directory, summary) : null
@@ -133,7 +135,7 @@ async function runOnce(
           progress.handle(event)
           live?.onProgress(event)
         },
-        ...(sarifFile !== null && { outputs: [sarifFile] }),
+        ...(requested && { reports: requested }),
         builtIns: getBuiltInAdapters(),
         signal,
         ...(live && { skipped: true }),
@@ -156,7 +158,7 @@ async function runOnce(
     if (text) {
       printDiagnostics(report.diagnostics, errorStyle)
     }
-    let command = formatCommand('run', options)
+    let command = formatCommand('run', settings)
     let output = formatRunReport(
       report,
       format === 'github' ? 'text' : format,
@@ -169,17 +171,12 @@ async function runOnce(
         recheck,
       },
     )
-    let repository =
-      github || sarifFile !== null ?
-        {
-          base: await getRepositoryPath(result.root),
-          locate: createGitLocator(result.files),
-        }
-      : null
-    let annotations =
-      repository && github ?
-        formatGithubAnnotations(report, repository.base, repository.locate)
-      : []
+    let getRepository = createRepositoryGetter(result)
+    let annotations: string[] = []
+    if (github) {
+      let { locate, base } = await getRepository()
+      annotations = formatGithubAnnotations(report, base, locate)
+    }
     console.info(
       annotations.length === 0 ?
         output
@@ -194,20 +191,16 @@ async function runOnce(
         command,
       })
     }
-    if (repository && sarifFile !== null) {
-      await saveSarifReport(report, sarifFile, {
-        ...repository,
-        style: errorStyle,
-        directory,
-      })
+    let context = {
+      command: formatCommand('run', options),
+      getRepository,
+      recheck,
+      report,
+      result,
     }
-    if (result.html !== null) {
-      await saveHtmlReport(result, result.html, {
-        command: `${command}${options.html ? ' --html' : ''}`,
-        style: errorStyle,
-        directory,
-        recheck,
-      })
+    for (let file of result.reports) {
+      // eslint-disable-next-line no-await-in-loop -- The lines about the reports go to stderr in the order of the reports.
+      await saveReport(file, context, { style: errorStyle, directory })
     }
     return { kind: 'done', result }
   } catch (error) {
@@ -239,130 +232,39 @@ async function runOnce(
 }
 
 /**
- * Writes the SARIF report of a run (`formatSarifReport`, `saveReport`) and,
- * once it is written, tells on stderr how many results it left out past the
- * most GitHub shows.
+ * Writes a report file of a run (`formatReportFile`, `writeReportFile`) and
+ * prints its path, relative to the working directory where the run started, to
+ * stderr, then what there is to tell of it; a report that cannot be written is
+ * printed as an error and fails the command.
  *
- * @param report - Report of the run.
- * @param file - Absolute path of the report.
- * @param options - Project root as `getRepositoryPath` gives it, the mover of
- *   positions to the lines of git, the working directory where the run started
- *   and the style of stderr.
- * @param options.base - Project root as `getRepositoryPath` gives it.
- * @param options.locate - Mover of report positions to the lines of git.
- * @param options.directory - Working directory where the run started.
- * @param options.style - Colors and symbols of stderr.
- */
-async function saveSarifReport(
-  report: RunReport,
-  file: string,
-  options: {
-    locate: ReturnType<typeof createGitLocator>
-    directory: string
-    style: TextStyle
-    base: string
-  },
-): Promise<void> {
-  let { omitted, text } = formatSarifReport(
-    report,
-    options.base,
-    options.locate,
-  )
-  let saved = await saveReport(
-    file,
-    { label: 'sarif report', name: 'SARIF report', build: () => text },
-    options,
-  )
-  if (saved && omitted > 0) {
-    console.error(
-      options.style.colors.gray(
-        `The SARIF report leaves out ${pluralize(omitted, 'more result')}, past the most GitHub shows.`,
-      ),
-    )
-  }
-}
-
-/**
- * Writes a report file (`writeReportFile`) and prints its path, relative to the
- * working directory where the run started, to stderr; a report that cannot be
- * written is printed as an error and fails the command.
- *
- * @param file - Absolute path of the report.
- * @param report - How to build the text of the report and how to name it.
- * @param report.build - Builds the text of the report.
- * @param report.label - Label of the line with its path, such as `html report`.
- * @param report.name - Name in the error, such as `HTML report`.
+ * @param report - Format and absolute path of the report.
+ * @param context - What the report is made from.
  * @param options - Working directory where the run started and the style of
  *   stderr.
  * @param options.directory - Working directory where the run started.
  * @param options.style - Colors of stderr.
- * @returns Whether the report was written.
  */
 async function saveReport(
-  file: string,
-  report: {
-    build(): Promise<string> | string
-    label: string
-    name: string
-  },
+  { format, file }: ReportFile,
+  context: ReportFileContext,
   options: { directory: string; style: TextStyle },
-): Promise<boolean> {
+): Promise<void> {
   let { colors } = options.style
   try {
-    await writeReportFile(file, await report.build())
+    let { note, text } = await formatReportFile(format, context)
+    await writeReportFile(file, text)
     console.error(
-      `${colors.gray(`${report.label}:`)} ${path.relative(options.directory, file)}`,
+      `${colors.gray(`${format} report:`)} ${path.relative(options.directory, file)}`,
     )
-    return true
+    if (note !== null) {
+      console.error(colors.gray(note))
+    }
   } catch (error) {
     console.error(
-      `${colors.red('Error:')} The ${report.name} could not be written to ${file}: ${(error as Error).message}`,
+      `${colors.red('Error:')} The ${format.toUpperCase()} report could not be written to ${file}: ${(error as Error).message}`,
     )
     process.exitCode = 1
-    return false
   }
-}
-
-/**
- * Writes the HTML report of a run (`saveReport`). The page template, with the
- * fonts, styles and client it embeds, loads only here, so a run without an HTML
- * report never reads it.
- *
- * @param result - Outcome of the run.
- * @param file - Absolute path of the report.
- * @param options - Command lines of the run and of a re-check, the working
- *   directory where the run started and the style of stderr.
- * @param options.command - Command line of the run.
- * @param options.recheck - Command line before `--mutant`.
- * @param options.directory - Working directory where the run started.
- * @param options.style - Colors of stderr.
- */
-async function saveHtmlReport(
-  result: RunResult,
-  file: string,
-  options: {
-    directory: string
-    style: TextStyle
-    recheck: string
-    command: string
-  },
-): Promise<void> {
-  await saveReport(
-    file,
-    {
-      build: async () => {
-        let report = buildPageReport(result, {
-          recheck: options.recheck,
-          command: options.command,
-        })
-        let { formatHtmlReport } = await import('./html/format-html-report')
-        return formatHtmlReport(report)
-      },
-      label: 'html report',
-      name: 'HTML report',
-    },
-    options,
-  )
 }
 
 /**
@@ -393,6 +295,27 @@ async function appendJobSummary(
 }
 
 /**
+ * Makes the function that gives the annotations and the report files what
+ * places results in the git repository. Git is asked at the first call only, so
+ * a run that needs none of it does not start git.
+ *
+ * @param result - Outcome of the run.
+ * @returns Function that gives the project root in the repository and the mover
+ *   of positions to the lines of git.
+ */
+function createRepositoryGetter(
+  result: RunResult,
+): ReportFileContext['getRepository'] {
+  let base: Promise<string> | undefined
+  let locate: ReturnType<typeof createGitLocator> | undefined
+  return async () => {
+    base ??= getRepositoryPath(result.root)
+    locate ??= createGitLocator(result.files)
+    return { base: await base, locate }
+  }
+}
+
+/**
  * Lists the mutants of the command line for the page of `mootant run --ui`,
  * with the skipped candidates, before anything runs: the test runner does not
  * start, and `--mutant` is left to the runs, so the page shows every file of
@@ -402,13 +325,14 @@ async function appendJobSummary(
  * @returns Files of the paths with their mutants, and no verdicts.
  */
 function listForPage(options: RunOptions): Promise<RunResult> {
-  let { verbose, format, sarif, all, ui, ...settings } = options
+  let { verbose, format, all, ui, ...settings } = options
   return runMutants({
     builtIns: getBuiltInAdapters(),
     ...settings,
     cwd: process.cwd(),
     mutantIds: [],
     skipped: true,
+    reports: [],
     list: true,
   })
 }

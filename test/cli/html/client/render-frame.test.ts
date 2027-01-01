@@ -19,7 +19,9 @@ describe('renderFrame', () => {
       squashHtml('<span class="project-name">&lt;cart&gt;</span>'),
     )
     expect(squashHtml(html)).toContain(
-      squashHtml('<span class="project-command">mootant run src --html</span>'),
+      squashHtml(
+        '<span class="project-command">mootant run src --report mootant.html</span>',
+      ),
     )
     expect(squashHtml(html)).toContain(
       squashHtml('<a class="tab" href="#/" data-tab="overview">Overview</a>'),

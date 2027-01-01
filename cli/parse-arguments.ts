@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util'
 
 import type { ReportFormat } from './report/format-report'
 
+import { getReportFormat } from '../core/run/get-report-format'
+
 /**
  * Decimal integer from 1 up, without a sign or leading zeros.
  */
@@ -63,10 +65,12 @@ Options:
   --mutant <id>        run: run only this mutant, by its id or a unique prefix
                        of 4 characters or more, as reports print it; repeat
                        for more
-  --html               run: also write an HTML report to .mootant/report.html,
-                       or to the path of run.html in the configuration
-  --sarif <file>       run: also write a SARIF report to the file, for GitHub
-                       code scanning
+  --report <file>      run: also write a report to the file, in the format of
+                       its extension: .html (page to explore), .json (every
+                       mutant with every field, as --json --all --verbose
+                       prints) or .sarif (for GitHub code scanning); repeat
+                       for more; replaces run.report of the configuration,
+                       which --no-report skips
   --ui                 run: show the files in the browser and run from there
                        everything, a folder, a file or a mutant, with live
                        progress; keeps running until Ctrl+C
@@ -79,14 +83,18 @@ Options:
   -v, --version        Display version number`
 
 /**
- * ParseArgs configuration of the supported flags.
+ * ParseArgs configuration of the supported flags. `parseArgs` takes
+ * `--no-<name>` of boolean options only, so `no-report` is declared for
+ * `--no-report` to pass; its value, false, still goes to the list of `report`.
  */
 let parserOptions = {
   mutant: { type: 'string', multiple: true },
+  report: { type: 'string', multiple: true },
   version: { type: 'boolean', short: 'v' },
   'parallel-units': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   incremental: { type: 'boolean' },
+  'no-report': { type: 'boolean' },
   concurrency: { type: 'string' },
   typecheck: { type: 'boolean' },
   threshold: { type: 'string' },
@@ -97,9 +105,7 @@ let parserOptions = {
   preset: { type: 'string' },
   cache: { type: 'boolean' },
   format: { type: 'string' },
-  html: { type: 'boolean' },
   since: { type: 'string' },
-  sarif: { type: 'string' },
   fast: { type: 'boolean' },
   json: { type: 'boolean' },
   all: { type: 'boolean' },
@@ -123,8 +129,7 @@ let runOnlyOptions = [
   'fast',
   'parallel-units',
   'mutant',
-  'html',
-  'sarif',
+  'report',
   'all',
   'ui',
 ] as const
@@ -171,6 +176,12 @@ export interface RunOptions {
   threshold?: number
 
   /**
+   * Paths of the report files, relative to the working directory, when
+   * `--report` is given; empty with `--no-report`.
+   */
+  reports?: string[]
+
+  /**
    * Whether to show what the tests print and, in the text report, covering
    * tests and runs, and to print the full JSON report; the agent report stays
    * the same.
@@ -207,17 +218,6 @@ export interface RunOptions {
    * True when `--fast` is given.
    */
   fast?: boolean
-
-  /**
-   * True when `--html` is given, false with `--no-html`.
-   */
-  html?: boolean
-
-  /**
-   * Path of the SARIF report, relative to the working directory, when `--sarif`
-   * is given.
-   */
-  sarif?: string
 
   /**
    * Whether the JSON or agent report lists every mutant, not only the ones to
@@ -415,12 +415,15 @@ function parseRunOptions(
       kind: 'error',
     }
   }
+  let reports = getReports(values.report)
   if (
-    values.sarif !== undefined &&
-    (values.sarif === '' || values.sarif.startsWith('-'))
+    reports?.some(
+      file => file.startsWith('-') || getReportFormat(file) === null,
+    )
   ) {
     return {
-      message: '--sarif expects a file path, such as --sarif mootant.sarif.',
+      message:
+        '--report expects a path that ends in .html, .json or .sarif, such as --report mootant.json.',
       kind: 'error',
     }
   }
@@ -436,9 +439,9 @@ function parseRunOptions(
       kind: 'error',
     }
   }
-  if (values.sarif !== undefined && values.ui === true) {
+  if (reports !== undefined && reports.length > 0 && values.ui === true) {
     return {
-      message: '--ui shows the report in the browser; drop --sarif.',
+      message: '--ui shows the report in the browser; drop --report.',
       kind: 'error',
     }
   }
@@ -468,8 +471,7 @@ function parseRunOptions(
         parallelUnits: values['parallel-units'],
       }),
       ...(values.fast !== undefined && { fast: values.fast }),
-      ...(values.html !== undefined && { html: values.html }),
-      ...(values.sarif !== undefined && { sarif: values.sarif }),
+      ...(reports !== undefined && { reports }),
       ...(values.ui !== undefined && { ui: values.ui }),
       ...(values.cache !== undefined && { cache: values.cache }),
       ...(values.typecheck !== undefined && { typecheck: values.typecheck }),
@@ -544,4 +546,21 @@ function parseListOptions(
     },
     kind: 'list',
   }
+}
+
+/**
+ * Reads the paths of `--report`, of which `--no-report` drops those before it,
+ * so the last of the two wins as with other options.
+ *
+ * @param values - Paths in the order given, with false for each `--no-report`,
+ *   or undefined without either.
+ * @returns The paths, empty when `--no-report` comes last, or undefined without
+ *   either.
+ */
+function getReports(
+  values: readonly (string | false)[] | undefined,
+): undefined | string[] {
+  return values
+    ?.slice(values.lastIndexOf(false) + 1)
+    .filter(value => value !== false)
 }

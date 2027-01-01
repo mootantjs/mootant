@@ -62,8 +62,8 @@ export async function startUi(
   let commands = await readCommandPaths(options, process.cwd())
   let command = formatCommand('run', options)
   let meta = {
-    command: `${command}${options.html ? ' --html' : ''} --ui`,
     recheck: formatRecheckCommand(options),
+    command: `${command} --ui`,
   }
   let report = buildPageReport(session, meta)
   let token = randomBytes(32).toString('hex')

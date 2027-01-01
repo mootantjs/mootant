@@ -40,6 +40,12 @@ interface CommandOptions {
   threshold?: number
 
   /**
+   * Paths of the report files, from `--report`; only the page of an HTML report
+   * shows them.
+   */
+  reports?: string[]
+
+  /**
    * Whether skipped candidates are listed, from `--skipped`.
    */
   skipped?: boolean
@@ -79,9 +85,9 @@ interface CommandOptions {
 /**
  * Builds a mootant command line from its options, such as `mootant run src
  * --fast --mutant 3f2a`: the paths, then the options that change what the
- * command does, in a fixed order; options that only change the output, such as
- * `--json` or `--verbose`, are left out. Arguments a shell would split are
- * quoted, so the line can be copied and run.
+ * command does, in a fixed order, and the report files it writes; options that
+ * only change what it prints, such as `--json` or `--verbose`, are left out.
+ * Arguments a shell would split are quoted, so the line can be copied and run.
  *
  * @param command - Name of the command.
  * @param options - Paths and options as given.
@@ -130,6 +136,11 @@ export function formatCommand(
   if (options.mutantIds !== undefined) {
     for (let id of options.mutantIds) {
       parts.push('--mutant', quote(id))
+    }
+  }
+  if (options.reports !== undefined) {
+    for (let file of options.reports) {
+      parts.push('--report', quote(file))
     }
   }
   return parts.join(' ')

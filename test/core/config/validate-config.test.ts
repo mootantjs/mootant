@@ -19,6 +19,7 @@ describe('validateConfig', () => {
     },
     {
       run: {
+        report: ['mootant.html', 'out/mootant.json', 'mootant.sarif'],
         runner: { start: () => null, name: 'acme', batch: true },
         timeout: { constant: 100, factor: 2 },
         hitLimit: { factor: 10, floor: 1 },
@@ -28,13 +29,14 @@ describe('validateConfig', () => {
         typecheck: false,
         concurrency: 4,
         threshold: 0,
-        html: true,
         fast: true,
       },
     },
-    { run: { html: 'reports/mutants.html', runner: 'vitest', threshold: 100 } },
+    {
+      run: { report: 'reports/mutants.html', runner: 'vitest', threshold: 100 },
+    },
     { mutators: { 'logical-operator': ['on', { nullishSwap: 'always' }] } },
-    { run: { html: false } },
+    { run: { report: [] } },
   ])('accepts %o', config => {
     expect(validateConfig(config, 'mootant.config.js')).toBe(config)
   })
@@ -73,14 +75,12 @@ describe('validateConfig', () => {
       '"settings" are invalid: "loggers" item 1 is not a name, such as "logger" or "*Logger"',
     ],
     [{ run: [] }, '"run" is invalid: it must be an object'],
-    [
-      { run: { html: '' } },
-      '"run" is invalid: "html" must be true, false or a path',
-    ],
-    [
-      { run: { html: 1 } },
-      '"run" is invalid: "html" must be true, false or a path',
-    ],
+    ...['', true, 'mootant.txt', ['mootant.json', 'mootant'], [1]].map(
+      (report): [unknown, string] => [
+        { run: { report } },
+        '"run" is invalid: "report" must be a path that ends in .html, .json or .sarif, or a list of them',
+      ],
+    ),
     [
       { run: { thresholds: 1 } },
       '"run" is invalid: "thresholds" is not a run setting (did you mean "threshold"?)',

@@ -194,7 +194,7 @@ export function createRunResult(): RunResult {
     mode: 'fast',
     since: null,
     plugins: {},
-    html: null,
+    reports: [],
     root: ROOT,
   }
 }

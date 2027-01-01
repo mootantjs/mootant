@@ -21,11 +21,11 @@ describe('formatRecheckCommand', () => {
     {
       options: {
         mutantIds: ['survived0001'],
+        reports: ['mootant.html'],
         format: 'agent',
         threshold: 80,
         since: 'main',
         verbose: true,
-        html: true,
         all: true,
         ui: true,
       },

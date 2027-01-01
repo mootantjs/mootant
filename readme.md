@@ -130,9 +130,18 @@ branch and fetch it with enough history to find the merge base. See the
 [CLI reference](https://mootant.org/guide/cli#shared-options) for details.
 
 On GitHub Actions, add `--format github` to mark the mutants to act on in the
-changed lines of the pull request and list them in the job summary. For code
-scanning, write them with `--sarif mootant.sarif` from a run without `--since`.
-The [GitHub report](https://mootant.org/reports/github) has complete workflows.
+changed lines of the pull request and list them in the job summary. The
+[GitHub report](https://mootant.org/reports/github) has complete workflows.
+
+To keep results for scripts next to a readable log, add `--report` with a file.
+Its extension picks the format, and the option can be repeated:
+
+```sh
+npx mootant run src --report mootant.json --report mootant.sarif
+```
+
+The JSON file holds every mutant. For code scanning, upload the SARIF file of a
+run without `--since`.
 
 ## Explore the HTML report
 
@@ -140,12 +149,11 @@ Find the files with the weakest scores, inspect each mutant in its code and see
 which tests reach it. Generate the report with:
 
 ```sh
-npx mootant run src --html
+npx mootant run src --report mootant.html
 ```
 
-Mootant writes `.mootant/report.html`, a single file you can open offline or
-keep as a CI artifact. Add `.mootant` to `.gitignore`: the report includes your
-source code.
+Mootant writes a single file you can open offline or keep as a CI artifact. Add
+it to `.gitignore`: the report includes your source code.
 
 <a href="https://mootant.org/reports/html/demo#gh-light-mode-only">
   <img

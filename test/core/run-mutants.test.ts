@@ -844,6 +844,28 @@ describe('runMutants', () => {
     ])
   })
 
+  it.each([
+    ['of --report', { reports: ['./mootant.config.json'] }, {}],
+    ['of run.report', {}, { report: 'mootant.config.json' }],
+  ])(
+    'rejects before the tests start when a report file %s is the configuration file',
+    async (_, options, settings) => {
+      vi.mocked(loadConfig).mockResolvedValue({
+        file: path.join(root, 'mootant.config.json'),
+        config: { run: settings },
+        directory: root,
+      })
+      let onProgress = vi.fn<() => void>()
+
+      await expect(
+        run({ tests: [] }, { ...options, onProgress }),
+      ).rejects.toThrow(
+        `The report ${path.join(root, 'mootant.config.json')} would replace the configuration file; give it another path.`,
+      )
+      expect(onProgress).not.toHaveBeenCalled()
+    },
+  )
+
   it('lists the skipped candidates of a run that writes an HTML report', async () => {
     let [add] = ids['src/math.ts']!
     let tests = [
@@ -853,15 +875,15 @@ describe('runMutants', () => {
         id: 'math',
       },
     ]
-    useRunConfig({ html: 'out/report.html' })
+    useRunConfig({ report: 'out/mootant.html' })
     let configured = await run({ tests })
     let picked = await run({ tests }, { mutantIds: [add!] })
-    let asked = await run({ tests }, { mutantIds: [add!], html: true })
-    useRunConfig({})
-    let defaulted = await run({ tests }, { html: true })
-    let shown = await run({ tests }, { skipped: true })
-    useRunConfig({ html: true })
-    let refused = await run({ tests }, { html: false })
+    let asked = await run(
+      { tests },
+      { reports: ['mootant.html'], mutantIds: [add!] },
+    )
+    let other = await run({ tests }, { reports: ['mootant.json'] })
+    let shown = await run({ tests }, { skipped: true, reports: [] })
 
     /**
      * Lists what the skipped candidates of `src/math.ts` would write.
@@ -875,22 +897,25 @@ describe('runMutants', () => {
         .skipped.map(entry => entry.replacement)
     }
 
-    expect(configured.result.html).toBe(path.join(root, 'out/report.html'))
-    expect(picked.result.html).toBeNull()
-    expect(asked.result.html).toBe(path.join(root, 'out/report.html'))
-    expect(defaulted.result.html).toBe(path.join(root, '.mootant/report.html'))
-    expect(refused.result.html).toBeNull()
-    expect(shown.result.html).toBeNull()
+    expect(configured.result.reports).toStrictEqual([
+      { file: path.join(root, 'out/mootant.html'), format: 'html' },
+    ])
+    expect(picked.result.reports).toStrictEqual([])
+    expect(asked.result.reports).toStrictEqual([
+      { file: path.join(root, 'mootant.html'), format: 'html' },
+    ])
+    expect(other.result.reports).toStrictEqual([
+      { file: path.join(root, 'mootant.json'), format: 'json' },
+    ])
+    expect(shown.result.reports).toStrictEqual([])
     expect(math(configured.result)).toStrictEqual(['0'])
+    expect(math(asked.result)).toStrictEqual(['0'])
     expect(math(shown.result)).toStrictEqual(['0'])
-    expect(math(refused.result)).toStrictEqual([])
+    expect(math(other.result)).toStrictEqual([])
     expect(
       shown.result.results.map(verdict => [verdict.mutant.id, verdict.status]),
     ).toStrictEqual(
-      refused.result.results.map(verdict => [
-        verdict.mutant.id,
-        verdict.status,
-      ]),
+      other.result.results.map(verdict => [verdict.mutant.id, verdict.status]),
     )
   })
 
@@ -938,10 +963,9 @@ describe('runMutants', () => {
           },
         ],
       },
-      { html: true },
+      { reports: ['mootant.html'] },
     )
 
-    expect(result.html).toBe(path.join(root, '.mootant/report.html'))
     expect(result.plugins).toStrictEqual({ acme: '2.0.1' })
     expect(
       result.files
@@ -965,23 +989,6 @@ describe('runMutants', () => {
         cwd: root,
       }),
     ).rejects.toThrow('Unknown mutant id "zzzzzzzzzzzz".')
-  })
-
-  it('stops before the test runner starts when another output of the command is the HTML report', async () => {
-    let fake = createFakeAdapter({ tests: [] })
-    useRunConfig({ html: 'out/report.html' })
-
-    await expect(
-      runMutants({
-        builtIns: createBuiltIns('fake', fake.adapter),
-        outputs: [path.join(root, 'out/report.html')],
-        paths: ['src'],
-        cwd: root,
-      }),
-    ).rejects.toThrow(
-      `The HTML report and another report of the run would both be written to ${path.join(root, 'out/report.html')}; give them different paths.`,
-    )
-    expect(fake.context).toBeNull()
   })
 
   it('runs only the mutants on lines changed since a revision', async () => {
@@ -2043,19 +2050,22 @@ describe('runMutants', () => {
       expect(replayed.result.runs).toStrictEqual({})
     })
 
-    it('replays the dry run once the command wrote its other outputs into the project, such as the SARIF report', async () => {
-      let sarif = path.join(root, 'mootant.sarif')
-      try {
-        await run(createWorld(), { outputs: [sarif] })
-        await writeFile(sarif, '{}')
-        let replayed = await run(createWorld(), { outputs: [sarif] })
+    it.each(['mootant.html', 'mootant.json', 'mootant.sarif'])(
+      'replays the dry run once the command wrote its report %s into the project',
+      async name => {
+        let file = path.join(root, name)
+        try {
+          await run(createWorld(), { reports: [name] })
+          await writeFile(file, '{}')
+          let replayed = await run(createWorld(), { reports: [name] })
 
-        expect(replayed.fake.context).toBeNull()
-        expect(replayed.result.runs).toStrictEqual({})
-      } finally {
-        await rm(sarif, { force: true })
-      }
-    })
+          expect(replayed.fake.context).toBeNull()
+          expect(replayed.result.runs).toStrictEqual({})
+        } finally {
+          await rm(file, { force: true })
+        }
+      },
+    )
 
     it('starts the test runner, with a note why, once anything the saved dry run depended on changed', async () => {
       let test = path.join(root, 'test/math.test.ts')

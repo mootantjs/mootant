@@ -325,10 +325,10 @@ describe('startUi', () => {
     { options: {}, meta: META },
     {
       meta: {
-        command: 'mootant run src --since main --html --ui',
+        command: 'mootant run src --since main --ui',
         recheck: 'mootant run src',
       },
-      options: { since: 'main', html: true },
+      options: { since: 'main' },
     },
     {
       meta: {

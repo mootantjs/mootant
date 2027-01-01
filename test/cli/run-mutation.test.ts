@@ -8,6 +8,7 @@ import path from 'node:path'
 import type { RunProgress } from '../../cli/create-run-progress'
 import type { RunReport } from '../../types/report/run-report'
 import type { RunOptions } from '../../cli/parse-arguments'
+import type { RunResult } from '../../types/run/run-result'
 import type { LiveRun } from '../../types/cli/live-run'
 
 import { formatGithubAnnotations } from '../../cli/report/format-github-annotations'
@@ -36,7 +37,7 @@ vi.mock(import('../../cli/report/format-github-summary'), { spy: true })
 vi.mock(import('../../cli/report/create-git-locator'), { spy: true })
 vi.mock(import('../../cli/report/format-sarif-report'), { spy: true })
 vi.mock(import('../../cli/get-repository-path'))
-vi.mock(import('../../cli/write-report-file'))
+vi.mock(import('../../cli/write-report-file'), { spy: true })
 vi.mock(import('../../cli/create-run-progress'))
 vi.mock(import('../../cli/watch-interrupts'))
 vi.mock(import('../../cli/ui/start-ui'), () => ({
@@ -111,6 +112,18 @@ async function startLive(
 }
 
 /**
+ * Builds the result of a passing run that writes `mootant.sarif`.
+ *
+ * @returns Result of a run.
+ */
+function createSarifResult(): RunResult {
+  return {
+    ...createPassingResult(),
+    reports: [{ file: path.resolve('mootant.sarif'), format: 'sarif' }],
+  }
+}
+
+/**
  * Builds a run result that passes: its mutant without a verdict is killed.
  *
  * @returns Result of a run.
@@ -136,6 +149,18 @@ const DOCUMENT_FORMATS = [
     format: 'agent' as const,
   },
 ]
+
+/**
+ * Formats the full report of `mootant run src`, as `--json --all --verbose`
+ * prints it, with the line break after it.
+ *
+ * @param result - Result of the run.
+ * @returns Contents of its JSON report file.
+ */
+function formatFullReport(result: RunResult): string {
+  let report = buildRunReport(result, { recheck: 'mootant run src', all: true })
+  return `${JSON.stringify(report)}\n`
+}
 
 /**
  * Builds the report of `mootant run src` of a passing run, as its document
@@ -335,8 +360,7 @@ describe('runMutation', () => {
   })
 
   it('prints no report of a run that ended after a signal', async () => {
-    let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
+    let result = createSarifResult()
     vi.mocked(runMutants).mockImplementation(() => {
       interrupts.controller.abort()
       return Promise.resolve(result)
@@ -639,43 +663,151 @@ describe('runMutation', () => {
     ])
   })
 
-  it('writes the HTML report and prints its path', async () => {
+  it('writes every report file in order and prints their paths', async () => {
     let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
+    result.reports = [
+      { file: '/repo/out/mootant.json', format: 'json' },
+      { file: '/repo/mootant.html', format: 'html' },
+    ]
     vi.mocked(runMutants).mockResolvedValue(result)
     vi.mocked(writeReportFile).mockResolvedValue()
+    let reports = ['/repo/out/mootant.json', '/repo/mootant.html']
 
-    await runSource({ format: 'json', html: true })
+    await runSource({ format: 'json', reports })
 
-    expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
-      html: true,
-    })
-    expect(writeReportFile).toHaveBeenCalledExactlyOnceWith(
-      '/repo/.mootant/report.html',
-      expect.stringMatching(/^<!doctype html>/u),
-    )
-    let [, html] = vi.mocked(writeReportFile).mock.calls[0]!
+    expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({ reports })
+    expect(vi.mocked(writeReportFile).mock.calls).toStrictEqual([
+      ['/repo/out/mootant.json', formatFullReport(result)],
+      ['/repo/mootant.html', expect.stringMatching(/^<!doctype html>/u)],
+    ])
+    let [, [, html]] = vi.mocked(writeReportFile).mock.calls as [
+      [string, string],
+      [string, string],
+    ]
 
     expect(html).toContain('"project":"repo"')
-    expect(html).toContain('"command":"mootant run src --html"')
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      `html report: ${path.relative(process.cwd(), '/repo/.mootant/report.html')}`,
+    expect(html).toContain(
+      '"command":"mootant run src --report /repo/out/mootant.json --report /repo/mootant.html"',
     )
+    expect(consoleErrorSpy.mock.calls).toStrictEqual([
+      [
+        `json report: ${path.relative(process.cwd(), '/repo/out/mootant.json')}`,
+      ],
+      [`html report: ${path.relative(process.cwd(), '/repo/mootant.html')}`],
+    ])
+    expect(getRepositoryPath).not.toHaveBeenCalled()
     expect(process.exitCode).toBeUndefined()
   })
 
-  it('fails when the HTML report cannot be written', async () => {
-    let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
-    vi.mocked(runMutants).mockResolvedValue(result)
-    vi.mocked(writeReportFile).mockRejectedValue(new Error('EACCES'))
+  it.each<Partial<RunOptions>>([
+    { format: 'text' },
+    { format: 'text', verbose: true },
+    { format: 'agent' },
+    { format: 'github' },
+    { format: 'json' },
+    { format: 'json', verbose: true, all: true },
+  ])(
+    'writes the same JSON report with %o, runs the mutants once and prints what a run without it prints',
+    async options => {
+      vi.mocked(getRepositoryPath).mockResolvedValue('')
+      vi.mocked(writeReportFile).mockResolvedValue()
+      vi.mocked(runMutants).mockResolvedValue(createRunResult())
+      await runSource(options)
+      let printed = [consoleInfoSpy, consoleWarnSpy, consoleErrorSpy].map(
+        spy => [...spy.mock.calls] as unknown[][],
+      )
+      let { exitCode } = process
+      consoleErrorSpy.mockClear()
+      consoleInfoSpy.mockClear()
+      consoleWarnSpy.mockClear()
+      vi.mocked(runMutants).mockClear()
+      process.exitCode = undefined
+      let file = path.resolve('mootant.json')
+      vi.mocked(runMutants).mockResolvedValue({
+        ...createRunResult(),
+        reports: [{ format: 'json', file }],
+      })
 
-    await runSource()
+      await runSource({ ...options, reports: ['mootant.json'] })
 
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      'Error: The HTML report could not be written to /repo/.mootant/report.html: EACCES',
-    )
-    expect(process.exitCode).toBe(1)
+      expect(runMutants).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ reports: ['mootant.json'] }),
+      )
+      expect(writeReportFile).toHaveBeenCalledExactlyOnceWith(
+        file,
+        formatFullReport(createRunResult()),
+      )
+      expect([
+        consoleInfoSpy.mock.calls,
+        consoleWarnSpy.mock.calls,
+        consoleErrorSpy.mock.calls,
+      ]).toStrictEqual([
+        printed[0],
+        printed[1],
+        [...printed[2]!, ['json report: mootant.json']],
+      ])
+      expect(process.exitCode).toBe(exitCode)
+    },
+  )
+
+  it('writes a report into a folder that does not exist yet when the score is below the threshold, and exits with 1', async () => {
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-report-'))
+    let file = path.join(directory, 'missing', 'folder', 'mootant.json')
+    try {
+      vi.mocked(writeReportFile).mockReset()
+      let result = {
+        ...createPassingResult(),
+        reports: [{ format: 'json' as const, file }],
+        threshold: 100,
+      }
+      vi.mocked(runMutants).mockResolvedValue(result)
+
+      await runSource({ reports: [file], threshold: 100 })
+
+      await expect(readFile(file, 'utf8')).resolves.toBe(
+        formatFullReport(result),
+      )
+      expect(process.exitCode).toBe(1)
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('fails when a report cannot be written, and still writes the next one', async () => {
+    let directory = await mkdtemp(path.join(tmpdir(), 'mootant-report-'))
+    let blocked = path.join(directory, 'file', 'mootant.html')
+    let file = path.join(directory, 'mootant.json')
+    try {
+      await writeFile(path.join(directory, 'file'), '')
+      vi.mocked(writeReportFile).mockReset()
+      vi.mocked(runMutants).mockResolvedValue({
+        ...createPassingResult(),
+        reports: [
+          { format: 'html', file: blocked },
+          { format: 'json', file },
+        ],
+      })
+
+      await runSource({ reports: [blocked, file] })
+
+      expect(consoleErrorSpy.mock.calls).toStrictEqual([
+        [
+          expect.stringMatching(
+            new RegExp(
+              `^Error: The HTML report could not be written to ${RegExp.escape(blocked)}: E`,
+              'u',
+            ),
+          ),
+        ],
+        [`json report: ${path.relative(process.cwd(), file)}`],
+      ])
+      await expect(readFile(file, 'utf8')).resolves.toBe(
+        formatFullReport(createPassingResult()),
+      )
+      expect(process.exitCode).toBe(1)
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
   })
 
   it('prints the text report, then the annotations, and adds the job summary with --format github', async () => {
@@ -812,23 +944,21 @@ describe('runMutation', () => {
     expect(process.exitCode).toBe(1)
   })
 
-  it('writes the SARIF report, left out of what the cache hashes, and prints its path', async () => {
+  it('writes the SARIF report and prints its path', async () => {
     let file = path.resolve('reports/mootant.sarif')
     vi.mocked(getRepositoryPath).mockResolvedValue('packages/app')
     let result = createRunResult()
+    result.reports = [{ format: 'sarif', file }]
     vi.mocked(runMutants).mockResolvedValue(result)
     vi.mocked(writeReportFile).mockResolvedValue()
 
-    await runSource({ sarif: 'reports/mootant.sarif', format: 'json' })
+    await runSource({ reports: ['reports/mootant.sarif'], format: 'json' })
 
     let report = buildRunReport(createRunResult(), {
       recheck: 'mootant run src',
       all: false,
     })
 
-    expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
-      outputs: [file],
-    })
     expect(getRepositoryPath).toHaveBeenCalledExactlyOnceWith('/repo')
     expect(writeReportFile).toHaveBeenCalledExactlyOnceWith(
       file,
@@ -858,16 +988,23 @@ describe('runMutation', () => {
         cwd.mockReturnValue(path.join(directory, 'packages/app'))
         return Promise.resolve({
           ...createPassingResult(),
-          html: path.join(directory, '.mootant/report.html'),
+          reports: [
+            { file: path.join(directory, 'mootant.sarif'), format: 'sarif' },
+            { file: path.join(directory, 'out/mootant.html'), format: 'html' },
+          ],
         })
       })
 
-      await runSource({ sarif: 'mootant.sarif', format: 'github' })
+      await runSource({
+        reports: ['mootant.sarif', 'out/mootant.html'],
+        format: 'github',
+      })
 
       expect(vi.mocked(runMutants).mock.calls[0]![0]).toMatchObject({
-        outputs: [path.join(directory, 'mootant.sarif')],
+        reports: ['mootant.sarif', 'out/mootant.html'],
         cwd: directory,
       })
+      expect(getRepositoryPath).toHaveBeenCalledExactlyOnceWith('/repo')
       expect(writeReportFile).toHaveBeenCalledWith(
         path.join(directory, 'mootant.sarif'),
         expect.any(String),
@@ -876,7 +1013,7 @@ describe('runMutation', () => {
         'sarif report: mootant.sarif',
       )
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `html report: ${path.join('.mootant', 'report.html')}`,
+        `html report: ${path.join('out', 'mootant.html')}`,
       )
       await expect(readFile(summary, 'utf8')).resolves.toMatch(
         /^\n### Mootant: passed/u,
@@ -889,11 +1026,11 @@ describe('runMutation', () => {
 
   it('tells how many results the SARIF report leaves out', async () => {
     vi.mocked(getRepositoryPath).mockResolvedValue('')
-    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+    vi.mocked(runMutants).mockResolvedValue(createSarifResult())
     vi.mocked(writeReportFile).mockResolvedValue()
     vi.mocked(formatSarifReport).mockReturnValueOnce({ text: '{}', omitted: 2 })
 
-    await runSource({ sarif: 'mootant.sarif' })
+    await runSource({ reports: ['mootant.sarif'] })
 
     expect(consoleErrorSpy.mock.calls).toStrictEqual([
       [`sarif report: mootant.sarif`],
@@ -906,11 +1043,11 @@ describe('runMutation', () => {
 
   it('fails when the SARIF report cannot be written, and counts no results it left out', async () => {
     vi.mocked(getRepositoryPath).mockResolvedValue('')
-    vi.mocked(runMutants).mockResolvedValue(createPassingResult())
+    vi.mocked(runMutants).mockResolvedValue(createSarifResult())
     vi.mocked(writeReportFile).mockRejectedValue(new Error('EACCES'))
     vi.mocked(formatSarifReport).mockReturnValueOnce({ text: '{}', omitted: 2 })
 
-    await runSource({ sarif: 'mootant.sarif' })
+    await runSource({ reports: ['mootant.sarif'] })
 
     expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
       `Error: The SARIF report could not be written to ${path.resolve('mootant.sarif')}: EACCES`,
@@ -991,6 +1128,7 @@ describe('runMutation', () => {
       since: 'main',
       mutantIds: [],
       skipped: true,
+      reports: [],
       list: true,
     })
     expect(watchInterrupts).not.toHaveBeenCalled()
@@ -1020,7 +1158,7 @@ describe('runMutation', () => {
     expect(options.signal).toBe(interrupts.controller.signal)
   })
 
-  it('runs what the page asks over the options, stopped by the controller of the page, and lists the skipped candidates', async () => {
+  it('runs what the page asks over the options, stopped by the controller of the page, lists the skipped candidates and asks for no report file', async () => {
     let run = await startLive({ since: 'main' })
     let live = createLive()
     vi.mocked(runMutants).mockResolvedValue(createPassingResult())
@@ -1040,6 +1178,7 @@ describe('runMutation', () => {
       since: undefined,
       paths: ['src'],
       skipped: true,
+      reports: [],
     })
     expect(options.signal).toBe(live.controller.signal)
     expect(live.controller.signal.aborted).toBe(false)
@@ -1102,27 +1241,6 @@ describe('runMutation', () => {
     },
   )
 
-  it('writes the HTML report of a run of the page alone, with its own command lines', async () => {
-    let run = await startLive({ cache: false, html: true })
-    let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
-    vi.mocked(runMutants).mockResolvedValue(result)
-    vi.mocked(writeReportFile).mockResolvedValue()
-
-    await expect(
-      run({ paths: ['src/a.ts'], mutantIds: [] }, createLive()),
-    ).resolves.toStrictEqual({ kind: 'done', result })
-    let [file, page] = vi.mocked(writeReportFile).mock.calls[0]!
-
-    expect(file).toBe('/repo/.mootant/report.html')
-    expect(page).toContain('"command":"mootant run src/a.ts --no-cache --html"')
-    expect(page).toContain('"recheck":"mootant run src/a.ts --no-cache"')
-    expect(page).not.toContain('live-data')
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      `html report: ${path.relative(process.cwd(), '/repo/.mootant/report.html')}`,
-    )
-  })
-
   it('aborts a run of the page on a signal of its watch and ends it as stopped without a word', async () => {
     let run = await startLive()
     let live = createLive()
@@ -1142,9 +1260,8 @@ describe('runMutation', () => {
   })
 
   it('ends a run of the page that its watch ended after the core returned as stopped', async () => {
-    let run = await startLive({ html: true })
-    let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
+    let run = await startLive()
+    let result = createSarifResult()
     vi.mocked(runMutants).mockImplementation(() => {
       interrupts.controller.abort()
       return Promise.resolve(result)
@@ -1179,10 +1296,9 @@ describe('runMutation', () => {
   })
 
   it('ends a run the page stopped as stopped even when the core returned its result, with no report and no exit code', async () => {
-    let run = await startLive({ threshold: 100, html: true })
+    let run = await startLive({ threshold: 100 })
     let live = createLive()
-    let result = createPassingResult()
-    result.html = '/repo/.mootant/report.html'
+    let result = createSarifResult()
     vi.mocked(runMutants).mockImplementation(() => {
       live.controller.abort()
       return Promise.resolve(result)

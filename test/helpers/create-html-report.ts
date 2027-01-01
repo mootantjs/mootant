@@ -30,7 +30,7 @@ export function createHtmlReport(): HtmlReport {
     },
   ]
   return buildHtmlReport(result, {
-    command: 'mootant run src --html',
+    command: 'mootant run src --report mootant.html',
     date: '2026-10-27T10:05:00.000Z',
     recheck: 'mootant run src',
     version: '1.2.3',

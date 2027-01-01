@@ -61,7 +61,7 @@ describe('renderOverview', () => {
       squashHtml('data-attention="NoCoverage"'),
     )
     expect(squashHtml(html)).toContain(
-      squashHtml('$ </span>mootant run src --html</code>'),
+      squashHtml('$ </span>mootant run src --report mootant.html</code>'),
     )
     expect(squashHtml(html)).toContain(squashHtml('id="files-title"'))
     expect(squashHtml(html)).toContain(

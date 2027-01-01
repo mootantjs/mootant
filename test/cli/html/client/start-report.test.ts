@@ -961,7 +961,7 @@ describe('startReport', () => {
     start()
     get('#main .copy').click()
 
-    expect(copy).toHaveBeenCalledWith('mootant run src --html')
+    expect(copy).toHaveBeenCalledWith('mootant run src --report mootant.html')
     await open('/mutant/zzzz')
 
     expect(text('#main')).toContain('Look at these first')

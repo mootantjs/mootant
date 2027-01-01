@@ -11,6 +11,7 @@ import type { ProjectTree } from '../types/cache/project-tree'
 import type { DrySnapshot } from '../types/cache/dry-snapshot'
 import type { Diagnostic } from '../types/mutant/diagnostic'
 import type { DryAnalysis } from '../types/run/dry-analysis'
+import type { ReportFile } from '../types/run/report-file'
 import type { RunResult } from '../types/run/run-result'
 import type { DryFile } from '../types/adapter/dry-file'
 import type { RunState } from '../types/run/run-state'
@@ -47,6 +48,7 @@ import { readDrySnapshot } from './cache/read-dry-snapshot'
 import { prepareRunCache } from './cache/prepare-run-cache'
 import { listFileMutants } from './files/list-file-mutants'
 import { readChangedLines } from './git/read-changed-lines'
+import { checkReportFiles } from './run/check-report-files'
 import { isDryReuseMiss } from './cache/is-dry-reuse-miss'
 import { readTestImports } from './run/read-test-imports'
 import { getTestFileKey } from './run/get-test-file-key'
@@ -55,7 +57,9 @@ import { runBatchPhases } from './run/run-batch-phases'
 import { createRunState } from './run/create-run-state'
 import { getDisplayPath } from './run/get-display-path'
 import { selectRunFiles } from './run/select-run-files'
+import { getReportFiles } from './run/get-report-files'
 import { resolveAdapter } from './run/resolve-adapter'
+import { REPORT_FORMATS } from './run/report-formats'
 import { saveRunCache } from './cache/save-run-cache'
 import { readRunCache } from './cache/read-run-cache'
 import { getCachePath } from './cache/get-cache-path'
@@ -63,7 +67,6 @@ import { countVerdicts } from './run/count-verdicts'
 import { decideResults } from './run/decide-results'
 import { untilAborted } from './run/until-aborted'
 import { guardSession } from './run/guard-session'
-import { getHtmlPath } from './run/get-html-path'
 import { runDryPhase } from './run/run-dry-phase'
 import { prepareRun } from './config/prepare-run'
 import { readDryRun } from './run/read-dry-run'
@@ -137,15 +140,18 @@ interface RunMutantsOptions {
   threshold?: number
 
   /**
-   * Absolute paths of other files the command writes after the run, such as the
-   * SARIF report, which the hash of the project tree leaves out as it does the
-   * HTML report, so rewriting them does not stop the next run from reusing the
-   * dry run; one that is the path of the HTML report stops the run before it
-   * starts. The run after one first appears may still run the dry run again: a
-   * folder the write creates, or a new name in a folder the tests list, changes
-   * the hash.
+   * Paths of the report files (`--report`), relative to `cwd`, each with an
+   * extension `getReportFormat` knows; over `run.report`. An empty list asks
+   * for none. The command writes them after the run: the result names them, and
+   * the hash of the project tree leaves them out, so rewriting them does not
+   * stop the next run from reusing the dry run. The run after one first appears
+   * may still run the dry run again: a folder the write creates, or a new name
+   * in a folder the tests list, changes the hash. A report that is the
+   * configuration file, or one file for reports of two formats, stops the run
+   * before it starts. A run with an HTML report also lists the skipped
+   * candidates of its files.
    */
-  outputs?: string[]
+  reports?: string[]
 
   /**
    * Whether to list the skipped candidates of the files as a run with an HTML
@@ -200,12 +206,6 @@ interface RunMutantsOptions {
    * decides every mutant isolated.
    */
   fast?: boolean
-
-  /**
-   * HTML report: true with `--html`, false with `--no-html`; over `run.html`. A
-   * run with a report also lists the skipped candidates of its files.
-   */
-  html?: boolean
 
   /**
    * Working directory of the run.
@@ -344,12 +344,12 @@ interface Executed {
  * @param options - Paths, configuration, adapters and run settings.
  * @returns Verdicts, diagnostics and timings, before they are formatted.
  * @throws Error - When the configuration, the paths, a `--mutant` id, the
- *   adapter, its session or the result of an isolated run is invalid, when
- *   another output of the command is the HTML report, when the changed lines
- *   cannot be read from git, when the test runner cannot start, or when tests
- *   fail without mutants; the reason of the signal of the options once it
- *   aborted before the last run of the test runner or the type check of
- *   survivors ended.
+ *   adapter, its session or the result of an isolated run is invalid, when a
+ *   report file would replace the configuration file or another report, when
+ *   the changed lines cannot be read from git, when the test runner cannot
+ *   start, or when tests fail without mutants; the reason of the signal of the
+ *   options once it aborted before the last run of the test runner or the type
+ *   check of survivors ended.
  */
 export async function runMutants(
   options: RunMutantsOptions,
@@ -368,12 +368,12 @@ export async function runMutants(
   } = resolveRunSettings(options, run)
   let { threshold } = runSettings
   let picked = (options.mutantIds?.length ?? 0) > 0
-  let html = getHtmlPath(options.html, run.html, { picked, root })
-  if (html !== null && (options.outputs ?? []).includes(html)) {
-    throw new Error(
-      `The HTML report and another report of the run would both be written to ${html}; give them different paths.`,
-    )
-  }
+  let reports = getReportFiles(options.reports, run.report, {
+    cwd: options.cwd,
+    picked,
+    root,
+  })
+  await checkReportFiles(reports, setup.file)
   let fromConfig = options.paths.length === 0
   let paths = fromConfig ? (run.paths ?? []) : options.paths
   if (paths.length === 0) {
@@ -385,7 +385,9 @@ export async function runMutants(
     : await readChangedLines(root, options.since)
   let since: SinceRevision | null =
     changes === null ? null : { ref: options.since!, base: changes.base }
-  let listSkipped = html !== null || options.skipped === true
+  let listSkipped =
+    options.skipped === true ||
+    reports.some(({ format }) => REPORT_FORMATS[format].needsSkipped)
   let listing = await listFileMutants({
     skipped: listSkipped || changes !== null,
     knownMutatorIds: setup.knownMutatorIds,
@@ -476,12 +478,12 @@ export async function runMutants(
       tests: [],
       threshold,
       runs: {},
+      reports,
       since,
-      html,
       root,
     }
   }
-  let outputs = [...(html === null ? [] : [html]), ...(options.outputs ?? [])]
+  let outputs = reports.map(({ file }) => file)
   let tree: Promise<ProjectTree | null> | null = null
   /**
    * Hashes everything under the project root once per run, for the saved dry
@@ -523,12 +525,12 @@ export async function runMutants(
     adapter,
     options,
     started,
+    reports,
     picked,
     signal,
     files,
     since,
     setup,
-    html,
     fast,
   }
   /**
@@ -679,7 +681,7 @@ export async function runMutants(
  * @param context.listedIds - Ids of every listed mutant of the paths.
  * @param context.since - Revision of `--since` with its merge base, or null.
  * @param context.picked - Whether ids pick the mutants of the run.
- * @param context.html - Absolute path of the HTML report, or null.
+ * @param context.reports - Report files the command writes after the run.
  * @param context.fast - Whether the run is in fast mode, which needs an adapter
  *   with batch mode.
  * @param context.parallelUnits - Whether isolated units of one test file may
@@ -713,10 +715,10 @@ async function execute(context: {
   session: AdapterSession
   parallelUnits: boolean
   listed: FileMutants[]
+  reports: ReportFile[]
   adapter: TestAdapter
   files: FileMutants[]
   signal: AbortSignal
-  html: string | null
   listedIds: string[]
   startedAt: number
   live: LivePhases
@@ -1006,12 +1008,12 @@ async function execute(context: {
     configHash: setup.configHash,
     tests: dryPhase.dry.tests,
     mutators: setup.mutators,
+    reports: context.reports,
     plugins: setup.plugins,
     cache: cache !== null,
     files: selected.files,
     since: context.since,
     preset: setup.preset,
-    html: context.html,
     runs: state.runs,
     diagnostics,
     root,

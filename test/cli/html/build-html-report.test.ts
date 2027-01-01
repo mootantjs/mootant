@@ -9,7 +9,7 @@ describe('buildHtmlReport', () => {
     let report = createHtmlReport()
 
     expect(report.meta).toStrictEqual({
-      command: 'mootant run src --html',
+      command: 'mootant run src --report mootant.html',
       date: '2026-10-27T10:05:00.000Z',
       recheck: 'mootant run src',
       runnerVersion: '5.0.4',

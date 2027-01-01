@@ -5,6 +5,7 @@ import type { Diagnostic } from '../mutant/diagnostic'
 import type { RunDurations } from './run-durations'
 import type { MutantResult } from './mutant-result'
 import type { DryTest } from '../adapter/dry-test'
+import type { ReportFile } from './report-file'
 import type { ModuleCost } from './module-cost'
 import type { RunKind } from './run-kind'
 import type { RunMode } from './run-mode'
@@ -83,6 +84,12 @@ export interface RunResult {
   filteredById: boolean
 
   /**
+   * Report files to write (`--report`, `run.report`), in the order given. With
+   * an HTML one, `files` list their skipped candidates.
+   */
+  reports: ReportFile[]
+
+  /**
    * Durations of the phases.
    */
   timing: RunDurations
@@ -91,12 +98,6 @@ export interface RunResult {
    * Mutated files with their mutants and diagnostics, sorted by path.
    */
   files: FileMutants[]
-
-  /**
-   * Absolute path of the HTML report to write (`--html`, `run.html`), or null.
-   * With a report, `files` list their skipped candidates.
-   */
-  html: string | null
 
   /**
    * Ids of every listed mutant of the paths, the ones `--since` and `--mutant`

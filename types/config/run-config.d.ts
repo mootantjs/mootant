@@ -37,11 +37,13 @@ export interface RunConfig {
   runner?: TestAdapter | string
 
   /**
-   * HTML report: true writes it to `.mootant/report.html`, a path writes it
-   * there, relative to the directory of the configuration file; none when
-   * omitted or false, unless `--html` asks for it.
+   * Report files of every run: a path or a list of them, relative to the
+   * directory of the configuration file, each with the extension of its format,
+   * `.html`, `.json` or `.sarif`. None when omitted. `--report` replaces them
+   * for one run, `--no-report` leaves them out, and runs with `--mutant` or
+   * `--ui` do not write them.
    */
-  html?: boolean | string
+  report?: string[] | string
 
   /**
    * Parallel units: run one test file for several mutants at once, each run in

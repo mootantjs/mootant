@@ -23,9 +23,9 @@ const STREAM_SIZE = 16 * 1024 * 1024
 /**
  * Names that the hash of the project root leaves out: the folder of installed
  * packages, where mootant keeps its cache and which it makes in a root that has
- * none, and the folder where mootant writes its reports after a run. Both are
- * made in the root only, so in any other directory they count as other names
- * do.
+ * none, and the folder where mootant may write its reports after a run. Both
+ * are made in the root only, so in any other directory they count as other
+ * names do.
  */
 const LEFT_OUT = new Set(['node_modules', '.mootant'])
 
