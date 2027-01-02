@@ -14,6 +14,7 @@ import type { DryAnalysis } from '../../types/run/dry-analysis'
 import { getTestFileKey } from '../run/get-test-file-key'
 import { compareCodeUnits } from '../compare-code-units'
 import { getPortablePath } from './get-portable-path'
+import { getVariableHash } from './get-variable-hash'
 import { createDigest } from './create-digest'
 
 /**
@@ -186,12 +187,7 @@ export function createRunCache(input: RunCacheInput): RunCache {
    */
   function getVariable(file: string, name: string): string | null {
     let { project } = analysis.testFiles.get(file)!
-    return (
-        Object.hasOwn(variables, project) &&
-          Object.hasOwn(variables[project]!, name)
-      ) ?
-        variables[project]![name]!
-      : null
+    return getVariableHash(variables, project, name)
   }
 
   /**

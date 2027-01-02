@@ -45,6 +45,7 @@ describe('unpackRunReport', () => {
     result.results[0]!.cached = true
     result.plugins = { acme: '2.0.1', bare: null }
     result.filteredById = true
+    result.incremental = true
     let start = file!.source!.indexOf('size < limit')
     let end = start + 'size < limit'.length
     file!.skipped = [
@@ -108,6 +109,7 @@ describe('unpackRunReport', () => {
     })
 
     expect(report.meta.filteredById).toBe(true)
+    expect(report.meta.incremental).toBe(true)
     expect(report.mutants[0]).toMatchObject({ killedBy: 1, killedIn: 1 })
     expect(unpackRunReport(report)).toStrictEqual(
       buildRunReport(result, {

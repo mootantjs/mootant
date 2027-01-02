@@ -299,6 +299,7 @@ describe('startReport', () => {
         mootantVersion: '1.2.3',
         configHash: '0123abcd',
         filteredById: false,
+        incremental: false,
         schemaVersion: 6,
         command: 'run',
         listed: 'all',

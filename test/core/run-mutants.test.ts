@@ -1268,6 +1268,71 @@ describe('runMutants', () => {
     },
   )
 
+  it.each<{
+    options: Partial<Parameters<typeof runMutants>[0]>
+    incremental: boolean
+    settings: RunConfig
+    given: string
+  }>([
+    {
+      given: 'the defaults',
+      incremental: false,
+      settings: {},
+      options: {},
+    },
+    {
+      options: { incremental: true },
+      given: 'the option',
+      incremental: true,
+      settings: {},
+    },
+    {
+      settings: { incremental: true },
+      given: 'the setting',
+      incremental: true,
+      options: {},
+    },
+    {
+      given: 'the option that turns the setting off',
+      settings: { incremental: true },
+      options: { incremental: false },
+      incremental: false,
+    },
+    {
+      given: 'the setting with the cache off',
+      settings: { incremental: true },
+      options: { cache: false },
+      incremental: false,
+    },
+    {
+      options: { incremental: true, fast: true },
+      given: 'the option in fast mode',
+      incremental: true,
+      settings: {},
+    },
+    {
+      options: { incremental: true, list: true },
+      given: 'the option and a list of files',
+      incremental: true,
+      settings: {},
+    },
+    {
+      given: 'the setting and a list of files with the cache off',
+      options: { cache: false, list: true },
+      settings: { incremental: true },
+      incremental: false,
+    },
+  ])(
+    'tells whether a run was incremental with $given ($incremental)',
+    async ({ incremental, settings, options }) => {
+      useRunConfig(settings)
+
+      let { result } = await run({ tests: [] }, options)
+
+      expect(result.incremental).toBe(incremental)
+    },
+  )
+
   it('stops once the files are listed when only a list is asked for, with their skipped candidates and no mutants, the files a run leaves out included', async () => {
     let [add] = ids['src/math.ts']!
     let tests = [

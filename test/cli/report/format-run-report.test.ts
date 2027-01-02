@@ -70,4 +70,20 @@ describe('formatRunReport', () => {
       expect(JSON.parse(text)).toHaveProperty('filteredById', filteredById)
     },
   )
+
+  it.each([
+    { incremental: false, verbose: false, form: 'slim' },
+    { incremental: true, verbose: false, form: 'slim' },
+    { incremental: false, verbose: true, form: 'full' },
+    { incremental: true, verbose: true, form: 'full' },
+  ])(
+    'tells in the $form JSON whether the run was incremental ($incremental)',
+    ({ incremental, verbose }) => {
+      let report = { ...createRunReport(), incremental }
+
+      let text = formatRunReport(report, 'json', { ...options, verbose })
+
+      expect(JSON.parse(text)).toHaveProperty('incremental', incremental)
+    },
+  )
 })

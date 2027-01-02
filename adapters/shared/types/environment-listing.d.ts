@@ -30,14 +30,24 @@ export interface EnvironmentListing {
   nested: string | null
 
   /**
-   * Variables counted by name only that the listing read so far, reported at
-   * the end of the synchronous run unless the listing reads every name first.
+   * Names reported at the end of the synchronous run unless the listing reads
+   * every name first: variables counted by name only that it read so far, or,
+   * while it is not `whole`, every variable read since, with `LISTED_NAMES`
+   * once `Object.keys` asked for every descriptor and `*` before.
    */
-  deferred: string[]
+  deferred: Set<string>
+
+  /**
+   * Whether one of the values read after names alone came out of their order or
+   * after another read, so that the variables counted by name only may be read
+   * for themselves and are reported even when the listing goes through every
+   * name.
+   */
+  interrupted: boolean
 
   /**
    * Names read by value right before the listing, which rest destructuring
-   * leaves out of it.
+   * leaves out of it; none for one of `Object.keys`.
    */
   taken: Set<string>
 
@@ -55,6 +65,13 @@ export interface EnvironmentListing {
    * Number of values the listing read.
    */
   copied: number
+
+  /**
+   * Whether the listing is reported as `*`; false for the names `Object.keys`
+   * lists, until code reads the value of each or a proxy between the two reads
+   * any before `Object.keys` asked for every descriptor.
+   */
+  whole: boolean
 
   /**
    * Index in `names` after the last name the listing asked the descriptor of.

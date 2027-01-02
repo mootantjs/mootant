@@ -3,6 +3,7 @@ import type { WorkerChannel } from '../types/worker-channel'
 import type { VmSide } from '../types/vm-side'
 
 import { createEnvironmentProxy } from '../../shared/create-environment-proxy'
+import { PACKAGE_MANAGER_PATH } from '../../shared/package-manager-path'
 import { CI_RUN_VARIABLES } from '../../../core/cache/ci-run-variables'
 import { RUNTIME_GLOBAL } from '../../../core/runtime/runtime-global'
 
@@ -91,10 +92,10 @@ export function installVmSide(input: VmSideInput): void {
 
   let seen = new Set<string>()
   target.process.env = createEnvironmentProxy(target.process.env, {
+    byName: new Set([...CI_RUN_VARIABLES, PACKAGE_MANAGER_PATH.exact]),
     record: name => {
       seen.add(name)
     },
-    byName: CI_RUN_VARIABLES,
     ignored: new Set(),
     listing: null,
   })

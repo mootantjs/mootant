@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { channel } from 'node:diagnostics_channel'
 import childProcess from 'node:child_process'
+import { Worker } from 'node:worker_threads'
+import { runInThisContext } from 'node:vm'
 import { promisify } from 'node:util'
+import { once } from 'node:events'
 
 import type { EnvironmentProxyState } from '../../../adapters/shared/types/environment-proxy-state'
 
@@ -421,6 +425,63 @@ describe('trackSpawners', () => {
     )
 
     expect(String(output)).toBe('true none')
+  })
+
+  it('reports * to the latest receiver when a worker starts, which Node gives the variables unseen, but not for the thread of module hooks or of esbuild', async () => {
+    class InternalWorker extends Worker {}
+    let names: string[] = []
+    trackSpawners(process.env, name => {
+      names.push(name)
+    })
+    let tools = [
+      'node:internal/worker',
+      '/project/node_modules/esbuild/lib/main.js',
+    ].map(filename => {
+      let start = runInThisContext("Worker => new Worker('', { eval: true })", {
+        filename,
+      }) as (constructor: typeof Worker) => Worker
+      return start(Worker)
+    })
+    await Promise.all(tools.map(tool => once(tool, 'exit')))
+
+    expect(names).toStrictEqual([])
+
+    let worker = new Worker('', { eval: true })
+
+    expect(names).toStrictEqual(['*'])
+
+    let named = new InternalWorker('', { eval: true })
+
+    expect(names).toStrictEqual(['*', '*'])
+
+    trackSpawners(process.env, null)
+    let silent = new Worker('', { eval: true })
+    await Promise.all(
+      [worker, named, silent].map(started => once(started, 'exit')),
+    )
+
+    expect(names).toStrictEqual(['*', '*'])
+  })
+
+  it('leaves the workers of Bun to the wrapper of their class', () => {
+    let slot = Symbol.for('mootant.spawners')
+    let state = Reflect.get(globalThis, slot) as unknown
+    let functions = { ...childProcess }
+    let names: string[] = []
+    Reflect.deleteProperty(globalThis, slot)
+    vi.stubGlobal('process', {
+      versions: { ...process.versions, bun: '1.5.0' },
+      env: process.env,
+    })
+    trackSpawners(process.env, name => {
+      names.push(name)
+    })
+    channel('worker_threads').publish({ worker: {} })
+    vi.unstubAllGlobals()
+    Object.assign(childProcess, functions)
+    Reflect.set(globalThis, slot, state)
+
+    expect(names).toStrictEqual([])
   })
 
   it('says whether a promisified execFile or exec was made before the first call, which no wrapper sees', () => {

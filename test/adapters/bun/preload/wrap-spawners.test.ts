@@ -6,6 +6,7 @@ import { syncBuiltinESMExports } from 'node:module'
 
 import type { BunUnit } from '../../../../adapters/bun/types/bun-unit'
 
+import { createEnvironmentProxy } from '../../../../adapters/shared/create-environment-proxy'
 import { wrapSpawners } from '../../../../adapters/bun/preload/wrap-spawners'
 import { createFakeBun } from '../../../helpers/create-fake-bun'
 
@@ -44,9 +45,9 @@ let bun: BunApi
 let variables: NodeJS.ProcessEnv
 
 /**
- * Counts how often the names of all variables were listed.
+ * Counts how often the tracking took all variables as read.
  */
-let list = vi.fn<(target: NodeJS.ProcessEnv) => (string | symbol)[]>()
+let list = vi.fn<() => void>()
 
 /**
  * Makes a worker of `node:worker_threads` by the named import.
@@ -108,9 +109,19 @@ describe('wrapSpawners', () => {
     vi.stubGlobal('Worker', FakeWorker)
     threads.Worker = FakeWorker as never
     list.mockReset()
-    list.mockImplementation(target => Reflect.ownKeys(target))
-    let tracked = new Proxy(process.env, { ownKeys: list })
-    vi.spyOn(process, 'env', 'get').mockReturnValue(tracked)
+    let tracked = createEnvironmentProxy(process.env, {
+      record: name => {
+        if (name === '*') {
+          list()
+        }
+      },
+      ignored: new Set(),
+      byName: new Set(),
+      listing: null,
+    })
+    vi.spyOn(process, 'env', 'get').mockReturnValue(
+      tracked as NodeJS.ProcessEnv,
+    )
   })
 
   afterEach(() => {

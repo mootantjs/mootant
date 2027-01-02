@@ -9,10 +9,10 @@ import { replaceMethod } from './replace-method'
 import { replaceClass } from './replace-class'
 
 /**
- * `Object.keys` as this module loads, since a test may replace it or count its
- * calls.
+ * `Reflect.ownKeys` as this module loads, since a test may replace it or count
+ * its calls.
  */
-let { keys } = Object
+let { ownKeys } = Reflect
 
 /**
  * Gives the processes and workers that the tests start the variables they would
@@ -20,8 +20,8 @@ let { keys } = Object
  * a web worker without options, with the variables that it had itself at its
  * start, which are mootant's; every other way takes `process.env` as it is by
  * then. So these two get the variables as they are when this function runs, and
- * as that hands on all of them, their names are listed, which the tracking of
- * the variables sees.
+ * as that hands on all of them, they are listed in a way that the tracking of
+ * the variables takes for a read of each (`createEnvironmentProxy`).
  *
  * In the dry run of all files with switched files they also get a preload that
  * tells which of these load there (`installChildRecorder`), since mootant
@@ -56,7 +56,7 @@ export function wrapSpawners(
    * @returns The variables.
    */
   function inherit(): object {
-    keys(tracked)
+    ownKeys(tracked)
     return inherited
   }
 

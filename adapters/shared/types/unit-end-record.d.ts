@@ -4,8 +4,8 @@
  */
 export interface UnitEndRecord {
   /**
-   * Names of the environment variables the code read, or `*` when it listed
-   * them all, sorted.
+   * Names of the environment variables the code read, `*` when it listed them
+   * all and `LISTED_NAMES` when it listed their names alone, sorted.
    */
   environment: string[]
 

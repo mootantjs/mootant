@@ -11,6 +11,7 @@ import type { VmSide } from '../../../../adapters/jest/types/vm-side'
 import { installMutantRuntime } from '../../../../core/runtime/install-mutant-runtime'
 import { installVmSide } from '../../../../adapters/jest/worker/install-vm-side'
 import { isHitLimitError } from '../../../../core/runtime/is-hit-limit-error'
+import { LISTED_NAMES } from '../../../../adapters/shared/listed-names'
 
 /**
  * A vm's global object, with Node's timers.
@@ -370,7 +371,7 @@ describe('installVmSide', () => {
   })
 
   describe('environment', () => {
-    it('reports reads, and * for a listing', async () => {
+    it('reports reads, a listing of the names alone, and * for one of the values', async () => {
       let { target, side } = install()
       let { env } = target.process
 
@@ -382,8 +383,32 @@ describe('installVmSide', () => {
       await Promise.resolve()
 
       expect(Object.keys(env).toSorted()).toStrictEqual(['A', 'B'])
-      expect(side.listVariables()).toStrictEqual(['A', 'B', 'MISSING', '*'])
+
+      await Promise.resolve()
+
+      expect(side.listVariables()).toStrictEqual([
+        'A',
+        'B',
+        'MISSING',
+        LISTED_NAMES,
+      ])
+      expect({ ...env }).toMatchObject({ A: '1' })
+      expect(side.listVariables()).toContain('*')
     })
+
+    it.each(['GITHUB_SHA', 'npm_execpath'])(
+      'reports %s, of which * does not tell all, when code reads it after a copy',
+      name => {
+        let target = createTarget()
+        target.process.env = { [name]: '1', A: '2' }
+        let { side } = install({ target })
+
+        expect({ ...target.process.env }).toHaveProperty(name, '1')
+        expect(side.listVariables()).toStrictEqual(['*'])
+        expect(Reflect.get(target.process.env, name)).toBe('1')
+        expect(side.listVariables()).toStrictEqual(['*', name])
+      },
+    )
 
     it('ignores no name', () => {
       let { target, side } = install()

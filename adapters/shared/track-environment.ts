@@ -3,6 +3,7 @@ import type { EnvironmentProxyState } from './types/environment-proxy-state'
 import { CI_RUN_VARIABLES } from '../../core/cache/ci-run-variables'
 import { createEnvironmentProxy } from './create-environment-proxy'
 import { BABEL_WORKER_VARIABLE } from './babel-worker-variable'
+import { PACKAGE_MANAGER_PATH } from './package-manager-path'
 import { ENVIRONMENT_SLOT } from './environment-slot'
 import { trackSpawners } from './track-spawners'
 
@@ -16,6 +17,12 @@ const LOADER_VARIABLES = ['WATCH_REPORT_DEPENDENCIES', 'NODE_V8_COVERAGE']
  * What the tracking of a test process covers besides `process.env`.
  */
 interface EnvironmentOptions {
+  /**
+   * Variables whose reads are not reported while they are in the set, which the
+   * caller may change at any time; none when omitted.
+   */
+  skipped?: ReadonlySet<string>
+
   /**
    * Object whose `metaEnv` lists variables behind `process.env`, such as
    * Vitest's worker state with `import.meta.env`; its `metaEnv` is replaced
@@ -54,21 +61,22 @@ interface EnvironmentSlot extends EnvironmentProxyState {
  * `process.env` by name but lists the variables behind it. Reading a variable,
  * asking whether it exists or for its descriptor reports its name; listing the
  * variables, as spreading them does, reports `*`, since the code may depend on
- * all of them, and the descriptors and values the listing reads one by one are
- * part of it and are not reported, so variables left out of `*` do not come
+ * all of them, but `Object.keys`, which gives their names alone, reports
+ * `LISTED_NAMES`, and the descriptors and values the listing reads one by one
+ * are part of it and are not reported, so variables left out of `*` do not come
  * back by name, while a variable read by name right after still is
- * (`createEnvironmentProxy`); only while the latest call says `late` does a
- * listing report by name, at once, those left out of `*` that it reads, since
- * the process may end before the listing does. Starting a child process that
- * gets the variables of the process reports `*` too, since Node may pass them
- * on without reading `process.env` (`trackSpawners`); when Node does read them,
- * it lists them. Reads a listing defers until it goes through every name are
- * reported to the receiver they were made for before the next one takes over. A
- * promisified `execFile` or `exec` made before the first call, which Node keeps
- * and hands out again, starts processes without the wrappers, so then every
- * receiver gets `*` at once. Variables Node's module loader reads and those the
- * test runner names as ignored are never reported. Writes go through unchanged
- * and report nothing.
+ * (`createEnvironmentProxy`); only while the latest call says `late` does
+ * `Object.keys` report `*` too, and a listing report by name, at once, those
+ * counted by name that it reads, since the process may end before the listing
+ * does. Starting a child process that gets the variables of the process reports
+ * `*` too, since Node may pass them on without reading `process.env`
+ * (`trackSpawners`); when Node does read them, it lists them. Reads a listing
+ * defers until it goes through every name are reported to the receiver they
+ * were made for before the next one takes over. A promisified `execFile` or
+ * `exec` made before the first call, which Node keeps and hands out again,
+ * starts processes without the wrappers, so then every receiver gets `*` at
+ * once. Variables Node's module loader reads and those the test runner names as
+ * ignored are never reported. Writes go through unchanged and report nothing.
  *
  * @param options - Holder of `metaEnv`, if any, the variables to ignore, and
  *   whether reads are late; those of the latest call apply.
@@ -84,7 +92,11 @@ export function trackEnvironment(
   let slot = global[ENVIRONMENT_SLOT]
   if (slot === undefined) {
     slot = {
-      byName: new Set([...CI_RUN_VARIABLES, BABEL_WORKER_VARIABLE]),
+      byName: new Set([
+        ...CI_RUN_VARIABLES,
+        PACKAGE_MANAGER_PATH.exact,
+        BABEL_WORKER_VARIABLE,
+      ]),
       ignored: new Set(),
       real: process.env,
       listing: null,
@@ -98,11 +110,12 @@ export function trackEnvironment(
     for (let name of listing.deferred) {
       slot.record?.(name)
     }
-    listing.deferred = []
+    listing.deferred.clear()
   }
   let early = trackSpawners(slot.real, record)
   slot.ignored = new Set([...LOADER_VARIABLES, ...options.ignored])
   slot.late = options.late === true
+  slot.skipped = options.skipped
   let { holder } = options
   if (holder !== undefined && !Reflect.has(holder.metaEnv, ENVIRONMENT_SLOT)) {
     holder.metaEnv = createEnvironmentProxy(holder.metaEnv, slot)

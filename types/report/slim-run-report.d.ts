@@ -75,6 +75,7 @@ export interface SlimRunReport extends Pick<
   | 'mootantVersion'
   | 'parallelUnits'
   | 'filteredById'
+  | 'incremental'
   | 'configHash'
   | 'runner'
   | 'listed'

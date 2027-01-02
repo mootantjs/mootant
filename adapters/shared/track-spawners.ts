@@ -1,6 +1,9 @@
+import { subscribe } from 'node:diagnostics_channel'
 import { syncBuiltinESMExports } from 'node:module'
 import childProcess from 'node:child_process'
 import { promisify } from 'node:util'
+
+import { captureCallSites } from './capture-call-sites'
 
 /**
  * Functions of `node:child_process` that start a process; it gets the variables
@@ -15,6 +18,14 @@ const SPAWNERS = [
   'exec',
   'fork',
 ]
+
+/**
+ * Modules that start a worker for a tool, whose reads of the variables go
+ * unseen: that of Node, for the hooks of `module.register()`, which may be the
+ * project's own, and that of esbuild, for its synchronous calls, such as those
+ * with which tsx compiles modules.
+ */
+const TOOLS = /^node:internal\/worker$|[/\\]esbuild[/\\]lib[/\\]main\.js$/u
 
 /**
  * Key of the state on `globalThis`, so the functions are wrapped once in a
@@ -78,7 +89,11 @@ type Spawner = (...parameters: unknown[]) => unknown
  * is the process's own, and no child gets it: a wrapper that starts a process
  * with variables that hold the value set, as `process.env` or a copy of it,
  * gives the child the value from before instead, or no such variable when there
- * was none.
+ * was none. A worker of `node:worker_threads` reports `*` as it starts,
+ * whatever its options, which its channel does not tell, since Node copies the
+ * variables to it unseen; not the thread of the hooks of `module.register()` or
+ * that of esbuild (`TOOLS`), nor one in Bun, where `wrapSpawners` sees the
+ * options.
  *
  * @param real - `process.env` as Node made it; the one of the first call
  *   applies.
@@ -122,6 +137,15 @@ export function trackSpawners(
       Reflect.set(childProcess, name, wrapSpawner(original, slot))
     }
     syncBuiltinESMExports()
+    if (process.versions['bun'] === undefined) {
+      let created = slot
+      subscribe('worker_threads', function report() {
+        let [, , starter] = captureCallSites(report, 3)
+        if (!TOOLS.test(String(starter?.getFileName()))) {
+          created.record?.('*')
+        }
+      })
+    }
   }
   slot.record = record
   for (let [name, value] of Object.entries(own)) {

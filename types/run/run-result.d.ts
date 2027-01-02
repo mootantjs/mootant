@@ -90,6 +90,14 @@ export interface RunResult {
   reports: ReportFile[]
 
   /**
+   * Whether the run was in incremental mode (`--incremental`,
+   * `run.incremental`) with the cache on, however many verdicts it reused that
+   * way; also true for a merged result of `mootant run --ui` that holds a part
+   * of such a run.
+   */
+  incremental: boolean
+
+  /**
    * Durations of the phases.
    */
   timing: RunDurations

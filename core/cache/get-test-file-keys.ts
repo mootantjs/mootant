@@ -3,6 +3,7 @@ import type { DryFile } from '../../types/adapter/dry-file'
 import { getTestFileKey } from '../run/get-test-file-key'
 import { compareCodeUnits } from '../compare-code-units'
 import { getPortablePath } from './get-portable-path'
+import { getVariableHash } from './get-variable-hash'
 import { listFileHashes } from './list-file-hashes'
 import { createDigest } from './create-digest'
 
@@ -51,11 +52,9 @@ export function getTestFileKeys(input: {
       ],
       { hashes, paths, root },
     )
-    let values =
-      Object.hasOwn(variables, file.project) ? variables[file.project]! : {}
     let read = [...new Set(file.environment)]
       .toSorted(compareCodeUnits)
-      .map(name => [name, Object.hasOwn(values, name) ? values[name]! : null])
+      .map(name => [name, getVariableHash(variables, file.project, name)])
     keys.set(
       getTestFileKey(file),
       createDigest([

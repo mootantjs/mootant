@@ -4,6 +4,7 @@ import childProcess from 'node:child_process'
 import { promisify } from 'node:util'
 
 import { trackEnvironment } from '../../../adapters/shared/track-environment'
+import { LISTED_NAMES } from '../../../adapters/shared/listed-names'
 
 /**
  * Lets the current synchronous run end, so a listing of the variables no longer
@@ -44,7 +45,7 @@ describe('trackEnvironment', () => {
     expect(JSON.stringify(process.env)).toContain('MOOTANT_SET')
     expect(process.env['MOOTANT_SET']).toBe('value')
     expect(process.env['GITHUB_SHA']).toBe('commit')
-    expect(names).toStrictEqual(['*', '*', '*', '*', 'GITHUB_SHA'])
+    expect(names).toStrictEqual(['*', LISTED_NAMES, '*', '*', 'GITHUB_SHA'])
 
     await nextRun()
     names.length = 0
@@ -53,9 +54,11 @@ describe('trackEnvironment', () => {
     expect(Reflect.get(metaEnv, 'MODE')).toBe('test')
     expect('DEV' in metaEnv).toBe(false)
     expect(Object.keys(metaEnv)).toStrictEqual(['MODE'])
-    expect(names).toStrictEqual(['MODE', 'DEV', '*'])
 
     await nextRun()
+
+    expect(names).toStrictEqual(['MODE', 'DEV', LISTED_NAMES])
+
     names.length = 0
 
     expect(process.env['MOOTANT_SET']).toBe('value')
@@ -139,9 +142,13 @@ describe('trackEnvironment', () => {
 
     expect(first).toStrictEqual(['*', 'GITHUB_SHA'])
 
+    expect(Object.keys(metaEnv)).toHaveLength(2)
+    expect(Reflect.get(metaEnv, 'MODE')).toBe('test')
+    expect(second).toStrictEqual([])
+
     trackEnvironment({ holder: state, ignored: [] }, null)
 
-    expect(second).toStrictEqual([])
+    expect(second).toStrictEqual([LISTED_NAMES, 'MODE'])
   })
 
   it('tracks process.env alone without a holder and applies the latest ignored list', async () => {
@@ -176,7 +183,6 @@ describe('trackEnvironment', () => {
       process.env['___INTERNAL___IS_INSIDE_BABEL_REGISTER_WORKER___'],
     ).toBeUndefined()
     expect(names).toStrictEqual([
-      '*',
       '___INTERNAL___IS_INSIDE_BABEL_REGISTER_WORKER___',
     ])
 
@@ -184,9 +190,27 @@ describe('trackEnvironment', () => {
     trackEnvironment({ ignored: [] }, null)
 
     expect(names).toStrictEqual([
-      '*',
       '___INTERNAL___IS_INSIDE_BABEL_REGISTER_WORKER___',
+      LISTED_NAMES,
     ])
+  })
+
+  it('reports the path of the package manager that code reads after a copy, which counts it without a random folder', () => {
+    vi.stubEnv('npm_execpath', '/pnpm')
+    let names: string[] = []
+    trackEnvironment({ ignored: [] }, name => {
+      names.push(name)
+    })
+    let copy = { ...process.env }
+
+    expect(copy['npm_execpath']).toBe('/pnpm')
+    expect(names).toStrictEqual(['*'])
+    expect(process.env['npm_execpath']).toBe('/pnpm')
+    expect(names).toStrictEqual(['*', 'npm_execpath'])
+
+    trackEnvironment({ ignored: [] }, null)
+    /* Cspell:disable-next-line */
+    vi.unstubAllEnvs()
   })
 
   it('reports at once a variable counted by name that a listing reads while the call says late, and holds such a read back again after a call that does not', async () => {
@@ -209,11 +233,11 @@ describe('trackEnvironment', () => {
 
       expect(Object.keys(process.env)).toContain('GITHUB_SHA')
       expect(process.env['GITHUB_SHA']).toBe('commit')
-      expect(names).toStrictEqual(['*'])
+      expect(names).toStrictEqual([])
 
       await nextRun()
 
-      expect(names).toStrictEqual(['*', 'GITHUB_SHA'])
+      expect(names).toStrictEqual([LISTED_NAMES, 'GITHUB_SHA'])
     } finally {
       trackEnvironment({ ignored: [] }, null)
       /* Cspell:disable-next-line */

@@ -32,9 +32,10 @@ export type VitestOutRecord =
       loadError: string | null
 
       /**
-       * Names of the environment variables the test code read, or `*` when it
-       * listed them all, and of the values of `provide` and `define` it read
-       * (`trackValues`), sorted.
+       * Names of the environment variables the test code read, `*` when it
+       * listed them all, `LISTED_NAMES` when it listed their names alone, and
+       * of the values of `provide` and `define` it read (`trackValues`),
+       * sorted.
        */
       environment: string[]
 

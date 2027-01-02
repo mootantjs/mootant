@@ -242,6 +242,7 @@ describe('getCacheInputs', () => {
           ['PATH', 'p'],
           ['TZ', 't'],
         ]),
+        'names=': createDigest(['LANG', 'LC_TIME', 'NODE_ENV', 'PATH', 'TZ']),
         VITEST_WORKER_ID: 'v',
         VITEST_POOL_ID: 'q',
         LC_TIME: 'l2',
@@ -258,6 +259,7 @@ describe('getCacheInputs', () => {
       web: {
         ...values,
         'defines=': createDigest("[ [ '__D__' ], [], null ]"),
+        'names=': createDigest([]),
         '*': createDigest([]),
       },
     })
@@ -271,6 +273,7 @@ describe('getCacheInputs', () => {
       'TZ',
       'VITEST_POOL_ID',
       'VITEST_WORKER_ID',
+      'names=',
       '*',
       'provide=seed',
       'provide=big',
@@ -385,6 +388,7 @@ describe('getCacheInputs', () => {
       'provide=*': createDigest("[ [ 'apiUrl', 'a' ] ]"),
       'define=__D__': createDigest('[ [ 2 ], [] ]'),
       'provide=apiUrl': createDigest("'a'"),
+      'names=': createDigest([]),
       '*': createDigest([]),
     })
     expect(url.settings).toStrictEqual(base.settings)

@@ -90,29 +90,30 @@ export function trackInputs(
   }
 
   /**
-   * Records the name of a variable read, unless its reads go unrecorded, and
-   * hands a name read for the first time to the receiver of `follow`, if any.
+   * Records the name of a variable read, and hands a name read for the first
+   * time to the receiver of `follow`, if any.
    *
    * @param name - Name of the variable, or `*`.
    */
   function record(name: string): void {
-    if (!skipped.has(name) && !variables.has(name)) {
+    if (!variables.has(name)) {
       variables.add(name)
       receive?.({ environment: [name], files: [] })
     }
   }
 
-  let real = trackEnvironment(environment, record)
+  let options = { ...environment, skipped }
+  let real = trackEnvironment(options, record)
   return {
     follow: next => {
-      trackEnvironment({ ...environment, late: true }, record)
+      trackEnvironment({ ...options, late: true }, record)
       let read = describe(tracking.list())
       receive = next
       return read
     },
     stop: () => {
       let read = tracking.stop()
-      trackEnvironment(environment, null)
+      trackEnvironment(options, null)
       return describe(read)
     },
     temporary: tracking.temporary,

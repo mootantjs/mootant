@@ -434,7 +434,7 @@ describe('mochaAdapter', { timeout: 300_000 }, () => {
       let root = await createCacheProject('babel')
       await writeFile(
         path.join(root, 'test/setup.cjs'),
-        "'use strict'\n\nObject.keys(process.env)\nrequire('@babel/register')\n",
+        "'use strict'\n\nvoid { ...process.env }\nrequire('@babel/register')\n",
       )
       await changeFile(
         path.join(root, '.mocharc.json'),

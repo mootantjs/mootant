@@ -46,7 +46,7 @@ describe('trackInputs', () => {
     record!('B')
     record!('A')
 
-    expect(received).toBe(options)
+    expect(received).toStrictEqual({ ...options, skipped: inputs.skipped })
     expect(inputs.real).toBe(process.env)
     expect([...inputs.files]).toStrictEqual([
       file('b.json'),
@@ -71,7 +71,10 @@ describe('trackInputs', () => {
       writes: true,
     })
     expect(vi.mocked(trackFileReads)).toHaveBeenLastCalledWith(null)
-    expect(vi.mocked(trackEnvironment)).toHaveBeenLastCalledWith(options, null)
+    expect(vi.mocked(trackEnvironment)).toHaveBeenLastCalledWith(
+      { ...options, skipped: inputs.skipped },
+      null,
+    )
   })
 
   it('returns what was read as stop does, and hands each variable and file read for the first time after follow to its receiver, with no read held back by a listing', () => {
@@ -95,8 +98,6 @@ describe('trackInputs', () => {
     record('A')
     record('B')
     record('B')
-    inputs.skipped.add('C')
-    record('C')
 
     expect(read).toStrictEqual({
       files: [file('a.json')],
@@ -105,7 +106,7 @@ describe('trackInputs', () => {
       modified: [],
     })
     expect(vi.mocked(trackEnvironment).mock.calls.slice(calls)).toStrictEqual([
-      [{ ...options, late: true }, record],
+      [{ ...options, skipped: inputs.skipped, late: true }, record],
     ])
     expect(received).toStrictEqual([
       { files: [file('b.json')], environment: [] },
@@ -201,21 +202,21 @@ describe('trackInputs', () => {
     })
   })
 
-  it('leaves out reads of the skipped names while they are skipped, and records them again after', () => {
+  it('hands the skipped names to each call of the tracking, which leaves their reads out', () => {
     let inputs = trackInputs(
       { directory: path.resolve('/work'), root: path.resolve('/project') },
       { ignored: [] },
     )
-    let record = vi.mocked(trackEnvironment).mock.lastCall![1]!
-    inputs.skipped.add('SHELL').add('_')
-    record('SHELL')
-    record('_')
-    record('HOME')
-    record('*')
-    inputs.skipped.delete('SHELL')
-    record('SHELL')
+    inputs.follow(() => {})
+    inputs.stop()
+    let calls = vi.mocked(trackEnvironment).mock.calls.slice(-3)
 
-    expect(inputs.stop().environment).toStrictEqual(['*', 'HOME', 'SHELL'])
+    expect(calls.map(([options]) => options.skipped)).toStrictEqual([
+      inputs.skipped,
+      inputs.skipped,
+      inputs.skipped,
+    ])
+    expect(calls[0]![0].skipped).toBe(inputs.skipped)
   })
 
   it('takes no code for one that changes databases where the process lists no modules', async () => {

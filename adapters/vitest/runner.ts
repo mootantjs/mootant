@@ -8,7 +8,6 @@ import type {
 } from 'vitest'
 
 import { writeFileSync, closeSync, openSync, rmSync } from 'node:fs'
-import { createHash } from 'node:crypto'
 import * as moduleApi from 'node:module'
 import path from 'node:path'
 
@@ -40,6 +39,7 @@ import { findHookError } from './worker/find-hook-error'
 import { getHookBudget } from './worker/get-hook-budget'
 import { VALUE_PREFIXES } from './worker/value-prefixes'
 import { trackResolves } from '../shared/track-resolves'
+import { hashVariables } from '../shared/hash-variables'
 import { readTryFacts } from './worker/read-try-facts'
 import { captureClock } from '../shared/capture-clock'
 import { importVitest } from './worker/import-vitest'
@@ -1134,51 +1134,6 @@ export default class Runner extends TestRunner {
   }
 
   /**
-   * Starts recording the files the test code reads through `node:fs` that count
-   * as inputs, inside the project root or outside it (`createInputFilter`),
-   * those it only looks for (`trackResolves`), the environment variables it
-   * reads, the defines of `import.meta` (`trackMeta`) and the modules the
-   * module runner fails to fetch (`trackFailedImports`), before the test file
-   * and its setup files load. The first worker of a project in a dry run also
-   * writes the hashes of the worker's environment variables, as Vitest set them
-   * up, to `env/<hash>.json` of the work directory, for the main process to
-   * tell what the variables read were.
-   *
-   * @param snapshot - Whether to write the environment of the project.
-   */
-  private startTracking(snapshot: boolean): void {
-    let { directory, root } = this.options
-    let inputs = trackInputs(
-      { directory, root },
-      {
-        holder: Reflect.get(this, 'workerState'),
-        ignored: VITEST_VARIABLES,
-      },
-    )
-    trackResolves(inputs)
-    this.inputs = inputs
-    this.failed = trackFailedImports(Reflect.get(this, 'moduleRunner'))
-    this.trackMeta()
-    if (snapshot) {
-      let variables: Record<string, string> = {}
-      for (let [name, value = ''] of Object.entries(inputs.real)) {
-        variables[name] = createHash('sha256').update(value).digest('hex')
-      }
-      try {
-        writeFileSync(
-          path.join(
-            directory,
-            'env',
-            `${getFileHash('', this.config.name ?? '')}.json`,
-          ),
-          JSON.stringify({ project: this.config.name ?? '', variables }),
-          { flag: 'wx' },
-        )
-      } catch {}
-    }
-  }
-
-  /**
    * Tracks the defines of `import.meta` given as JSON in the modules Vitest
    * evaluates from now on (`trackMetaDefines`), or counts them for the unit at
    * once when Vitest loaded modules of the project before, a snapshot
@@ -1213,6 +1168,48 @@ export default class Runner extends TestRunner {
       for (let key of keys) {
         this.values.add(`${VALUE_PREFIXES.define}${key}`)
       }
+    }
+  }
+
+  /**
+   * Starts recording the files the test code reads through `node:fs` that count
+   * as inputs, inside the project root or outside it (`createInputFilter`),
+   * those it only looks for (`trackResolves`), the environment variables it
+   * reads, the defines of `import.meta` (`trackMeta`) and the modules the
+   * module runner fails to fetch (`trackFailedImports`), before the test file
+   * and its setup files load. The first worker of a project in a dry run also
+   * writes the hashes of the worker's environment variables, as Vitest set them
+   * up, to `env/<hash>.json` of the work directory, for the main process to
+   * tell what the variables read were.
+   *
+   * @param snapshot - Whether to write the environment of the project.
+   */
+  private startTracking(snapshot: boolean): void {
+    let { directory, root } = this.options
+    let inputs = trackInputs(
+      { directory, root },
+      {
+        holder: Reflect.get(this, 'workerState'),
+        ignored: VITEST_VARIABLES,
+      },
+    )
+    trackResolves(inputs)
+    this.inputs = inputs
+    this.failed = trackFailedImports(Reflect.get(this, 'moduleRunner'))
+    this.trackMeta()
+    if (snapshot) {
+      let variables = hashVariables(inputs.real)
+      try {
+        writeFileSync(
+          path.join(
+            directory,
+            'env',
+            `${getFileHash('', this.config.name ?? '')}.json`,
+          ),
+          JSON.stringify({ project: this.config.name ?? '', variables }),
+          { flag: 'wx' },
+        )
+      } catch {}
     }
   }
 

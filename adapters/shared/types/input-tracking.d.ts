@@ -23,8 +23,9 @@ export interface InputTracking {
    * Stops recording what the code reads.
    *
    * @returns Each sorted: the names of the environment variables read, `*` when
-   *   the code listed them all, the files read that the code changed itself,
-   *   and the files read; and what `writes` tells.
+   *   the code listed them all, `LISTED_NAMES` when it listed their names
+   *   alone, the files read that the code changed itself, and the files read;
+   *   and what `writes` tells.
    */
   stop(): {
     environment: string[]

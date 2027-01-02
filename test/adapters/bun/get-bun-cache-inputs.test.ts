@@ -205,6 +205,7 @@ describe('getBunCacheInputs', () => {
       'NO_COLOR',
       'PORT',
       'TZ',
+      'names=',
     ])
   })
 
@@ -222,8 +223,8 @@ describe('getBunCacheInputs', () => {
   })
 
   it.each([
-    [true, ['*']],
-    [false, ['*', 'JEST_WORKER_ID']],
+    [true, ['*', 'names=']],
+    [false, ['*', 'JEST_WORKER_ID', 'names=']],
   ])(
     'counts a number of a process of the shell only when Bun sets none itself, with --parallel %s',
     (parallel, names) => {

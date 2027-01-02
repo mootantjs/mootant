@@ -1830,6 +1830,40 @@ describe('nodeTestAdapter', () => {
       }
     }, 120_000)
 
+    it('gives the verdicts of a run without the cache after a variable changes that only a worker thread of a test reads, which gets it unseen', async () => {
+      let root = await realpath(
+        await mkdtemp(path.join(tmpdir(), 'mootant-thread-')),
+      )
+      try {
+        await cp(path.join(fixtures, 'late'), root, { recursive: true })
+        await writeFile(
+          path.join(root, 'test/value.test.js'),
+          "import { Worker } from 'node:worker_threads'\nimport assert from 'node:assert'\nimport { once } from 'node:events'\nimport { test } from 'node:test'\n\nimport { value } from '../src/value.js'\n\ntest('gives a value', async () => {\n  let code = \"require('node:worker_threads').parentPort.postMessage(process.env.THREAD_CHECK)\"\n  let [check] = await once(new Worker(code, { eval: true }), 'message')\n  let result = value()\n  if (check === '1') {\n    assert.equal(result, 1)\n  }\n})\n",
+        )
+        /**
+         * Files modified in the millisecond a run starts count as changed
+         * during it.
+         */
+        await setTimeout(5)
+        vi.stubEnv('THREAD_CHECK', '0')
+        let first = listVerdicts(await runCached(root, true))
+        let unchanged = listVerdicts(await runCached(root, true))
+        vi.stubEnv('THREAD_CHECK', '1')
+        let changed = listVerdicts(await runCached(root, true))
+        let fresh = listVerdicts(await runCached(root, false))
+
+        expect([first, unchanged, changed, fresh]).toStrictEqual([
+          [['2', 'Survived', false]],
+          [['2', 'Survived', true]],
+          [['2', 'Killed', false]],
+          [['2', 'Killed', false]],
+        ])
+      } finally {
+        vi.unstubAllEnvs()
+        await rm(root, { recursive: true, force: true })
+      }
+    }, 120_000)
+
     it('gives the verdicts of a run without the cache after a CI run id changes that an exit listener of the project reads right after it lists the variables, where an error ends the process at once, and reuses those of a test file that lists nothing', async () => {
       let root = await realpath(
         await mkdtemp(path.join(tmpdir(), 'mootant-ci-run-')),

@@ -143,6 +143,7 @@ export function unpackRunReport(report: HtmlReport): RunReport {
     runnerVersion: meta.runnerVersion,
     filteredById: meta.filteredById,
     diagnostics: report.diagnostics,
+    incremental: meta.incremental,
     mootantVersion: meta.version,
     configHash: meta.configHash,
     summary: report.summary,

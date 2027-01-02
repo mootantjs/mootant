@@ -399,6 +399,7 @@ worker.terminate()
 `,
         before: {
           files: { 'test/worker.ts': "postMessage(process.env.LEVEL ?? '')" },
+          env: { LEVEL: 'fast' },
         },
         after: { env: { LEVEL: 'full' } },
       },
@@ -407,8 +408,13 @@ worker.terminate()
       'a variable that a process gets',
       {
         body: "Bun.spawnSync(['/bin/sh', '-c', 'echo $LEVEL'])",
+        before: { env: { LEVEL: 'fast' } },
         after: { env: { LEVEL: 'full' } },
       },
+    ],
+    [
+      'the names of the variables that a test lists',
+      { after: { env: { LEVEL: 'full' } }, body: 'Object.keys(process.env)' },
     ],
     ['a variable that Bun reads', { after: { env: { FORCE_COLOR: '1' } } }],
     [
@@ -575,6 +581,14 @@ process.env.LEVEL = level
       },
     ],
     ['a variable that no test reads', { after: { env: { LEVEL: 'full' } } }],
+    [
+      'the value of a variable whose name a test lists',
+      {
+        before: { env: { LEVEL: 'fast' } },
+        after: { env: { LEVEL: 'full' } },
+        body: 'Object.keys(process.env)',
+      },
+    ],
     [
       'the number of the CI run, which a test lists with all variables,',
       {

@@ -1,5 +1,7 @@
 /* Cspell:words tracestate unblocker */
 
+import { HOSTED_RUNNER_VARIABLES } from './hosted-runner-variables'
+
 /**
  * Variables of GitHub Actions
  * (https://docs.github.com/en/actions/reference/workflows-and-actions/variables
@@ -190,14 +192,14 @@ const MACHINES = [
  * Environment variables that only tell which run, attempt, job, step or machine
  * of GitHub Actions, GitLab CI/CD, CircleCI or Buildkite it is, and change with
  * each: ids and numbers, commits, who started the run, files of a step, the
- * runner with the tokens it gives the job, and ids of the machine. They are
- * left out of the hash of all variables that test files which list the
- * variables depend on (`indexEnvironmentHashes`), and still count where code
- * reads them by name. What tells what a run does stays in it, such as `CI`, the
- * branch or the event, and so do the versions of the machine image, where the
- * project is checked out and settings programs read, such as `BASH_ENV`,
- * `DOCKER_CONFIG`, `SSH_AUTH_SOCK`, `HOSTNAME` or a `GITHUB_TOKEN` a workflow
- * passes on.
+ * runner with the tokens it gives the job, and ids of the machine, with its
+ * cloud where GitHub hosts it (`HOSTED_RUNNER_VARIABLES`). They are left out of
+ * the hash of all variables that test files which list the variables depend on
+ * (`indexEnvironmentHashes`), and still count where code reads them by name.
+ * What tells what a run does stays in it, such as `CI`, the branch or the
+ * event, and so do the versions of the machine image, where the project is
+ * checked out and settings programs read, such as `BASH_ENV`, `DOCKER_CONFIG`,
+ * `SSH_AUTH_SOCK`, `HOSTNAME` or a `GITHUB_TOKEN` a workflow passes on.
  */
 export const CI_RUN_VARIABLES: ReadonlySet<string> = new Set([
   ...GITHUB_ACTIONS,
@@ -205,4 +207,5 @@ export const CI_RUN_VARIABLES: ReadonlySet<string> = new Set([
   ...CIRCLECI,
   ...MACHINES,
   ...GITLAB,
+  ...HOSTED_RUNNER_VARIABLES,
 ])

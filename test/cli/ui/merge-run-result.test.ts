@@ -433,6 +433,31 @@ describe('mergeRunResult', () => {
     ).toBe(false)
   })
 
+  it('counts as incremental once a run was, until nothing of the earlier session is left', () => {
+    let a = createFile('src/a.ts', ['a1'])
+    let b = createFile('src/b.ts', ['b1'])
+    let session = createResult([a, b], [])
+    let incremental = createResult([createFile('src/a.ts', ['a1'])], [], {
+      incremental: true,
+    })
+    let partial = createResult([createFile('src/a.ts', ['a1'])], [])
+    let whole = createResult(
+      [createFile('src/a.ts', ['a1']), createFile('src/b.ts', ['b1'])],
+      [],
+    )
+
+    let merged = mergeRunResult(session, incremental, ['/repo/src/a.ts'])
+
+    expect(merged.incremental).toBe(true)
+    expect(
+      mergeRunResult(merged, partial, ['/repo/src/a.ts']).incremental,
+    ).toBe(true)
+    expect(mergeRunResult(merged, whole, ['/repo/src']).incremental).toBe(false)
+    expect(
+      mergeRunResult(session, partial, ['/repo/src/a.ts']).incremental,
+    ).toBe(false)
+  })
+
   it('takes the timings and the runner from the run, the revision of --since from the session, and every listed id of both', () => {
     let a = createFile('src/a.ts', ['a1'])
     let session = createResult([a], [], {

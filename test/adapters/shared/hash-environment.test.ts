@@ -28,11 +28,12 @@ describe('hashEnvironment', () => {
         ['A', hash('one')],
         ['B', hash('two')],
       ]),
+      'names=': createDigest(['A', 'B']),
       PWD: hash('/here'),
       A: hash('one'),
       B: hash('two'),
     })
-    expect(Object.keys(hashes)).toStrictEqual(['A', 'B', 'PWD', '*'])
+    expect(Object.keys(hashes)).toStrictEqual(['A', 'B', 'PWD', 'names=', '*'])
   })
 
   it('leaves the variables CI changes on every run out of the hash of all of them', () => {
@@ -47,6 +48,7 @@ describe('hashEnvironment', () => {
     expect(hashes).toStrictEqual({
       '*': createDigest([['A', hash('one')]]),
       GITHUB_SHA: hash('b'.repeat(40)),
+      'names=': createDigest(['A']),
       INVOCATION_ID: hash('first'),
       GITHUB_RUN_NUMBER: hash('2'),
       GITHUB_RUN_ID: hash('1002'),

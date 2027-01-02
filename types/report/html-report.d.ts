@@ -289,6 +289,7 @@ export interface HtmlReportMeta extends Pick<
   | 'parallelUnits'
   | 'runnerVersion'
   | 'filteredById'
+  | 'incremental'
   | 'configHash'
   | 'plugins'
   | 'runner'

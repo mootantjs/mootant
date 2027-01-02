@@ -4,6 +4,7 @@ import type { EnvironmentProxyState } from '../../../adapters/shared/types/envir
 
 import { createEnvironmentProxy } from '../../../adapters/shared/create-environment-proxy'
 import { ENVIRONMENT_SLOT } from '../../../adapters/shared/environment-slot'
+import { LISTED_NAMES } from '../../../adapters/shared/listed-names'
 
 /**
  * Creates a state that records into a list.
@@ -92,7 +93,7 @@ describe('createEnvironmentProxy', () => {
     let state = createState(names)
     let proxy = createEnvironmentProxy({ B: '2', A: '1' }, state)
 
-    expect(Object.keys(proxy)).toStrictEqual(['B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('B')
     expect({ ...proxy }).toStrictEqual({ B: '2', A: '1' })
     expect(names).toStrictEqual(['*', '*'])
 
@@ -103,6 +104,25 @@ describe('createEnvironmentProxy', () => {
     await nextRun()
 
     expect(state.listing).toBeNull()
+  })
+
+  it('reports a variable counted by name that code reads in another letter case right after a listing, as Windows lets it', () => {
+    let names: string[] = []
+    let proxy = createEnvironmentProxy(
+      { GITHUB_SHA: '1' },
+      {
+        ...createState(names),
+        byName: new Set(['npm_execpath', 'GITHUB_SHA']),
+      },
+    )
+
+    expect({ ...proxy }).toHaveProperty('GITHUB_SHA')
+
+    for (let name of ['NPM_EXECPATH', 'GitHub_Sha', 'PATH']) {
+      Reflect.get(proxy, name)
+    }
+
+    expect(names).toStrictEqual(['*', 'NPM_EXECPATH', 'GitHub_Sha'])
   })
 
   it('takes the reads of copies of every variable as part of the listing', () => {
@@ -149,9 +169,14 @@ describe('createEnvironmentProxy', () => {
     expect(names).toStrictEqual(['*', '*', '*'])
 
     expect(Object.getOwnPropertyDescriptor(proxy, 'A')?.value).toBe('1')
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('A')
     expect(Object.keys(proxy)).toStrictEqual(['C', 'B'])
     expect(Reflect.get(proxy, 'A')).toBe('1')
     expect(names).toStrictEqual(['*', '*', '*', 'A', '*', 'A'])
+
+    await nextRun()
+
+    expect(names).toStrictEqual(['*', '*', '*', 'A', '*', 'A', LISTED_NAMES])
   })
 
   it('lists the names without a call of Object.keys that a test replaced', () => {
@@ -191,7 +216,7 @@ describe('createEnvironmentProxy', () => {
       createState(names),
     )
 
-    expect(Object.keys(proxy)).toStrictEqual(['C', 'B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('C')
     expect(Reflect.get(proxy, 'A')).toBe('1')
     expect(Reflect.get(proxy, 'C')).toBe('3')
 
@@ -232,7 +257,7 @@ describe('createEnvironmentProxy', () => {
       createState(names),
     )
 
-    expect(Object.keys(proxy)).toStrictEqual(['C', 'B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('C')
     expect(Reflect.get(proxy, 'C')).toBe('3')
     expect(names).toStrictEqual(['*'])
 
@@ -240,7 +265,7 @@ describe('createEnvironmentProxy', () => {
 
     expect(names).toStrictEqual(['*', 'C'])
 
-    expect(Object.keys(proxy)).toStrictEqual(['C', 'B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('C')
     expect(Reflect.get(proxy, 'A')).toBe('1')
     expect(Reflect.get(proxy, 'C')).toBe('3')
     expect(Reflect.get(proxy, 'A')).toBe('1')
@@ -303,7 +328,7 @@ describe('createEnvironmentProxy', () => {
       createState(names),
     )
 
-    expect(Object.keys(proxy)).toStrictEqual(['C', 'B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('C')
     expect(Reflect.get(proxy, 'C')).toBe('3')
     expect(Reflect.get(proxy, 'B')).toBe('2')
     expect(names).toStrictEqual(['*'])
@@ -347,7 +372,7 @@ describe('createEnvironmentProxy', () => {
     let names: string[] = []
     let proxy = createEnvironmentProxy({ B: '2', A: '1' }, createState(names))
 
-    expect(Object.keys(proxy)).toStrictEqual(['B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('B')
     expect(Reflect.get(proxy, Symbol.iterator)).toBeUndefined()
     expect(Reflect.has(proxy, 'B')).toBe(true)
     expect(Object.hasOwn(proxy, 'B')).toBe(true)
@@ -379,7 +404,7 @@ describe('createEnvironmentProxy', () => {
     state.byName = new Set()
     let proxy = createEnvironmentProxy({ B: '2', A: '1' }, state)
 
-    expect(Object.keys(proxy)).toStrictEqual(['B', 'A'])
+    expect(Object.getOwnPropertyDescriptors(proxy)).toHaveProperty('B')
     expect(Reflect.get(proxy, 'A')).toBe('1')
     expect(Reflect.has(proxy, 'C')).toBe(false)
     expect(names).toStrictEqual(['*'])
@@ -403,7 +428,7 @@ describe('createEnvironmentProxy', () => {
 
     state.ignored = new Set()
     Reflect.get(proxy, 'A')
-    Object.keys(proxy)
+    Object.getOwnPropertyDescriptors(proxy)
     state.listing = null
     await nextRun()
 
@@ -425,7 +450,7 @@ describe('createEnvironmentProxy', () => {
     expect(timers).toBe(0)
     expect(state.listing).toBeNull()
     expect(Reflect.get(proxy, 'A')).toBe('1')
-    expect(names).toStrictEqual(['*', 'A'])
+    expect(names).toStrictEqual([LISTED_NAMES, 'A'])
   })
 
   it('records nothing while there is no receiver', () => {
@@ -435,5 +460,322 @@ describe('createEnvironmentProxy', () => {
 
     expect(Reflect.get(proxy, 'A')).toBe('1')
     expect(Object.keys(proxy)).toStrictEqual(['A'])
+  })
+
+  describe('with the names Object.keys lists', () => {
+    it('reports the names alone when no value is read', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ D: '4', C: '3' }, createState(names))
+
+      expect(Object.keys(proxy)).toStrictEqual(['D', 'C'])
+
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES])
+    })
+
+    it('reports each name read, tested or asked for its descriptor after it, as debug reads the names it picks', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy(
+        { F: '6', E: '5', D: '4', C: '3' },
+        createState(names),
+      )
+      let picked = Object.keys(proxy)
+        .filter(name => name === 'E')
+        .map(name => Reflect.get(proxy, name) as string)
+
+      expect(picked).toStrictEqual(['5'])
+      expect(Reflect.get(proxy, 'MISSING')).toBeUndefined()
+      expect(Reflect.has(proxy, 'F')).toBe(true)
+      expect(Object.hasOwn(proxy, 'D')).toBe(true)
+
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES, 'E', 'MISSING', 'F', 'D'])
+    })
+
+    it('reports the descriptor of the only variable asked for after it, and takes a read of its value for a copy', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ D: '4' }, createState(names))
+
+      expect(Object.keys(proxy)).toStrictEqual(['D'])
+      expect(Object.getOwnPropertyDescriptor(proxy, 'D')?.value).toBe('4')
+
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES, 'D'])
+
+      names.length = 0
+
+      expect(Object.keys(proxy)).toStrictEqual(['D'])
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+
+      await nextRun()
+
+      expect(names).toStrictEqual(['*'])
+    })
+
+    it('reports the reads of one listing as the next begins', () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ E: '5', D: '4' }, createState(names))
+
+      expect(Object.keys(proxy)).toStrictEqual(['E', 'D'])
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+      expect({ ...proxy }).toStrictEqual({ E: '5', D: '4' })
+      expect(names).toStrictEqual([LISTED_NAMES, 'D', '*'])
+    })
+
+    it('takes a run that reads every value for a listing of all variables, with values read twice and other reads between, after which one counted by name is reported too', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy(
+        { E: '5', D: '4', C: '3' },
+        createState(names),
+      )
+      let copy: Record<string, unknown> = {}
+      for (let name of Object.keys(proxy)) {
+        if (name === 'C' || Reflect.get(proxy, name) !== undefined) {
+          copy[name] = Reflect.get(proxy, name)
+        }
+        Reflect.has(proxy, 'MISSING')
+      }
+
+      expect(copy).toStrictEqual({ E: '5', D: '4', C: '3' })
+      expect(names).toStrictEqual(['*'])
+
+      Reflect.get(proxy, 'D')
+      await nextRun()
+
+      expect(names).toStrictEqual(['*', 'C'])
+    })
+
+    it('reports a variable counted by name that is read again after it, while the other read may belong to a copy', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ D: '4', C: '3' }, createState(names))
+
+      expect(Object.keys(proxy)).toStrictEqual(['D', 'C'])
+      expect(Reflect.get(proxy, 'C')).toBe('3')
+      expect(Reflect.get(proxy, 'C')).toBe('3')
+      expect(names).toStrictEqual(['C'])
+
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+      expect(names).toStrictEqual(['C', '*'])
+
+      await nextRun()
+
+      expect(names).toStrictEqual(['C', '*', 'C'])
+    })
+
+    it('reports no ignored name', async () => {
+      let names: string[] = []
+      let state = createState(names)
+      state.ignored = new Set(['D'])
+      let proxy = createEnvironmentProxy({ E: '5', D: '4' }, state)
+
+      expect(Object.keys(proxy)).toStrictEqual(['E', 'D'])
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES])
+    })
+
+    it.each([
+      ['a value read again', 'CI'],
+      ['a variable that is not set', 'MISSING'],
+    ])(
+      'reports a variable counted by name that code reads after it copied all others and %s',
+      async (_, between) => {
+        let names: string[] = []
+        let proxy = createEnvironmentProxy(
+          { GITHUB_SHA: '1', CI: 'true', A: '2' },
+          { ...createState(names), byName: new Set(['GITHUB_SHA']) },
+        )
+
+        for (let name of Object.keys(proxy)) {
+          if (name !== 'GITHUB_SHA') {
+            Reflect.get(proxy, name)
+          }
+        }
+        Reflect.get(proxy, between)
+        Reflect.get(proxy, 'GITHUB_SHA')
+        await nextRun()
+
+        expect(new Set(names)).toStrictEqual(new Set(['GITHUB_SHA', '*']))
+      },
+    )
+
+    it.each<[string, string[], string[]]>([
+      ['in their order', ['GITHUB_SHA', 'CI', 'A'], ['*']],
+      [
+        'but one counted by name, then that one',
+        ['CI', 'A', 'GITHUB_SHA'],
+        ['*', 'GITHUB_SHA'],
+      ],
+    ])(
+      'reports what code reads that goes through all names %s',
+      async (_, order, reported) => {
+        let names: string[] = []
+        let proxy = createEnvironmentProxy(
+          { GITHUB_SHA: '1', CI: 'true', A: '2' },
+          { ...createState(names), byName: new Set(['GITHUB_SHA']) },
+        )
+
+        expect(Object.keys(proxy)).toStrictEqual(['GITHUB_SHA', 'CI', 'A'])
+
+        for (let name of order) {
+          Reflect.get(proxy, name)
+        }
+        await nextRun()
+
+        expect(names).toStrictEqual(reported)
+      },
+    )
+
+    it('reports a variable counted by name of a copy that code finished only after another read', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy(
+        { GITHUB_SHA: '1', CI: 'true', A: '2' },
+        { ...createState(names), byName: new Set(['GITHUB_SHA']) },
+      )
+
+      for (let name of Object.keys(proxy)) {
+        if (name !== 'A') {
+          Reflect.get(proxy, name)
+        }
+      }
+      Reflect.has(proxy, 'CI')
+      Reflect.get(proxy, 'A')
+      await nextRun()
+
+      expect(names).toStrictEqual(['*', 'GITHUB_SHA'])
+    })
+
+    it('takes a for...in loop with other reads between for one of its listings still', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy(
+        { GITHUB_SHA: '1', CI: 'true' },
+        { ...createState(names), byName: new Set(['GITHUB_SHA']) },
+      )
+
+      for (let name in proxy) {
+        if (Object.hasOwn(proxy, name)) {
+          Reflect.get(proxy, name)
+          Reflect.get(proxy, 'CI')
+          Reflect.get(proxy, 'CI')
+        }
+      }
+      await nextRun()
+
+      expect(names).toStrictEqual(['*'])
+    })
+
+    it('leaves out the reads made while their names are skipped, and only those', async () => {
+      let names: string[] = []
+      let skipped = new Set(['D'])
+      let proxy = createEnvironmentProxy(
+        { F: '6', E: '5', D: '4' },
+        { ...createState(names), skipped },
+      )
+
+      expect(Object.keys(proxy)).toHaveLength(3)
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+
+      skipped.delete('D')
+      skipped.add('E')
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES])
+      expect(Object.keys(proxy)).toHaveLength(3)
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+
+      skipped.add('D')
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES, LISTED_NAMES, 'D'])
+    })
+
+    it.each<[string, ProxyHandler<object>['getOwnPropertyDescriptor']]>([
+      [
+        'values',
+        (target, name) =>
+          Reflect.get(target, name) === '4' ?
+            undefined
+          : Reflect.getOwnPropertyDescriptor(target, name),
+      ],
+      [
+        'descriptors',
+        (target, name) => {
+          let found = Reflect.getOwnPropertyDescriptor(target, name)
+          return found?.value === '4' ? undefined : found
+        },
+      ],
+      [
+        'values alone',
+        (target, name) => ({
+          value: Reflect.get(target, name) as unknown,
+          configurable: true,
+          enumerable: true,
+        }),
+      ],
+    ])(
+      'takes them for a listing of all variables when a proxy of the code picks them by their %s',
+      async (_, getOwnPropertyDescriptor) => {
+        let names: string[] = []
+        let proxy = createEnvironmentProxy(
+          { F: '6', E: '5', D: '4' },
+          createState(names),
+        )
+        let wrapped = new Proxy(proxy, { getOwnPropertyDescriptor })
+
+        expect(Reflect.get(proxy, 'E')).toBe('5')
+        expect(Object.keys(wrapped)).toContain('E')
+
+        await nextRun()
+
+        expect(names).toContain('*')
+        expect(names).not.toContain(LISTED_NAMES)
+      },
+    )
+
+    it('reports a variable counted by name whose descriptor a proxy of the code asks for after it read a value', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ C: '3', D: '4' }, createState(names))
+      let wrapped = new Proxy(proxy, {
+        getOwnPropertyDescriptor: (target, name) => {
+          Reflect.get(target, 'D')
+          return Reflect.getOwnPropertyDescriptor(target, name)
+        },
+      })
+
+      expect(Object.keys(wrapped)).toStrictEqual(['C', 'D'])
+
+      await nextRun()
+
+      expect(names).toStrictEqual(['*', 'C'])
+    })
+
+    it('reports the names alone through a proxy of the code without a look at descriptors', async () => {
+      let names: string[] = []
+      let proxy = createEnvironmentProxy({ E: '5', D: '4' }, createState(names))
+
+      expect(Object.keys(new Proxy(proxy, {}))).toStrictEqual(['E', 'D'])
+
+      await nextRun()
+
+      expect(names).toStrictEqual([LISTED_NAMES])
+    })
+
+    it('reports each read at once when the state turns late after it', () => {
+      let names: string[] = []
+      let state = createState(names)
+      let proxy = createEnvironmentProxy({ E: '5', D: '4' }, state)
+
+      expect(Object.keys(proxy)).toStrictEqual(['E', 'D'])
+
+      state.late = true
+
+      expect(Reflect.get(proxy, 'D')).toBe('4')
+      expect(names).toStrictEqual(['D'])
+    })
   })
 })

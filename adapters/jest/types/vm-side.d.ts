@@ -17,7 +17,8 @@ export interface VmSide {
   realmError: ErrorConstructor
 
   /**
-   * Names of the environment variables the code read, `*` for a listing.
+   * Names of the environment variables the code read, and of its listings of
+   * them (`createEnvironmentProxy`).
    */
   listVariables(): string[]
 

@@ -93,6 +93,15 @@ describe('trackValues', () => {
 
     expect({ ...state.providedContext }).toStrictEqual(provided)
     expect(names).toStrictEqual(['provide=*'])
+
+    await nextRun()
+    names.length = 0
+
+    expect(Object.keys(state.providedContext)).toContain('apiUrl')
+
+    await nextRun()
+
+    expect(names).toStrictEqual(['provide=*'])
     expect(state.ctx.providedContext).toBe(state.providedContext)
     expect(state.providedContext).not.toBe(provided)
   })

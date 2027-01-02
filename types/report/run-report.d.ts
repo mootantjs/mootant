@@ -13,6 +13,136 @@ import type { RunKind } from '../run/run-kind'
 import type { RunMode } from '../run/run-mode'
 
 /**
+ * Result of `mootant run`, shaped for AI agents. `--json --verbose` prints it
+ * as is; `--json` prints its slim form (`SlimRunReport`).
+ */
+export interface RunReport {
+  /**
+   * Plugins of the configuration by their namespaces, each with its version, or
+   * null when the plugin does not tell it.
+   */
+  plugins: Record<string, string | null>
+
+  /**
+   * Mutators the preset turned on.
+   */
+  mutators: ListReportMutator[]
+
+  /**
+   * Candidates that were considered and not emitted, in canonical order per
+   * file; present only when the report asks for them, as the HTML report does.
+   */
+  skipped?: ListReportSkipped[]
+
+  /**
+   * Version of the test runner, or null when the adapter does not tell.
+   */
+  runnerVersion: string | null
+
+  /**
+   * Which mutants `mutants` holds: `actionable`, the default, or `all` with
+   * `--all`. The summary counts every mutant either way.
+   */
+  listed: 'actionable' | 'all'
+
+  /**
+   * Revision given with `--since` and the merge-base commit the working tree
+   * was compared with, or null without `--since`.
+   */
+  since: SinceRevision | null
+
+  /**
+   * Mutants of the mutated files, in file and canonical order: the ones to act
+   * on (`Survived`, `NoCoverage`, `Error`), or every mutant when `listed` is
+   * `all`.
+   */
+  mutants: RunReportMutant[]
+
+  /**
+   * Counts, scores and durations.
+   */
+  summary: RunReportSummary
+
+  /**
+   * Problems found while listing or running.
+   */
+  diagnostics: Diagnostic[]
+
+  /**
+   * Mutated files.
+   */
+  files: ListReportFile[]
+
+  /**
+   * Version of mootant that produced the report. Verdicts of different versions
+   * are not comparable.
+   */
+  mootantVersion: string
+
+  /**
+   * Whether ids limited the run to the mutants they name (`--mutant`), so the
+   * report and its summary may lack other mutants of the same paths; true as
+   * well when the ids name every mutant. In the JSON report of `mootant run
+   * --ui`, true once a run of single mutants joined what the page shows, until
+   * a run of the whole scope replaces it. Never left out: a report without it
+   * comes from a version that did not tell.
+   */
+  filteredById: boolean
+
+  /**
+   * Whether the run was in incremental mode (`--incremental`,
+   * `run.incremental`) with the cache on, in which a change elsewhere may have
+   * made a reused verdict stale; true as well when it reused none that way. In
+   * the JSON report of `mootant run --ui`, true once such a run joined what the
+   * page shows, until a run of the whole scope in the usual mode replaces it.
+   * Never left out: a report without it comes from a version that did not
+   * tell.
+   */
+  incremental: boolean
+
+  /**
+   * True when isolated units of one test file ran at the same time
+   * (`run.parallelUnits`), so tests that share a fixed file, port or database
+   * may have given false verdicts, mostly false kills; left out otherwise.
+   */
+  parallelUnits?: true
+
+  /**
+   * Hash of the configuration (see `ListReport.configHash`).
+   */
+  configHash: string
+
+  /**
+   * Version of the report shape. It changes when a field changes meaning or is
+   * removed; new fields do not change it.
+   */
+  schemaVersion: 6
+
+  /**
+   * Command that produced the report.
+   */
+  command: 'run'
+
+  /**
+   * Name of the adapter.
+   */
+  runner: string
+
+  /**
+   * Id of the preset used.
+   */
+  preset: string
+
+  /**
+   * How the run decided its mutants: `isolated`, the default, decides every
+   * covered mutant on a fresh module graph; `fast` accepts kills and timeouts
+   * of batch tries (`path: 'batch'`), which may be false because of state an
+   * earlier try left.
+   */
+  mode: RunMode
+}
+
+/**
  * Mutant with its verdict, as an agent needs it.
  */
 export interface RunReportMutant extends Omit<ListReportMutant, 'status'> {
@@ -108,125 +238,6 @@ export interface RunReportMutant extends Omit<ListReportMutant, 'status'> {
    * survivor into `CompileError` runs in every run.
    */
   cached: boolean
-}
-
-/**
- * Result of `mootant run`, shaped for AI agents. `--json --verbose` prints it
- * as is; `--json` prints its slim form (`SlimRunReport`).
- */
-export interface RunReport {
-  /**
-   * Plugins of the configuration by their namespaces, each with its version, or
-   * null when the plugin does not tell it.
-   */
-  plugins: Record<string, string | null>
-
-  /**
-   * Mutators the preset turned on.
-   */
-  mutators: ListReportMutator[]
-
-  /**
-   * Candidates that were considered and not emitted, in canonical order per
-   * file; present only when the report asks for them, as the HTML report does.
-   */
-  skipped?: ListReportSkipped[]
-
-  /**
-   * Version of the test runner, or null when the adapter does not tell.
-   */
-  runnerVersion: string | null
-
-  /**
-   * Which mutants `mutants` holds: `actionable`, the default, or `all` with
-   * `--all`. The summary counts every mutant either way.
-   */
-  listed: 'actionable' | 'all'
-
-  /**
-   * Revision given with `--since` and the merge-base commit the working tree
-   * was compared with, or null without `--since`.
-   */
-  since: SinceRevision | null
-
-  /**
-   * Mutants of the mutated files, in file and canonical order: the ones to act
-   * on (`Survived`, `NoCoverage`, `Error`), or every mutant when `listed` is
-   * `all`.
-   */
-  mutants: RunReportMutant[]
-
-  /**
-   * Counts, scores and durations.
-   */
-  summary: RunReportSummary
-
-  /**
-   * Problems found while listing or running.
-   */
-  diagnostics: Diagnostic[]
-
-  /**
-   * Mutated files.
-   */
-  files: ListReportFile[]
-
-  /**
-   * Version of mootant that produced the report. Verdicts of different versions
-   * are not comparable.
-   */
-  mootantVersion: string
-
-  /**
-   * Whether ids limited the run to the mutants they name (`--mutant`), so the
-   * report and its summary may lack other mutants of the same paths; true as
-   * well when the ids name every mutant. In the JSON report of `mootant run
-   * --ui`, true once a run of single mutants joined what the page shows, until
-   * a run of the whole scope replaces it. Never left out: a report without it
-   * comes from a version that did not tell.
-   */
-  filteredById: boolean
-
-  /**
-   * True when isolated units of one test file ran at the same time
-   * (`run.parallelUnits`), so tests that share a fixed file, port or database
-   * may have given false verdicts, mostly false kills; left out otherwise.
-   */
-  parallelUnits?: true
-
-  /**
-   * Hash of the configuration (see `ListReport.configHash`).
-   */
-  configHash: string
-
-  /**
-   * Version of the report shape. It changes when a field changes meaning or is
-   * removed; new fields do not change it.
-   */
-  schemaVersion: 6
-
-  /**
-   * Command that produced the report.
-   */
-  command: 'run'
-
-  /**
-   * Name of the adapter.
-   */
-  runner: string
-
-  /**
-   * Id of the preset used.
-   */
-  preset: string
-
-  /**
-   * How the run decided its mutants: `isolated`, the default, decides every
-   * covered mutant on a fresh module graph; `fast` accepts kills and timeouts
-   * of batch tries (`path: 'batch'`), which may be false because of state an
-   * earlier try left.
-   */
-  mode: RunMode
 }
 
 /**

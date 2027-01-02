@@ -31,8 +31,8 @@ import { isInside } from './is-inside'
  * session keeps a file or a part of one, the result is of no one configuration,
  * and its hash is a new one that no other result has, until a run of the whole
  * scope replaces the session. Likewise, once ids picked the mutants of a run,
- * the result counts as filtered by id while the session keeps a file or a part
- * of one.
+ * the result counts as filtered by id, and once a run was incremental, as
+ * incremental, while the session keeps a file or a part of one.
  *
  * @param session - Result the page shows.
  * @param run - Result of the run that ended.
@@ -138,6 +138,7 @@ export function mergeRunResult(
       ),
     tests: [...renamed.tests, ...run.tests].filter(test => named.has(test.id)),
     filteredById: run.filteredById || (combined && session.filteredById),
+    incremental: run.incremental || (combined && session.incremental),
     listedIds: [...new Set([...session.listedIds, ...run.listedIds])],
     configHash: mixed ? createDigest(randomUUID()) : run.configHash,
     diagnostics: [...diagnostics.values()],

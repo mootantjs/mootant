@@ -186,6 +186,7 @@ export function buildRunReport(
     runnerVersion: result.runnerVersion,
     mootantVersion: list.mootantVersion,
     filteredById: result.filteredById,
+    incremental: result.incremental,
     diagnostics: list.diagnostics,
     configHash: list.configHash,
     mutators: list.mutators,

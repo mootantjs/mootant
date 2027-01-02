@@ -1,4 +1,5 @@
 import { createEnvironmentProxy } from '../../shared/create-environment-proxy'
+import { LISTED_NAMES } from '../../shared/listed-names'
 import { VALUE_PREFIXES } from './value-prefixes'
 import { watchProperty } from './watch-property'
 
@@ -84,7 +85,11 @@ export function trackValues(
     }
     state.providedContext = createEnvironmentProxy(state.providedContext, {
       record: name => {
-        created.record(`${VALUE_PREFIXES.provide}${name}`)
+        created.record(
+          name === LISTED_NAMES ? ALL_PROVIDED : (
+            `${VALUE_PREFIXES.provide}${name}`
+          ),
+        )
       },
       ignored: new Set(['mootant']),
       byName: new Set(),

@@ -188,6 +188,7 @@ export function createRunResult(): RunResult {
     preset: 'recommended',
     parallelUnits: false,
     filteredById: false,
+    incremental: false,
     runner: 'vitest',
     threshold: null,
     cache: false,

@@ -460,6 +460,7 @@ export async function runMutants(
         options.list === true ?
           files.map(file => ({ ...file, mutants: [] }))
         : files,
+      incremental: runSettings.incremental && runSettings.cache,
       diagnostics: listing.diagnostics,
       mode: fast ? 'fast' : 'isolated',
       unrepeatable: fast ? [] : null,
@@ -996,6 +997,7 @@ async function execute(context: {
     },
     unrepeatable:
       fast ? [...analysis.unrepeatable].toSorted(compareCodeUnits) : null,
+    incremental: runSettings.incremental && runSettings.cache,
     results: decideResults(state, mutants),
     runnerVersion: session.version ?? null,
     staticCost: computeStaticCost(state),

@@ -88,8 +88,8 @@ let runtimeFixture = path.resolve(
  * lists a directory it creates with `mkdirSync` when missing
  * (`test/copy.test.ts`), one reads values Vite's `define` and a global setup
  * file's `provide` take from environment variables (`test/config.test.ts`), and
- * one reads `GITHUB_SHA` right after it lists the environment variables
- * (`test/stamp.test.ts`).
+ * one reads `GITHUB_SHA` right after it lists the names of the environment
+ * variables (`test/stamp.test.ts`).
  */
 let effectsFixture = path.resolve(
   import.meta.dirname,
@@ -1290,12 +1290,7 @@ describe('vitestAdapter', () => {
       'src/listing.ts',
       'src/stamp.ts',
     ]
-    let readers = [
-      'src/child.ts',
-      'src/config.ts',
-      'src/listing.ts',
-      'src/stamp.ts',
-    ]
+    let readers = ['src/child.ts', 'src/config.ts', 'src/listing.ts']
     process.env['MOOTANT_PROVIDE'] = 'p'
     process.env['MOOTANT_DEFINE'] = 'd'
     process.env['MOOTANT_CHILD'] = 'a'
@@ -1339,7 +1334,6 @@ describe('vitestAdapter', () => {
     expect(splitCached(child.result).ran).toStrictEqual([
       'src/child.ts',
       'src/listing.ts',
-      'src/stamp.ts',
     ])
 
     await writeFile(
@@ -1367,9 +1361,13 @@ describe('vitestAdapter', () => {
     expect(splitCached(define.result).ran).toStrictEqual(readers)
 
     process.env['MOOTANT_PROVIDE'] = 'q'
+    process.env['MOOTANT_OTHER'] = 'new'
     let provide = await run(root)
 
-    expect(splitCached(provide.result).ran).toStrictEqual(readers)
+    expect(splitCached(provide.result).ran).toStrictEqual([
+      ...readers,
+      'src/stamp.ts',
+    ])
     expect(provide.result.diagnostics).toStrictEqual([])
   }, 180_000)
 
