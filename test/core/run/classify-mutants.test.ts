@@ -62,7 +62,7 @@ describe('classifyMutants', () => {
 
     expect(Object.fromEntries(classes)).toStrictEqual({
       unrepeatable: {
-        coveredBy: ['b1', 'a1'],
+        coveredBy: ['a1', 'b1'],
         reason: 'unrepeatable',
         path: 'isolated',
         static: false,
@@ -95,13 +95,13 @@ describe('classifyMutants', () => {
 
     expect(Object.fromEntries(isolated)).toStrictEqual({
       unrepeatable: {
-        coveredBy: ['b1', 'a1'],
+        coveredBy: ['a1', 'b1'],
         path: 'isolated',
         static: false,
         reason: null,
       },
       batch: {
-        coveredBy: ['a2', 'a1'],
+        coveredBy: ['a1', 'a2'],
         path: 'isolated',
         static: false,
         reason: null,

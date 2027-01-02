@@ -3,6 +3,7 @@ import * as svelte from 'svelte/compiler'
 import * as vue from '@vue/compiler-dom'
 
 import { findStatementStarts } from '../../../core/instrument/find-statement-starts'
+import { parseSource } from '../../../core/parser/parse-source'
 
 /**
  * Byte order mark at the start of a text read as UTF-8.
@@ -13,7 +14,9 @@ describe('findStatementStarts', () => {
   it('finds expression statements of statement lists', () => {
     let source = ['let a = 1', 'run()', 'if (a) go()', '{ stop() }'].join('\n')
 
-    expect([...findStatementStarts('example.ts', source)]).toStrictEqual([
+    expect([
+      ...findStatementStarts(parseSource('example.ts', source)),
+    ]).toStrictEqual([
       [source.indexOf('run()'), ';'],
       [source.indexOf('stop()'), ';'],
     ])
@@ -29,7 +32,9 @@ describe('findStatementStarts', () => {
       '</script>',
     ].join('\n')
 
-    expect([...findStatementStarts('Example.vue', source)]).toStrictEqual([
+    expect([
+      ...findStatementStarts(parseSource('Example.vue', source)),
+    ]).toStrictEqual([
       [source.indexOf('run()'), ';'],
       [source.indexOf('go()'), ';'],
     ])
@@ -37,14 +42,10 @@ describe('findStatementStarts', () => {
 
   it('counts offsets after a byte order mark', () => {
     expect([
-      ...findStatementStarts('example.ts', `${BYTE_ORDER_MARK}run()`),
+      ...findStatementStarts(
+        parseSource('example.ts', `${BYTE_ORDER_MARK}run()`),
+      ),
     ]).toStrictEqual([[1, ';']])
-  })
-
-  it('throws when the text does not parse', () => {
-    expect(() => findStatementStarts('example.ts', 'let =')).toThrow(
-      'The original text of example.ts does not parse.',
-    )
   })
 
   it('finds the statements of a template with the compilers', () => {
@@ -56,22 +57,26 @@ describe('findStatementStarts', () => {
     let compilers = { svelte, vue }
 
     expect([
-      ...findStatementStarts('Example.vue', vueSource, compilers),
+      ...findStatementStarts(parseSource('Example.vue', vueSource, compilers)),
     ]).toStrictEqual([
       [vueSource.indexOf('run()'), ';'],
       [vueSource.indexOf('n++'), '{}'],
     ])
     expect([
-      ...findStatementStarts('Example.svelte', svelteSource, compilers),
+      ...findStatementStarts(
+        parseSource('Example.svelte', svelteSource, compilers),
+      ),
     ]).toStrictEqual([
       [svelteSource.indexOf('a()'), ';'],
       [svelteSource.indexOf('b++'), ';'],
     ])
     expect([
-      ...findStatementStarts('Example.vue', '<template><p /></template>', {
-        svelte: null,
-        vue,
-      }),
+      ...findStatementStarts(
+        parseSource('Example.vue', '<template><p /></template>', {
+          svelte: null,
+          vue,
+        }),
+      ),
     ]).toStrictEqual([])
   })
 
@@ -85,7 +90,9 @@ describe('findStatementStarts', () => {
     ].join('\n')
 
     expect([
-      ...findStatementStarts('Example.vue', source, { svelte: null, vue }),
+      ...findStatementStarts(
+        parseSource('Example.vue', source, { svelte: null, vue }),
+      ),
     ]).toStrictEqual([
       [source.indexOf('b++'), '{}'],
       [source.indexOf('d++'), '{}'],

@@ -1,12 +1,11 @@
 import type { Node } from 'oxc-parser'
 
+import type { ParsedSource } from '../../types/source/parsed-source'
 import type { TreeIndex } from '../../types/syntax/tree-index'
 import type { NodeSlot } from '../../types/syntax/node-slot'
 
 import { getEnclosingFunction } from '../syntax/get-enclosing-function'
-import { getSourceBlocks } from '../parser/get-source-blocks'
 import { getContextSlot } from '../tree/get-context-slot'
-import { parseFile } from '../parser/parse-file'
 import { indexTree } from '../tree/index-tree'
 
 /**
@@ -52,23 +51,15 @@ const VALUES = new Map([
  * whose value a test reads, in a `const` that a test reads in its place, or in
  * the returned value of a function whose type predicate TypeScript infers.
  *
- * @param file - Name of the file, whose extension selects the language; every
- *   script block of a component file is parsed.
- * @param source - Text of the file as read.
- * @returns End offsets of such places by their start offsets in `source`.
- * @throws Error - When the text does not parse.
+ * @param parsed - Parsed file, whose every script is searched.
+ * @returns End offsets of such places by their start offsets in the file.
  */
 export function findConstantPlaces(
-  file: string,
-  source: string,
+  parsed: ParsedSource,
 ): Map<number, Set<number>> {
   let places = new Map<number, Set<number>>()
-  for (let block of getSourceBlocks(file, source)) {
-    let outcome = parseFile(file, block.text, block)
-    if (outcome.kind === 'failed') {
-      throw new Error(`The original text of ${file} does not parse.`)
-    }
-    let tree = indexTree(outcome.parsed.program)
+  for (let { program } of parsed.scripts) {
+    let tree = indexTree(program)
     for (let [node, slot] of tree.slots) {
       if (isStatementTest(slot) || isFreeValue(tree, node)) {
         let ends = places.get(node.start) ?? new Set<number>()

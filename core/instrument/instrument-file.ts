@@ -8,6 +8,7 @@ import { findStatementStarts } from './find-statement-starts'
 import { findJsxBraceStarts } from './find-jsx-brace-starts'
 import { groupMutantRanges } from './group-mutant-ranges'
 import { renderMutantRange } from './render-mutant-range'
+import { parseSource } from '../parser/parse-source'
 import { getSiteSyntax } from './get-site-syntax'
 
 /**
@@ -61,9 +62,10 @@ export function instrumentFile(input: InstrumentFileInput): string {
     return source
   }
   let ranges = groupMutantRanges(mutants)
-  let statementStarts = findStatementStarts(file, source, compilers)
-  let typeArgumentEnds = findTypeArgumentEnds(file, source, compilers)
-  let jsxBraceStarts = findJsxBraceStarts(file, source)
+  let parsed = parseSource(file, source, compilers)
+  let statementStarts = findStatementStarts(parsed)
+  let typeArgumentEnds = findTypeArgumentEnds(parsed)
+  let jsxBraceStarts = findJsxBraceStarts(parsed)
   let vue = getComponentFramework(file) === 'vue'
   let scripts = vue ? scanScriptBlocks(source, 'vue') : []
   let switched = ''

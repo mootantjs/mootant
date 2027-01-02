@@ -66,7 +66,8 @@ export function decideResults(
     let { verdict } = found
     let status: RunStatus =
       verdict?.status ?? (found.survived ? 'Survived' : 'NoCoverage')
-    let ranked = rankMutantFiles(state, found)
+    let ranked =
+      found.path === 'isolated' ? found.ranked : rankMutantFiles(state, found)
     let files =
       status === 'NoCoverage' && ranked.length === 0 ?
         rankModule(mutant.file)

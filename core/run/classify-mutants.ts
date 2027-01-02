@@ -54,7 +54,7 @@ export function classifyMutants(
     })
     if (reason !== null || (covering.size > 0 && !settings.fast)) {
       classes.set(id, {
-        coveredBy: sortTests(covering, analysis),
+        coveredBy: [...covering],
         path: 'isolated',
         static: isStatic,
         reason,

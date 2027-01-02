@@ -24,7 +24,8 @@ interface PendingNode {
 /**
  * Visits a node and its descendants in pre-order, children in `visitorKeys`
  * order and array order. The walk keeps an explicit stack instead of recursing,
- * so deep trees cannot overflow the call stack.
+ * so deep trees cannot overflow the call stack; children go on it last first,
+ * as the last one pushed is visited next.
  *
  * @param root - Node to start from; its slot has no parent.
  * @param enter - Called for every visited node with its raw slot, whose parent
@@ -41,26 +42,21 @@ export function walkTree(
   while (pending) {
     let { node, slot } = pending
     if (enter(node, slot)) {
-      let children: PendingNode[] = []
       let keys = visitorKeys[node.type] ?? []
-      for (let key of keys) {
+      for (let position = keys.length - 1; position >= 0; position -= 1) {
+        let key = keys[position]!
         let value: unknown = Reflect.get(node, key)
         if (Array.isArray(value)) {
           let list: unknown[] = value
-          for (let [index, child] of list.entries()) {
+          for (let index = list.length - 1; index >= 0; index -= 1) {
+            let child = list[index]
             if (isNode(child)) {
-              children.push({ slot: { parent: node, index, key }, node: child })
+              stack.push({ slot: { parent: node, index, key }, node: child })
             }
           }
         } else if (isNode(value)) {
-          children.push({
-            slot: { parent: node, index: null, key },
-            node: value,
-          })
+          stack.push({ slot: { parent: node, index: null, key }, node: value })
         }
-      }
-      for (let child of children.toReversed()) {
-        stack.push(child)
       }
     }
     pending = stack.pop()

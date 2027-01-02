@@ -16,9 +16,9 @@ export interface MutantClass {
   reason: IsolatedReason | null
 
   /**
-   * Ids of the tests that reached it, cheapest first: tests whose tries all
-   * reached it on the batch path, tests that reached it at all on the isolated
-   * path.
+   * Ids of the tests that reached it: on the batch path those whose tries all
+   * reached it, cheapest first; on the isolated path, which runs whole test
+   * files, those that reached it at all, in no particular order.
    */
   coveredBy: string[]
 

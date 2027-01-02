@@ -6,6 +6,7 @@ import type { Mutant } from '../../types/mutant/mutant'
 import { findStatementStarts } from '../../core/instrument/find-statement-starts'
 import { findJsxBraceStarts } from '../../core/instrument/find-jsx-brace-starts'
 import { renderBranch } from '../../core/instrument/render-branch'
+import { parseSource } from '../../core/parser/parse-source'
 
 /**
  * Starts of the expression statements that sit in a statement list and of the
@@ -92,9 +93,10 @@ function getListedStatements(source: string, file: string): ListedStatements {
   if (cached?.source === source) {
     return cached
   }
+  let parsed = parseSource(file, source, { svelte, vue })
   let listed = {
-    starts: findStatementStarts(file, source, { svelte, vue }),
-    values: findJsxBraceStarts(file, source),
+    starts: findStatementStarts(parsed),
+    values: findJsxBraceStarts(parsed),
     source,
   }
   listedStatements.set(file, listed)

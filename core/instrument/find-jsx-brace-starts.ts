@@ -1,25 +1,22 @@
-import { getSourceBlocks } from '../parser/get-source-blocks'
-import { parseFile } from '../parser/parse-file'
+import type { ParsedSource } from '../../types/source/parsed-source'
+
 import { walkTree } from '../tree/walk-tree'
 
 /**
  * Finds quoted JSX attribute values and direct element or fragment children. A
  * conditional expression may stand in their place only inside braces.
  *
- * @param file - Name of the file, whose extension selects the language; every
- *   script block of a component file is parsed.
- * @param source - Text of the file as read.
- * @returns Offsets in `source` where expression hosts need JSX braces.
- * @throws Error - When the text does not parse.
+ * @param parsed - Parsed file, whose every script is searched, except
+ *   TypeScript without JSX.
+ * @returns Offsets in the file where expression hosts need JSX braces.
  */
-export function findJsxBraceStarts(file: string, source: string): Set<number> {
+export function findJsxBraceStarts(parsed: ParsedSource): Set<number> {
   let starts = new Set<number>()
-  for (let block of getSourceBlocks(file, source)) {
-    let outcome = parseFile(file, block.text, block)
-    if (outcome.kind === 'failed') {
-      throw new Error(`The original text of ${file} does not parse.`)
+  for (let { program, lang } of parsed.scripts) {
+    if (lang === 'ts') {
+      continue
     }
-    walkTree(outcome.parsed.program, (node, slot) => {
+    walkTree(program, (node, slot) => {
       if (node.type === 'JSXAttribute' && node.value?.type === 'Literal') {
         starts.add(node.value.start)
       } else if (

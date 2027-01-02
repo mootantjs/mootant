@@ -5,6 +5,7 @@ import * as vue from '@vue/compiler-dom'
 import type { TemplateCompilers } from '../../../types/source/template-compilers'
 
 import { findTypeArgumentEnds } from '../../../core/instrument/find-type-argument-ends'
+import { parseSource } from '../../../core/parser/parse-source'
 
 /**
  * Finds the operands of a file and reads the nodes that are called at each of
@@ -21,7 +22,7 @@ function readOperands(
   source: string,
   compilers?: TemplateCompilers,
 ): [number, string[]][] {
-  return [...findTypeArgumentEnds(file, source, compilers)].map(
+  return [...findTypeArgumentEnds(parseSource(file, source, compilers))].map(
     ([start, ends]) => [
       start,
       [...ends]
@@ -84,29 +85,37 @@ describe('findTypeArgumentEnds', () => {
     let compilers = { svelte, vue }
 
     expect([
-      ...findTypeArgumentEnds('Example.vue', vueSource, compilers).keys(),
+      ...findTypeArgumentEnds(
+        parseSource('Example.vue', vueSource, compilers),
+      ).keys(),
     ]).toStrictEqual([
       vueSource.indexOf('d)'),
       vueSource.indexOf('e)'),
       vueSource.indexOf('j)'),
     ])
     expect([
-      ...findTypeArgumentEnds('Example.svelte', svelteSource, compilers).keys(),
+      ...findTypeArgumentEnds(
+        parseSource('Example.svelte', svelteSource, compilers),
+      ).keys(),
     ]).toStrictEqual([svelteSource.indexOf('d)'), svelteSource.indexOf('e)')])
     expect([
-      ...findTypeArgumentEnds('Example.vue', vueSource).keys(),
+      ...findTypeArgumentEnds(parseSource('Example.vue', vueSource)).keys(),
     ]).toStrictEqual([vueSource.indexOf('d)')])
     expect([
-      ...findTypeArgumentEnds('Example.svelte', svelteSource, {
-        svelte: null,
-        vue,
-      }).keys(),
+      ...findTypeArgumentEnds(
+        parseSource('Example.svelte', svelteSource, {
+          svelte: null,
+          vue,
+        }),
+      ).keys(),
     ]).toStrictEqual([svelteSource.indexOf('d)')])
     expect([
       ...findTypeArgumentEnds(
-        'Example.vue',
-        '<script setup>f(a)</script>\n<template>{{ h(i > j) }}</template>',
-        compilers,
+        parseSource(
+          'Example.vue',
+          '<script setup>f(a)</script>\n<template>{{ h(i > j) }}</template>',
+          compilers,
+        ),
       ).keys(),
     ]).toStrictEqual([])
   })
@@ -117,11 +126,5 @@ describe('findTypeArgumentEnds', () => {
     expect(
       readOperands('Example.svelte', source, { svelte, vue }),
     ).toStrictEqual([[source.indexOf('g()(b)'), ['g', 'g()']]])
-  })
-
-  it('throws when the text does not parse', () => {
-    expect(() => findTypeArgumentEnds('example.ts', 'let =')).toThrow(
-      'The original text of example.ts does not parse.',
-    )
   })
 })

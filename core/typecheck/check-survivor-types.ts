@@ -17,6 +17,7 @@ import { getParserOptions } from '../parser/get-parser-options'
 import { findConstantPlaces } from './find-constant-places'
 import { writeCheckedTexts } from './write-checked-texts'
 import { countStatuses } from '../run/count-statuses'
+import { parseSource } from '../parser/parse-source'
 import { loadTypescript } from './load-typescript'
 import { pluralize } from '../text/pluralize'
 
@@ -302,12 +303,13 @@ function createErrorReader(
   file: FileMutants,
 ): (mutant: Mutant) => string | null {
   let source = file.source!
+  let parsed = parseSource(file.file, source)
   let places = {
-    statementStarts: findStatementStarts(file.file, source),
-    jsxBraceStarts: findJsxBraceStarts(file.file, source),
+    statementStarts: findStatementStarts(parsed),
+    jsxBraceStarts: findJsxBraceStarts(parsed),
   }
-  let typeArgumentEnds = findTypeArgumentEnds(file.file, source)
-  let constantPlaces = findConstantPlaces(file.file, source)
+  let typeArgumentEnds = findTypeArgumentEnds(parsed)
+  let constantPlaces = findConstantPlaces(parsed)
   return mutant => {
     if (
       typeArgumentEnds.has(mutant.start) ||

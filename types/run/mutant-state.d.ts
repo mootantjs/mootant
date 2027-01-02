@@ -41,7 +41,8 @@ export interface MutantState {
   unitDuration: number
 
   /**
-   * Ids of the tests that reached it in the dry run, cheapest first.
+   * Ids of the tests that reached it in the dry run, cheapest first on the
+   * batch path and in no particular order on the isolated path.
    */
   coveredBy: string[]
 

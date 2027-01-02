@@ -79,7 +79,14 @@ export function readDryRun(
     ) {
       analysis.unrepeatable.add(test.id)
     }
-    let firstCovers = new Set(first!.covers)
+    let covers = first!.covers ?? []
+    if (second === first) {
+      for (let id of covers) {
+        addTo(analysis.stable, id, test.id)
+      }
+      continue
+    }
+    let firstCovers = new Set(covers)
     let secondCovers = new Set(second!.covers)
     for (let id of firstCovers) {
       addTo(

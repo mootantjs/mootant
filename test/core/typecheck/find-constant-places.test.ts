@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { findConstantPlaces } from '../../../core/typecheck/find-constant-places'
+import { parseSource } from '../../../core/parser/parse-source'
 
 describe('findConstantPlaces', () => {
   it('finds the whole tests of statements and the values no test reads', () => {
@@ -30,7 +31,7 @@ describe('findConstantPlaces', () => {
       'bd = be = bf',
     ].join('\n')
 
-    let places = [...findConstantPlaces('example.tsx', source)]
+    let places = [...findConstantPlaces(parseSource('example.tsx', source))]
       .toSorted(([left], [right]) => left - right)
       .flatMap(([start, ends]) =>
         [...ends].map(end => source.slice(start, end)),
@@ -66,11 +67,5 @@ describe('findConstantPlaces', () => {
       '(ba = bb)',
       'be = bf',
     ])
-  })
-
-  it('throws when the text does not parse', () => {
-    expect(() => findConstantPlaces('example.ts', 'if (')).toThrow(
-      'The original text of example.ts does not parse.',
-    )
   })
 })

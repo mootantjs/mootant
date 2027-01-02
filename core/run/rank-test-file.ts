@@ -74,16 +74,19 @@ export function rankTestFile(
 ): number {
   let moduleName = getModuleName(path.basename(module))
   let testName = getTestName(path.basename(file))
-  let mirrored = isMirrored(module, file, context.root)
   let named =
-    moduleName === 'index' ?
-      testName === path.basename(path.dirname(module)) ||
-      (testName === 'index' && mirrored)
-    : testName === moduleName
-  if (named && mirrored) {
+    testName ===
+    (moduleName === 'index' ? path.basename(path.dirname(module)) : moduleName)
+  if (
+    (named || testName === moduleName) &&
+    isMirrored(module, file, context.root)
+  ) {
     return 0
   }
-  let imported = context.imports.some(target => isModuleTarget(target, module))
+  let stem = module.replace(SCRIPT_EXTENSION_PATTERN, '')
+  let imported = context.imports.some(target =>
+    isModuleTarget(target, module, stem),
+  )
   if (imported) {
     return named ? 1 : 2
   }
@@ -124,10 +127,10 @@ function isMirrored(module: string, file: string, root: string): boolean {
  *
  * @param target - Absolute import target as written.
  * @param module - Absolute path of the module.
+ * @param stem - The same path without a script extension.
  * @returns Whether the target names the module.
  */
-function isModuleTarget(target: string, module: string): boolean {
-  let stem = module.replace(SCRIPT_EXTENSION_PATTERN, '')
+function isModuleTarget(target: string, module: string, stem: string): boolean {
   if (target === module || target === stem) {
     return true
   }

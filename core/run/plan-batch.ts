@@ -47,22 +47,19 @@ export function planBatch(
   scale: number,
 ): BatchPlan {
   let { analysis } = state
-  let files = new Map<string, Map<string, string[]>>()
+  let files = new Map<string, Map<string, Set<string>>>()
   for (let { mutant, test } of tries) {
     let key = getTestFileKey(analysis.tests.get(test)!)
-    let tests = files.get(key) ?? new Map<string, string[]>()
+    let tests = files.get(key) ?? new Map<string, Set<string>>()
     files.set(key, tests)
-    let mutants = tests.get(test) ?? []
-    tests.set(test, mutants)
-    if (!mutants.includes(mutant)) {
-      mutants.push(mutant)
-    }
+    let mutants = tests.get(test) ?? new Set<string>()
+    tests.set(test, mutants.add(mutant))
   }
   let units = [...files]
     .toSorted(([left], [right]) => compareCodeUnits(left, right))
     .map(([key, tests]) => {
       let ordered = [...tests]
-        .map(([id, mutants]) => ({ mutants, id }))
+        .map(([id, mutants]) => ({ mutants: [...mutants], id }))
         .toSorted(
           (left, right) =>
             analysis.order.get(left.id)! - analysis.order.get(right.id)!,

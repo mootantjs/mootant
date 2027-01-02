@@ -1,12 +1,8 @@
-import type { Program, Node } from 'oxc-parser'
+import type { Node } from 'oxc-parser'
 
-import type { TemplateCompilers } from '../../types/source/template-compilers'
+import type { ParsedSource } from '../../types/source/parsed-source'
 
-import { parseComponentTemplate } from '../parser/parse-component-template'
-import { getTemplateLanguage } from '../parser/get-template-language'
 import { isExpressionWrapper } from '../tree/is-expression-wrapper'
-import { getSourceBlocks } from '../parser/get-source-blocks'
-import { parseFile } from '../parser/parse-file'
 import { walkTree } from '../tree/walk-tree'
 
 /**
@@ -35,46 +31,24 @@ const CLOSING_OPERATORS = new Set(['>>>', '>>', '>'])
  * them after the parentheses of the host, so with `i++` hosted, `f(i++ < n, j >
  * (k))` passes one argument.
  *
- * @param file - Name of the file, whose extension selects the language; every
- *   script block of a component file is parsed.
- * @param source - Text of the file as read.
- * @param compilers - Compilers that parse the template of a component, which is
- *   read when it is TypeScript; none when omitted.
- * @returns Offsets in `source` where such operands start, each with the end
+ * @param parsed - Parsed file, whose every script and template in TypeScript is
+ *   searched.
+ * @returns Offsets in the file where such operands start, each with the end
  *   offsets of the nodes that start there and are called: the callee of a call,
  *   the tag of a tagged template and the expression of a called wrapper, such
  *   as `f` of `f<T>` or of `f!`, which passes the `this` of the call on.
- * @throws Error - When the text does not parse.
  */
 export function findTypeArgumentEnds(
-  file: string,
-  source: string,
-  compilers?: TemplateCompilers,
+  parsed: ParsedSource,
 ): Map<number, Set<number>> {
-  let blocks = getSourceBlocks(file, source)
-  let programs: Program[] = []
-  for (let block of blocks) {
-    let outcome = parseFile(file, block.text, block)
-    if (outcome.kind === 'failed') {
-      throw new Error(`The original text of ${file} does not parse.`)
-    }
-    if (outcome.parsed.language === 'typescript') {
-      programs.push(outcome.parsed.program)
-    }
-  }
-  if (compilers && getTemplateLanguage(blocks) === 'ts') {
-    let template = parseComponentTemplate(compilers, {
-      lang: 'ts',
-      source,
-      file,
-    })
-    if (template.kind === 'parsed') {
-      programs.push(template.parsed.program)
-    }
-  }
+  let { template, scripts } = parsed
+  let programs = template ? [...scripts, template.parsed] : scripts
   let operands: number[] = []
   let called = new Map<number, Set<number>>()
-  for (let program of programs) {
+  for (let { language, program } of programs) {
+    if (language !== 'typescript') {
+      continue
+    }
     walkTree(program, node => {
       if (
         node.type === 'BinaryExpression' &&
