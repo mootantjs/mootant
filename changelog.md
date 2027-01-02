@@ -1,5 +1,75 @@
 # Changelog
 
+## v0.8.0
+
+[compare changes](https://github.com/mootantjs/mootant/compare/v0.7.0...v0.8.0)
+
+### 🚀 Features
+
+- Add argument removal mutator
+  ([65e117a6](https://github.com/mootantjs/mootant/commit/65e117a6))
+- Add argument swap mutator
+  ([c1ca993f](https://github.com/mootantjs/mootant/commit/c1ca993f))
+- Allow parallel units with fresh jest workers
+  ([9ce9bdef](https://github.com/mootantjs/mootant/commit/9ce9bdef))
+- Add mootant and plugin versions to reports
+  ([8d1ef056](https://github.com/mootantjs/mootant/commit/8d1ef056))
+- Add configuration hash to json reports
+  ([76d9d810](https://github.com/mootantjs/mootant/commit/76d9d810))
+- Mark runs limited by mutant ids in reports
+  ([976a2169](https://github.com/mootantjs/mootant/commit/976a2169))
+- ⚠️ Write all report files with one option
+  ([4914e149](https://github.com/mootantjs/mootant/commit/4914e149))
+- ⚠️ Support typescript 7.1 in the type check
+  ([61a68e01](https://github.com/mootantjs/mootant/commit/61a68e01))
+
+### 🏎 Performance Improvements
+
+- ⚠️ List changed files without reading the rest
+  ([83cdb799](https://github.com/mootantjs/mootant/commit/83cdb799))
+- Speed up stable mutant ids
+  ([af276c01](https://github.com/mootantjs/mootant/commit/af276c01))
+- Speed up cached runs and mutant listing
+  ([2140a00b](https://github.com/mootantjs/mootant/commit/2140a00b))
+
+### 🐞 Bug Fixes
+
+- ⚠️ Keep mutants behind stateful reads in strict
+  ([cb9b9257](https://github.com/mootantjs/mootant/commit/cb9b9257))
+- ⚠️ Keep await mutants in loops over iterators
+  ([b1205aa4](https://github.com/mootantjs/mootant/commit/b1205aa4))
+- ⚠️ Keep await mutants behind guessed types
+  ([fd64fc69](https://github.com/mootantjs/mootant/commit/fd64fc69))
+- ⚠️ Track paths whose presence a call reveals
+  ([e871af59](https://github.com/mootantjs/mootant/commit/e871af59))
+- Keep cache choice in recheck commands
+  ([b86c7af0](https://github.com/mootantjs/mootant/commit/b86c7af0))
+- Keep finished verdicts of interrupted runs
+  ([c9a1e0d9](https://github.com/mootantjs/mootant/commit/c9a1e0d9))
+- Reuse cached verdicts between ci runners
+  ([79b916e1](https://github.com/mootantjs/mootant/commit/79b916e1))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️ Write all report files with one option
+  ([4914e149](https://github.com/mootantjs/mootant/commit/4914e149))
+- ⚠️ Support typescript 7.1 in the type check
+  ([61a68e01](https://github.com/mootantjs/mootant/commit/61a68e01))
+- ⚠️ List changed files without reading the rest
+  ([83cdb799](https://github.com/mootantjs/mootant/commit/83cdb799))
+- ⚠️ Keep mutants behind stateful reads in strict
+  ([cb9b9257](https://github.com/mootantjs/mootant/commit/cb9b9257))
+- ⚠️ Keep await mutants in loops over iterators
+  ([b1205aa4](https://github.com/mootantjs/mootant/commit/b1205aa4))
+- ⚠️ Keep await mutants behind guessed types
+  ([fd64fc69](https://github.com/mootantjs/mootant/commit/fd64fc69))
+- ⚠️ Track paths whose presence a call reveals
+  ([e871af59](https://github.com/mootantjs/mootant/commit/e871af59))
+
+### ❤️ Contributors
+
+- Azat S. ([@azat-io](https://github.com/azat-io))
+
 ## v0.7.0
 
 [compare changes](https://github.com/mootantjs/mootant/compare/v0.6.0...v0.7.0)
