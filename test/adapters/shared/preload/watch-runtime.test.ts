@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { installMutantRuntime } from '../../../../core/runtime/install-mutant-runtime'
+import { createMutantRuntime } from '../../../../core/runtime/create-mutant-runtime'
 import { watchRuntime } from '../../../../adapters/shared/preload/watch-runtime'
 import { isHitLimitError } from '../../../../core/runtime/is-hit-limit-error'
 
@@ -15,10 +15,10 @@ function watch(
   active: string | null,
   hitLimit: number,
 ): {
-  runtime: ReturnType<typeof installMutantRuntime>
+  runtime: ReturnType<typeof createMutantRuntime>
   records: { kind: string; hits: number }[]
 } {
-  let runtime = installMutantRuntime()
+  let runtime = createMutantRuntime()
   let records: { kind: string; hits: number }[] = []
   runtime.active = active
   runtime.hitLimit = hitLimit
@@ -29,10 +29,6 @@ function watch(
 }
 
 describe('watchRuntime', () => {
-  afterEach(() => {
-    Reflect.deleteProperty(globalThis, '__mootant')
-  })
-
   it('writes the count at the first evaluation of the active site only', () => {
     let { runtime, records } = watch('m', Infinity)
     let results = ['a', 'm', 'b', 'm'].map(id => runtime.hit(id))

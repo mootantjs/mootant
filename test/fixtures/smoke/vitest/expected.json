@@ -1,4 +1,8 @@
 [
+  "src/greet.ts:2:10 logical-operator CompileError",
+  "src/greet.ts:2:10 logical-operator Survived",
+  "src/greet.ts:2:10 optional-chaining CompileError",
+  "src/greet.ts:2:24 string-literal NoCoverage",
   "src/math.js:2:10 arithmetic-operator Killed",
   "src/math.js:6:10 comparison-operator Survived",
   "src/math.js:6:10 comparison-operator Killed",

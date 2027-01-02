@@ -1,7 +1,7 @@
 import type * as TypeScript from 'typescript'
 
 /**
- * Parts of the JavaScript API of `typescript` that the type check of survivors
+ * Parts of the API of TypeScript 6 and before that the type check of survivors
  * uses: a language service over the program of a `tsconfig.json`.
  */
 export type TypescriptApi = Pick<

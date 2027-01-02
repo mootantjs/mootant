@@ -217,13 +217,16 @@ describe('startVitestHost', () => {
     )
   })
 
-  it('hands on the facts of the units of the running isolated run only', async () => {
+  it('hands on the facts of the units of the running isolated run only, and reads their lists also when nobody takes them', async () => {
     setScript(`
       if (request.method === 'runIsolated') {
-        let units = [{ unit: 0, inputs: { dependencies: [0] } }]
-        let message = { kind: 'unit-facts', facts: { units }, paths: ['a.ts'] }
-        process.send({ ...message, id: request.unitFacts ? request.id : 99 })
-        units = [{ unit: 0, inputs: { dependencies: 0 } }]
+        let list = request.id - 2
+        let units = [{ unit: 0, inputs: { dependencies: [list] } }]
+        let message = { kind: 'unit-facts', facts: { units: [] }, paths: [] }
+        process.send({ ...message, id: 99 })
+        message = { ...message, facts: { units }, paths: [list + '.ts'] }
+        process.send({ ...message, id: request.id })
+        units = [{ unit: 0, inputs: { dependencies: list } }]
         process.send({
           kind: 'answer',
           value: { units },
@@ -238,11 +241,12 @@ describe('startVitestHost', () => {
     let result = await session.runIsolated({ units: [] }, facts => {
       final.push(facts)
     })
-    await session.runIsolated({ units: [] })
+    let quiet = await session.runIsolated({ units: [] })
     await session.close()
 
     expect(final).toStrictEqual(result.units)
-    expect(final[0]!.inputs!.dependencies).toStrictEqual(['a.ts'])
+    expect(final[0]!.inputs!.dependencies).toStrictEqual(['0.ts'])
+    expect(quiet.units[0]!.inputs!.dependencies).toStrictEqual(['1.ts'])
   })
 
   it('hands on the facts of the units of the running batch run', async () => {

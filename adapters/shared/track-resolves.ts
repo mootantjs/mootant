@@ -47,12 +47,13 @@ export function trackResolves(
     options?: { paths?: string[] },
   ]
 
-  let global = globalThis as { [SLOT]?: typeof inputs }
-  let wrapped = global[SLOT] !== undefined
-  global[SLOT] = inputs
-  if (wrapped) {
+  let global = globalThis as { [SLOT]?: { inputs: typeof inputs } }
+  if (global[SLOT] !== undefined) {
+    global[SLOT].inputs = inputs
     return
   }
+  let slot = { inputs }
+  global[SLOT] = slot
   let find = Reflect.get(Module, '_resolveFilename') as Step
   let loading = false
 
@@ -89,7 +90,7 @@ export function trackResolves(
    * @param loads - Whether the module then loads.
    */
   function report(file: string | null, search: Search, loads: boolean): void {
-    let { owns, read } = global[SLOT]!
+    let { owns, read } = slot.inputs
     let [name, parent, , options] = search
     let extensions = Object.keys(Reflect.get(Module, '_extensions') as object)
     let directories =
@@ -123,7 +124,7 @@ export function trackResolves(
         report(file, parameters, loads)
       } catch {
         if (file !== null && !loads) {
-          global[SLOT]!.read(file)
+          slot.inputs.read(file)
         }
       }
     }

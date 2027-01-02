@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { parseSync } from 'oxc-parser'
 
-import { installMutantRuntime } from '../../../core/runtime/install-mutant-runtime'
+import { createMutantRuntime } from '../../../core/runtime/create-mutant-runtime'
 import { getSyntaxFingerprint } from '../../helpers/get-syntax-fingerprint'
 import { instrumentFile } from '../../../core/instrument/instrument-file'
 import { runSwitchedProgram } from '../../helpers/run-switched-program'
@@ -1519,9 +1519,7 @@ function runCountingArrayCalls(
   code: string,
   active: string | null,
 ): { result: string; calls: number } {
-  let runtime = installMutantRuntime()
-  Reflect.deleteProperty(globalThis, '__mootant')
-  Reflect.deleteProperty(Math, Symbol.for('mootant'))
+  let runtime = createMutantRuntime()
   runtime.active = active
   let calls = 0
   let context = createContext({

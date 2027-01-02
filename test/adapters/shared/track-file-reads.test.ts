@@ -26,6 +26,13 @@ import { devNull, tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { trackFileReads } from '../../../adapters/shared/track-file-reads'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
+
+/**
+ * Whether mootant runs these tests to check itself. It would note the 160,000
+ * files of the largest copy for every mutant, which takes longer than the run.
+ */
+const CHECKS_ITSELF = Reflect.has(globalThis, '__mootant')
 
 /**
  * Directory with the files of the tests.
@@ -125,6 +132,8 @@ function withoutPrototype(callback: () => void): () => void {
 }
 
 describe('trackFileReads', () => {
+  hideOuterSlots()
+
   beforeAll(async () => {
     directory = await mkdtemp(path.join(tmpdir(), 'mootant-reads-'))
     writeFileSync(path.join(directory, 'a.json'), '{}')
@@ -877,31 +886,34 @@ describe('trackFileReads', () => {
     )
   })
 
-  it('reports every file of a copy with errorOnExist that has more of them than a call takes arguments', () => {
-    let source = path.join(directory, 'many')
-    let shared = path.join(directory, 'many-shared')
-    let names = Array.from({ length: 400 }, (_value, index) => `${index}`)
-    mkdirSync(source)
-    mkdirSync(shared)
-    for (let name of names) {
-      writeFileSync(path.join(shared, name), '')
-      symlinkSync(shared, path.join(source, name))
-    }
-    let paths = record()
+  it.skipIf(CHECKS_ITSELF)(
+    'reports every file of a copy with errorOnExist that has more of them than a call takes arguments',
+    () => {
+      let source = path.join(directory, 'many')
+      let shared = path.join(directory, 'many-shared')
+      let names = Array.from({ length: 400 }, (_value, index) => `${index}`)
+      mkdirSync(source)
+      mkdirSync(shared)
+      for (let name of names) {
+        writeFileSync(path.join(shared, name), '')
+        symlinkSync(shared, path.join(source, name))
+      }
+      let paths = record()
 
-    expect(() => {
-      cpSync(source, path.join(directory, 'a.json'), {
-        errorOnExist: true,
-        dereference: true,
-        recursive: true,
-        force: false,
-      })
-    }).toThrow('directory')
-    expect(
-      paths.read.filter(file => file.startsWith(`many${path.sep}`)),
-    ).toHaveLength(names.length + names.length ** 2)
-    expect(paths.read).toContain(path.join('a.json', '399', '399'))
-  })
+      expect(() => {
+        cpSync(source, path.join(directory, 'a.json'), {
+          errorOnExist: true,
+          dereference: true,
+          recursive: true,
+          force: false,
+        })
+      }).toThrow('directory')
+      expect(
+        paths.read.filter(file => file.startsWith(`many${path.sep}`)),
+      ).toHaveLength(names.length + names.length ** 2)
+      expect(paths.read).toContain(path.join('a.json', '399', '399'))
+    },
+  )
 
   it('reports the copies of cp once it succeeded, and none that a filter, force: false or verbatimSymlinks may make other than its source, but as read with errorOnExist', async () => {
     let source = path.join(directory, 'copied')

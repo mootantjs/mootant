@@ -6,20 +6,12 @@ import type {
   RunnerTask,
 } from 'vitest'
 
-import {
-  beforeEach,
-  afterEach,
-  afterAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { readFile, readdir, mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
-import { TestRunner, inject } from 'vitest'
 import { tmpdir } from 'node:os'
+import { inject } from 'vitest'
 import path from 'node:path'
 
 import type {
@@ -32,9 +24,12 @@ import type { BatchUnit, BatchTest } from '../../../types/adapter/batch-plan'
 import type { MutantRuntime } from '../../../types/adapter/mutant-runtime'
 import type { IsolatedUnit } from '../../../types/adapter/isolated-plan'
 
+import { installMutantRuntime } from '../../../core/runtime/install-mutant-runtime'
 import { enableCompileCache } from '../../../adapters/shared/enable-compile-cache'
+import { importVitest } from '../../../adapters/vitest/worker/import-vitest'
 import { getFileHash } from '../../../adapters/vitest/worker/get-file-hash'
 import { readOutRecords } from '../../../adapters/vitest/read-out-records'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 import Runner from '../../../adapters/vitest/runner'
 
 vi.mock(import('../../../adapters/shared/enable-compile-cache'), () => ({
@@ -46,13 +41,25 @@ vi.mock(import('../../../adapters/vitest/worker/import-vitest'), async () => {
     import('vitest'),
     import('vitest/runtime'),
   ])
+  /**
+   * Class of its own, as Vitest's may also run the tests of this file.
+   */
+  class TestRunner extends vitest.TestRunner {}
+  let { builtinEnvironments } = runtime
   return {
-    importVitest: () =>
-      Promise.resolve({
-        builtinEnvironments: runtime.builtinEnvironments,
-        TestRunner: vitest.TestRunner,
-      }),
+    importVitest: () => Promise.resolve({ builtinEnvironments, TestRunner }),
   }
+})
+
+/**
+ * Gives these tests a runtime of their own: when mootant tests itself, that of
+ * the process belongs to the run around them.
+ */
+vi.mock(import('../../../core/runtime/install-mutant-runtime'), async () => {
+  let { createMutantRuntime } =
+    await import('../../../core/runtime/create-mutant-runtime')
+  let runtime = createMutantRuntime()
+  return { installMutantRuntime: () => runtime }
 })
 
 /**
@@ -135,6 +142,8 @@ let listeners = {
 let bodies = new WeakMap<RunnerTask, Body>()
 let hooks = new WeakMap<object, FakeHooks>()
 let cleanups: (() => unknown)[] = []
+let { TestRunner } = await importVitest()
+
 let workerState = Reflect.get(globalThis, '__vitest_worker__') as {
   ctx: {
     environment: { name: string }
@@ -604,6 +613,19 @@ async function runFile(
 }
 
 /**
+ * Reads the heartbeat file of this process.
+ *
+ * @returns Last beat, its budget in whole milliseconds: it is the difference of
+ *   two times, which is no whole number once the process is some seconds old.
+ */
+function readBeat(): VitestHeartbeat {
+  let beat = JSON.parse(
+    readFileSync(path.join(directory, 'beat', `${process.pid}.json`), 'utf8'),
+  ) as VitestHeartbeat
+  return { ...beat, budget: Math.round(beat.budget) }
+}
+
+/**
  * Writes the plan of the fake test file with one batch unit.
  *
  * @param tests - Planned tests of the unit in file order.
@@ -652,17 +674,6 @@ function createVmRunner(): Runner {
 }
 
 /**
- * Reads the heartbeat file of this process.
- *
- * @returns Last beat.
- */
-function readBeat(): VitestHeartbeat {
-  return JSON.parse(
-    readFileSync(path.join(directory, 'beat', `${process.pid}.json`), 'utf8'),
-  ) as VitestHeartbeat
-}
-
-/**
  * Tells whether the heartbeat file of this process exists.
  *
  * @returns Whether the file is there.
@@ -674,13 +685,15 @@ function hasBeat(): boolean {
 /**
  * Gets the runtime the runner installed.
  *
- * @returns Mutant runtime of the process.
+ * @returns Mutant runtime of these tests.
  */
 function getRuntime(): MutantRuntime {
-  return Reflect.get(globalThis, '__mootant') as MutantRuntime
+  return installMutantRuntime()
 }
 
 describe('Runner', () => {
+  hideOuterSlots()
+
   let hash = getFileHash(FILE, '')
 
   beforeEach(async () => {
@@ -727,10 +740,6 @@ describe('Runner', () => {
         .splice(0)
         .map(project => rm(project, { recursive: true, force: true })),
     )
-  })
-
-  afterAll(() => {
-    Reflect.deleteProperty(globalThis, '__mootant')
   })
 
   it('records coverage, stray errors and flips in a dry run with beats', async () => {
@@ -1006,7 +1015,7 @@ describe('Runner', () => {
         createTest('a'),
         Object.assign(
           createTest('b', () => {
-            budgets.push(Math.round(readBeat().budget))
+            budgets.push(readBeat().budget)
           }),
           { timeout: limit },
         ),

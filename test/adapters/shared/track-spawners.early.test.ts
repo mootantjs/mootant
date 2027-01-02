@@ -3,6 +3,7 @@ import childProcess from 'node:child_process'
 import { promisify } from 'node:util'
 
 import { trackSpawners } from '../../../adapters/shared/track-spawners'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * `execFile` as Node made it, which a preload replaced before the tracking, as
@@ -14,6 +15,8 @@ childProcess.execFile = ((...parameters: Parameters<typeof original>) =>
   Reflect.apply(original, undefined, parameters)) as typeof original
 
 describe('trackSpawners', () => {
+  hideOuterSlots()
+
   it('wraps a function a preload put in place of execFile, with no promisified form of its own, and finds nothing promisified early', async () => {
     let names: string[] = []
 

@@ -177,7 +177,6 @@ export async function startVitestHost(
     }
     return (await ask(
       id => ({
-        ...(onUnitFacts !== undefined && { unitFacts: true }),
         ...(changed && { files: sent }),
         kind: 'call',
         method,

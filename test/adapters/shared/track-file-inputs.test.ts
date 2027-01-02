@@ -24,8 +24,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { trackFileInputs } from '../../../adapters/shared/track-file-inputs'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 describe('trackFileInputs', () => {
+  hideOuterSlots()
+
   let directory = ''
 
   beforeEach(async () => {
@@ -594,6 +597,43 @@ describe('trackFileInputs', () => {
     expect(tracking.owns(path.resolve('/gone/a.txt'))).toBe(true)
   })
 
+  it.each(['isAbsolute', 'resolve'] as const)(
+    'asks the operating system for the real path once code replaced path.%s, which realpathSync calls',
+    async name => {
+      let native = vi.fn(realpathSync.native)
+      let findRealPath = Object.assign(vi.fn(realpathSync), { native })
+      vi.resetModules()
+      vi.doMock(import('node:fs'), async importOriginal => ({
+        ...(await importOriginal()),
+        realpathSync: findRealPath as never,
+      }))
+      let fresh = await import('../../../adapters/shared/track-file-inputs')
+      vi.doUnmock('node:fs')
+      let tracking = fresh.trackFileInputs(accept)
+      tracking.write(file('a.txt'))
+      let before = [findRealPath.mock.calls.length, native.mock.calls.length]
+      vi.spyOn(path, name)
+      tracking.write(file('b.txt'))
+      let after = [findRealPath.mock.calls.length, native.mock.calls.length]
+      vi.restoreAllMocks()
+      tracking.stop()
+
+      expect(before).toStrictEqual([1, 0])
+      expect(after).toStrictEqual([1, 1])
+    },
+  )
+
+  it('names a changed file in the root of the file system as it is', () => {
+    let changed = vi.fn<(file: string) => void>()
+    let tracking = trackFileInputs(accept, undefined, changed)
+    tracking.change(path.resolve('/mootant.txt'))
+    tracking.stop()
+
+    expect(changed).toHaveBeenCalledExactlyOnceWith(
+      path.resolve('/mootant.txt'),
+    )
+  })
+
   it('marks a path read before the code wrote it or its directory', () => {
     mkdirSync(file('folder'))
     let tracking = trackFileInputs(accept)
@@ -634,14 +674,23 @@ describe('trackFileInputs', () => {
   })
 
   it('calls no function code replaced after this module loaded', () => {
+    let written = file('written.json')
     let tracking = trackFileInputs(accept)
-    let dirname = vi.spyOn(path, 'dirname')
-    writeFileSync(file('written.json'), '{}')
-    let calls = dirname.mock.calls.length
+    let spies = [
+      vi.spyOn(path, 'isAbsolute'),
+      vi.spyOn(path, 'normalize'),
+      vi.spyOn(path, 'basename'),
+      vi.spyOn(path, 'dirname'),
+      vi.spyOn(path, 'resolve'),
+      vi.spyOn(path, 'join'),
+    ]
+    writeFileSync(written, '{}')
+    let calls = spies.map(spy => spy.mock.calls.length)
     vi.restoreAllMocks()
     tracking.stop()
 
-    expect(calls).toBe(0)
+    expect(calls).toStrictEqual([0, 0, 0, 0, 0, 0])
+    expect(tracking.owns(written)).toBe(true)
   })
 
   it('hands a path to added when it first counts, not again and not one the code wrote, and lists what was read while it goes on', () => {

@@ -14,6 +14,7 @@ import { listFlagValues } from '../shared/list-flag-values'
 import { listSetupFiles } from '../shared/list-setup-files'
 import { NODE_FILE_FLAGS } from '../shared/node-file-flags'
 import { replaceRoot } from '../shared/replace-root'
+import { listUpward } from '../shared/list-upward'
 
 /**
  * Names of the rc files Mocha looks for in the directory it runs in.
@@ -167,20 +168,4 @@ export function getMochaCacheInputs(input: {
     files: [...files].toSorted(compareCodeUnits),
     environment: node.environment,
   }
-}
-
-/**
- * Lists a directory and every directory above it.
- *
- * @param directory - Absolute path of the directory.
- * @returns The directory first, the root of the file system last.
- */
-function listUpward(directory: string): string[] {
-  let directories = [directory]
-  let parent = path.dirname(directory)
-  while (parent !== directories.at(-1)) {
-    directories.push(parent)
-    parent = path.dirname(parent)
-  }
-  return directories
 }

@@ -14,6 +14,7 @@ import { installMutantRuntime } from '../../../../core/runtime/install-mutant-ru
 import { enableCompileCache } from '../../../../adapters/shared/enable-compile-cache'
 import { startUnit } from '../../../../adapters/shared/preload/start-unit'
 import { captureClock } from '../../../../adapters/shared/capture-clock'
+import { hideOuterSlots } from '../../../helpers/hide-outer-slots'
 
 vi.mock(
   import('../../../../adapters/shared/preload/install-module-hooks'),
@@ -96,6 +97,8 @@ async function readRecords(file: string): Promise<unknown[]> {
 }
 
 describe('startUnit', () => {
+  hideOuterSlots()
+
   afterEach(async () => {
     vi.restoreAllMocks()
     vi.clearAllMocks()

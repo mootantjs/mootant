@@ -7,6 +7,7 @@ import path from 'node:path'
 import type { NodeTestCommand } from '../../../adapters/node-test/types/node-test-command'
 
 import { listCommandFiles } from '../../../adapters/node-test/list-command-files'
+import { writePackage } from '../../helpers/write-package'
 
 /**
  * Temporary project of the current test.
@@ -64,6 +65,25 @@ describe('listCommandFiles', () => {
     [{ files: ['*.spec.js'], tool: 'borp' }, 'v20.19.0', ['d.spec.js']],
   ])('lists the files of %j on Node %s', async (command, version, files) => {
     await expect(list(command, version)).resolves.toStrictEqual(files)
+  })
+
+  it('lists what the version of borp runs when the command names no files', async () => {
+    let borp = path.join(root, 'node_modules/borp')
+    await writePackage(borp, { version: '1.0.1' })
+
+    await expect(list({ tool: 'borp' }, 'v22.12.0')).resolves.toStrictEqual([
+      'c.test.js',
+      'e.test.ts',
+    ])
+
+    await writePackage(borp, { version: '0.21.0' })
+
+    await expect(list({ tool: 'borp' }, 'v22.12.0')).rejects.toThrow(
+      'mootant cannot tell whether e.test.ts is compiled for it.',
+    )
+    await expect(
+      list({ files: ['*.test.ts'], tool: 'borp' }, 'v22.12.0'),
+    ).resolves.toStrictEqual(['e.test.ts'])
   })
 
   it('stops for a glob on Node 20', async () => {

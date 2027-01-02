@@ -5,14 +5,15 @@ import type { NodeTestCommand } from './types/node-test-command'
  * those of Node for `node`, with TypeScript extensions when types are stripped;
  * the one that tsx gives Node instead of them; `*.test` and `*.spec` files with
  * `.js` and `.ts` for better-node-test; `*.test` files for borp, with
- * TypeScript extensions as for Node. Node spells its own with braces, which
- * make 24 globs of one. Here the extensions are an extended glob, so that fewer
- * globs find the same files about twice as fast, but not after the bare name
- * `test`, as only names without magic keep their letter case on macOS and
+ * TypeScript extensions where it finds them. Node spells its own with braces,
+ * which make 24 globs of one. Here the extensions are an extended glob, so that
+ * fewer globs find the same files about twice as fast, but not after the bare
+ * name `test`, as only names without magic keep their letter case on macOS and
  * Windows.
  *
  * @param tool - Tool of the test command.
- * @param typescript - Whether the test processes can load TypeScript.
+ * @param typescript - Whether they include TypeScript files, which those of tsx
+ *   and better-node-test always do.
  * @returns Globs relative to the project root.
  */
 export function getDefaultPatterns(

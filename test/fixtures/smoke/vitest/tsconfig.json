@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "module": "preserve",
+    "target": "es2022",
+    "noEmit": true,
+    "strict": true,
+    "types": []
+  },
+  "include": ["src"]
+}

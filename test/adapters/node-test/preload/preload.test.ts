@@ -12,6 +12,7 @@ import { installModuleHooks } from '../../../../adapters/shared/preload/install-
 import { createTryTracker } from '../../../../adapters/node-test/preload/create-try-tracker'
 import { enableCompileCache } from '../../../../adapters/shared/enable-compile-cache'
 import { trackInputs } from '../../../../adapters/shared/track-inputs'
+import { hideOuterSlots } from '../../../helpers/hide-outer-slots'
 
 vi.mock(import('node:test'), () => ({ beforeEach: vi.fn() }) as never)
 
@@ -102,6 +103,8 @@ async function getRootBeforeEach(): Promise<
 }
 
 describe('preload', () => {
+  hideOuterSlots()
+
   afterEach(() => {
     vi.restoreAllMocks()
     vi.clearAllMocks()

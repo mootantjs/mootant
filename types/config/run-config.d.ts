@@ -78,8 +78,8 @@ export interface RunConfig {
    * the status `CompileError`, outside the score. Checked on every run, never
    * cached. Survivors are not checked without that `tsconfig.json`, in files it
    * leaves out or that have type errors as they are, and in Vue, Svelte and
-   * Astro files; when `typescript` is missing or has no JavaScript API, as in
-   * TypeScript 7, a warning says so. True when omitted.
+   * Astro files; when `typescript` is missing or has no stable API, as in
+   * TypeScript 7.0, a warning says so. True when omitted.
    */
   typecheck?: boolean
 

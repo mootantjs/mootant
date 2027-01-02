@@ -1179,7 +1179,7 @@ describe('startJestSession', { timeout: 60_000 }, () => {
       expect(session.diagnostics?.map(item => item.message)).toStrictEqual([
         'mootant ignores --inspect of the test command.',
         'mootant ignores --bail of the test command.',
-        "mootant runs only Jest's own runner with jest-circus, so it skips the Jest project lint.",
+        "mootant runs only Jest's own runner with jest-circus, so it skips the Jest project lint, which sets runner to lint-runner.js.",
       ])
       await expect(session.listTestFiles()).resolves.toStrictEqual([
         path.join(root, 'test/add.test.js'),

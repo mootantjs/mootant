@@ -2,7 +2,6 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import type { TypescriptApi } from '../../types/source/typescript-api'
 import type { CheckedText, TypeChecker } from './create-type-checker'
 import type { FileMutants } from '../../types/mutant/file-mutants'
 import type { MutantResult } from '../../types/run/mutant-result'
@@ -16,7 +15,6 @@ import { findStatementStarts } from '../instrument/find-statement-starts'
 import { findJsxBraceStarts } from '../instrument/find-jsx-brace-starts'
 import { getParserOptions } from '../parser/get-parser-options'
 import { findConstantPlaces } from './find-constant-places'
-import { createTypeChecker } from './create-type-checker'
 import { writeCheckedTexts } from './write-checked-texts'
 import { countStatuses } from '../run/count-statuses'
 import { loadTypescript } from './load-typescript'
@@ -67,29 +65,29 @@ interface Failure {
 
 /**
  * Checks the types of the survivors of a run in TypeScript files: with the
- * project's `typescript` (`loadTypescript`) and a language service over the
- * program of the `tsconfig.json` of the project root (`createTypeChecker`),
- * each survivor's file is checked with its mutant applied, as the tests ran it
- * and as reports show it (`writeCheckedTexts`). A survivor whose file has a
- * type error in both forms ends with `CompileError`, its `message` the first
- * error of the form reports show; a form with a syntax error tells nothing, so
- * it keeps such a survivor. Only files of the program that have no error as
- * they are, also in code that is never reached, get checked, so every error is
- * one the mutant adds, and errors in code a mutant cuts off do not count, as it
- * never runs. Survivors in other files, in component files, in the right
- * operand of a lone `>`, where the switch keeps the mutant from reading as type
- * arguments in a way no text form can, and those that put `true` or `false`
- * where TypeScript may read the code they cut off as reached
- * (`findConstantPlaces`), keep their status. Without such survivors or without
- * `tsconfig.json`, nothing is loaded; when `typescript` cannot be used, or
- * fails on a file, a `typecheck-skipped` warning tells how many survivors were
- * not checked. The check runs after the verdicts are cached, so its results
- * never are, as the declarations they depend on are not in the keys of the
- * cache. Before each file and each change it checks it gives way to other
- * tasks, such as the handling of a signal; once the signal aborted, it throws
- * the signal's reason, as the calls to the test runner do (`guardSession`). A
- * `typecheck-start` event comes before the first survivor, and a `verdicts`
- * event after the check when it found any.
+ * project's `typescript` (`loadTypescript`) and a checker of the program of the
+ * `tsconfig.json` of the project root (`TypeChecker`), each survivor's file is
+ * checked with its mutant applied, as the tests ran it and as reports show it
+ * (`writeCheckedTexts`). A survivor whose file has a type error in both forms
+ * ends with `CompileError`, its `message` the first error of the form reports
+ * show; a form with a syntax error tells nothing, so it keeps such a survivor.
+ * Only files of the program that have no error as they are, also in code that
+ * is never reached, get checked, so every error is one the mutant adds, and
+ * errors in code a mutant cuts off do not count, as it never runs. Survivors in
+ * other files, in component files, in the right operand of a lone `>`, where
+ * the switch keeps the mutant from reading as type arguments in a way no text
+ * form can, and those that put `true` or `false` where TypeScript may read the
+ * code they cut off as reached (`findConstantPlaces`), keep their status.
+ * Without such survivors or without `tsconfig.json`, nothing is loaded; when
+ * `typescript` cannot be used, or fails on a file, a `typecheck-skipped`
+ * warning tells how many survivors were not checked. The check runs after the
+ * verdicts are cached, so its results never are, as the declarations they
+ * depend on are not in the keys of the cache. Before each file and each change
+ * it checks, and after the last, it gives way to other tasks, such as the
+ * handling of a signal; once the signal aborted, it throws the signal's reason,
+ * as the calls to the test runner do (`guardSession`). A `typecheck-start`
+ * event comes before the first survivor, and a `verdicts` event after the check
+ * when it found any.
  *
  * @param result - Result of the run, with its verdicts decided.
  * @param context - Events, signal and root of the run.
@@ -127,15 +125,16 @@ export async function checkSurvivorTypes(
   let found = new Map<string, string>()
   let diagnostics: Diagnostic[] = []
   let loaded = await loadTypescript(context.root)
-  context.signal.throwIfAborted()
+  await giveWay(context.signal)
   if ('problem' in loaded) {
     diagnostics.push(describeSkip(total, loaded.problem))
   } else {
     let failure = await checkProgram(
-      loaded.typescript,
+      loaded.createChecker,
       { config, groups, found, total },
       context,
     )
+    await giveWay(context.signal)
     if (failure !== null) {
       diagnostics.push(
         describeSkip(failure.count, `TypeScript failed: ${failure.message}`),
@@ -172,6 +171,63 @@ export async function checkSurvivorTypes(
 }
 
 /**
+ * Checks the survivors of every file, one file after another, with one checker
+ * of the program of `tsconfig.json`, which it releases after them, also once
+ * the run aborted.
+ *
+ * @param createChecker - Creates the checker of a program.
+ * @param work - Configuration, survivors by file, their count, and the messages
+ *   found so far by id.
+ * @param work.config - Absolute path of `tsconfig.json`.
+ * @param work.groups - Survivors by their file.
+ * @param work.total - Count of the survivors.
+ * @param work.found - First errors of the survivors found so far, by id, which
+ *   gets those of every file.
+ * @param context - Events and signal of the run.
+ * @returns The survivors TypeScript left unchecked as it failed, or null when
+ *   it did not fail.
+ */
+async function checkProgram(
+  createChecker: (config: string) => TypeChecker,
+  work: {
+    groups: Map<FileMutants, MutantResult[]>
+    found: Map<string, string>
+    config: string
+    total: number
+  },
+  context: CheckContext,
+): Promise<Failure | null> {
+  let checker: TypeChecker
+  try {
+    checker = createChecker(work.config)
+  } catch (error) {
+    return { message: readMessage(error), count: work.total }
+  }
+  try {
+    context.report({ kind: 'typecheck-start', mutants: work.total })
+    return await [...work.groups].reduce<Promise<Failure | null>>(
+      async (previous, [file, verdicts]) => {
+        let failure = await previous
+        let left = await checkFile(
+          checker,
+          { found: work.found, verdicts, file },
+          context,
+        )
+        return left === null ? failure : (
+            {
+              message: failure?.message ?? left.message,
+              count: (failure?.count ?? 0) + left.count,
+            }
+          )
+      },
+      Promise.resolve(null),
+    )
+  } finally {
+    checker.dispose()
+  }
+}
+
+/**
  * Checks the survivors of one file, when it is in the program and has no error
  * as it is, and puts its text on disk back for the files after it. It first
  * gives way to other tasks, so files it cannot check do not hold up the
@@ -198,8 +254,7 @@ async function checkFile(
   context: CheckContext,
 ): Promise<Failure | null> {
   let { verdicts, found, file } = work
-  await nextTurn()
-  context.signal.throwIfAborted()
+  await giveWay(context.signal)
   let name: string | null = null
   let done = 0
   try {
@@ -210,8 +265,7 @@ async function checkFile(
     let readTypeError = createErrorReader(checker, name, file)
     await verdicts.reduce(async (previous, { mutant }) => {
       await previous
-      await nextTurn()
-      context.signal.throwIfAborted()
+      await giveWay(context.signal)
       let error = readTypeError(mutant)
       if (error !== null) {
         found.set(mutant.id, error)
@@ -220,69 +274,11 @@ async function checkFile(
     }, Promise.resolve())
     return null
   } catch (error) {
-    context.signal.throwIfAborted()
     return { count: verdicts.length - done, message: readMessage(error) }
   } finally {
     if (name !== null) {
       checker.restore(name)
     }
-  }
-}
-
-/**
- * Checks the survivors of every file, one file after another, with one language
- * service over the program of `tsconfig.json`, which it releases after them,
- * also once the run aborted.
- *
- * @param typescript - API of the project's `typescript`.
- * @param work - Configuration, survivors by file, their count, and the messages
- *   found so far by id.
- * @param work.config - Absolute path of `tsconfig.json`.
- * @param work.groups - Survivors by their file.
- * @param work.total - Count of the survivors.
- * @param work.found - First errors of the survivors found so far, by id, which
- *   gets those of every file.
- * @param context - Events and signal of the run.
- * @returns The survivors TypeScript left unchecked as it failed, or null when
- *   it did not fail.
- */
-async function checkProgram(
-  typescript: TypescriptApi,
-  work: {
-    groups: Map<FileMutants, MutantResult[]>
-    found: Map<string, string>
-    config: string
-    total: number
-  },
-  context: CheckContext,
-): Promise<Failure | null> {
-  let checker: TypeChecker
-  try {
-    checker = createTypeChecker(typescript, work.config)
-  } catch (error) {
-    return { message: readMessage(error), count: work.total }
-  }
-  context.report({ kind: 'typecheck-start', mutants: work.total })
-  try {
-    return await [...work.groups].reduce<Promise<Failure | null>>(
-      async (previous, [file, verdicts]) => {
-        let failure = await previous
-        let left = await checkFile(
-          checker,
-          { found: work.found, verdicts, file },
-          context,
-        )
-        return left === null ? failure : (
-            {
-              message: failure?.message ?? left.message,
-              count: (failure?.count ?? 0) + left.count,
-            }
-          )
-      },
-      Promise.resolve(null),
-    )
-  } finally {
-    checker.dispose()
   }
 }
 
@@ -348,6 +344,18 @@ function describeSkip(count: number, problem: string): Diagnostic {
 }
 
 /**
+ * Reads the message of a thrown value, without the stack of the compiler that
+ * TypeScript 7.1 and later put after it when they panic.
+ *
+ * @param error - Thrown value.
+ * @returns The first line of its message.
+ */
+function readMessage(error: unknown): string {
+  let message = error instanceof Error ? error.message : String(error)
+  return message.split('\n', 1)[0]!
+}
+
+/**
  * Reads the error a checked text adds to a file without errors.
  *
  * @param checked - Errors of the text.
@@ -359,11 +367,15 @@ function readError(checked: CheckedText): string | null {
 }
 
 /**
- * Reads the message of a thrown value.
+ * Gives way to other tasks, such as the handling of a signal, before a step
+ * that blocks this process and after the last one. Ctrl+C ends the compiler of
+ * TypeScript 7.1 and later too, a process of its own, so its failure may be the
+ * first this process sees of the signal.
  *
- * @param error - Thrown value.
- * @returns Its message.
+ * @param signal - Signal of the run.
+ * @throws The reason of the signal, once it aborted.
  */
-function readMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+async function giveWay(signal: AbortSignal): Promise<void> {
+  await nextTurn()
+  signal.throwIfAborted()
 }

@@ -164,7 +164,9 @@ export async function runDry(
       finish.execError === null &&
       outcome.records.every(record => record.kind !== 'load')
     ) {
-      unfollowed.push(getDisplayPath(file, root))
+      unfollowed.push(
+        `${getDisplayPath(file, root)} with testRunner ${getDisplayPath(project.config.testRunner, root)}`,
+      )
     }
     if (
       allFailed ||
@@ -341,7 +343,7 @@ async function runAttempt(
  *
  * @param rejected - First line of the error of each file, by absolute path.
  * @param unfollowed - Display paths of the test files that ran without a `load`
- *   record.
+ *   record, each with its test framework.
  * @param root - Real path of the project root.
  * @throws {Error} With one line per rejected file, sorted, or naming the first
  *   test file that ran that way.
@@ -368,7 +370,7 @@ function throwOnRefusals(
   let [first] = [...unfollowed].toSorted(compareCodeUnits)
   if (first !== undefined) {
     throw new Error(
-      `Jest ran ${first} with no test framework mootant can follow; jest-circus is required.`,
+      `Jest ran ${first}, a test framework mootant cannot follow; jest-circus is required.`,
     )
   }
 }

@@ -4,6 +4,7 @@ import { promisify } from 'node:util'
 
 import { trackEnvironment } from '../../../adapters/shared/track-environment'
 import { trackSpawners } from '../../../adapters/shared/track-spawners'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * Promisified functions made before the tracking is installed, as a custom test
@@ -18,6 +19,8 @@ let early = {
 }
 
 describe('trackEnvironment', () => {
+  hideOuterSlots()
+
   it('wraps a function that names itself as its promisified form once', async () => {
     expect(Reflect.get(early.execFile, promisify.custom)).toBe(early.execFile)
     expect(Reflect.get(early.exec, promisify.custom)).toBe(early.exec)

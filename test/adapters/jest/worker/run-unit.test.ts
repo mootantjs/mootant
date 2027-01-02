@@ -18,6 +18,7 @@ import { createWorkerChannel } from '../../../../adapters/jest/worker/create-wor
 import { createTestRuntime } from '../../../helpers/create-test-runtime'
 import { readOutFile } from '../../../../adapters/shared/read-out-file'
 import { runUnit } from '../../../../adapters/jest/worker/run-unit'
+import { hideOuterSlots } from '../../../helpers/hide-outer-slots'
 
 /**
  * What happened in a fake `TestRunner`.
@@ -311,6 +312,8 @@ function givesNoTests(runner: Parameters<RunnerScript>[0]): void {
 }
 
 describe('runUnit', () => {
+  hideOuterSlots()
+
   beforeEach(async () => {
     directory = await realpath(
       await mkdtemp(path.join(tmpdir(), 'mootant-unit-')),

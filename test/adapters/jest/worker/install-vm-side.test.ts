@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { describe, expect, it, vi } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import { promisify } from 'node:util'
 
@@ -8,7 +8,7 @@ import type { JestRecord } from '../../../../adapters/jest/types/jest-record'
 import type { JestUnit } from '../../../../adapters/jest/types/jest-unit'
 import type { VmSide } from '../../../../adapters/jest/types/vm-side'
 
-import { installMutantRuntime } from '../../../../core/runtime/install-mutant-runtime'
+import { createMutantRuntime } from '../../../../core/runtime/create-mutant-runtime'
 import { installVmSide } from '../../../../adapters/jest/worker/install-vm-side'
 import { isHitLimitError } from '../../../../core/runtime/is-hit-limit-error'
 import { LISTED_NAMES } from '../../../../adapters/shared/listed-names'
@@ -84,7 +84,7 @@ function install(options: { target?: FakeTarget } & Partial<JestUnit> = {}): {
 } {
   let { target = createTarget(), ...unit } = options
   let { written, channel } = createChannel(unit)
-  installVmSide({ install: installMutantRuntime, channel, target })
+  installVmSide({ install: createMutantRuntime, channel, target })
   return { side: channel.vm!, written, channel, target }
 }
 
@@ -123,11 +123,6 @@ function callTimer(
 }
 
 describe('installVmSide', () => {
-  afterEach(() => {
-    Reflect.deleteProperty(globalThis, '__mootant')
-    Reflect.deleteProperty(Math, Symbol.for('mootant'))
-  })
-
   it('redefines the runtime on the target as not enumerable', () => {
     let { target, side } = install()
 
@@ -158,7 +153,7 @@ describe('installVmSide', () => {
     })
 
     expect(() => {
-      installVmSide({ install: installMutantRuntime, channel, target })
+      installVmSide({ install: createMutantRuntime, channel, target })
     }).toThrow('late')
     expect(channel.vm).toBeNull()
   })

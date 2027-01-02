@@ -48,11 +48,6 @@ export interface HostCall {
   files?: readonly SwitchedFile[]
 
   /**
-   * Whether the call of `runIsolated` or `runBatch` has an `onUnitFacts`.
-   */
-  unitFacts?: boolean
-
-  /**
    * Method to call.
    */
   method: HostMethod
@@ -75,7 +70,7 @@ export interface HostCall {
 
 /**
  * Final facts of a unit of a running isolated or batch run, for its
- * `onUnitFacts`.
+ * `onUnitFacts` if it has one.
  */
 export interface HostUnitFacts {
   /**

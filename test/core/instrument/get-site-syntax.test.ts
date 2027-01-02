@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { compile } from '@vue/compiler-dom'
 import { runInThisContext } from 'node:vm'
 
@@ -19,8 +19,8 @@ function check(template: boolean, id: string): string {
 
 describe('getSiteSyntax', () => {
   afterEach(() => {
-    Reflect.deleteProperty(globalThis, '__mootant')
     Reflect.deleteProperty(Math, Symbol.for('mootant'))
+    vi.unstubAllGlobals()
   })
 
   it('reads the runtime global in script code with ids as JSON strings', () => {
@@ -36,12 +36,16 @@ describe('getSiteSyntax', () => {
   it.each([false, true])(
     'is undefined without a runtime and reaches an installed one, template: %s',
     template => {
-      expect(runInThisContext(check(template, 'a'))).toBeUndefined()
+      let text = check(template, 'a')
+      vi.stubGlobal('__mootant', undefined)
+      Reflect.deleteProperty(Math, Symbol.for('mootant'))
+
+      expect(runInThisContext(text)).toBeUndefined()
 
       let runtime = installMutantRuntime()
       runtime.active = 'a'
 
-      expect(runInThisContext(check(template, 'a'))).toBe(true)
+      expect(runInThisContext(text)).toBe(true)
     },
   )
 

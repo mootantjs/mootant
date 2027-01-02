@@ -73,7 +73,7 @@ export async function startVitestSession(
     throw new Error(
       detection.version === null ?
         `Vitest is not installed in ${root}.`
-      : `mootant runs Vitest 5, but ${root} has Vitest ${detection.version}.`,
+      : `mootant runs Vitest 5, but ${root} has Vitest ${detection.version}. See https://mootant.org/guide/compatibility#vitest for supported versions.`,
     )
   }
   let runnerPath = getRunnerPath()

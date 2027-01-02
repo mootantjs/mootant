@@ -19,6 +19,7 @@ import { readNodeRuntime } from '../../../adapters/shared/read-node-runtime'
 import { getSpareLimit } from '../../../adapters/shared/get-spare-limit'
 import { runIsolated } from '../../../adapters/node-test/run-isolated'
 import { runDry } from '../../../adapters/node-test/run-dry'
+import { writePackage } from '../../helpers/write-package'
 
 vi.mock(import('../../../adapters/shared/read-node-runtime'), () => ({
   readNodeRuntime: vi.fn(),
@@ -635,6 +636,24 @@ describe('startNodeTestSession', () => {
         tests.map(file => path.join(root, file)),
       )
       expect(inputs.files).toContain(path.join(root, '.npmrc'))
+    },
+  )
+
+  it.each([
+    ['borp', 1],
+    ['node --test', 0],
+  ])(
+    'lets the cache depend on the manifest of borp when the command is %s',
+    async (test, count) => {
+      let context = await createProject({ scripts: { test } }, ['a.test.js'])
+      let borp = path.join(root, 'node_modules/borp')
+      await writePackage(borp, { version: '1.0.0' })
+      mockRuntime('v26.11.1', true)
+
+      let session = await startNodeTestSession(context, {})
+      let { files } = await session.cacheInputs!()
+
+      expect(files.filter(file => file.startsWith(borp))).toHaveLength(count)
     },
   )
 

@@ -84,7 +84,10 @@ describe('serveVitestHost', () => {
     host.emit('message', request)
     await setImmediate()
     return host.messages.find(
-      message => 'id' in message && message.id === request.id,
+      message =>
+        message.kind !== 'unit-facts' &&
+        'id' in message &&
+        message.id === request.id,
     )
   }
 
@@ -155,7 +158,7 @@ describe('serveVitestHost', () => {
       paths: read,
       id: 2,
     })
-    expect(session.dryRun).toHaveBeenCalledWith('request')
+    expect(session.dryRun).toHaveBeenCalledWith('request', expect.any(Function))
     expect(context.files).toBe(files)
     await expect(
       ask({ method: 'runIsolated', kind: 'call', id: 3 }),
@@ -176,12 +179,11 @@ describe('serveVitestHost', () => {
     expect(host.disconnect).not.toHaveBeenCalled()
   })
 
-  it('sends the facts of the units of an isolated run before its result when they are wanted, with their lists written', async () => {
+  it('sends the facts of each unit of an isolated run before its result, with their lists written, which may be too long for one message', async () => {
     await ask(START)
     await ask({
       method: 'runIsolated',
       value: { units: [] },
-      unitFacts: true,
       kind: 'call',
       id: 2,
     })
@@ -209,12 +211,11 @@ describe('serveVitestHost', () => {
     ])
   })
 
-  it('sends the facts of the units of a batch run before its result when they are wanted, with their lists written', async () => {
+  it('sends the facts of each unit of a batch run before its result, with their lists written', async () => {
     await ask(START)
     await ask({
       value: { units: [] },
       method: 'runBatch',
-      unitFacts: true,
       kind: 'call',
       id: 2,
     })

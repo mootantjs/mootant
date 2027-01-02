@@ -112,10 +112,12 @@ export function serveVitestHost(): void {
   async function call(
     request: HostCall,
   ): Promise<Pick<HostAnswer, 'paths' | 'value'>> {
-    let { unitFacts, method, files, value, id } = request
+    let { method, files, value, id } = request
     context.files = files ?? context.files
     /**
-     * Sends the facts of a unit.
+     * Sends the facts of a unit as it ends, also when nobody takes them: its
+     * lists of files cross with them, and those of all units in the one answer
+     * may be longer than a string of Node.js can be.
      *
      * @param facts - Facts of an isolated unit, or the part of the result of a
      *   batch run that tells of a unit.
@@ -131,9 +133,7 @@ export function serveVitestHost(): void {
         id,
       })
     }
-    let result = await (unitFacts === true ?
-      session[method]!(value as never, sendFacts)
-    : session[method]!(value as never))
+    let result = await session[method]!(value as never, sendFacts)
     return (
         method === 'dryRun' || method === 'runIsolated' || method === 'runBatch'
       ) ?

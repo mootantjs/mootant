@@ -10,6 +10,7 @@ import type { EnvironmentProxyState } from '../../../adapters/shared/types/envir
 
 import { createEnvironmentProxy } from '../../../adapters/shared/create-environment-proxy'
 import { trackSpawners } from '../../../adapters/shared/track-spawners'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * Puts a tracking proxy of the variables in place of `process.env` while a
@@ -51,10 +52,23 @@ function createState(names: string[]): EnvironmentProxyState {
   }
 }
 
+/**
+ * Forgets the variables that a test set for the process's own use, which the
+ * wrappers would go on to read in every test after it.
+ */
+function forgetOwnVariables(): void {
+  let slot = Reflect.get(globalThis, Symbol.for('mootant.spawners')) as
+    { kept: Map<string, unknown> } | undefined
+  slot?.kept.clear()
+}
+
 describe('trackSpawners', () => {
+  hideOuterSlots()
+
   afterEach(() => {
     /* Cspell:disable-next-line */
     vi.unstubAllEnvs()
+    forgetOwnVariables()
   })
 
   it('reports * when a child gets the variables of the process, as Node gives them for any falsy env, and nothing when it gets its own', async () => {

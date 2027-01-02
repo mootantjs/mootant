@@ -3,6 +3,7 @@ import childProcess from 'node:child_process'
 import { promisify } from 'node:util'
 
 import { trackSpawners } from '../../../adapters/shared/track-spawners'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * Promisified functions made before the tracking is installed, which leave the
@@ -14,6 +15,8 @@ let marked = [
 ]
 
 describe('trackSpawners', () => {
+  hideOuterSlots()
+
   afterEach(() => {
     vi.restoreAllMocks()
   })

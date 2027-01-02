@@ -7,19 +7,16 @@ import type { FileAccessReceiver } from './track-file-reads'
 import { trackFileReads } from './track-file-reads'
 
 /**
- * `path.dirname` as this module loads, since code it watches may replace it.
+ * Functions of `node:path` as this module loads, since code it watches may
+ * replace them, and its separator.
  */
-let getDirectory = path.dirname
-
-/**
- * `path.basename` as this module loads.
- */
-let getName = path.basename
-
-/**
- * `path.join` as this module loads.
- */
-let joinPaths = path.join
+let {
+  dirname: getDirectory,
+  resolve: resolvePath,
+  basename: getName,
+  isAbsolute,
+  sep,
+} = path
 
 /**
  * `fs.realpathSync` as this module loads, which reports nothing.
@@ -128,22 +125,32 @@ export function trackFileInputs(
 /**
  * Finds the path a file has through the real path of the nearest directory
  * above it that exists, since a write may name the file before it or its
- * directory does.
+ * directory does. The real path is the one `require` gives a module, but Node
+ * calls `path.resolve` and, from Node 26 on, `path.isAbsolute` to find it. So
+ * once code replaced one of them, as a test's `vi.spyOn(path, 'resolve')` does,
+ * it is the one of the operating system, which differs only in how it spells
+ * some directories, such as those with a short name on Windows. Nor is
+ * `path.join` of use here, as it calls `path.normalize`.
  *
  * @param file - Absolute path.
  * @returns The path, or the given one when no directory above it exists.
  */
 function getCanonicalPath(file: string): string {
+  let findRealPath =
+    path.resolve === resolvePath && path.isAbsolute === isAbsolute ?
+      getRealPath
+    : getRealPath.native
   let directory = getDirectory(file)
   let rest = getName(file)
   for (;;) {
     try {
-      return joinPaths(getRealPath(directory), rest)
+      let real = findRealPath(directory)
+      return `${real}${real.endsWith(sep) ? '' : sep}${rest}`
     } catch {}
     if (directory === getDirectory(directory)) {
       return file
     }
-    rest = joinPaths(getName(directory), rest)
+    rest = `${getName(directory)}${sep}${rest}`
     directory = getDirectory(directory)
   }
 }

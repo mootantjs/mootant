@@ -85,6 +85,10 @@ describe('listJestProjects', () => {
     ).toStrictEqual(['unit-1', 'unit', 'unit-2', 'unit-3'])
   })
 
+  it('runs a project with another test framework, which may wrap jest-circus', () => {
+    expect(listNames([{ testRunner: '/p/framework.js' }])).toStrictEqual([''])
+  })
+
   it('reads Windows paths', () => {
     expect(
       listNames([
@@ -97,7 +101,7 @@ describe('listJestProjects', () => {
     ).toStrictEqual([''])
   })
 
-  it('skips other runners and jest-jasmine2 with a warning naming the project', () => {
+  it('skips other runners and jest-jasmine2 with a warning naming the project and its settings', () => {
     let kept = createConfig({})
     let { diagnostics, projects } = listJestProjects({
       config: {
@@ -111,7 +115,10 @@ describe('listJestProjects', () => {
             testRunner: '/p/node_modules/jest-jasmine2/build/index.js',
             rootDir: '/p/old',
           }),
-          createConfig({ runner: '/p/my-jest-runner/build/index.js' }),
+          createConfig({
+            testRunner: '/p/node_modules/jest-jasmine2/build/index.js',
+            runner: '/p/my-jest-runner/build/index.js',
+          }),
         ],
         globalConfig: {
           detectOpenHandles: false,
@@ -124,8 +131,12 @@ describe('listJestProjects', () => {
 
     expect(projects).toStrictEqual([{ config: kept, name: '' }])
     expect(diagnostics).toStrictEqual(
-      ['lint', '/p/old', '/p'].map(name => ({
-        message: `mootant runs only Jest's own runner with jest-circus, so it skips the Jest project ${name}.`,
+      [
+        'lint, which sets runner to node_modules/jest-runner-eslint/build/index.js',
+        '/p/old, which sets testRunner to node_modules/jest-jasmine2/build/index.js',
+        '/p, which sets runner to my-jest-runner/build/index.js and testRunner to node_modules/jest-jasmine2/build/index.js',
+      ].map(skipped => ({
+        message: `mootant runs only Jest's own runner with jest-circus, so it skips the Jest project ${skipped}.`,
         code: 'config-overridden',
         severity: 'warning',
         column: null,
@@ -135,9 +146,45 @@ describe('listJestProjects', () => {
     )
   })
 
-  it('refuses a configuration with no project left', () => {
-    expect(() => listNames([{ runner: '/p/lint.js' }])).toThrow(
-      "mootant runs only Jest's own runner with jest-circus, and no Jest project in /p uses them; set them in the Jest configuration.",
-    )
-  })
+  it.each<[string, string, Partial<JestProjectConfig>[]]>([
+    ['a runner', 'runner to lint.js', [{ runner: '/p/lint.js' }]],
+    [
+      'jest-jasmine2',
+      'testRunner to node_modules/jest-jasmine2/build/index.js',
+      [{ testRunner: '/p/node_modules/jest-jasmine2/build/index.js' }],
+    ],
+    [
+      'both',
+      'runner to ../node_modules/jest-light-runner/src/index.js and testRunner to node_modules/jest-jasmine2/build/index.js',
+      [
+        {
+          testRunner: '/p/node_modules/jest-jasmine2/build/index.js',
+          runner: '/node_modules/jest-light-runner/src/index.js',
+        },
+      ],
+    ],
+    [
+      'any test framework beside a runner',
+      'runner to lint.js and testRunner to framework.js',
+      [{ testRunner: '/p/framework.js', runner: '/p/lint.js' }],
+    ],
+    [
+      'each setting of several projects once',
+      'runner to lint.js and testRunner to node_modules/jest-jasmine2/build/index.js',
+      [
+        { runner: '/p/lint.js' },
+        { testRunner: '/p/node_modules/jest-jasmine2/build/index.js' },
+        { runner: '/p/lint.js' },
+      ],
+    ],
+  ])(
+    'refuses a configuration with no project left, naming %s',
+    (_name, settings, configs) => {
+      expect(() => listNames(configs)).toThrow(
+        new Error(
+          `mootant runs only Jest's own runner with jest-circus, but the Jest configuration sets ${settings}; set jestAdapter({ command }) to run Jest with a configuration that does not.`,
+        ),
+      )
+    },
+  )
 })

@@ -10,6 +10,7 @@ import type { MutantRuntime } from '../../../../types/adapter/mutant-runtime'
 import type { BunUnit } from '../../../../adapters/bun/types/bun-unit'
 
 import { printReachedMarker } from '../../../../adapters/bun/preload/print-reached-marker'
+import { installMutantRuntime } from '../../../../core/runtime/install-mutant-runtime'
 import { trackBunReads } from '../../../../adapters/bun/preload/track-bun-reads'
 import { startBunUnit } from '../../../../adapters/bun/preload/start-bun-unit'
 import { wrapSpawners } from '../../../../adapters/bun/preload/wrap-spawners'
@@ -42,6 +43,16 @@ vi.mock(import('../../../../adapters/shared/track-inputs'), () => ({
     read: () => {},
   })),
 }))
+
+/**
+ * Gives these tests a runtime of their own: when mootant tests itself, that of
+ * the process belongs to the run around them.
+ */
+vi.mock(import('../../../../core/runtime/install-mutant-runtime'), async () => {
+  let { createMutantRuntime } =
+    await import('../../../../core/runtime/create-mutant-runtime')
+  return { installMutantRuntime: vi.fn(createMutantRuntime) }
+})
 
 vi.mock(import('../../../../adapters/bun/preload/wrap-spawners'), () => ({
   wrapSpawners: vi.fn<typeof wrapSpawners>(),
@@ -207,10 +218,11 @@ function endProcess(code: number): void {
 /**
  * Gives the mutant runtime that the unit installed.
  *
- * @returns The runtime of the process.
+ * @returns The runtime of the unit, not of the process.
  */
 function getRuntime(): MutantRuntime {
-  return Reflect.get(globalThis, '__mootant') as MutantRuntime
+  return vi.mocked(installMutantRuntime).mock.results.at(-1)!
+    .value as MutantRuntime
 }
 
 describe('startBunUnit', () => {
@@ -230,8 +242,6 @@ describe('startBunUnit', () => {
     /* Cspell:disable-next-line */
     vi.unstubAllEnvs()
     Reflect.deleteProperty(globalThis, Symbol.for('mootant.served'))
-    Reflect.deleteProperty(Math, Symbol.for('mootant'))
-    Reflect.deleteProperty(globalThis, '__mootant')
     await rm(directory, { recursive: true, force: true })
   })
 

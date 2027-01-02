@@ -3,6 +3,7 @@ import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import type { TypeChecker } from '../../../core/typecheck/create-type-checker'
 import type { FileMutants } from '../../../types/mutant/file-mutants'
 import type { MutantResult } from '../../../types/run/mutant-result'
 import type { RunResult } from '../../../types/run/run-result'
@@ -10,20 +11,11 @@ import type { RunEvent } from '../../../types/run/run-event'
 import type { Mutant } from '../../../types/mutant/mutant'
 
 import { checkSurvivorTypes } from '../../../core/typecheck/check-survivor-types'
-import { createTypeChecker } from '../../../core/typecheck/create-type-checker'
 import { loadTypescript } from '../../../core/typecheck/load-typescript'
-import { locatePackage } from '../../../core/files/locate-package'
+import { locateTypescript } from '../../helpers/locate-typescript'
 import { createRunResult } from '../../helpers/create-run-result'
 import { writePackage } from '../../helpers/write-package'
 import { createMutant } from '../../helpers/create-mutant'
-
-vi.mock(
-  import('../../../core/typecheck/create-type-checker'),
-  async importOriginal => {
-    let actual = await importOriginal()
-    return { createTypeChecker: vi.fn(actual.createTypeChecker) }
-  },
-)
 
 vi.mock(
   import('../../../core/typecheck/load-typescript'),
@@ -222,33 +214,25 @@ function createResult(
 }
 
 /**
- * Wraps the checker the next type check creates, to count its checks and
- * releases.
+ * Replaces methods of the checker the next type check creates.
  *
- * @returns Spies of `check` and `dispose`.
+ * @param getMethods - Gives the new methods from the checker.
  */
-function spyOnChecker(): {
-  dispose: ReturnType<typeof vi.fn>
-  texts: ReturnType<typeof vi.fn>
-} {
-  let actual = vi.mocked(createTypeChecker).getMockImplementation()!
-  let dispose = vi.fn()
-  let texts = vi.fn()
-  vi.mocked(createTypeChecker).mockImplementationOnce((typescript, config) => {
-    let checker = actual(typescript, config)
-    return {
-      ...checker,
-      check: (name, text) => {
-        texts(text)
-        return checker.check(name, text)
-      },
-      dispose: () => {
-        dispose()
-        checker.dispose()
-      },
-    }
+function replaceMethods(
+  getMethods: (checker: TypeChecker) => Partial<TypeChecker>,
+): void {
+  let actual = vi.mocked(loadTypescript).getMockImplementation()!
+  vi.mocked(loadTypescript).mockImplementationOnce(async root => {
+    let loaded = await actual(root)
+    return 'problem' in loaded ? loaded : (
+        {
+          createChecker: config => {
+            let checker = loaded.createChecker(config)
+            return { ...checker, ...getMethods(checker) }
+          },
+        }
+      )
   })
-  return { dispose, texts }
 }
 
 /**
@@ -272,6 +256,31 @@ async function check(
     root: result.root,
   })
   return { checked, events }
+}
+
+/**
+ * Counts the checks and the releases of the checker the next type check
+ * creates.
+ *
+ * @returns Spies of `check` and `dispose`.
+ */
+function spyOnChecker(): {
+  dispose: ReturnType<typeof vi.fn>
+  texts: ReturnType<typeof vi.fn>
+} {
+  let dispose = vi.fn()
+  let texts = vi.fn()
+  replaceMethods(checker => ({
+    check: (name, text) => {
+      texts(text)
+      return checker.check(name, text)
+    },
+    dispose: () => {
+      dispose()
+      checker.dispose()
+    },
+  }))
+  return { dispose, texts }
 }
 
 /**
@@ -308,6 +317,20 @@ function readVerdicts(result: RunResult): Record<string, string> {
   )
 }
 
+/**
+ * Creates a call that fails as one to a compiler that Ctrl+C ended: as the call
+ * blocks this process, the run gets the signal only after it failed.
+ *
+ * @param interrupt - Aborts the run.
+ * @returns Call that throws, with the run aborted in the next turn.
+ */
+function createInterruptedCall(interrupt: () => void): () => never {
+  return () => {
+    setImmediate(interrupt)
+    throw new Error('Unexpected EOF.')
+  }
+}
+
 describe('checkSurvivorTypes', () => {
   beforeAll(async () => {
     directory = await realpath(
@@ -317,7 +340,7 @@ describe('checkSurvivorTypes', () => {
     await writePackage(project, { private: true }, FILES)
     await mkdir(path.join(project, 'node_modules'))
     await symlink(
-      locatePackage('typescript', process.cwd())!,
+      locateTypescript(),
       path.join(project, 'node_modules/typescript'),
     )
   })
@@ -626,23 +649,16 @@ describe('checkSurvivorTypes', () => {
   })
 
   it('flags only a mutant whose text reports show does not type-check either', async () => {
-    let actual = vi.mocked(createTypeChecker).getMockImplementation()!
-    vi.mocked(createTypeChecker).mockImplementationOnce(
-      (typescript, config) => {
-        let checker = actual(typescript, config)
-        return {
-          ...checker,
-          check: (name, text) =>
-            text.includes('(coupon.code)') ?
-              {
-                reached: ['TS2000: Only in parentheses.'],
-                errors: ['TS2000: Only in parentheses.'],
-                parsed: true,
-              }
-            : checker.check(name, text),
-        }
-      },
-    )
+    replaceMethods(checker => ({
+      check: (name, text) =>
+        text.includes('(coupon.code)') ?
+          {
+            reached: ['TS2000: Only in parentheses.'],
+            errors: ['TS2000: Only in parentheses.'],
+            parsed: true,
+          }
+        : checker.check(name, text),
+    }))
     let result = createResult(project, [
       [
         replace('src/coupon.ts', 'coupon?.code', {
@@ -658,22 +674,16 @@ describe('checkSurvivorTypes', () => {
       chain: "CompileError TS18048: 'coupon' is possibly 'undefined'.",
     })
 
-    vi.mocked(createTypeChecker).mockImplementationOnce(
-      (typescript, config) => {
-        let checker = actual(typescript, config)
-        return {
-          ...checker,
-          check: (_, text) =>
-            text.includes('(coupon.code)') ?
-              {
-                reached: ['TS2000: Only in parentheses.'],
-                errors: ['TS2000: Only in parentheses.'],
-                parsed: true,
-              }
-            : { parsed: true, reached: [], errors: [] },
-        }
-      },
-    )
+    replaceMethods(() => ({
+      check: (_, text) =>
+        text.includes('(coupon.code)') ?
+          {
+            reached: ['TS2000: Only in parentheses.'],
+            errors: ['TS2000: Only in parentheses.'],
+            parsed: true,
+          }
+        : { parsed: true, reached: [], errors: [] },
+    }))
 
     let again = await check(result)
 
@@ -719,7 +729,6 @@ describe('checkSurvivorTypes', () => {
 
   it('throws the reason of a signal that aborted before the check, without loading TypeScript', async () => {
     let signal = AbortSignal.abort()
-    vi.mocked(createTypeChecker).mockClear()
     vi.mocked(loadTypescript).mockClear()
     let result = createResult(project, [
       [
@@ -733,7 +742,6 @@ describe('checkSurvivorTypes', () => {
 
     await expect(check(result, signal)).rejects.toBe(signal.reason)
     expect(loadTypescript).not.toHaveBeenCalled()
-    expect(createTypeChecker).not.toHaveBeenCalled()
   })
 
   it('throws the reason of a signal that aborted while TypeScript loaded', async () => {
@@ -756,7 +764,7 @@ describe('checkSurvivorTypes', () => {
     await expect(check(result, controller.signal)).rejects.toBe(reason)
   })
 
-  it('throws the reason of the signal before the next file once the run is aborted, and releases the language service', async () => {
+  it('throws the reason of the signal before the next file once the run is aborted, and releases the checker', async () => {
     let { dispose, texts } = spyOnChecker()
     let reason = new Error('Interrupted.')
     let controller = new AbortController()
@@ -779,6 +787,33 @@ describe('checkSurvivorTypes', () => {
         root: project,
       }),
     ).rejects.toBe(reason)
+    expect(texts).not.toHaveBeenCalled()
+    expect(dispose).toHaveBeenCalledExactlyOnceWith()
+  })
+
+  it('releases the checker when the listener of the run throws', async () => {
+    let { dispose, texts } = spyOnChecker()
+    let failure = new Error('No progress.')
+    let controller = new AbortController()
+    let result = createResult(project, [
+      [
+        replace('src/one.ts', 'return 1', {
+          replacement: '',
+          kind: 'block',
+          id: 'block',
+        }),
+      ],
+    ])
+
+    await expect(
+      checkSurvivorTypes(result, {
+        report: () => {
+          throw failure
+        },
+        signal: controller.signal,
+        root: project,
+      }),
+    ).rejects.toBe(failure)
     expect(texts).not.toHaveBeenCalled()
     expect(dispose).toHaveBeenCalledExactlyOnceWith()
   })
@@ -832,6 +867,74 @@ describe('checkSurvivorTypes', () => {
     expect(dispose).toHaveBeenCalledExactlyOnceWith()
   })
 
+  it('throws the reason of a signal that arrives during the last check', async () => {
+    let { dispose, texts } = spyOnChecker()
+    let reason = new Error('Interrupted.')
+    let controller = new AbortController()
+    texts.mockReturnValueOnce(null).mockImplementationOnce(() => {
+      setImmediate(() => {
+        controller.abort(reason)
+      })
+    })
+    let result = createResult(project, [
+      [
+        replace('src/one.ts', 'return 1', {
+          replacement: '',
+          kind: 'block',
+          id: 'block',
+        }),
+      ],
+    ])
+
+    await expect(check(result, controller.signal)).rejects.toBe(reason)
+    expect(dispose).toHaveBeenCalledExactlyOnceWith()
+  })
+
+  it('throws the reason of a signal that ended the compiler before it read the program', async () => {
+    let reason = new Error('Interrupted.')
+    let controller = new AbortController()
+    vi.mocked(loadTypescript).mockResolvedValueOnce({
+      createChecker: createInterruptedCall(() => {
+        controller.abort(reason)
+      }),
+    })
+    let result = createResult(project, [
+      [
+        replace('src/one.ts', 'return 1', {
+          replacement: '',
+          kind: 'block',
+          id: 'block',
+        }),
+      ],
+    ])
+
+    await expect(check(result, controller.signal)).rejects.toBe(reason)
+  })
+
+  it.each(['find', 'check'])(
+    'throws the reason of a signal that ended the compiler in %s',
+    async method => {
+      let reason = new Error('Interrupted.')
+      let controller = new AbortController()
+      replaceMethods(() => ({
+        [method]: createInterruptedCall(() => {
+          controller.abort(reason)
+        }),
+      }))
+      let result = createResult(project, [
+        [
+          replace('src/one.ts', 'return 1', {
+            replacement: '',
+            kind: 'block',
+            id: 'block',
+          }),
+        ],
+      ])
+
+      await expect(check(result, controller.signal)).rejects.toBe(reason)
+    },
+  )
+
   it('warns when the project has no typescript', async () => {
     let root = path.join(directory, 'no-typescript')
     await writePackage(root, { private: true }, { 'tsconfig.json': '{}' })
@@ -882,7 +985,7 @@ describe('checkSurvivorTypes', () => {
     )
     await mkdir(path.join(root, 'node_modules'))
     await symlink(
-      locatePackage('typescript', process.cwd())!,
+      locateTypescript(),
       path.join(root, 'node_modules/typescript'),
     )
     let result = createResult(root, [
@@ -907,22 +1010,15 @@ describe('checkSurvivorTypes', () => {
   })
 
   it('warns when TypeScript fails, with the survivors it left', async () => {
-    let actual = vi.mocked(createTypeChecker).getMockImplementation()!
-    vi.mocked(createTypeChecker).mockImplementationOnce(
-      (typescript, config) => {
-        let checker = actual(typescript, config)
-        return {
-          ...checker,
-          check: (name, text) => {
-            if (text.includes('[1]')) {
-              // eslint-disable-next-line typescript/only-throw-error -- a thrown value that is not an error is read too
-              throw 'crashed'
-            }
-            return checker.check(name, text)
-          },
+    replaceMethods(checker => ({
+      check: (name, text) => {
+        if (text.includes('[1]')) {
+          // eslint-disable-next-line typescript/only-throw-error -- a thrown value that is not an error is read too
+          throw 'crashed'
         }
+        return checker.check(name, text)
       },
-    )
+    }))
     let result = createResult(project, [
       [
         replace('src/one.ts', 'return 1', {
@@ -964,15 +1060,11 @@ describe('checkSurvivorTypes', () => {
   it.each(['find', 'check'] as const)(
     'counts the survivors of every file TypeScript failed on in %s',
     async method => {
-      let actual = vi.mocked(createTypeChecker).getMockImplementation()!
-      vi.mocked(createTypeChecker).mockImplementationOnce(
-        (typescript, config) => ({
-          ...actual(typescript, config),
-          [method]: () => {
-            throw new Error('Out of memory.')
-          },
-        }),
-      )
+      replaceMethods(() => ({
+        [method]: () => {
+          throw new Error('Out of memory.\n\ngoroutine 1 [running]:')
+        },
+      }))
       let result = createResult(project, [
         [
           replace('src/one.ts', 'return 1', {

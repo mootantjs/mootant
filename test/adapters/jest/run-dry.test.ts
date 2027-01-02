@@ -269,6 +269,19 @@ function createDeath(fields: Partial<UnitOutcome> = {}): UnitOutcome {
 }
 
 /**
+ * Builds a project.
+ *
+ * @param name - Name of the project; its id starts with `id-`.
+ * @returns A project with that name and id, and a test framework of its own.
+ */
+function createProject(name: string): JestProject {
+  return {
+    config: { testRunner: '/p/framework.js', id: `id-${name}` },
+    name,
+  } as JestProject
+}
+
+/**
  * Builds the outcome of a worker that ran out of memory.
  *
  * @param cap - Heap limit of the worker.
@@ -276,16 +289,6 @@ function createDeath(fields: Partial<UnitOutcome> = {}): UnitOutcome {
  */
 function createOutOfMemory(cap: number): UnitOutcome {
   return createDeath({ signal: 'SIGABRT', outOfMemory: cap, code: null })
-}
-
-/**
- * Builds a project.
- *
- * @param name - Name of the project; its id starts with `id-`.
- * @returns A project with that name and id.
- */
-function createProject(name: string): JestProject {
-  return { config: { id: `id-${name}` }, name } as JestProject
 }
 
 /**
@@ -1251,7 +1254,7 @@ describe('runDry', () => {
       expect(onUnitEnd).toHaveBeenCalledTimes(2)
     })
 
-    it('throws once everything ran for a clean result with no load record, naming the first file', async () => {
+    it('throws once everything ran for a clean result with no load record, naming the first file and its test framework', async () => {
       let onUnitEnd = vi.fn<() => void>()
       let handle = createHandle({
         context: { ...createHandle().context, onUnitEnd },
@@ -1271,7 +1274,7 @@ describe('runDry', () => {
       }
 
       await expect(runDry(handle, createRequest())).rejects.toThrow(
-        'Jest ran a.test.js with no test framework mootant can follow; jest-circus is required.',
+        'Jest ran a.test.js with testRunner framework.js, a test framework mootant cannot follow; jest-circus is required.',
       )
       expect(onUnitEnd).toHaveBeenCalledTimes(2)
     })

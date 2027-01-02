@@ -5,6 +5,7 @@ import { promisify } from 'node:util'
 
 import { trackEnvironment } from '../../../adapters/shared/track-environment'
 import { LISTED_NAMES } from '../../../adapters/shared/listed-names'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * Lets the current synchronous run end, so a listing of the variables no longer
@@ -15,6 +16,8 @@ async function nextRun(): Promise<void> {
 }
 
 describe('trackEnvironment', () => {
+  hideOuterSlots()
+
   it('reports the variables code reads, and all of them when it lists them', async () => {
     let names: string[] = []
     let state = { metaEnv: { MODE: 'test' } as object }

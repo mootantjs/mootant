@@ -21,10 +21,12 @@ import type { MutantRuntime } from '../../../../types/adapter/mutant-runtime'
 import type { MochaUnit } from '../../../../adapters/mocha/types/mocha-unit'
 
 import { installModuleHooks } from '../../../../adapters/shared/preload/install-module-hooks'
+import { installMutantRuntime } from '../../../../core/runtime/install-mutant-runtime'
 import { enableCompileCache } from '../../../../adapters/shared/enable-compile-cache'
 import { inspectOptions } from '../../../../adapters/mocha/preload/inspect-options'
 import { skipCliReads } from '../../../../adapters/mocha/preload/skip-cli-reads'
 import { trackInputs } from '../../../../adapters/shared/track-inputs'
+import { hideOuterSlots } from '../../../helpers/hide-outer-slots'
 
 /* Cspell:words unparse */
 
@@ -42,6 +44,16 @@ vi.mock(
   import('../../../../adapters/shared/preload/install-module-hooks'),
   () => ({ installModuleHooks: vi.fn(() => 'sync' as const) }),
 )
+
+/**
+ * Gives these tests a runtime of their own: when mootant tests itself, that of
+ * the process belongs to the run around them.
+ */
+vi.mock(import('../../../../core/runtime/install-mutant-runtime'), async () => {
+  let { createMutantRuntime } =
+    await import('../../../../core/runtime/create-mutant-runtime')
+  return { installMutantRuntime: vi.fn(createMutantRuntime) }
+})
 
 vi.mock(import('../../../../adapters/shared/enable-compile-cache'), () => ({
   enableCompileCache: vi.fn<typeof enableCompileCache>(),
@@ -212,6 +224,8 @@ async function readRecords(out: string): Promise<object[]> {
 }
 
 describe('preload', () => {
+  hideOuterSlots()
+
   afterEach(async () => {
     process.argv = argv
     vi.restoreAllMocks()
@@ -222,8 +236,6 @@ describe('preload', () => {
     delete process.env['MOOTANT_UNIT']
     Reflect.deleteProperty(globalThis, Symbol.for('mootant.served'))
     Reflect.deleteProperty(globalThis, Symbol.for('mootant.mocha'))
-    Reflect.deleteProperty(Math, Symbol.for('mootant'))
-    Reflect.deleteProperty(globalThis, '__mootant')
     await rm(directory, { recursive: true, force: true })
   })
 
@@ -342,7 +354,8 @@ describe('preload', () => {
     ])
     expect(Reflect.has(globalThis, Symbol.for('mootant.loaded'))).toBe(false)
 
-    let runtime = Reflect.get(globalThis, '__mootant') as MutantRuntime
+    let runtime = vi.mocked(installMutantRuntime).mock.results[0]!
+      .value as MutantRuntime
 
     expect(runtime).toMatchObject({
       coverage: new Set(),
@@ -424,7 +437,8 @@ describe('preload', () => {
       total: 1,
     })
     Reflect.construct(Reporter, [runner, {}])
-    let runtime = Reflect.get(globalThis, '__mootant') as MutantRuntime
+    let runtime = vi.mocked(installMutantRuntime).mock.results[0]!
+      .value as MutantRuntime
     runtime.hit('a')
     runner.emit('start')
     runner.emit('test', test)
@@ -457,7 +471,8 @@ describe('preload', () => {
     let unit = await createUnit({ mode: 'isolated', mutant: 'm', hitLimit: 1 })
     let handlers = catchListeners()
     await import('../../../../adapters/mocha/preload/preload')
-    let runtime = Reflect.get(globalThis, '__mootant') as MutantRuntime
+    let runtime = vi.mocked(installMutantRuntime).mock.results[0]!
+      .value as MutantRuntime
     runtime.hit('m')
 
     expect(() => runtime.hit('a')).toThrow('after 1 evaluations')

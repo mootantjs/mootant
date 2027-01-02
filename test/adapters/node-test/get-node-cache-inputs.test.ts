@@ -30,6 +30,7 @@ describe('getNodeCacheInputs', () => {
       version: 'v26.0.0',
       env: environment,
       shellFiles: [],
+      borp: false,
       tsx: false,
       execArgv,
       root,
@@ -88,6 +89,7 @@ describe('getNodeCacheInputs', () => {
       setup: ['/p/setup.js'],
       version: 'v24.11.0',
       shellFiles: [],
+      borp: false,
       root: '/p',
       tsx: false,
     }
@@ -95,6 +97,7 @@ describe('getNodeCacheInputs', () => {
       version: 'v26.14.0',
       shellFiles: [],
       execArgv: [],
+      borp: false,
       root: '/p',
       tsx: false,
       setup: [],
@@ -135,6 +138,28 @@ describe('getNodeCacheInputs', () => {
     )
   })
 
+  it('lists every place of the manifest of the borp that runs the tests, missing ones too, as its version decides which files those are', () => {
+    expect(
+      getNodeCacheInputs({
+        version: 'v26.14.0',
+        root: '/p/app',
+        shellFiles: [],
+        execArgv: [],
+        borp: true,
+        tsx: false,
+        setup: [],
+        env: {},
+        set: {},
+      }).files,
+    ).toStrictEqual([
+      '/p/app/node.config.json',
+      '/p/app/package.json',
+      '/p/app/node_modules/borp/package.json',
+      '/p/node_modules/borp/package.json',
+      '/node_modules/borp/package.json',
+    ])
+  })
+
   it('lists the files that name the shell of the scripts, above the root too, since that shell decides how globs read', () => {
     expect(
       getNodeCacheInputs({
@@ -142,6 +167,7 @@ describe('getNodeCacheInputs', () => {
         setup: ['/p/setup.js'],
         version: 'v26.14.0',
         execArgv: [],
+        borp: false,
         root: '/p',
         tsx: false,
         env: {},
@@ -168,6 +194,7 @@ describe('getNodeCacheInputs', () => {
       env: environment,
       shellFiles: [],
       execArgv: [],
+      borp: false,
       root: '/p',
       tsx: false,
       setup: [],

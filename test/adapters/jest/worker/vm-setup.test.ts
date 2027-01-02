@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { WorkerChannel } from '../../../../adapters/jest/types/worker-channel'
 import type { JestRecord } from '../../../../adapters/jest/types/jest-record'
 
 import { CHANNEL_SLOT } from '../../../../adapters/jest/worker/channel-slot'
+import { createTestRuntime } from '../../../helpers/create-test-runtime'
 
 /**
  * Timers of the process as they were before the entry replaced them.
@@ -58,10 +59,14 @@ function placeChannel(): {
 }
 
 describe('vm-setup', () => {
+  beforeEach(() => {
+    vi.stubGlobal('__mootant', undefined)
+  })
+
   afterEach(() => {
     process.env = environment
     Object.assign(globalThis, timers)
-    Reflect.deleteProperty(globalThis, '__mootant')
+    vi.unstubAllGlobals()
     Reflect.deleteProperty(Math, Symbol.for('mootant'))
     Reflect.deleteProperty(process, CHANNEL_SLOT)
     vi.resetModules()
@@ -84,8 +89,11 @@ describe('vm-setup', () => {
     expect(setTimeout).not.toBe(timers.setTimeout)
     expect(side.runtime.active).toBe('m')
     expect(Reflect.get(Math, Symbol.for('mootant'))).toBe(side.runtime)
+
+    let { hits } = side.runtime
+
     expect(side.runtime.hit('m')).toBe(true)
-    expect(written).toStrictEqual([[9, { kind: 'reached', hits: 1 }]])
+    expect(written).toStrictEqual([[9, { kind: 'reached', hits: hits + 1 }]])
 
     Reflect.get(process.env, 'READ_IN_THE_VM')
 
@@ -93,7 +101,7 @@ describe('vm-setup', () => {
   })
 
   it('does not take the stub of the worker for a runtime, as jest-environment-node copies it into the vm', async () => {
-    let stub = { hit: () => false }
+    let stub = createTestRuntime()
     Reflect.set(globalThis, '__mootant', stub)
     let { written, channel } = placeChannel()
     await import('../../../../adapters/jest/worker/vm-setup')
@@ -101,8 +109,11 @@ describe('vm-setup', () => {
 
     expect(side.runtime).not.toBe(stub)
     expect(Reflect.get(globalThis, '__mootant')).toBe(side.runtime)
+
+    let { hits } = side.runtime
+
     expect(side.runtime.hit('m')).toBe(true)
-    expect(side.runtime.hits).toBe(1)
-    expect(written).toStrictEqual([[9, { kind: 'reached', hits: 1 }]])
+    expect(side.runtime.hits).toBe(hits + 1)
+    expect(written).toStrictEqual([[9, { kind: 'reached', hits: hits + 1 }]])
   })
 })

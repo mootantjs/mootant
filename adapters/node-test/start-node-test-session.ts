@@ -62,31 +62,32 @@ const STRIPPING_FLAG =
  * from 22.6, else tsx), lists the test files that the options name
  * (`listNodeTestFiles`) or the command runs (`listCommandFiles`), TypeScript
  * ones by default when the last flag about types, of `NODE_OPTIONS` first and
- * of the command then, strips them or the binary does so without a flag, and
- * the setup files that `NODE_OPTIONS` and the flags load by path
- * (`listSetupFiles`), and checks that the processes can load and mootant can
- * switch their TypeScript (`checkTypeScript`; dry runs check the switched
- * files), with the loaders of `NODE_OPTIONS` and of the flags; a legacy
- * `--loader` gets a warning. A test file goes by its real path, as Node runs
- * it, once for all links to it. Every test process runs `node`, mootant's
- * preload placed before the modules the project loads first, or with a legacy
- * loader a module that requires it in the main thread only, as the first
- * `--require` of the command line, after the modules `NODE_OPTIONS` requires
- * (`placeTestPreload`), the filtered flags and the extra flags of the options,
- * mootant's reporter and the spec reporter, then one test file, in the project
- * root, with the variables of mootant's process, the command and the options,
- * `NODE_OPTIONS` of the env files of the flags when none of them sets it, as
- * Node takes it from there (`readEnvironmentFileOptions`), and mootant's own
- * `NODE_TEST_CONTEXT`. A test process gets its unit through file descriptor 3,
- * except on Windows, where it gets it in a variable. Isolated runs start spare
- * test processes (`createSpareProcesses`), up to the cores the running units
- * leave free (`getSpareLimit`), unless `MOOTANT_PREFORK=0`
- * (`readPreforkSwitch`), Windows, a legacy loader, whose code runs before
- * mootant's preload, or flags that load code from a file first or watch the
- * process (`allowsSpares`) rule them out. Closing the session stops the test
- * processes that still run, spares too, and so does an interrupt of the run
- * (`AdapterContext.signal`), after which no test process starts. The warnings
- * of the session start with those of the test command.
+ * of the command then, strips them or the binary does so without a flag, except
+ * that an installed borp decides itself (`listBorpFiles`), and the setup files
+ * that `NODE_OPTIONS` and the flags load by path (`listSetupFiles`), and checks
+ * that the processes can load and mootant can switch their TypeScript
+ * (`checkTypeScript`; dry runs check the switched files), with the loaders of
+ * `NODE_OPTIONS` and of the flags; a legacy `--loader` gets a warning. A test
+ * file goes by its real path, as Node runs it, once for all links to it. Every
+ * test process runs `node`, mootant's preload placed before the modules the
+ * project loads first, or with a legacy loader a module that requires it in the
+ * main thread only, as the first `--require` of the command line, after the
+ * modules `NODE_OPTIONS` requires (`placeTestPreload`), the filtered flags and
+ * the extra flags of the options, mootant's reporter and the spec reporter,
+ * then one test file, in the project root, with the variables of mootant's
+ * process, the command and the options, `NODE_OPTIONS` of the env files of the
+ * flags when none of them sets it, as Node takes it from there
+ * (`readEnvironmentFileOptions`), and mootant's own `NODE_TEST_CONTEXT`. A test
+ * process gets its unit through file descriptor 3, except on Windows, where it
+ * gets it in a variable. Isolated runs start spare test processes
+ * (`createSpareProcesses`), up to the cores the running units leave free
+ * (`getSpareLimit`), unless `MOOTANT_PREFORK=0` (`readPreforkSwitch`), Windows,
+ * a legacy loader, whose code runs before mootant's preload, or flags that load
+ * code from a file first or watch the process (`allowsSpares`) rule them out.
+ * Closing the session stops the test processes that still run, spares too, and
+ * so does an interrupt of the run (`AdapterContext.signal`), after which no
+ * test process starts. The warnings of the session start with those of the test
+ * command.
  *
  * @param context - Switched files, work directory, concurrency and root.
  * @param options - Options of the adapter.
@@ -196,6 +197,7 @@ export async function startNodeTestSession(
   let setup = listSetupFiles(root, flags)
   let inputs = getNodeCacheInputs({
     set: { ...command.env, ...options.env },
+    borp: command.tool === 'borp',
     version: runtime.version,
     shellFiles: shell.files,
     env: environment,

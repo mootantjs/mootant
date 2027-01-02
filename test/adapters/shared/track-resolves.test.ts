@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { trackResolves } from '../../../adapters/shared/track-resolves'
+import { hideOuterSlots } from '../../helpers/hide-outer-slots'
 
 /**
  * Functions of Node's loader as it made them, which each test gets back.
@@ -50,6 +51,8 @@ function listReads(): string[] {
 }
 
 describe('trackResolves', () => {
+  hideOuterSlots()
+
   beforeEach(async () => {
     directory = await realpath(
       await mkdtemp(path.join(tmpdir(), 'mootant-resolves-')),
@@ -84,6 +87,15 @@ describe('trackResolves', () => {
       'sub/gone.node',
       'sub/gone/package.json',
     ])
+  })
+
+  it('goes on without its slot, which the tests of mootant take off in a run of mootant on itself', () => {
+    trackResolves(inputs)
+    Reflect.deleteProperty(globalThis, Symbol.for('mootant.resolves'))
+    let local = createRequire(path.join(directory, 'a.cjs'))
+
+    expect(local.resolve('./data.json')).toBe(path.join(directory, 'data.json'))
+    expect(listReads()).toStrictEqual(['data.json'])
   })
 
   it('starts from the directories that the code gives', () => {

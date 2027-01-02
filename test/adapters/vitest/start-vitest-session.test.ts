@@ -17,17 +17,29 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { AdapterContext } from '../../../types/adapter/adapter-context'
+import type { MutantRuntime } from '../../../types/adapter/mutant-runtime'
 
 import { checkProjectsReached } from '../../../adapters/vitest/check-projects-reached'
 import { findComputedImports } from '../../../adapters/vitest/find-computed-imports'
-import { installMutantRuntime } from '../../../core/runtime/install-mutant-runtime'
 import { startVitestSession } from '../../../adapters/vitest/start-vitest-session'
 import { createForksPool } from '../../../adapters/vitest/create-forks-pool'
 import { getCacheInputs } from '../../../adapters/vitest/get-cache-inputs'
+import { createTestRuntime } from '../../helpers/create-test-runtime'
 import { detectVitest } from '../../../adapters/vitest/detect-vitest'
 import { runIsolated } from '../../../adapters/vitest/run-isolated'
 import { runBatch } from '../../../adapters/vitest/run-batch'
 import { runDry } from '../../../adapters/vitest/run-dry'
+
+/**
+ * Mutant runtime of the current test, a new one for each. When mootant tests
+ * itself, that of the process belongs to the run around these tests, which sets
+ * its coverage.
+ */
+let runtime: MutantRuntime
+
+vi.mock(import('../../../core/runtime/install-mutant-runtime'), () => ({
+  installMutantRuntime: () => runtime,
+}))
 
 vi.mock(import('../../../adapters/vitest/detect-vitest'), () => ({
   detectVitest: vi.fn(),
@@ -123,6 +135,7 @@ describe('startVitestSession', () => {
   })
 
   beforeEach(() => {
+    runtime = createTestRuntime()
     vitest = {
       projects: [
         {
@@ -240,7 +253,7 @@ describe('startVitestSession', () => {
     expect(projects).toBe(vitest.projects)
     expect(reached).toBe(handle.state.reached)
     expect(vitest.config.sequence.sequencer).not.toBe(BaseSequencer)
-    expect(installMutantRuntime().coverage).toBe(handle.state.outside)
+    expect(runtime.coverage).toBe(handle.state.outside)
     /**
      * The pool wraps the forks worker of the project's Vitest.
      */
@@ -262,7 +275,7 @@ describe('startVitestSession', () => {
 
     expect(vitest.close).toHaveBeenCalledExactlyOnceWith()
     expect(drain).toHaveBeenCalledExactlyOnceWith()
-    expect(installMutantRuntime().coverage).toBeNull()
+    expect(runtime.coverage).toBeNull()
   })
 
   it('drops the listeners of SIGINT and SIGTERM that Vitest adds as it starts, and refuses workers once the run is interrupted', async () => {
@@ -311,7 +324,7 @@ describe('startVitestSession', () => {
         ['t1', { file: { filepath: '/project/test/a.test.ts' } }],
       ]),
     }
-    await startVitestSession(
+    let session = await startVitestSession(
       {
         ...context,
         onOutput: (text, file) => {
@@ -336,6 +349,7 @@ describe('startVitestSession', () => {
     await new Promise(resolve => {
       setImmediate(resolve)
     })
+    await session.close()
 
     expect(options.reporters).toHaveLength(1)
     expect(output).toStrictEqual([
@@ -400,25 +414,34 @@ describe('startVitestSession', () => {
     expect(vi.mocked(getCacheInputs).mock.lastCall![2]).toBe('test')
   })
 
+  it('gives the runtime back the coverage set it had when it closes', async () => {
+    let earlier = new Set<string>()
+    runtime.coverage = earlier
+    let session = await startVitestSession(context, {})
+    let { coverage } = runtime
+    await session.close()
+
+    expect(coverage).not.toBe(earlier)
+    expect(runtime.coverage).toBe(earlier)
+  })
+
   it('leaves a coverage set it did not install when it closes', async () => {
     let session = await startVitestSession(context, {})
-    let runtime = installMutantRuntime()
     let other = new Set<string>()
     runtime.coverage = other
     await session.close()
 
     expect(runtime.coverage).toBe(other)
-
-    runtime.coverage = null
   })
 
   it('passes the configuration file and concurrency', async () => {
-    await startVitestSession(
+    let session = await startVitestSession(
       { ...context, concurrency: 3 },
       {
         config: 'vitest.unit.ts',
       },
     )
+    await session.close()
 
     expect(createVitest.mock.calls[0]![0]).toMatchObject({
       config: path.resolve('/project', 'vitest.unit.ts'),
@@ -446,7 +469,7 @@ describe('startVitestSession', () => {
     })
 
     await expect(startVitestSession(context, {})).rejects.toThrow(
-      'mootant runs Vitest 5, but /project has Vitest 4.1.0.',
+      'mootant runs Vitest 5, but /project has Vitest 4.1.0. See https://mootant.org/guide/compatibility#vitest for supported versions.',
     )
     expect(createVitest).not.toHaveBeenCalled()
   })
